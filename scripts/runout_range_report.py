@@ -72,6 +72,8 @@ def main() -> None:
     event = json.loads((REPO / "data/events/langtang-lhende-2026.json").read_text())
     observed = {t["transect_id"]: t["arrival_time_min"] for t in event["transect_observations"]}
     summary = {
+        # rows written since gap 256 say that they are no forecast; so does what is made from them
+        **next(({"notice": r["notice"]} for r in rows if "notice" in r), {}),
         "design_hash": planned["design_hash"],
         "planned": len(planned["members"]),
         "completed": len(rows),

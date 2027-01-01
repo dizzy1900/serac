@@ -37,7 +37,7 @@
     {
       "id": "G5",
       "status": "not_met",
-      "measured": "oblique channels two or more cells wide run at 0.93 to 1.01 of the analytic speed; 0 of 36 are under 0.90, the slowest at 36.87 deg, 2 cells of 30 m, open; the number keeps the bound, but 2 tests behind it are expected failures",
+      "measured": "oblique channels two or more cells wide run at 0.93 to 1.01 of the analytic speed; 0 of 36 are under 0.90, the slowest at 36.87 deg, 2 cells of 30 m, open; the number keeps the bound, but 4 tests behind it are expected failures",
       "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.7.0.json, gates.G5; solver source b11e6d894465ff65"
     },
     {
@@ -91,7 +91,7 @@
     {
       "id": "G14",
       "status": "not_met",
-      "measured": "13 of 36 expected failures are behind G3, G5, G7, G8, G9, G10",
+      "measured": "15 of 38 expected failures are behind G3, G5, G7, G8, G9, G10",
       "evidence": "reports/runout_benchmark/evidence/solver_gates_v0.7.0.json, gates.G14; solver source b11e6d894465ff65"
     }
   ]

@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from runout_connectivity_report import terrain
+from runout_connectivity_report import ground_to_run_on
 
 from serac.models.runout.connectivity import array_sha256
 from serac.models.runout.params import (
@@ -93,10 +93,10 @@ def main() -> None:
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--dem", type=Path)
     args = parser.parse_args()
-    filled = terrain(args.repo, args.dem, RESOLUTION_M, "links")
+    filled = ground_to_run_on(args.repo, args.dem, RESOLUTION_M, "links")
     beds = {
         "filled": filled,
-        "carved": terrain(args.repo, args.dem, RESOLUTION_M, "carve"),
+        "carved": ground_to_run_on(args.repo, args.dem, RESOLUTION_M, "carve"),
         "raw": replace(filled, elevation=filled.elevation_raw),
     }
     rows = []

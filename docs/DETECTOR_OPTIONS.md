@@ -96,6 +96,19 @@ filter `HHZ` or `BHZ` itself.
 after 35 minutes and did not come back. "Live" in this study means younger than ten minutes, which let in a station that is three minutes late and loses a quarter of its data, so **the counts of live stations below are too kind** by an unknown amount (gap 197).
 The tables here were not worked out again.
 
+**Added on 31 December 2026: a stricter rule, applied to those four hours** (`docs/LIVE_RECEPTION.md`; provisional, because the rule asks for days). A station is live if 60 s of signal are complete 60 s after their end, at 95 % of all moments. Of the twelve Asian stations measured three fall out: `IN.SHL`, `TJ.MURGB` and
+`QZ.SHLS`. What that does here, with every station that was not measured still counted as live:
+
+| Figure below | As measured | Without the three |
+|---|---|---|
+| Live stations in and around High Mountain Asia | 55 | at most 52 |
+| South Lhonak 2023, third station now | 450 km, message after 252 s | 1,010 km, 439 s |
+| Sedongpu 2017 and 2018, third station now | 956 km, 421 s | 965 km, 424 s |
+| Aru 2016, Chamoli 2021, third station now | 830 to 832 km, 733 km | the same |
+
+The shares of high ground can only fall. By how much was not worked out: that needs the places of all stations, and for the 43 that were not measured a look at the servers, which waits for the week. **The answer for the Himalaya stands** and gets a little worse. For the Tien Shan and Pamir, where `MURGB` and `SHLS` are, 62 % within 200 km is now an upper limit.
+Three of twelve is no rate for the others: the twelve were chosen and are not a sample.
+
 ### Each event of the library
 
 "Then" is the open stations listed for that time; whether they had data was not checked. "Now" is the open stations that were live at the snapshot. Time is a first message with

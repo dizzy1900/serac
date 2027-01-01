@@ -7,6 +7,7 @@ generated in the tests and never written outside a temporary directory.
 
 from __future__ import annotations
 
+import math
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -15,7 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.domain.manifest import Provenance
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.design_v2 import (
     DESIGN_V2_DIR,
     HORIZON_S,
@@ -90,9 +91,11 @@ def friction_law(p: dict[str, F64]) -> tuple[F64, F64]:
 
 
 def volume_law(p: dict[str, F64]) -> tuple[F64, F64]:
-    """Everything arrives, and the time at the first transect is exactly log-uniform in 600 s to
-    9,600 s, because the volume is log-uniform over a factor of 16."""
-    time = 600.0 * p["release_volume_m3"] / 1.0e7
+    """A known answer. The arrival at the first transect is exactly log-uniform from 600 s to
+    9,600 s, because the volume is log-uniform over the design's range."""
+    span = next(q for q in PRIORS if q.name == "release_volume_m3")
+    share = np.log(p["release_volume_m3"] / span.low) / math.log(span.high / span.low)
+    time = 600.0 * 16.0**share
     return CHAINAGE[0] / time, np.full(len(time), 1.0e9)
 
 

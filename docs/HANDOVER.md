@@ -2,7 +2,11 @@
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
 One draft pull request waits for the owner, and agents are at work: see "What is still open".
-Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
+Everything needed to continue is in this repository and its pull requests. **Start with
+["What to do next"](#what-to-do-next-in-order).**
+
+> **If you will draw the source outlines, stop here** and read `docs/SOURCE_OUTLINES.md` and nothing else.
+> If you are the owner and still have blind questions to answer, go to `docs/OWNER_DECISIONS.md` instead.
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
 any of it.** Treat every "reviewed" in this repository as "another AI agent looked at it".
@@ -37,7 +41,7 @@ rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); t
 | [18](https://github.com/dizzy1900/serac/pull/18) | v0's published detections withdrawn. Its replacement, v2, failed its own rule in development: no setting within the false-alarm limits found more than 2 of 6 landslide groups, and 3 were needed. **serac still has no working detector.** The owner accepted seven failing detector criteria by name, so CI allows them; they are still not met. A better detector needs a new registration |
 | [19](https://github.com/dizzy1900/serac/pull/19) | Two opt-in versions of the force inversion that read broadband stations. 0.2.1 does worse than the default on published events; 0.3.0 broke 2 of its 6 rules and was not accepted. **The default, 0.1.0, is unchanged**, and the kernel fault is in all three |
 | [29](https://github.com/dizzy1900/serac/pull/29) | Failures that were ignored in silence are now logged: a live channel that cannot be processed, station metadata, unreadable rasters |
-| [13](https://github.com/dizzy1900/serac/pull/13) | Runout solver 0.6.0, which moves water at the right speed in narrow and slanting channels. The owner accepted it with its known losses: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells and 9 to 43 % at 60 m, and 41 test cases miss, each an expected failure (gap 84). The stored runs are still from solver 0.2.0, and the owner accepted the three red checks that say so |
+| [13](https://github.com/dizzy1900/serac/pull/13) | Runout solver 0.6.0, which moves water at the right speed in narrow and slanting channels. The owner accepted it with its known losses: over level floors broken by drops, flow arrives 6 to 19 % early at 30 m cells and 9 to 43 % at 60 m (so it said then; corrected on 31 December to 4 to 22 % and 7 to 46 %, gap 211), and 41 test cases miss, each an expected failure (gap 84). The stored runs are still from solver 0.2.0, and the owner accepted the three red checks that say so |
 | [28](https://github.com/dizzy1900/serac/pull/28) | The solver's step compiled with Numba, 3 to 5 times faster with equal values (ADR-0028). The plain step stays as the reference (`compiled=False`) |
 | [20](https://github.com/dizzy1900/serac/pull/20) | How well the Earth model fits wave paths to Langtang's stations. It is tens of seconds early at short periods, but the registered verdict is "unresolved", so no correction was adopted (gaps 90 to 94) |
 | [27](https://github.com/dizzy1900/serac/pull/27) | A third opt-in version of the force inversion, 0.4.0. It repairs the damaged kernels, but broke 5 of its 13 rules and was not accepted: some directions come out reversed (gaps 100 to 103). Merged as a record; the default is still 0.1.0 |
@@ -74,8 +78,9 @@ rules for alerts, ADR-0020 ([11](https://github.com/dizzy1900/serac/pull/11)); t
 | [50](https://github.com/dizzy1900/serac/pull/50) | A plan for M2's config 0.7.0, with a mass from momentum and fall (`reports/m2/PREREGISTRATION_v07.md`, gap 143). **It is registered as nothing, nothing in it has been run, and it advises not to run it** |
 | [51](https://github.com/dizzy1900/serac/pull/51) | The open findings of the September audit gone through. The mends change no model, score or stored report; `reports/AUDIT_2026-09-04.md` ends with a verdict on each (gaps 144 to 148) |
 | [52](https://github.com/dizzy1900/serac/pull/52) | serac beside published methods and systems that really run, with a ranked list of work (`docs/STATE_OF_THE_ART.md`, gaps 160 to 165). It found that r.avaflow is public, which serac's documents had denied. The living ones were corrected afterwards; gap 171 lists what still says it |
-| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The proposal waits for the owner (Q22), **who should not read it before answering Q6** |
+| [53](https://github.com/dizzy1900/serac/pull/53) | A study: nothing gives the runout forecast a volume in time, so it proposes to answer by volume class (`docs/VOLUME_OPTIONS.md`, ADR-0035, proposed; gaps 149 to 152). Nothing was run. The owner said yes to the classes (Q22), not to its other two rules |
 | [40](https://github.com/dizzy1900/serac/pull/40) | **Runout solver 0.7.0** (ADR-0030, gap 109), accepted with its known losses. It mends most of two faults that stop the benchmark, G8 and G5, and opens it for neither. Pools in narrow diagonal channels got worse. Timed on a quiet machine the benchmark costs 74 core-hours (36 to 149) against 120, or 115 with the expected top-ups |
+| [65](https://github.com/dizzy1900/serac/pull/65) | What was not measured when solver 0.7.0 was accepted (`reports/runout/SOLVER_CHECKS.md`; 180 and 186 closed, 211 and 212 new). The plain and the compiled step are equal on the corridor. The often quoted "9 to 43 % early over drops" came from a late reference: over four places of the grid it is 7 to 46 % at 60 m cells and 4 to 22 % at 30 m |
 
 Of these only 40 makes a model better. None meets another criterion.
 
@@ -89,16 +94,41 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 1 January 2027:** five agents. If a branch is on GitHub, go on from there and do not start a second one.
 
-- `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
-- `claude/solver-checks`: what was not measured when 0.7.0 was accepted: the plain against the compiled step on the corridor, and gaps 180 and 186 (new gaps 211 to 215).
+- `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
+- `claude/river-levels`: whether free, independent river levels exist that can tell the two candidate river beds apart (Q3, rule R3a, gap 98; new gaps 244 to 248).
+- `claude/cell-size`: what smaller cells would cure, what they would cost, and how the cost could come down (Q4; new gaps 267 to 270; ADR-0041).
+- `claude/side-slope-gravity`: whether steep valley sides should weaken the drive along the valley, as they do in the solver today (gaps 109, 206, 263; new gaps 271 to 273; ADR-0042; draft pull request [84](https://github.com/dizzy1900/serac/pull/84)).
+- `claude/feed-unattended`: a live feed that starts itself again and never goes quiet unnoticed (gaps 199, 200, 221; new gaps 274 to 277; ADR-0043 if needed; draft pull request [85](https://github.com/dizzy1900/serac/pull/85)).
 
-The last piece that landed is a live feed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
+None of them may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
+
+**Landed in the night to 1 January 2027:**
+
+- the attempt to mend the solver ([82](https://github.com/dizzy1900/serac/pull/82), `reports/runout/SOLVER_MEND.md`, ADR-0040, proposed; gaps 262 to 266). **Nothing that was tried mends any of its four faults at 60 or 30 m cells.** Pools and drops come from the size of the cells. No solver version came of it;
+- a test of these pages by readers who knew nothing, and a gate on the retired v0 commands ([83](https://github.com/dizzy1900/serac/pull/83), gap 256 closed; gaps 278 to 280);
+- a lock: alerts and avoided loss refuse the new forecast until the owner has decided how to speak of a chance ([78](https://github.com/dizzy1900/serac/pull/78), gaps 234 to 236 and 249 to 251);
+- a fast model along the valley line, which misses its own plan's exact test and is not taken up ([80](https://github.com/dizzy1900/serac/pull/80), ADR-0037, proposed; gaps 204 to 208);
+- the evidence for Q5 ([81](https://github.com/dizzy1900/serac/pull/81), `reports/runout/L2_EVIDENCE.md`, ADR-0038, proposed; gaps 252 to 254). **The solver crosses a pass higher than the flow can just climb up to 77 % early, at every cell size.** Two of the three written arguments that option B of Q5 asks for cannot be given.
+
+**Landed on 31 December:** the owner's answers to Q6, Q7, Q8 and Q22 ([67](https://github.com/dizzy1900/serac/pull/67), [71](https://github.com/dizzy1900/serac/pull/71)); the corrected figures for flow over drops, with the two missed pools counted ([69](https://github.com/dizzy1900/serac/pull/69), gaps 211 and 212); and the forecast's chance of arrival and four volume classes ([72](https://github.com/dizzy1900/serac/pull/72), `CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237), tried on made-up runs only.
+
+**A sixth river bed, `patch-breach`, is built and judged** ([75](https://github.com/dizzy1900/serac/pull/75); option B of Q3; gaps 239 to 241; section 13 of `reports/runout_bed/RESULTS.md`). It is `glo-breach` with longer cuts through patched ground. It meets L11 at both grids, which was expected and is weak evidence, and fails nine of its own rules at 60 m. **The owner has accepted no bed.** The solver was not run on it.
+
+**The launcher is ready for either bed that meets L11** ([79](https://github.com/dizzy1900/serac/pull/79), gaps 255 to 258). It builds `lower-of-two` and `patch-breach` by name and runs on neither: today's bed stays in force and refused until an amendment, the code and the owner's own entry all name another. `docs/FROM_ANSWER_TO_RUN.md` has the steps after the answer to Q3.
+
+**Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check. A second search read sources left unread and changed no verdict of a kind ([77](https://github.com/dizzy1900/serac/pull/77), gaps 259 to 261).
+
+The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
+
+**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`, merged in pull request [66](https://github.com/dizzy1900/serac/pull/66); new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. The owner has the place of its log and
+the commands to look, to go on after a crash and to stop. **While it runs, open no other connection to EarthScope's, GEOFON's or RESIF's live servers.** When it is over: (1) `scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week` makes the figures in a few minutes; (2) check `counts_as_a_week` and whose the breaks were; (3) write them into
+`docs/LIVE_RECEPTION.md` by the plan's rules, with what they do to the 15 s and to the "live" stations (gaps 193, 196, 197); (4) try the feed's restart once at a real server (gap 221); (5) look at the servers again for the 43 stations that were not measured. The figures change no budget and no gate: that is for whoever plans a detector, with the owner (Q18).
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
-**The comparison with r.avaflow is ready to be started, and nothing was run.** Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
+**The comparison with r.avaflow was made ready to start, with nothing run.** Draft pull request [64](https://github.com/dizzy1900/serac/pull/64) has registered its plan and started it since: do not start a second one. Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
 
 **Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
 
@@ -118,13 +148,13 @@ failed build, half of it was for another project, and its serac runs used a with
 
 For the owner:
 
-1. **Find a runout specialist** and send the invitation (`docs/SPECIALIST_INVITATION.md`). Several decisions rest on that person's judgement: the benchmark's conditions, the solver's known faults and the river bed.
-2. **Answer the questions marked "now"** in `docs/OWNER_DECISIONS.md`, and look for a person to draw the source outlines. It has to be somebody else than the specialist.
+1. **No runout specialist is asked for now** (Q1, 31 December 2026). So no person who knows the field has checked the runout model, and every page has to go on saying so. The invitation stays ready (`docs/SPECIALIST_INVITATION.md`). The river bed (Q3) is now the owner's to decide without that advice: the bed of option B is built.
+2. **Answer the questions marked "now"** in `docs/OWNER_DECISIONS.md`. Nobody draws the source outlines for now (Q9), so the benchmark stands still. If that changes, it has to be somebody else than the specialist.
 
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: keep 43 free of conflicts until the owner decides.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) is at work in draft pull request 64: do not start a second one. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -136,7 +166,7 @@ benchmark rules and the solver.
 ## Decisions only the owner can make
 
 **[`docs/OWNER_DECISIONS.md`](OWNER_DECISIONS.md) has every open one**, with options, evidence, a recommendation, the order, and a form to copy. It is the only list: this page no longer repeats it.
-Only Q2 is answered. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
+Q1, Q2, Q6 to Q9 and Q22 are answered: Q1 is to go on without a review for now; the first step of Q3 is to build and test another bed, which accepts none; Q6 is 10 to 200 million m³ (amendment 16 of `reports/runout_v2/PREREGISTRATION.md`), Q7 and Q22 are yes, and their two fields of the forecast format are built (`transect_reach`, `volume_classes`; amendments 18 and 19). They were filled from made-up runs only, and no alert reads them (gaps 234 to 237). ADR-0035's rules for warnings and for sources of a volume are **not** accepted. Q8 is yes too: the two old accuracy targets go on guarding promotion. Q9 is "nobody, for now": no agent may draw the outlines, or freeze the benchmark's rules without asking the owner again. An agent must not answer for the owner, and must not write `owner_decisions.json`. Whoever draws the source outlines must not read that page, nor this one.
 
 Already decided, so do not ask again:
 
@@ -169,19 +199,20 @@ gh pr list                          # the open work
   `frozen_solver_version_matches`, `ensemble_solver_version_matches` and `surrogate_solver_version_matches`, because the
   stored runout results are from the old solver. Take those three off when a new ensemble exists. On 27 December the owner accepted two more, `arrival_interval_coverage` and
   `each_side_of_the_intervals_is_missed_as_stated`, which describe the retired surrogate. CI fails on any other. The plan of the new ensemble forbids adding any of its own gates. Nobody but the owner should add to that list.
-- **Read first:** `CLAUDE.md` (the rules), then the Deferred and Known gaps sections of
-  `RELEASE_STATUS.md`, then the model card of the part you work on.
+- **Read first:** `CLAUDE.md` (the rules), `docs/KNOWN_GAPS.md` (one line for each gap), then the Deferred and
+  Known gaps sections of `RELEASE_STATUS.md` (which prints arrival times at Langtang: not for whoever is
+  choosing a grid, a bed or a parameter, nor for the owner while blind questions are open), then the model card of the part you work on.
 - **Ask before** any download above 5 GB or anything that costs money.
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 216 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032, and gaps 204 to 215 and ADR-0037 are kept for the branches at work. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198 and 201 to 203 were never used.
+**Free numbers.** The next free ones are gap 281 and ADR-0044. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, and 274 to 277 with ADR-0043 for `claude/feed-unattended`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
 | If this changes | Measure again |
 |---|---|
-| `solver.py` or `params.py` | arrival effects, benchmark conditions, benchmark cost |
+| `solver.py` or `params.py` | arrival effects, benchmark conditions, benchmark cost. Correct the comment of `solver.py` that still gives the old figures over drops too (gap 211) |
 | `solver_kernel.py` | benchmark conditions, benchmark cost |
 | `terrain.py`, `release.py`, `connectivity.py` or `bed.py` | arrival effects |
 | `bed_check.py` | L11 on the river beds |

@@ -67,6 +67,9 @@ RUNOUT_LICENCE = (
     "Apache-2.0 (serac model output). Derived from Copernicus GLO-30 (see the dem_glo30 "
     "ledger rows for the DEM's own licence) and OpenStreetMap corridor geometry (ODbL)."
 )
+AW3D30_CREDIT = (
+    " The river bed also holds ALOS World 3D-30m (AW3D30) elevation. Original data: JAXA."
+)
 RASTER_NAMES = ("max_depth", "max_speed", "arrival_time", "deposit_depth")
 CORRIDOR_BINS = 400
 """Chainage bins for the 1-D reduction: 250 m each over the 100 km corridor."""
@@ -90,6 +93,12 @@ def terrain_fingerprint(terrain: CorridorTerrain) -> str:
     both wherever a bed is not only filled.
     """
     return fingerprint(terrain)
+
+
+def output_licence(terrain: CorridorTerrain) -> str:
+    """`RUNOUT_LICENCE`, with the credit that JAXA asks for where the bed holds AW3D30 heights."""
+    optical = terrain.bed is not None and terrain.bed.spec.substitute_sources
+    return RUNOUT_LICENCE + (AW3D30_CREDIT if optical else "")
 
 
 def refuse_uncounted_openings(terrain: CorridorTerrain) -> None:
@@ -495,7 +504,7 @@ class RunoutRunner:
                         sha256=sha256_of_file(path),
                         size_bytes=path.stat().st_size,
                         retrieved_at=now,
-                        licence=RUNOUT_LICENCE,
+                        licence=output_licence(self.terrain),
                         provenance=Provenance.derived,
                         status=ManifestStatus.fetched,
                         adapter=self.adapter_name,

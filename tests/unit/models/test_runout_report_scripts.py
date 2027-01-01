@@ -44,5 +44,5 @@ def test_a_bed_with_side_outlets_or_added_ground_is_refused(
 @pytest.mark.parametrize("name", IMPORTERS)
 def test_the_four_reports_take_their_corridor_from_there(repo_root: Path, name: str) -> None:
     text = (repo_root / "scripts" / f"runout_{name}_report.py").read_text(encoding="utf-8")
-    assert f"from {SHARED} import terrain" in text
+    assert f"from {SHARED} import ground_to_run_on" in text
     assert "corridor_terrain(" not in text and "build_terrain(" not in text

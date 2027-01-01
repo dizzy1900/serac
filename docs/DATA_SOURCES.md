@@ -510,3 +510,17 @@ or fails; it never synthesises discharges.
 | Ledger source | `source_document`, the nearest kind there is |
 | Ledger state | 1 row, `fetched`, 2026-12-31, hashed on arrival and not kept (`transient`) |
 | Known gaps | used only for the comparison on made-up ground, `reports/ravaflow_comparison/` |
+
+## Published arrival times of past flows
+
+| | |
+|---|---|
+| URL | one per document, in `reports/arrival_times/arrivals.json` (`sources`): papers, theses, reports of agencies, and the Himalayan Club's journal |
+| Licence | as each states it, from CC BY 4.0 and works of the US government to none stated. Only facts are taken over and no copy is kept |
+| Cadence | none: past events |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | none: fetched by hand (adapter name `arrival_time_search`); `scripts/arrival_times.py` checks the table |
+| Ledger source | `source_document` |
+| Ledger state | 45 rows, all `listed`, 2026-12-31 (6 of them from the second search). Two more documents were already in the ledger from the Chamoli record |
+| Known gaps | neither search is complete and many named sources did not open; most sources do not say whether a distance follows the river; no person has checked a row (`docs/ARRIVAL_TIMES.md`, `RELEASE_STATUS.md` known gaps 229 to 233 and 259 to 261) |

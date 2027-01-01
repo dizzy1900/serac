@@ -91,12 +91,13 @@ spec:
     storage: "S3 for outputs; the ledger is written per shard and concatenated on completion."
 
   preconditions:
-    - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 9 to 43% early at 60 m cells on the seven beds measured, most for the highest drops."
+    - "BLOCKED until the false basins of the filled corridor bed are dealt with (RELEASE_STATUS.md Known gap 83), and the owner accepts or closes its unmet verification cases (gap 84). Arrivals over flats broken by drops are 7 to 46% early at 60 m cells on the seven beds measured, over four places of the grid and against an independent scheme, most for the highest drops."
     - "Do not read dam overtopping or barrier-lake levels off 60 m members (gap 84)."
     - "BLOCKED until a new design is frozen for solver_version above, with the ranges and limits proposed in reports/runout_range/REPORT.md; the one in reports/runout/ is for v0.2.0 and the driver refuses it (Known gap 74)."
     - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.7.0 does; v0.2.0 did not."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "That new design holds the 10,000 members. `serac runout run` runs the members of the frozen design and takes no count, and the committed design has 230."
+    - "`serac runout run` refuses without `--run-retired-ensemble-on-refused-bed` (gap 256), and the command above does not pass it: it is the retired ensemble, and no forecast. Do not add the flag to a paid job."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."
 
