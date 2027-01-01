@@ -21,7 +21,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from serac.models.runout.terrain import find_corridor_dem
+from serac.adapters.storage.manifest_ledger import sha256_of_file
+from serac.models.runout.terrain import ENSEMBLE_DEM_SHA256, find_corridor_dem
 
 RAW = "data/raw/bed_evidence"
 TILES = (
@@ -29,6 +30,14 @@ TILES = (
     "data/raw/dem_aw3d30/lhende-khola-trishuli",
     "data/raw/dem_glo30_aux/lhende-khola-trishuli",
 )
+
+
+def crop(repo: Path) -> Path:
+    """The ledgered GLO-30 crop of the beds, wherever it lies under its folder, by its sha256."""
+    for path in sorted((repo / "data/raw/dem_glo30/lhende-khola-trishuli").rglob("*.tif")):
+        if sha256_of_file(path) == ENSEMBLE_DEM_SHA256:
+            return path
+    return find_corridor_dem(repo)[0]  # not there: this says what to run
 
 
 def steps(repo: Path, work: Path, dem: Path) -> list[list[str]]:
@@ -61,7 +70,7 @@ def main() -> None:
         raise SystemExit("no 8 m window is held: run scripts/bed_evidence_earthdata.py first")
     dem = args.dem or Path("GLO-30-CROP")
     if args.dem is None and not args.dry_run:
-        dem, _ = find_corridor_dem(args.repo)  # by its sha256; says what to run if it is missing
+        dem = crop(args.repo)
     todo = steps(args.repo, args.work, dem)
     for step in todo:
         print("python scripts/" + shlex.join(step))
