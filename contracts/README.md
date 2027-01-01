@@ -30,4 +30,4 @@ No program of serac's sends a message with them yet: they need stored simulation
 - **`volume_classes`: the forecast again for each part of the volume range, when no volume is known.** Show the `label` ("class 2 of 4, volume not known") wherever you show a number of a class. **No class is called likely.** Do not pick one, and do not add up or average them.
   If `widened` is true, the numbers also describe volumes outside the class; `used_volume_m3` says which. If a class has no `transect_reach`, it gives no numbers and `shortfalls` says why; that does not rule the class out. Read `shortfalls` of every class, and the forecast's `assumptions`, which hold for every class.
 
-`avoided-loss.v0.json` contains a forecast, so both fields are in that file too. Its own version stays 0.2.0 (gap 237): look at `forecast.contract_version`. serac's loss calculation does not read them.
+`avoided-loss.v0.json` contains a forecast, so both fields are in that file too. Its own version stays 0.2.0 (gap 237): look at `forecast.contract_version`. serac's loss calculation refuses a forecast that has them, and its alerts do too (ADR-0019, "The lock").

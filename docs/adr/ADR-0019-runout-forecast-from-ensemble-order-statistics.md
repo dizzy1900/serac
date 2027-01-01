@@ -46,8 +46,9 @@ the priors and the gates are in `reports/runout_v2/PREREGISTRATION.md`, committe
    all its reasons.
 10. **No consumer reads a v2 forecast yet.** Alerting and avoided loss take a listed transect for one
     the flow will reach. A test keeps them from importing the forecaster until the contract carries
-    the reach probability. **The contract carries it since 2026-12-31, and this decision still holds:**
-    neither reads the new fields, and tests keep it so. See "What alerting would need" below.
+    the reach probability. **The contract carries it since 2026-12-31, and this decision still holds.**
+    Since that day it is also enforced: both refuse such a forecast as a whole, whichever way it comes
+    in. See "The lock" and "What alerting would need" below.
 11. **The pre-registration can be amended, but only by appending.** Each amendment names the hash of
     the file before it, and git is asked whether any member outcome existed. Six were made on
     2026-12-24, two on 2026-12-25, two on 2026-12-26, three on 2026-12-27, one on
@@ -69,7 +70,26 @@ each place the share of the members that arrive, its limits, the horizon and the
 
 It has been filled from made-up members only. No ensemble exists, so no real forecast carries it.
 
-## What alerting would need (a proposal; nothing of it is built or decided)
+## The lock (built 2026-12-31, gap 236)
+
+`serac.domain.chance_only` tells whether a forecast gives only shares of simulations. `build_alert`, through which every
+alert about a forecast goes (command line, stream, replay and library call), and `compute_avoided_loss` ask it first and refuse.
+
+- **The whole forecast is refused.** No place is left out of an alert, because there is no alert.
+- **It is loud.** The command line says why on its error stream, exits 2, and writes and sends nothing. The stream puts the
+  message aside with the reason, at the first try. A replay stops.
+- **It says what still stands.** A refusal is not an all-clear, and it neither confirms nor withdraws an earlier alert. An alert
+  that was to be replaced is named. serac withdraws nothing by itself.
+- **Avoided loss is refused too**, and not reported as undetermined: the contract's reasons for that have none that fits, and
+  "no arrival" would read as "not reached".
+- **Any one mark is enough:** one of the two fields, even empty; the forecaster's name; the source that its numbers name; or
+  a sentence that only it writes. So taking out the keys, renaming the model or an older contract version does not open the lock.
+  The price is a false alarm now and then: an older forecast that is given the key `transect_reach`, even as `null`, is refused too.
+- **Limit:** a file from which every mark was removed cannot be told from any other (gap 251). The lock stops mistakes and not intent.
+
+It decides nothing about how an alert should speak of a chance.
+
+## What alerting would need (a proposal; only point 6 is built, and nothing else is decided)
 
 Alerting may read a v2 forecast only when each of these is settled. The first three are the owner's.
 
@@ -83,9 +103,8 @@ Alerting may read a v2 forecast only when each of these is settled. The first th
 4. **"Not stated" has to stay visible.** Without `transect_reach`, an alert may neither leave a place out nor
    call it safe. The same holds for a place where no member arrived.
 5. **Words for people.** "Share of simulations" has to be tried with those who would receive the alert (gap 77).
-6. **A lock until then.** `serac alerting cap --forecast` takes any valid forecast file, a v2 one too, and would announce every
-   place that one member reached. The chance would stand only among the copied assumptions (gap 236). It should refuse a forecast that has `transect_reach`.
-7. **Avoided loss** would have to weigh each place by its chance, and say which volume it assumes.
+6. **A lock until then.** Built, see above. Lifting it is part of settling points 1 to 5.
+7. **Avoided loss** refuses such a forecast now. It would have to weigh each place by its chance, and say which volume it assumes.
 
 ## Waiting for the owner
 
