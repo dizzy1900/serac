@@ -416,10 +416,11 @@ ADR-0019 (the v2 forecast) comes with this tree.
 | Feature cube (`build_cube`, Zarr v3, STAC) + `serac cube build/describe` | yes | yes | yes (`validate-cube` 24 checks) | n/a | no | no |
 | DVC pipeline (`dvc.yaml`, `make dvc-remote`) | yes | yes (nothing recorded with it: no lock, no remote; gap 10) | yes (`dvc stage list`, 14 stages) | no (no remote configured) | n/a | no |
 | Message bus port + `InMemoryBus` | yes | yes | yes (contract test) | n/a | n/a | no |
-| `RedisStreamsBus` | yes | yes | yes (fakeredis) | no (no Redis on dev machine) | n/a | no |
+| `RedisStreamsBus` | yes | yes | yes (fakeredis) | 2027-01-01: three short tests on a Redis 8 on one Mac (gap 59) | n/a | no |
 | FDSN waveform adapter (EarthScope, GEOFON, RESIF, INGV) | yes | yes | yes (fixtures) | yes — 1,710 fetched rows: 2.62 GB for M1, 131 development files for M1 v2; LH? and broadband sets, noise and earthquake windows and the path-calibration earthquakes for M2 | no | no |
 | EarthScope Syngine adapter (Green's functions) | ADR-0016 | yes | yes (committed library) | yes — 419 fetched rows 2026-09-03, 1,067 by 2026-12-24, 137 of them moment-tensor sets | n/a | no |
 | SeedLink feed + ingestor | yes | yes | yes (fake client; the real one against a local socket) | 2026-12-31: four hours, 15 stations, three servers, one of which stopped (gaps 193 to 197); coming back after a break: about six minutes, at one server (gap 200) | n/a | no |
+| Signs of life, `serac stream chain-status`, reader for consumers | ADR-0044 (proposed) | yes | yes (made-up links and clocks) | **no** real station or server; some seconds on a live Redis (gap 284) | n/a | no |
 | Feed supervisor, `feed-status`, systemd and Docker files (`serac stream supervise`) | ADR-0043 (proposed) | yes | yes (made-up servers, clocks and disks; real processes killed) | **no** (gap 274); the service files were never installed | n/a | no |
 | USGS ComCat adapter | yes | yes | yes (57-event fixture) | fetched live 2026-09-03 | no | no |
 | Hydrometric port + ICIMOD fixture adapter | yes | yes | yes | n/a | 2 reported stage changes, no clock time | no |
@@ -1002,8 +1003,9 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
 58. ~~**No live SeedLink stream has ever reached this code.**~~ Fixed 2026-12-31, and the cause was a fault of serac: **its client could not connect to any server.**
     ObsPy 1.5.1 compares its connect time limit with a number, and serac left the limit unset. All tests used a fake client, and the online test skipped, which looked like a server that does not answer.
     `src/serac/adapters/seismic/seedlink.py` now sets the limit while connecting only. The client then received records of `GE.KBS.00.BHZ` from `geofon.gfz.de:18000` in two short trials, one and three of them, and they were not kept. What that does not show is gap 193.
-59. **Redis Streams untested against a live server.** `RedisStreamsBus` is unit-tested with
-    fakeredis only; the `redis`-marked test has never run. That includes the crash recovery and
+59. **Redis Streams hardly tested against a live server.** Partly closed 2027-01-01: the three
+    `redis`-marked tests passed on a Redis 8.10.3 on one Mac, among them a whole chain for some seconds.
+    Everything else about `RedisStreamsBus` is unit-tested with fakeredis only. That includes the crash recovery and
     dead-lettering added on 2026-12-24 (ADR-0007): before it, a stage killed mid-batch never got
     the rest of the batch back. Messages in `<topic>.dead` wait for an operator; nothing reads
     them automatically. Messages trimmed before a stage read them are counted and reported but
@@ -1982,9 +1984,8 @@ Found 2027-01-01 by AI agents; design, tests and the trial to come are in `docs/
 274. **The unattended feed was tried with made-up servers, clocks and disks only.** No real server was asked, because the week's measurement holds the one connection for each until 7 January 2027. Everything ran on a Mac. The files for systemd and Docker (`infra/systemd/`, `infra/docker/compose.feed.yaml`) were checked for form and never installed or started, the image was not built again, and no live Redis took part.
     `docs/UNATTENDED_FEED.md` holds the trial for after that day: commands, four days, and what counts as passed. Passing would say nothing about delay, and not that the feed is reliable.
 275. **Every number by which the feed waits, gives up or turns away is a guess.** They stand in `src/serac/adapters/seismic/feed_numbers.py`; a few rest on the four hours of 31 December. Too short, and it leaves good servers; too long, and it is deaf for longer. A server that sends, but no fresh signal, is left only after 15 minutes.
-276. **Nobody is told unless somebody asks.** serac sends no message to a person: the alarm unit writes into the system's log until an operator changes it, and a computer without power or line cannot tell at all, so another one has to ask. Who reads the bus cannot tell a quiet hour from a dead feed, because the bus carries records and no signs of life. Nothing downstream asks `serac stream feed-status` yet.
-277. **What the bus accepts and then loses is gone, and nobody counts it.** A Redis that crashes may come back without its last records. The feed has noted them as handed over, asks the server again, and leaves them out as repeated: no gap, no hole. Found by the agent that tried to break the feed, with a made-up bus. `infra/systemd/README.md` asks for a Redis that writes each record down, which should limit the loss to about a second.
-    A mend would ask the bus after each break whether its last message is still there. The port `src/serac/ports/bus.py` has no such question yet.
+276. **Nobody is told unless somebody asks.** serac sends no message to a person: the alarm unit writes into the system's log until an operator changes it, and a computer without power or line cannot tell at all, so another one has to ask. Partly closed 2027-01-01: the feed and each stage after it put a sign of life on `serac.life` every ten seconds, and `serac stream chain-status` works out whether somebody listens (`docs/SILENCE.md`, ADR-0044, proposed). Before, whoever read the bus could not tell a quiet hour from a dead feed.
+277. ~~**What the bus accepts and then loses is gone, and nobody counts it.**~~ Fixed 2027-01-01: the port has the question `missing`, the feed keeps the bus's number of each record in its file, and asks at each start, after each break and every ten seconds while records come. What is gone is asked for again, as far back as an hour and as the server goes; the rest is a gap of its stream, and `feed-status` says how many the bus lost. Messages may come twice. Tried with made-up losses, and once with a real Redis that was killed and whose log was cut by a tenth: it named exactly the lost ones.
 
 ### Found by a stranger test of the pages (numbered from 278)
 
@@ -1995,3 +1996,11 @@ Found 2027-01-01 by AI agents that had only the repository. No person has review
 279. **The question that holds up the first forecast is easy to miss.** Q3, which river bed may carry the runs, is open and the second bed is built. The summary of `docs/OWNER_DECISIONS.md` does not mark it "now" and its form has no line for it, so an owner who answers what is marked "now" leaves it out. Marks and form were not changed by this test.
 
 280. **The pages use words before they explain them.** A reader without the field's words was stopped in `README.md` (M1, M2, solver, ensemble, CAP), `docs/FROM_ANSWER_TO_RUN.md` (member, launcher, pilot, hash) and `docs/ARRIVAL_TIMES.md`. A few words are now explained in `docs/OWNER_DECISIONS.md` and `docs/ARRIVAL_TIMES.md`; the rest is not.
+
+### Found while putting signs of life on the bus (numbered from 284)
+
+Found 2027-01-01 by AI agents; the design is in `docs/SILENCE.md`. No person has reviewed it.
+
+284. **The signs of life were tried with made-up links and clocks, and for some seconds on one live Redis.** No real station, server or service took part, and the detector in these tests is a stand-in or the stub. Every waiting time is a guess of an AI agent (`src/serac/streaming/life_numbers.py`): a minute for a dead link, five for a silent station. Streams with one sample a second fill a record too slowly for that and will always count as blind.
+285. **Nothing starts the detector stage or the alert stage again,** as the supervisor does for the feed, and no service file for them or for `serac stream chain-status` exists. They are seen to be dead, if somebody asks.
+286. **Nobody has decided whether and how people are told that the system is blind.** ADR-0044 (proposed) says who would have to: the project's owner, the authority that may warn, and the municipality. The way from the bus to people does not exist, so nothing watches it either.

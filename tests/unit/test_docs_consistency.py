@@ -76,6 +76,7 @@ LIVING_DOCS = (
     "docs/VALLEY_ALARM.md",
     "docs/KNOWN_GAPS.md",
     "docs/UNATTENDED_FEED.md",
+    "docs/SILENCE.md",
     "docs/LIVE_RECEPTION.md",
 )
 

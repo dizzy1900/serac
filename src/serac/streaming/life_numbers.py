@@ -24,5 +24,7 @@ LOSS_TOLD_S = 3600.0
 """For so long after a link lost a message the chain is called partly blind."""
 LOOK_EVERY_S = 1.0
 """Between two looks of `serac stream chain-status`."""
+BUS_ANSWER_S = 5.0
+"""For one answer of the bus to that command."""
 GOOD_FOR_S = 30.0
 """An answer about the chain holds for so long. Afterwards it has to be shown as unknown."""

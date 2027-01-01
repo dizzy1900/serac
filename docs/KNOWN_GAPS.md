@@ -21,10 +21,11 @@ Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are n
 On 1 January 2027 the live feed got a supervisor: 199 is closed, 200 and 221 are partly closed, 274 to 277 are new.
 On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
 Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
+That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly closed, 284 to 286 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 222 gaps, 26 are closed, 34 partly closed, 151 still true, and 11 cannot be checked from the repository.** Of the 196 not closed, 87 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 44 later, and 24 by nobody.
+**Of 225 gaps, 27 are closed, 36 partly closed, 151 still true, and 11 cannot be checked from the repository.** Of the 198 not closed, 88 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 45 later, and 24 by nobody.
 
 ## The ten that matter most
 
@@ -113,7 +114,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
 | 58 | The SeedLink client could not connect to any server; mended, live records received | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
-| 59 | The Redis bus never met a real server | still true | running it | agent, later |
+| 59 | The Redis bus met a real server only in a few short tests on one Mac | partly closed | running it | agent, later |
 | 60 | Docker Compose was never started | still true | running it | agent, later |
 | 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
 | 62 | Two source records had rules of their own; they share one set now | closed | contract | done: `src/serac/domain/common.py` |
@@ -272,8 +273,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
-| 276 | Nobody is told that the feed is dead unless somebody asks; the bus does not show it | still true | life safety | agent, later |
-| 277 | Records that the bus accepts and then loses are neither asked for again nor counted | still true | running it | agent, later |
+| 276 | The bus shows now who is alive, but nobody is told unless somebody asks | partly closed | life safety | agent, later |
+| 277 | Records that the bus accepted and lost were not asked for again; they are now, or counted | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
+| 284 | Signs of life were tried with made-up links only, and every waiting time is a guess | still true | life safety | agent, later |
+| 285 | Nothing starts the detector or the alert stage again, and no service asks for the chain | still true | running it | agent, later |
+| 286 | Nobody has decided whether and how people are told that the system is blind | still true | life safety | owner, no question yet |

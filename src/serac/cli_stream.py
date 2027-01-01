@@ -57,7 +57,7 @@ from serac.streaming.golden import (
     write_golden,
 )
 from serac.streaming.life import Teller, feed_speaks
-from serac.streaming.life_numbers import GONE_S, LOOK_EVERY_S
+from serac.streaming.life_numbers import BUS_ANSWER_S, GONE_S, LOOK_EVERY_S
 from serac.streaming.replay_source import FixtureNotFetchedError
 from serac.streaming.stage import DEFAULT_CONSUMER, Stage, StageRunner
 from serac.streaming.supervisor import BLOCKED, GAVE_UP, REFUSED, Supervisor, read_note, tell_host
@@ -70,8 +70,6 @@ FEED_NEEDS_A_PERSON, FEED_UNWATCHED, FEED_PARTLY_QUIET = GAVE_UP, 7, 8
 
 # Exit codes of `chain-status`, besides 0, 1 and 2.
 CHAIN_PARTLY_BLIND, CHAIN_NOBODY = 3, 4
-BUS_ANSWER_S = 5.0
-"""For one answer of the bus to `chain-status`. A guess."""
 
 app = typer.Typer(
     name="stream", help="Real-time lane: run stages, replay, golden.", no_args_is_help=True
