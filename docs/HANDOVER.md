@@ -2,7 +2,11 @@
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
 One draft pull request waits for the owner, and agents are at work: see "What is still open".
-Everything needed to continue is in this repository and its pull requests. **Start with "What to do next".**
+Everything needed to continue is in this repository and its pull requests. **Start with
+["What to do next"](#what-to-do-next-in-order).**
+
+> **If you will draw the source outlines, stop here** and read `docs/SOURCE_OUTLINES.md` and nothing else.
+> If you are the owner and still have blind questions to answer, go to `docs/OWNER_DECISIONS.md` instead.
 
 **AI agents (Claude) wrote this code, these documents and the reviews of both. No person has reviewed
 any of it.** Treat every "reviewed" in this repository as "another AI agent looked at it".
@@ -114,13 +118,13 @@ None of them may run the solver on the Langtang corridor, accept a bed, move a l
 
 The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
-**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`; branch `claude/reception-week`, new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. The owner has the place of its log and
+**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`, merged in pull request [66](https://github.com/dizzy1900/serac/pull/66); new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. The owner has the place of its log and
 the commands to look, to go on after a crash and to stop. **While it runs, open no other connection to EarthScope's, GEOFON's or RESIF's live servers.** When it is over: (1) `scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week` makes the figures in a few minutes; (2) check `counts_as_a_week` and whose the breaks were; (3) write them into
 `docs/LIVE_RECEPTION.md` by the plan's rules, with what they do to the 15 s and to the "live" stations (gaps 193, 196, 197); (4) try the feed's restart once at a real server (gap 221); (5) look at the servers again for the 43 stations that were not measured. The figures change no budget and no gate: that is for whoever plans a detector, with the owner (Q18).
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
-**The comparison with r.avaflow is ready to be started, and nothing was run.** Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
+**The comparison with r.avaflow was made ready to start, with nothing run.** Draft pull request [64](https://github.com/dizzy1900/serac/pull/64) has registered its plan and started it since: do not start a second one. Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
 
 **Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
 
@@ -146,7 +150,7 @@ For the owner:
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: keep 43 free of conflicts until the owner decides.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) can be run once its plan is registered and 15 GB of disk are free: `reports/ravaflow_comparison/HOWTO.md` has the steps. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) is at work in draft pull request 64: do not start a second one. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
@@ -191,8 +195,9 @@ gh pr list                          # the open work
   `frozen_solver_version_matches`, `ensemble_solver_version_matches` and `surrogate_solver_version_matches`, because the
   stored runout results are from the old solver. Take those three off when a new ensemble exists. On 27 December the owner accepted two more, `arrival_interval_coverage` and
   `each_side_of_the_intervals_is_missed_as_stated`, which describe the retired surrogate. CI fails on any other. The plan of the new ensemble forbids adding any of its own gates. Nobody but the owner should add to that list.
-- **Read first:** `CLAUDE.md` (the rules), then the Deferred and Known gaps sections of
-  `RELEASE_STATUS.md`, then the model card of the part you work on.
+- **Read first:** `CLAUDE.md` (the rules), `docs/KNOWN_GAPS.md` (one line for each gap), then the Deferred and
+  Known gaps sections of `RELEASE_STATUS.md` (which prints arrival times at Langtang: not for whoever is
+  choosing a grid, a bed or a parameter, nor for the owner while blind questions are open), then the model card of the part you work on.
 - **Ask before** any download above 5 GB or anything that costs money.
 
 ## Notes for the next agent

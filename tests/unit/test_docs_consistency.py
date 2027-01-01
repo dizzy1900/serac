@@ -33,15 +33,21 @@ import re
 from pathlib import Path
 
 import pytest
+import typer
 from tests.unit.doc_claims import (
+    broken_links,
     broken_paths,
     cited_gaps,
+    commands,
     false_absence_claims,
     known_gap_numbers,
+    number_of,
     read_doc,
     stale_deferrals,
     undocumented_generated_paths,
 )
+
+from serac.cli import app
 
 LIVING_DOCS = (
     "README.md",
@@ -233,3 +239,132 @@ def test_the_number_of_checks_is_stated_once_and_is_the_sum_of_the_suites(repo_r
     assert len(rows) == 11
     assert sum(map(int, rows)) == int(total)
     assert set(re.findall(r"\d+ suites, (\d+) checks", text)) <= {total}
+
+
+# -- links, commands and counts written on a page --------------------------------------------------
+
+
+@pytest.mark.parametrize("doc_path", LIVING_DOCS)
+def test_relative_links_and_anchors_resolve(repo_root: Path, doc_path: str) -> None:
+    assert not broken_links(repo_root / doc_path)
+
+
+def test_dated_records_have_no_broken_link(repo_root: Path) -> None:
+    broken = {p: b for p in _dated_records(repo_root) if (b := broken_links(repo_root / p))}
+    assert not broken
+
+
+@pytest.mark.parametrize("doc_path", LIVING_DOCS)
+def test_named_make_targets_exist(repo_root: Path, doc_path: str) -> None:
+    makefile = (repo_root / "Makefile").read_text(encoding="utf-8")
+    targets = set(re.findall(r"^([a-z][a-z0-9-]*):", makefile, re.MULTILINE))
+    unknown = [
+        word
+        for words in commands(read_doc(repo_root, doc_path), "make")
+        for word in words
+        if re.fullmatch(r"[a-z][a-z0-9-]*[a-z0-9]", word) and word not in targets
+    ]
+    assert not unknown, f"{doc_path} names make targets that do not exist: {unknown}"
+
+
+def _command_problem(words: list[str]) -> str | None:
+    """Why `serac <words>` is not a command of this tree, or None."""
+    command = typer.main.get_command(app)
+    rest = list(words)
+    while rest and hasattr(command, "commands") and re.fullmatch(r"[a-z][a-z0-9-]*", rest[0]):
+        if rest[0] not in command.commands:
+            return f"no command {rest[0]!r}"
+        command = command.commands[rest.pop(0)]
+    options = {"--help"}
+    for parameter in command.params:
+        options |= {*parameter.opts, *parameter.secondary_opts}
+    unknown = [w for w in (r.split("=")[0].rstrip(".,)") for r in rest) if w.startswith("--")]
+    unknown = [w for w in unknown if w not in options]
+    return f"no option {unknown}" if unknown else None
+
+
+@pytest.mark.parametrize("doc_path", LIVING_DOCS)
+def test_named_serac_commands_and_options_exist(repo_root: Path, doc_path: str) -> None:
+    problems = [
+        f"serac {' '.join(words)}: {problem}"
+        for words in commands(read_doc(repo_root, doc_path), "serac")
+        if (problem := _command_problem(words))
+    ]
+    assert not problems, f"{doc_path}: {problems}"
+
+
+def test_the_command_check_sees_a_wrong_command_and_option() -> None:
+    assert _command_problem(["validate", "all"]) is None
+    assert _command_problem(["validate", "nothing"]) is not None
+    assert _command_problem(["runout", "run", "--no-such-option"]) is not None
+    page = "`uv run serac replay` and serac is here\n```text\nserac is not a command\n```\n"
+    assert commands(page, "serac") == [["replay"]]
+    assert commands("```bash\nmake lint test  # all\n```\n", "make") == [["lint", "test"]]
+
+
+def test_the_link_check_sees_a_broken_link_and_anchor(tmp_path: Path) -> None:
+    (tmp_path / "a.md").write_text("## Two words: `x`\n[ok](#two-words-x) [no](#one) [gone](b.md)")
+    assert broken_links(tmp_path / "a.md") == ["#one", "b.md"]
+
+
+def test_the_totals_of_the_short_list_are_those_of_its_table(repo_root: Path) -> None:
+    page = read_doc(repo_root, "docs/KNOWN_GAPS.md")
+    rows = [r.split(" | ") for r in re.findall(r"^\| \d+ \| (.+) \|$", page, re.MULTILINE)]
+    verdicts = [row[1] for row in rows]
+    waiting = [row[3] for row in rows if row[1] != "closed"]
+    said = re.search(
+        r"\*\*Of (\d+) gaps, (\d+) are closed, (\d+) partly closed, (\d+) still true, and (\d+) "
+        r"cannot be checked[^*]*\*\* Of the (\d+) not closed, (\d+) wait for the owner, (\d+) "
+        r"of them "
+        r"for Q14 \([^)]*\) and (\d+) for Q18 \([^)]*\)\.\n(\d+) wait for somebody outside, (\d+) "
+        r"could be taken by an agent now, (\d+) after the timing run[^.]*?, (\d+) later, and "
+        r"(\d+) by nobody\.",
+        page,
+    )
+    assert said, "the sentence with the totals has changed; change this check with it"
+    assert [int(n) for n in said.groups()] == [
+        len(rows),
+        *(verdicts.count(v) for v in ("closed", "partly closed", "still true")),
+        verdicts.count("not checkable here"),
+        len(waiting),
+        sum(w.startswith("owner") for w in waiting),
+        *(sum(bool(re.search(rf"\b{q}\b", w)) for w in waiting) for q in ("Q14", "Q18")),
+        *(
+            sum(w.startswith(who) for w in waiting)
+            for who in ("outside person", "agent now", "agent after timing run", "agent, later")
+        ),
+        sum(w.startswith("nobody") for w in waiting),
+    ]
+
+
+def test_counts_written_on_several_pages_match_the_tree(repo_root: Path) -> None:
+    """The unmet criteria CI allows, and the event records."""
+    workflow = (repo_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    [allowed] = re.findall(r"--allow-unmet '([^']+)'", workflow)
+    events = len(list((repo_root / "data" / "events").glob("*.json")))
+    counts = {
+        len(allowed.split(",")): (
+            r"(\w+) criteria (?:that )?are not met",
+            r"CI allows (?:exactly these )?(\w+)",
+            r"RED on (\w+) unmet",
+        ),
+        events: (r"(\w+) event records", r"[Tt]he (\w+) records"),
+    }
+    pages = (
+        "README.md",
+        "CONTRIBUTING.md",
+        "docs/HANDOVER.md",
+        "docs/ARCHITECTURE.md",
+        "docs/EVENT_LIBRARY.md",
+        "docs/STATE_OF_THE_ART.md",
+    )
+    for expected, patterns in counts.items():
+        seen = [
+            (page, said)
+            for page in pages
+            for pattern in patterns
+            for word in re.findall(pattern, read_doc(repo_root, page))
+            if (said := number_of(word)) is not None
+        ]
+        assert len(seen) > 2, f"the wording has changed and {patterns} no longer find it"
+        assert all(said == expected for _, said in seen), f"not {expected}: {seen}"

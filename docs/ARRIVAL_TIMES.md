@@ -9,8 +9,12 @@ A second reader and a last checker of its own, both AI agents, went over it.
 
 ## The answer
 
+A **band** is a range from an earliest to a latest arrival time, made from past cases. A band is **wide** when its fast end is many
+times faster than its slow end, and "7 times wide" means 7 times faster.
+
 1. **No band of arrival times can be given for any kind of flow, at any distance, also after the second search.** The rule asks for
-   six valleys of one kind in one stretch of distance. The best cases have four.
+   six valleys of one kind in one stretch of distance. The best cases have four. One band for all kinds mixed together passes the
+   test; it must not be used for a valley (below).
 2. **There are real times beyond 25 km:** 23 places in 14 valleys, where serac had none. They are a list of cases. The second
    search added two of them.
 3. **Beyond 25 km most fronts were slower than today's rule allows.** `docs/VALLEY_ALARM.md` uses 13.7 to 85 m/s, up to 25 km. Of the
@@ -140,7 +144,7 @@ The strongest case is Huascarán: about 80 m/s to Yungay, where the fall itself 
 2. **A line of cases below the table,** for falls of rock and ice only, marked as what happened elsewhere: Chamoli, 31 km, 36 to
    38 minutes; Parraguirre, 41 to 46 km, 95 to 107 minutes; Huascarán, about 67 km, 66 to 128 minutes.
 3. **"Latest" gets a warning.** It is not the latest possible. For falls of rock and ice up to 25 km no row lies wholly below
-   13.7 m/s, but just beyond, at La Paloma, the front was slower (with the doubt named above). The Seti flood itself, at Kharapani, may have been.
+   13.7 m/s, but just beyond, at La Paloma, the front was slower (with the doubt named above). The Seti flood itself, at Kharapani, may have been slower too.
 4. **"Earliest" gets one, too.** The source for Yungay gives 2 to 4 minutes. With the plan's errors that is 51 to 139 m/s, so 85 m/s
    may not be the fastest.
 5. **The verdicts do not change.** Where the page says that no alarm can help, nothing here gives more time that could be counted on.
