@@ -86,6 +86,8 @@ def summarise_ensemble(repo: Path, reports_dir: Path, *, write: bool = True) -> 
         return {f"p{q}": round(float(np.percentile(values, q)), 2) for q in qs}
 
     summary: dict[str, Any] = {
+        # members run since gap 256 say that they are no forecast; so does what is made from them
+        **next(({"notice": m["notice"]} for m in members if "notice" in m), {}),
         # the solver behind the members, which is not the one in the tree once that has moved on
         "solver": {"name": SOLVER_NAME, "version": solver_version},
         "design_hash": design_hash,

@@ -37,7 +37,7 @@ Times of the solver are estimates, explained below. The others are an agent's gu
 | 10 | Compare the two steps of the solver, for L4: `uv run python scripts/runout_kernel_check.py measure --work DIR`, then `report` | agent | hours, not measured |
 | 11 | Write the evidence for L2 and L4 into `launch_evidence.json`, and fill in section 10 of the plan (record, L1, L8) | agent | 1 h |
 | 12 | The pilot, eight members: `uv run serac runout launch-v2 --pilot`. It gives L3 and L5 | agent | 0.1 to 0.7 h at 60 m |
-| 13 | When `launch-v2 --check` says that all twelve hold: `uv run serac runout launch-v2` | agent | see below |
+| 13 | When `launch-v2 --check` says that all twelve hold (the plan's record, and L1 to L11): `uv run serac runout launch-v2` | agent | see below |
 
 Step 12 is the first member. Step 5 may also come before step 4, but it counts only once the code builds that bed.
 
@@ -46,6 +46,8 @@ Step 12 is the first member. Step 5 may also come before step 4, but it counts o
 **Tests that step 4 has to change:** `test_todays_bed_is_in_force_and_refused_in_this_repository` in `tests/unit/models/test_runout_bed_choice.py`. Tried on 31 December 2026 on a scratch copy of the code with `patch-breach`, with ten test files of the ensemble and not the whole suite: no other test there has to change.
 
 ## What still stops the first member
+
+The four other conditions are L2 to L5. The table also lists L9, which step 5 meets, and Q4, which is a question and not a condition.
 
 | | What is missing | Who |
 |---|---|---|
@@ -68,8 +70,8 @@ From `uv run python scripts/runout_bed_runs.py estimate`. **Nothing of this was 
 | either candidate | 30 m | 4,812,210 | 83, 282, 854 | 578 to 1,739 |
 
 - **So at 60 m the plan's stop at 40 core-hours may or may not hold, and at 30 m it does not.** Q4 gives 60 to 75 hours for 60 m: it scales one member (friction 0.05) on the corridor to all. That lies in the range.
-- **Seconds of a member**, on today's grid: 40, 96 and 209 at 60 m, and 345, 1,100 and 2,644 at 30 m. They are from a made-up valley of Langtang's size with solver v0.7.0 (`reports/runout_benchmark/cost_v0.7.0.json`). Only the 209 is not: there one member of four hours on
-  the corridor with v0.6.0 gives more than the valley's 184, after a factor of 1.5 for six hours and 1.35 for the newer solver. Members with very low friction may cost more than that.
+- **Seconds of a member**, on today's grid: 40, 96 and 209 at 60 m, and 345, 1,100 and 2,644 at 30 m. They are from a made-up valley of Langtang's size with solver v0.7.0 (`reports/runout_benchmark/cost_v0.7.0.json`). The 209 is not. The valley gives 184 there. One member of four hours on
+  the corridor with v0.6.0, times 1.5 for six hours and 1.35 for the newer solver, gives more, so the larger figure is used. Members with very low friction may cost more than that.
 - **The larger grid.** A candidate has 1.34 times (30 m: 1.35) the cells, because it needs the whole area and not the window that today's bed is cropped to. Low: no dearer, because the solver steps only round the water.
   Central: the recorder alone is dearer, a fifth of a step, timed on a made-up valley on a busy machine. High: everything is dearer in proportion.
 - **Disk.** Low is the average member of the v0 ensemble, 168 kB, and four times that at 30 m. High is the plan's upper figure times the cells. On a made-up valley a grid twice as large made a member less than 15 % larger.

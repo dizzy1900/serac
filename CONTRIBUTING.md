@@ -17,6 +17,8 @@ inherits no external conventions; everything it needs is defined in this reposit
 
 ## Workflow
 
+Get the code with `git clone https://github.com/dizzy1900/serac`. You need [`uv`](https://docs.astral.sh/uv/).
+
 ```bash
 # macOS only: lightgbm needs the OpenMP runtime, which is not a Python package.
 #   brew install libomp
@@ -25,7 +27,12 @@ make lint typecheck test
 make validate-serac         # fails today, on sixteen criteria that are not met
 ```
 
-`uv run serac validate all` tells the two kinds of failure apart: exit code 1 means something is broken,
+`make test` uses every core. The whole suite takes GitHub 7 to 10 minutes. On a small or busy machine run the
+files that touch your change, for example `uv run pytest -n 2 tests/unit/test_docs_consistency.py`, and let
+GitHub run the rest.
+
+`make` reports exit code 2 for any failure. Run the command itself,
+`uv run serac validate all`, which tells the two kinds of failure apart: exit code 1 means something is broken,
 3 means every suite ran and a criterion is not met. CI allows exactly these sixteen by name. Only
 the project's owner decides whether to add to that list.
 
