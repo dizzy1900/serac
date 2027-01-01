@@ -43,7 +43,9 @@ def feed(state: Path, options: list[str]) -> None:
     folder = state.parent
     began = float((folder / "began").read_text())
     deaths = (folder / "deaths").read_text().split()
-    (folder / "deaths").write_text("\n".join(deaths[1:]))
+    # In one step: the test reads this file, and an empty one means that no death is left.
+    (folder / "deaths.new").write_text("\n".join(deaths[1:]))
+    (folder / "deaths.new").replace(folder / "deaths")
     stage, _, count = (deaths[0] if deaths else "never:0").partition(":")
     left = [int(count)]
 

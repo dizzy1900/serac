@@ -29,7 +29,7 @@ part 1 of L0 (ADR-0023).
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
 | 4 | A specialist's review and the source outlines, then the benchmark | none for now | nobody. The owner's answers of 31 December 2026: no reviewer (Q1) and nobody for the outlines (Q9), **for now**. The benchmark stands still |
-| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | at work in draft pull request 64, which registered the plan: do not start a second one. r.avaflow is under the GPL: a separate program, no code copied |
+| 5 | r.avaflow as a second model | follow [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which was **registered** on 31 December 2026; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | run in pull request 64, by the registered plan, and ended as "comparison not done" ([what came out](../reports/ravaflow_comparison/README.md)). r.avaflow is under the GPL: a separate program, no code copied. **Its r.avaflow runs fail by volume because the plan's rim lies where r.avaflow computes nothing** ([what was found](../reports/ravaflow_comparison/VOLUME_RESULT.md), gaps 281 to 283): the owner decides whether the drafted amendment with a wider rim is made (Q23), before more is computed |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
@@ -91,6 +91,8 @@ against an independent scheme; at 30 m, 4 to 22 %. But the plan stops at 40 core
 **What is known:** with solver v0.6.0 **four** simulated hours of one member took 984 s at 30 m and 103 s at 60 m, on a busy laptop. For 640 members of four hours that is about 175 and 18 core-hours.
 **The plan runs six hours**, so its library costs more: about 262 and 28 if each further hour costs the same as the first four did on average, which nobody has measured. The other 244 runs come on top.
 A step of v0.7.0 took 1.3 to 1.4 times as long on a made-up valley (ADR-0030), and no corridor member has been timed with it, so expect more than these figures.
+**Measured on 1 January 2027, on a made-up valley with the size of the corridor** ([`CELL_SIZE.md`](../reports/runout/CELL_SIZE.md), ADR-0041, proposed): about 94 core-hours as registered, 640 with everything at 30 m, 5,600 at 15 m, on a busy laptop (a quiet one: about two thirds).
+These figures replace the scaled ones above. 60 m missed the plan's limit for arrivals on made-up beds with 30 m data, 30 m is at it, and finer cells gained nothing on such data unless the ground between the heights is drawn by a curve, which fails beside high walls (gap 268). The corridor itself is still not timed. A job file for rented machines is in `infra/jobs/runout-ensemble-v2.yaml`.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
@@ -108,6 +110,9 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
   limit at the edge and miss the one in the river.
 
 - Option B of Q3 is carried out: `patch-breach`, which is `glo-breach` with longer cuts through ground that GLO-30 patched (Amendment 4 of the design, section 13 of the results).
+
+- Option C of Q3 is carried out as far as it goes without an account: satellite levels from before 26 August 2026 were compared with every bed, by rules written first (`docs/RIVER_LEVELS.md`, `reports/river_levels/RESULTS.md`). **R3a is evaluated and no bed passes it at both grids, so no bed is recommended.**
+  `patch-breach` fails at both; `lower-of-two` fails at 60 m by one place in 89 and passes at 30 m. Where the two differ most, km 12.3 to 14.2, a laser found the floor 32 to 68 m below `patch-breach` on three days. No person has reviewed this.
 
 **What is wrong with `lower-of-two`** (`reports/runout_bed/RESULTS.md`):
 
@@ -128,7 +133,7 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 1. The owner decides whether `lower-of-two` or `patch-breach` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
 2. If yes, follow [`docs/FROM_ANSWER_TO_RUN.md`](FROM_ANSWER_TO_RUN.md). The launcher can build both beds by name and checks their hashes, and the amendment for each is drafted in `reports/runout_v2/drafts/`.
    The amendment and the constant `IN_FORCE` in `src/serac/models/runout/bed_choice.py` go into one commit. The owner's entry in `owner_decisions.json` is a second act. With one or two of the three, nothing runs.
-3. If neither, what is left is option C: measured river levels (gap 98). Do not adjust either bed until it passes more rules: both designs say that they get one attempt.
+3. If neither, what is left of option C: more laser crossings and GEDI with an Earthdata account, levels from the hydropower operators, or a survey (gaps 244 to 248). Do not adjust either bed until it passes more rules or fits the levels: both designs say that they get one attempt.
 
 **Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
 **Stop if** no bed can pass. Say so to the owner.
@@ -215,6 +220,8 @@ names off CI's list, as far as they are met.
    `serac benchmark status` lists all of it.
 
 Pull request 40 (solver v0.7.0, merged) worked on G8 and G5: do not start that work again. It mends most of both, and neither condition is met.
+
+Whether steep valley sides should weaken the drive was asked on 1 January 2027 (ADR-0042, proposed; gaps 271 to 273): in a filled valley they should not, and v0.7.0 lets them: the drive is up to 25 % low where the flow is several cells wide or crosses the grid, and arrivals move by 0 to 12 % at 60 and 30 m cells (14 % at 5 m). Do not change the factor on gravity without the friction on a side, which is open (gap 273). The exact cases are a program now: `scripts/runout_side_slope.py`.
 
 ## 6. Build and test the next force inversion (M2)
 

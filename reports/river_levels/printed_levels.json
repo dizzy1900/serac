@@ -1,0 +1,422 @@
+{
+ "what": "Levels printed in public papers before 26 August 2026, collected by an AI agent on 31 December 2026. Each value was read in the fetched file; the wording is ours. No paper states a height reference or how a level was surveyed.",
+ "documents": [
+  {
+   "id": "ut1_nontech_esia_2018",
+   "title": "Non-Technical Updated Environmental and Social Impact Assessment Summary Report, Upper Trishuli-1 Hydropower Project",
+   "publisher": "Prepared for Nepal Water and Energy Development Company; disclosed by IFC (project 35701)",
+   "year": 2018,
+   "url": "https://ewsdata.rightsindevelopment.org/files/documents/01/IFC-35701_JANmzqN.pdf",
+   "sha256": "4c2bd86e896881700b8829d73ccc9855dd8e29cd91b4a32da3f79c267d443f12",
+   "retrieved_utc": "2027-01-01T07:14:19Z",
+   "licence": "not stated",
+   "notes": "Copy served by the Early Warning System document archive (ewsdata.rightsindevelopment.org), which mirrors lender disclosure files; the lender's own disclosure page was not fetched. PDF creation date in the file metadata is 22 March 2018. 316 pages. Table 2-1 names DKJV 2017 (the design engineer) as its source."
+  },
+  {
+   "id": "ut1_supp_esia_2014",
+   "title": "Supplemental Environmental and Social Impact Assessment, Upper Trishuli-1 Hydropower Project, Nepal (Final Report)",
+   "publisher": "ESSA Technologies Ltd., for NWEDC and IFC",
+   "year": 2014,
+   "url": "https://ewsdata.rightsindevelopment.org/files/documents/01/IFC-35701_orRTF2t.pdf",
+   "sha256": "8352269d8821f6f28a74337cff623b3b85527b07a12f03601e26968e6a07a1f3",
+   "retrieved_utc": "2027-01-01T07:12:48Z",
+   "licence": "(c) 2014 ESSA Technologies Ltd. (as printed on the title pages)",
+   "notes": "Copy served by the Early Warning System document archive (ewsdata.rightsindevelopment.org), which mirrors lender disclosure files; the lender's own disclosure page was not fetched. Dated December 2014. 45 pages."
+  },
+  {
+   "id": "ut1_adb_esia_appendices_part2_2018",
+   "title": "Environmental and Social Impact Assessment (Draft): Appendices (Part 2), NEP: Upper Trishuli 1 Hydropower Project, Project Number 49086-001",
+   "publisher": "Prepared by Environmental Resources Management (ERM); disclosed by ADB",
+   "year": 2018,
+   "url": "https://ewsdata.rightsindevelopment.org/files/documents/01/ADB-49086-001_HtWjkoI.pdf",
+   "sha256": "9222dba79a8f7a9c301024aab868f8226bb90e828e02d7f6b08e492d8c3919b3",
+   "retrieved_utc": "2027-01-01T07:12:59Z",
+   "licence": "No licence stated. Cover says the report is a document of the borrower and points to the Terms of Use of the ADB website.",
+   "notes": "Copy served by the Early Warning System document archive (ewsdata.rightsindevelopment.org), which mirrors lender disclosure files; the lender's own disclosure page was not fetched. Dated March 2018. 135 pages. Contains a Sweco design note on the fish ladder (January 2018) and a Cloudwater climate risk report."
+  },
+  {
+   "id": "ut1_baseline_appendices_2014",
+   "title": "Appendices to the Supplemental ESIA of Upper Trishuli-1: Complementary Environmental Baseline (Nepal Environmental and Scientific Services) and Environmental Flows Assessment",
+   "publisher": "ESSA Technologies Ltd. / Nepal Environmental and Scientific Services, for NWEDC and IFC",
+   "year": 2014,
+   "url": "https://ewsdata.rightsindevelopment.org/files/documents/01/IFC-35701_d46vPEW.pdf",
+   "sha256": "ccb15ae8f6fa3608a5d7ff585fab464ca8d2e2c569fb7a954b803f1bce3839f3",
+   "retrieved_utc": "2027-01-01T07:12:55Z",
+   "licence": "not stated in the parts read",
+   "notes": "Copy served by the Early Warning System document archive (ewsdata.rightsindevelopment.org), which mirrors lender disclosure files; the lender's own disclosure page was not fetched. PDF creation date in the file metadata is 12 December 2014. 527 pages. Only searched by keyword; not read in full."
+  },
+  {
+   "id": "dhm_station_list_2019",
+   "title": "List of Published Stations (hydrological stations)",
+   "publisher": "Department of Hydrology and Meteorology, Government of Nepal",
+   "year": 2022,
+   "url": "https://dhm.gov.np/assets/vendors/fileman/Uploads/Published_Station_List_2019_Final1.pdf",
+   "sha256": "45ff9b1f61926dbe378a44451729792a18906cf273ed7a5da6c2863ad0424776",
+   "retrieved_utc": "2027-01-01T07:14:27Z",
+   "licence": "not stated",
+   "notes": "3 pages. The file name says 2019; the PDF creation date in the metadata is 8 August 2022. The year field holds the metadata year. The document prints no date of its own."
+  },
+  {
+   "id": "tjvcl_salient_features_2025",
+   "title": "Salient Features (Upper Trishuli 3B Hydroelectric Project), web page",
+   "publisher": "Trishuli Jal Vidhyut Company Limited",
+   "year": 2025,
+   "url": "https://tjvcl.com/salient-features-2/",
+   "sha256": "e97840a8e81aa7322b9902a8a699a9290fd62acd29d7ed70b3d737f83443a50c",
+   "retrieved_utc": "2027-01-01T07:16:16Z",
+   "licence": "(c) 2023 All Rights Reserved TJVCL (page footer)",
+   "notes": "Live web page. The site's public WordPress interface reports the page as published and last modified on 2025-01-23 (UTC). The page was retrieved after 26 August 2026; only the salient-features table was read, not the rest of the site."
+  }
+ ],
+ "levels": [
+  {
+   "works": "Upper Trishuli-1 (216 MW)",
+   "what": "normal operating level of the impoundment",
+   "document_id": "ut1_nontech_esia_2018",
+   "pdf_page": 47,
+   "printed_page": "2-1",
+   "wording_in_own_words": "Table 2-1 describes the reservoir as a 2.1 ha impoundment at a normal operating elevation of 1255.0 m; the table credits the design engineer (DKJV 2017).",
+   "value_m": 1255.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": {
+    "points": [
+     [
+      28.12361,
+      85.30019
+     ]
+    ],
+    "uncertain_m": 500,
+    "source": "ut1_baseline_appendices_2014, PDF page 99: the heading of the headworks observation point, 28 deg 07 min 25.0 sec N, 85 deg 18 min 00.7 sec E. A wildlife survey point, not the dam axis; 500 m either way is allowed for that"
+   },
+   "bound": "upper",
+   "why_this_bound": "a pond level: the river bed at the headworks lies below it, built or not"
+  },
+  {
+   "works": "Upper Trishuli-1 (216 MW)",
+   "what": "intake elevation",
+   "document_id": "ut1_nontech_esia_2018",
+   "pdf_page": 47,
+   "printed_page": "2-1",
+   "wording_in_own_words": "Table 2-1 places the bell-mouth intake on the right side near the spillway at an intake elevation of 1247.0 m; it does not say whether this is the sill, the invert or the centre line.",
+   "value_m": 1247.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": {
+    "points": [
+     [
+      28.12361,
+      85.30019
+     ]
+    ],
+    "uncertain_m": 500,
+    "source": "ut1_baseline_appendices_2014, PDF page 99: the heading of the headworks observation point, 28 deg 07 min 25.0 sec N, 85 deg 18 min 00.7 sec E. A wildlife survey point, not the dam axis; 500 m either way is allowed for that"
+   },
+   "bound": "upper",
+   "why_this_bound": "the intake draws from the pond, so the river bed at the headworks lies below it; which part of the intake is meant is not said"
+  },
+  {
+   "works": "Upper Trishuli-1 (216 MW)",
+   "what": "tailrace outlet level",
+   "document_id": "ut1_nontech_esia_2018",
+   "pdf_page": 47,
+   "printed_page": "2-1",
+   "wording_in_own_words": "Table 2-1 gives the tailrace outlet as a 39 m long outlet of 6.5 m diameter at elevation 910.0 m; it does not say which part of the outlet the level refers to.",
+   "value_m": 910.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": {
+    "points": [
+     [
+      28.080583,
+      85.217111
+     ],
+     [
+      28.070861,
+      85.208056
+     ]
+    ],
+    "uncertain_m": 0,
+    "source": "ut1_nontech_esia_2018, PDF page 105, table 6.1-5: the water sampling sites 'diversion reach, upstream of powerhouse' and 'downstream of powerhouse'. The outlet lies between them"
+   },
+   "bound": "two-sided",
+   "why_this_bound": "an outlet to the river sits near river level; which part of the outlet is meant is not said"
+  },
+  {
+   "works": "Upper Trishuli-1 (216 MW)",
+   "what": "normal operating level of the impoundment",
+   "document_id": "ut1_supp_esia_2014",
+   "pdf_page": 9,
+   "printed_page": "1",
+   "wording_in_own_words": "The executive summary says the reservoir covers 2.1 ha at the normal operating level of 1255 m.",
+   "value_m": 1255.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "repeats a level of another paper for the same works: one witness per works, so not compared again"
+  },
+  {
+   "works": "Upper Trishuli-1 (216 MW)",
+   "what": "normal water level of the intake pond",
+   "document_id": "ut1_adb_esia_appendices_part2_2018",
+   "pdf_page": 20,
+   "printed_page": "11 (page of the Sweco fish ladder note)",
+   "wording_in_own_words": "The Sweco note says that, as the developer described it, the normal elevation of the intake pond is EL 1255.",
+   "value_m": 1255.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "repeats a level of another paper for the same works: one witness per works, so not compared again"
+  },
+  {
+   "works": "Upper Trishuli-1 (216 MW)",
+   "what": "ground point at the headworks / dam site (a wildlife-survey observation point, not a river level)",
+   "document_id": "ut1_baseline_appendices_2014",
+   "pdf_page": 99,
+   "printed_page": "89",
+   "wording_in_own_words": "The fauna section heads its headworks/dam site observation with 1264 masl and a pair of coordinates, and says the headworks lie at the confluence of the Bhote Koshi and the Trishuli.",
+   "value_m": 1264.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "a survey point on the ground near the headworks, most likely a handheld height, and not a river level: listed and not compared"
+  },
+  {
+   "works": "DHM station 447, Trishuli at Betrawati",
+   "what": "station elevation as listed (the document does not call it gauge zero)",
+   "document_id": "dhm_station_list_2019",
+   "pdf_page": 2,
+   "printed_page": "not numbered",
+   "wording_in_own_words": "The station list gives station 447 on the Trishuli at Betrawati an elevation of 600 m, a drainage area of 4110 km2 and published data from 1977 to 2019.",
+   "value_m": 600.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": {
+    "points": [
+     [
+      27.96889,
+      85.18333
+     ]
+    ],
+    "uncertain_m": 1000,
+    "source": "dhm_station_list_2019, PDF page 2: 27 58 08 N, 85 11 00 E. The longitude is printed to the minute"
+   },
+   "bound": "none",
+   "why_this_bound": "a round station elevation, not called gauge zero: shown beside the beds and not judged"
+  },
+  {
+   "works": "DHM station 447, Trishuli at Betrawati",
+   "what": "station elevation as listed (the document does not call it gauge zero)",
+   "document_id": "ut1_adb_esia_appendices_part2_2018",
+   "pdf_page": 98,
+   "printed_page": "9 (page of the Cloudwater climate risk report)",
+   "wording_in_own_words": "A table of two DHM stations lists station 447 on the Trishuli at Betrawati with an elevation of 600 m and a drainage area of 4110 km2.",
+   "value_m": 600.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "repeats a level of another paper for the same works: one witness per works, so not compared again"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "bottom level of the headpond (the headpond takes the water of the Upper Trishuli 3A tailrace)",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The salient-features table gives the bottom level of the headpond as 714.2 m.",
+   "value_m": 714.2,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "bottom level of the approach pressure conduit (box culvert)",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The table gives the bottom level elevation of the approach box culvert as 714.9 m.",
+   "value_m": 714.9,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "minimum surge water level in the surge tank",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The table gives the minimum surge water level as El 713.62 m.",
+   "value_m": 713.62,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "maximum surge water level in the surge tank",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The table gives the maximum surge water level as El 739.62 m.",
+   "value_m": 739.62,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "operating floor of the penstock stop log, downstream of the surge tank",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The table gives the level of the operating floor at the penstock stop log as 750.00 m.",
+   "value_m": 750.0,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "centre line of the turbines (semi-underground powerhouse)",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The table gives the turbine centre line as El 632.81 m.",
+   "value_m": 632.81,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  },
+  {
+   "works": "Upper Trishuli 3B (37 MW)",
+   "what": "invert level of the draft tube",
+   "document_id": "tjvcl_salient_features_2025",
+   "pdf_page": null,
+   "printed_page": null,
+   "wording_in_own_words": "The table gives the invert level of the draft tube as El 626.73 m.",
+   "value_m": 626.73,
+   "datum_as_stated": "not stated",
+   "survey_method_as_stated": "not stated",
+   "position": null,
+   "bound": "none",
+   "why_this_bound": "no position on the river is printed, so it is listed and not compared"
+  }
+ ],
+ "not_fetched": [
+  {
+   "what": "Upper Trishuli-1 final ESIA, June 2018 (main report with the full project description)",
+   "url": "http://nwedcpl.com/uploads/disclosure/nwedc_disclosure_1._Final_ESIA_UT-1_June_2018.pdf",
+   "reason": "HTTP 404 from the developer's site."
+  },
+  {
+   "what": "IFC disclosure pages for project 35701 (list of ESIA files)",
+   "url": "https://disclosures.ifc.org/project-detail/ESRS/35701/upper-trishuli-1",
+   "reason": "Page is built by scripts; no direct file addresses were obtained. Not pursued further."
+  },
+  {
+   "what": "Upper Trishuli 3B Detail Project Report, October 2013 (Trishuli Jal Vidhyut Company); its table of contents lists a cross-section survey and a topographic survey",
+   "url": "https://fr.slideshare.net/tensab_linus419/voliidetaildesignreport-72559129",
+   "reason": "The only copy found is a third-party upload on a slide-sharing site. Not opened and not taken as a source; the owner may wish to decide. No copy was found on the company's own site."
+  },
+  {
+   "what": "Rasuwagadhi Hydropower Company, 'About the project' page",
+   "url": "https://rghpcl.com.np/about-the-project",
+   "reason": "Fetched, but the site reports the page as last modified on 2026-10-09, after the cut-off date, so it was discarded. A keyword search of it showed no printed level."
+  },
+  {
+   "what": "Rasuwagadhi Hydropower Company annual report FY 2075/76",
+   "url": "https://rghpcl.com.np/media/2023/01/Annual-Report_FY-2075_076.pdf",
+   "reason": "40,063,599 bytes, over the 40 MB limit for one file; deleted. Its extracted text showed no level. The later annual reports listed on the same page were not fetched."
+  },
+  {
+   "what": "Nepal Electricity Authority website (annual reports, Generation Directorate books with the salient features of Trishuli, Devighat and Upper Trishuli 3A)",
+   "url": "https://www.nea.org.np/",
+   "reason": "TLS connection failed (SSL_ERROR_SYSCALL) on each attempt."
+  },
+  {
+   "what": "Sanjen Jalavidhyut Company old address",
+   "url": "https://sanjenjalavidhyut.com.np/",
+   "reason": "Host name did not resolve. The company's current site (sjcl.com.np) was fetched instead; see fetched_no_levels."
+  },
+  {
+   "what": "Tribhuvan University theses (three addresses returned by searches, one said to describe a cascade at the Devighat tailrace)",
+   "url": "https://elibrary.tucl.edu.np/bitstream/123456789/6823/2/Chapter.pdf ; https://elibrary.tucl.edu.np/bitstream/123456789/15015/1/Full%20Thesis.pdf ; https://elibrary.tucl.edu.np/bitstream/123456789/14541/2/chapter%20page.pdf",
+   "reason": "HTTP 404 for all three."
+  },
+  {
+   "what": "DoED licence pages for the listed works",
+   "url": "https://www.doed.gov.np/",
+   "reason": "The one address tried returned HTTP 404; no licence page was found. Not pursued further."
+  },
+  {
+   "what": "DHM hydrological yearbooks or station records with gauge zero levels (Betrawati 447, Syabrubesi, Rasuwagadhi/Timure)",
+   "url": null,
+   "reason": "No public document printing a gauge zero was found by search."
+  },
+  {
+   "what": "A ground-surveyed longitudinal profile or spot heights of the river between Rasuwagadhi and Galchhi",
+   "url": null,
+   "reason": "None found by search. The non-technical ESIA of Upper Trishuli-1 mentions measured cross-sections of the diversion reach for a hydraulic model, but the pages found print no levels."
+  }
+ ],
+ "fetched_without_a_level": [
+  {
+   "what": "ADB ESIA (Draft) Appendices Part 1, Upper Trishuli-1, March 2018",
+   "url": "https://ewsdata.rightsindevelopment.org/files/documents/01/ADB-49086-001_xdieHZt.pdf",
+   "result": "Keyword search of the extracted text found no printed level. File not kept."
+  },
+  {
+   "what": "ADB project data sheet 49086-001",
+   "url": "https://ewsdata.rightsindevelopment.org/files/documents/01/ADB-49086-001.pdf",
+   "result": "No level. File not kept."
+  },
+  {
+   "what": "IFC Cumulative Impact Assessment, Trishuli River Basin, May 2020: chapters 1, 3, 5 and appendices",
+   "url": "https://www.ifc.org/content/dam/ifc/doc/mgrt/report-ciatrishuli-may2020-chapter3.pdf (and -chapter1, -chapter5, -appendices)",
+   "result": "Keyword search found no printed level for any of the listed works. Files not kept."
+  },
+  {
+   "what": "Sanjen and Sanjen (Upper) project pages of Sanjen Jalavidhyut Company (site reports last change 2026-02-03)",
+   "url": "https://sjcl.com.np/project/sanjen-hydroelectric/ ; https://sjcl.com.np/project/sanjen-upper-hydroelectric/",
+   "result": "Neither prints a tailrace outlet level. Files not kept."
+  },
+  {
+   "what": "Chilime Hydropower Company project listing",
+   "url": "https://chilime.com.np/en/project/projects/",
+   "result": "No level for Chilime or Rasuwagadhi on the page. Not kept."
+  },
+  {
+   "what": "Engineering geology paper on the Trishuli-Galchhi project, Bulletin of the Department of Geology, Tribhuvan University, vol. 13, 2010",
+   "url": "https://nepjol.info/index.php/BDG/article/download/3963/3363",
+   "result": "About a work that is not on the list; no level of the listed works. File not kept."
+  },
+  {
+   "what": "Tribhuvan University dissertation on Upper Trishuli-2",
+   "url": "https://elibrary.tucl.edu.np/JQ99OgQIizUxyjI9nB0on9OyLkqsGIf4/api/core/bitstreams/b4f930db-e9c9-47c2-8e6c-00b8aaa3ab4c/content",
+   "result": "About a work that is not on the list. File not kept."
+  },
+  {
+   "what": "Two JICA report files returned by a search for Rasuwagadhi",
+   "url": "https://openjicareport.jica.go.jp/pdf/11858974_02.pdf ; https://openjicareport.jica.go.jp/pdf/11858982_07.pdf",
+   "result": "Both are about the Upper Seti project, another river. Files not kept."
+  }
+ ]
+}

@@ -370,7 +370,7 @@ detection→CAP path is proven on a labelled synthetic burst that is never writt
 ## 8. Compute-target portability (ADR-0014)
 
 - Local: `uv run serac …`; `infra/docker/compose.yaml` provides Redis, plus a commented-out
-  GRASS service block that no code talks to — r.avaflow is public but was never built here
+  GRASS service block that no code talks to — r.avaflow has its own image, for one comparison only
   (`infra/docker/ravaflow/README.md`), and M4 uses `serac-swe-voellmy` instead. Compose has
   never been brought up (gap 60).
 - Deployment: `infra/docker/Dockerfile`, built from the repository root. It has been built on

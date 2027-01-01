@@ -1,4 +1,4 @@
-# Decisions for the owner, 31 December 2026
+# Decisions for the owner, 1 January 2027
 
 > **If you will draw the source outlines, stop here.** This page says how the model errs, and your lines
 > must not be influenced by that. Read `docs/SOURCE_OUTLINES.md` and nothing else.
@@ -29,7 +29,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
-| **Q14 to Q19, Q21** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
+| **Q14 to Q19, Q21, Q23** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 
 **Words used.** *Ensemble*: 884 registered simulations of the Langtang corridor. A forecast is read from the 640 main ones, and the rest check them. None has been run.
 *Launch condition* (L1 to L11): a rule that must hold before the first one runs. There is no override. *Benchmark*: a test on six past
@@ -153,6 +153,17 @@ limit, with 15.3 and 28.0 m. It believes one elevation source, AW3D30, where two
   SRTM, also shows are spared, it fails at 30 m, as `lower-of-two` does. River cells cut by more than the error below all three sources, at 60 / 30 m: 13 / 61. For `lower-of-two` it is 22 / 76, and for `glo-breach` 12 / 41. Allowing it needs an amendment and a code change, as A does. The solver's stability on it was **not** checked, because that needs a run at Langtang.
 - **C, measured river levels:** still the only thing that could show which of the two is nearer the truth. Both flow early wherever a removed wall is real.
 
+**What measured river levels mean for each option.** An agent wrote this on 1 January 2027 ([plain account](RIVER_LEVELS.md), [results](../reports/river_levels/RESULTS.md)). It is no answer, no bed is accepted, and no person has reviewed it.
+Free satellite levels from before 26 August 2026 were found for 89 of the river's 100 km: a laser (ICESat-2, 79 passes) and a radar (SWOT, 102 days, only downstream of km 20). The rules were written down before any level was compared with a bed. No simulation was run.
+
+- **Rule R3a, which was `null`, is now evaluated, and no bed passes it on both grids.** Share of places within 15 m, 60 / 30 m grid, where 90 % is asked: today's bed 65 / 75 %, `glo-breach` 83 / 83 %, `patch-breach` 84 / 84 %, `lower-of-two` 89.9 / 92 %. **So the plan's own test recommends no bed, and none is recommended here.**
+- **How this came about, so that you can weigh it yourself.** The radar heights arrived late. The first comparison that the agent read had the laser alone, and there the plan's test names `lower-of-two`. With the radar, which the plan included from the start, it names no bed. The radar heights are the doubtful ones: many lie hundreds of metres above the gorge.
+- **A, `lower-of-two`:** nearest to the levels. It misses R3a at 60 m by one place in 89. Five of its nine misses are a cloud and radar heights far above the gorge, which miss every bed alike; two are sound laser levels 16 and 17 m below it. With the five left out it passes on both grids, but that rule was written after a first result was seen and carries no recommendation.
+  At 60 m it is still up to 22 m above the measured floor at km 12.3 to 14.2. It follows AW3D30, the source that agrees best with the levels; that is one finding, not a second one. The levels hardly test whether its deep cuts are too deep: a laser shows a bed to be too high far more easily than too low.
+- **B, `patch-breach`:** fails R3a on both grids, and in every other reading of the levels but one. Where the two beds differ most (km 12.3 to 14.2) and at the suspected wall at km 11.9, a laser found the floor 21 to 68 m below this bed, on three and on two different days, each along one ground track and in short stretches. At km 39 to 43 the radar has it 16 to 26 m above the water, and at the suspected wall at km 42.3 that speaks against it by the plan's rule. A bed that is too high there holds water back that the real valley lets through.
+- **C, measured river levels:** done as far as it can be without an account. What is left would need a free Earthdata account (about 360 more laser crossings and a second laser, GEDI), levels from the hydropower operators, or a survey. Four of the nine suspected barriers have no level at all.
+- **What the levels cannot tell you:** whether a wall across the river is real, how deep the water was, and anything about the flow.
+
 Places to look at, for you or anybody who knows the valley: [Amendment 4, section D5](../reports/runout_bed/DESIGN.md).
 
 Before 31 December, the recommendation was to decide nothing until a terrain or runout specialist had looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). That is still the better way if one is found.
@@ -177,6 +188,23 @@ A later estimate is in [`FROM_ANSWER_TO_RUN.md`, "Time and disk"](FROM_ANSWER_TO
 - **30 m:** roughly half the error over drops. Risk: a long run, more disk, an open question in Q5, and the bed of Q3 is weakest there.
 - **Mixed.** Risk: low and high friction then carry different grid errors.
 - **Any of them on a rented machine:** faster, for money. No price is held.
+
+**What was found on 1 January 2027** ([results](../reports/runout/CELL_SIZE.md), [ADR-0041](adr/ADR-0041-which-cell-size-for-the-runout-ensemble.md), proposed). Made-up ground and a made-up valley with the size of the corridor; an AI agent did it and no person has reviewed it. These costs replace the table above.
+
+| Main grid | Arrival error, median and worst | All 884 runs, hours of one core | Disk |
+|---|---|---|---|
+| 60 m, as registered | 15 %, 47 % early | about 94 (88 to 115); quiet machine about 65 | 160 MB |
+| 30 m | 7 %, 26 % early | about 640 (560 to 940), or 815 with a check at 15 m; quiet about 460 | about 500 MB |
+| 15 m | 9 %, 32 % early | about 5,600 (5,300 to 8,000) | about 1.6 GB |
+| 7.5 m | 8 %, 29 % early | about 50,000, a guess from the growth | about 5 GB |
+
+- **60 m:** breaks the plan's 40-hour stop too, and did not meet the plan's own limit for arrivals on these beds.
+- **30 m:** half the error, and **at the limit**: it meets it on valleys with several faults, and misses it on high drops alone, on pools alone, and by a little when the elevation samples lie elsewhere. One laptop with three programs at a time would need about nine days; rented machines about 55 dollars if they are as fast as this laptop, up to about 235 if they are much slower. Nothing was rented.
+- **15 m or finer:** no gain with the elevation data as they are, one height every 30 m, when the ground between is drawn in straight lines. Drawn by a curve, the error halves on most made-up beds, and on a few the flow never arrives. That is not ready for use.
+- **Fine cells only along the river:** tried small, failed its test and saves little. **Tables inside a cell:** the trial was badly built, so this is open.
+- **A mix of 60 m runs corrected by about 128 runs at 30 m:** nearly as good as 30 m on one made-up valley, at about a third of the cost. It gives up the plan's guarantee and would need a new plan.
+- **At no size:** a valley that crosses the grid at about 20 degrees, where the flow may come far too late or never.
+- **Anything but 60 m with a 40-hour stop needs an amendment** before the first run: main grid, the paired check, the stop, the disk limit and where it runs. ADR-0041 lists it.
 
 **Recommendation:** wait. After Q3, let an agent run the timing test on a quiet machine ([workflow 2](NEXT_WORKFLOWS.md)). Then take 30 m if you can accept the measured time, otherwise 60 m with its
 errors stated in every forecast. Avoid the mix, and approve no paid computing before that. **Unknown:** the real cost across the friction range.
@@ -382,6 +410,7 @@ Two sources for one place differ by about five minutes. While they do, no model 
 | **Q18** | Plan a third landslide detector? | The second found at most 2 of 6 landslide groups within its false-alarm limits; 3 were needed. It takes 14 to 18 minutes to decide | Not now, and only with a design that decides within 180 s. A study in [46](https://github.com/dizzy1900/serac/pull/46) says that open live stations in the Himalaya are too far apart for any design. It advises asking for live data from three stations near one valley first, with a draft letter you could send, or testing the idea where such stations exist, as in the Tien Shan. Keep the unopened test set closed | whether closed or national networks would share live data |
 | **Q19** | Build part 1 of the slope inventory? [ADR-0023](adr/ADR-0023-slope-inventory.md) (proposed) | Under 400 MB and a few hours; no money. Its own test will probably end "not settled" | Accept the design, build later | whether relief says anything about Himalayan slopes |
 | **Q21** | Correct item 2 of "never claim" in `CLAUDE.md`? It says that the placeholder detector fires on background noise in both recordings | On Langtang it first fires 45 s after the origin. Correcting costs one sentence; leaving it keeps a known error | Correct it. It is still not a detector | |
+| **Q23** | May the comparison with r.avaflow be given a wider rim and run again? serac's runout solver has never been checked against another program. The comparison was registered and run, and ended as "not done", because 80 of 86 runs of r.avaflow broke its limit on volume. [The cause](../reports/ravaflow_comparison/VOLUME_RESULT.md) is the rim of serac's own grids: it lies where r.avaflow computes nothing | (a) Yes: make the drafted amendment (section 7 there) and run r.avaflow again. No money. The first round took about 20 hours on the Mac mini, and this one would take longer, since its grids are three to ten times as large. (b) No: it stays "not done". (c) Write a new plan with another program, Kestrel first. Against (a): it is a change made after failures were seen, which the plan forbids for settings, and serac's own speeds in every case and r.avaflow's in one have been seen since | (a), after one case of the plan at full size, outside the record, has shown that the volume holds | how wide a rim is enough at full size. Some cases may fail all the same, since water also creeps up walls in r.avaflow |
 
 ## Left out because they are settled
 
@@ -416,6 +445,7 @@ Q17  Satellite data:                   not yet / Langtang / Langtang and Chamoli
 Q18  Third detector:                   only if it decides within 180 s / plan one anyway / no
 Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
+Q23  Wider rim for r.avaflow:          yes, after one full-size trial / no / another program
 ```
 
 **Not in the form, because they wait:** Q3 (open: answer it in words, under Q3, when you want to decide), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

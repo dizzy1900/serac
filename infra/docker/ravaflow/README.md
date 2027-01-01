@@ -1,8 +1,18 @@
 # r.avaflow — acquisition record
 
-**r.avaflow can be had, and serac has not used it.** Until 31 December 2026 this file said that it could not be
+**r.avaflow 4.0G revision 7 was built and run on 31 December 2026, for one comparison on made-up ground. The comparison ended as "not done"**: r.avaflow gained or lost more than 2 % of the volume in 80 of 86 runs, and what that says about it is open.
+Read `reports/ravaflow_comparison/README.md` before quoting any of it. serac's models do not use r.avaflow. AI agents did this and no person has reviewed it.
+
+## The image
+
+`docker build -t serac-ravaflow:local infra/docker/ravaflow` (2.5 GB; about 330 MB of packages are downloaded). **Never publish it.** It was built for arm64. The package's source is not in this repository and was not read: only its licence, readme, help page, build files and install script.
+`segment_release_guard.c` is serac's own. It mends a fault of GRASS 8.4.1 that stopped r.avaflow after its work with small maps.
+Four things differ from what its manual says or seems to say (amendments 1 to 3 of the plan): the release map is given as `hrelease`; the flag `e` is needed to get no pictures; the grids `vflowx` and `vflowy` hold depth times speed, pointing south and east; and a grid's header gives the corner under the name of a cell centre.
+
+## History
+
+Until 31 December 2026 this file said that it could not be
 obtained. That was wrong when it was written, on 3 September 2026: the search had missed the public copies below.
-There is no Dockerfile here because nobody has built it yet.
 
 ## Where it is (found 2026-12-31)
 
@@ -11,10 +21,10 @@ There is no Dockerfile here because nobody has built it yet.
 | [Zenodo record 14005917](https://zenodo.org/records/14005917) | version 4.0G, revision 6, public since October 2024; 328 MB with data | the package as a whole is CC BY 4.0; the code folder holds the **GNU GPL, version 3** |
 | [the author's page](https://www.landslidemodels.org/r.avaflow/direct.php) | revision 7, September 2025; no registration step on the page; 0.15 MB | the same GPL version 3 file, byte for byte |
 
-It needs Linux and GRASS GIS. **Nothing was built or run, and no source file was opened.** Only the licence, readme and help
+It needs Linux and GRASS GIS. No source file was opened. Before the build only the licence, readme and help
 files were read, by range requests, on 2026-12-31. The GPL means: run r.avaflow as a separate program that exchanges files, and never copy, translate, link or
 commit its code, nor publish an image that holds it without offering its source. serac stays Apache-2.0. This is an agent's reading, not legal advice.
-How the two will be compared is proposed in `reports/ravaflow_comparison/PREREGISTRATION.md`; the steps, from building the container to the result, are in `HOWTO.md` beside it. `docs/STATE_OF_THE_ART.md` ranks this work.
+How the two were compared is in `reports/ravaflow_comparison/PREREGISTRATION.md`; the steps, from building the container to the result, are in `HOWTO.md` beside it. `docs/STATE_OF_THE_ART.md` ranks this work.
 
 ## What was attempted, 2026-09-03
 
@@ -64,6 +74,5 @@ alternative, and `reports/MODEL_CARD_runout.md`.
 
 ## Outstanding
 
-**Cross-validation against r.avaflow is outstanding.** Until it is done there is no multi-phase
-reference against which to separate serac's structural biases from implementation error. It is work not
-done, and nothing known today prevents it. Whoever does it should record the outcome by editing this file.
+**Cross-validation against r.avaflow is outstanding.** One try, with one phase on made-up ground, gave no verdict (gap 216). Until it is done there is no multi-phase
+reference against which to separate serac's structural biases from implementation error. Whoever goes on should record the outcome by editing this file.

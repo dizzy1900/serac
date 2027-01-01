@@ -5,7 +5,7 @@
 | `Dockerfile` | **the deployment unit** (ADR-0014): one plain image containing the `serac` package | built and exercised 2026-09-04 on `linux/arm64`; **never pushed to any registry** |
 | `compose.yaml` | dev dependencies for the streaming lane (Redis; commented GRASS placeholder) | file written, **never brought up** (`RELEASE_STATUS.md` Known gap 60) |
 | `compose.feed.yaml` | the live feed under its supervisor, with Redis (`docs/UNATTENDED_FEED.md`) | file written, **never started**; the image was not built again since `/state` was added to the `Dockerfile` |
-| `ravaflow/README.md` | where r.avaflow can be had, and why the first search missed it; no Dockerfile yet | **never downloaded, built or run** |
+| `ravaflow/` | r.avaflow (GNU GPL v3) for one comparison on made-up ground, and where it can be had | built and run on one arm64 machine on 31 December 2026; **never to be published** |
 
 ## The deployment image
 

@@ -70,6 +70,7 @@ From `uv run python scripts/runout_bed_runs.py estimate`. **Nothing of this was 
 | either candidate | 30 m | 4,812,210 | 83, 282, 854 | 578 to 1,739 |
 
 - **So at 60 m the plan's stop at 40 core-hours may or may not hold, and at 30 m it does not.** Q4 gives 60 to 75 hours for 60 m: it scales one member (friction 0.05) on the corridor to all. That lies in the range.
+- **The table is too low** (1 January 2027). Its members stop when the flow rests, and the registered ones do not. Timed as registered on the same made-up valley, all 884 runs take about 94 core-hours at 60 m and 640 at 30 m on a busy laptop, and about two thirds of that on a quiet one ([`CELL_SIZE.md`](../reports/runout/CELL_SIZE.md), gap 267).
 - **Seconds of a member**, on today's grid: 40, 96 and 209 at 60 m, and 345, 1,100 and 2,644 at 30 m. They are from a made-up valley of Langtang's size with solver v0.7.0 (`reports/runout_benchmark/cost_v0.7.0.json`). The 209 is not. The valley gives 184 there. One member of four hours on
   the corridor with v0.6.0, times 1.5 for six hours and 1.35 for the newer solver, gives more, so the larger figure is used. Members with very low friction may cost more than that.
 - **The larger grid.** A candidate has 1.34 times (30 m: 1.35) the cells, because it needs the whole area and not the window that today's bed is cropped to. Low: no dearer, because the solver steps only round the water.

@@ -1,13 +1,13 @@
 # From the plan to the result, step by step
 
-The rules are in `PREREGISTRATION.md`. AI agents wrote all of this and no person has reviewed it. **r.avaflow has never been run by serac**, so expect step 4 or 5 to stop the first time.
+The rules are in `PREREGISTRATION.md`. AI agents wrote all of this and no person has reviewed it. r.avaflow was first run by serac on 31 December 2026; section 11 of the plan says what had to be mended.
 Run everything from the top of the repository, on one machine, with nothing else heavy running. `run` below stands for `python scripts/runout_comparison_run.py`.
 
 1. **Look first.** `run show --all --zeta xi` prints every parameter of both programs and starts nothing. *INFERRED* marks what the manual does not say in so many words.
 2. **Register** (the owner, or a session that is told to). Section 8 of the plan has the conditions. Name there, by at least ten characters, the commit that holds the solver version that is not in this tree. Change `PROPOSED` to `REGISTERED`. Then:
    `cd reports/ravaflow_comparison && shasum -a 256 PREREGISTRATION.md > PREREGISTRATION.sha256`, and commit both files in one commit. Any later change to the plan is an amendment: it says what had been seen, and the hash is made again.
 3. **Make the grids:** `python scripts/runout_comparison_grids.py write`, a few seconds, 40 MB. If it lists a file as wrong, stop, and do not use `--new-list`: the code that makes grids has changed since the checksums were committed.
-4. **Build the container** from the recipe in section 6 of the plan. Needs 15 GB of disk, Docker and the network. Put the download into `data/manifest.jsonl`. Never publish the image, and commit nothing of r.avaflow's. Prefer an image for this machine's own processor: if it is emulated, the times cannot be compared and nothing is recommended.
+4. **Build the container:** `docker build -t serac-ravaflow:local infra/docker/ravaflow` (built on 31 December 2026: 2.5 GB, a few minutes). Needs 15 GB of disk, Docker and the network. Put the download into `data/manifest.jsonl`. Never publish the image, and commit nothing of r.avaflow's. Prefer an image for this machine's own processor: if it is emulated, the times cannot be compared and nothing is recommended.
 5. **Probes:** `run probes --container IMAGE`. If revision 7 cannot be built: `--release "4.0G revision 6"`, and the plan needs the words `Amendment: revision 6 of r.avaflow is run.`
    - *"r.avaflow was not reached"*: the container, GRASS or the name of the command is at fault. Mend it and start again; nothing was counted.
    - *"crashed"*: `log` in `rows.jsonl` has the last lines. If it rejects an option, our translation is wrong: amend section 3, mend the code, and start again.
