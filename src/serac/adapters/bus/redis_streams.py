@@ -279,7 +279,7 @@ class RedisStreamsBus(MessageBus):
         if added is None or read is None:
             return None
         key = (topic, group)
-        if delivered == _id_key(stream["last-generated-id"]):
+        if delivered == _id_key(stream["last-generated-id"] or "0-0"):  # as in `unfinished`
             # Everything was read. Whatever the counters still differ by was reported on the way.
             self._gaps[key] = (delivered, max(0, int(added) - int(read)))
             return 0

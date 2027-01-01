@@ -61,7 +61,15 @@ from serac.streaming.life import Teller, feed_speaks
 from serac.streaming.life_numbers import BUS_ANSWER_S, GONE_S, LOOK_EVERY_S
 from serac.streaming.replay_source import FixtureNotFetchedError
 from serac.streaming.stage import DEFAULT_CONSUMER, Stage, StageRunner
-from serac.streaming.supervisor import BLOCKED, GAVE_UP, REFUSED, Supervisor, read_note, tell_host
+from serac.streaming.supervisor import (
+    BLOCKED,
+    GAVE_UP,
+    REFUSED,
+    StageSupervisor,
+    Supervisor,
+    read_note,
+    tell_host,
+)
 
 BusName = Literal["in_memory", "redis"]
 
@@ -119,25 +127,56 @@ def _bus(name: str, timeout_s: float | None = None) -> MessageBus:
     raise typer.BadParameter(f"unknown bus {name!r}; use in_memory or redis")
 
 
+def _beat_into(fd: int | None) -> Callable[[], None]:
+    """A sign of life for the supervisor: a byte into its pipe, at most one a second."""
+    if fd is None:
+        return lambda: None
+    os.set_blocking(fd, False)
+    last = [float("-inf")]
+
+    def beat() -> None:
+        if (now := time.monotonic()) - last[0] >= 1.0:
+            last[0] = now
+            with contextlib.suppress(OSError):  # a full pipe, or no reader any more
+                os.write(fd, b".")
+
+    return beat
+
+
 def _run_stage(
     stage: Stage,
     bus: MessageBus,
     max_seconds: float | None,
     consumer: str = DEFAULT_CONSUMER,
+    *,
+    supervised: bool = False,
+    beat_fd: int | None = None,
 ) -> None:
-    """Run until stopped. Exits 1 when any message was dead-lettered or lost, and says how many."""
+    """Run until stopped. Exits 1 when any message was dead-lettered or lost, and says how many,
+    and 75 when the bus fails."""
+    if supervised:
+        stop_in_order(with_parent=True)
+    beat = _beat_into(beat_fd)
+    beat()
     link: Link = "cap" if stage.input_topic == topics.DETECTIONS else "detector"
-    teller = Teller(bus, link, check=stage.trouble)
-    runner = StageRunner(bus, stage, consumer=consumer, teller=teller)
-    deadline = None if max_seconds is None else time.monotonic() + max_seconds
     try:
-        processed = runner.run_forever(
-            should_stop=lambda: deadline is not None and time.monotonic() >= deadline
-        )
-    except KeyboardInterrupt:
-        processed = runner.processed
+        teller = Teller(bus, link, check=stage.trouble)
+        runner = StageRunner(bus, stage, consumer=consumer, teller=teller, beat=beat)
+        deadline = None if max_seconds is None else time.monotonic() + max_seconds
+        try:
+            processed = runner.run_forever(
+                should_stop=lambda: deadline is not None and time.monotonic() >= deadline
+            )
+        except KeyboardInterrupt:
+            processed = runner.processed
+    except BusError as exc:
+        _say(f"serac stream run {link}: STOPS, nothing is listening: {exc}")
+        raise typer.Exit(BLOCKED) from exc
     finally:
-        bus.close()
+        if supervised:
+            ending_in_order()
+        with contextlib.suppress(Exception):  # must not hide why the stage ended
+            bus.close()
     typer.echo(f"{stage.name}: processed {processed}, published {runner.published}")
     if runner.dead_lettered:
         typer.secho(
@@ -382,6 +421,10 @@ def _obstacle(state: Path, bus: str) -> str | None:
         return f"the folder of {state} cannot be used: {exc.strerror}"
     if free < ENOUGH_DISK:
         return f"the disk is full, less than {ENOUGH_DISK / 1e6:.0f} MB are free"
+    return _bus_obstacle(bus)
+
+
+def _bus_obstacle(bus: str) -> str | None:
     if bus == "redis":
         import redis
 
@@ -448,6 +491,75 @@ def supervise(
 
 def supervise_command(command: list[str], state: Path, obstacle: Callable[[], str | None]) -> int:
     """Supervise one command on one state file until SIGTERM or SIGINT."""
+
+    def start(despite_clock: bool) -> subprocess.Popen[bytes]:
+        # The pipe is never written to. It ends when this program does, and then the feed ends.
+        return subprocess.Popen(
+            [*command, *(["--despite-clock"] if despite_clock else [])], stdin=subprocess.PIPE
+        )
+
+    return _supervise(
+        state,
+        obstacle,
+        lambda say, wait: Supervisor(state, start, obstacle=obstacle, say=say, wait=wait),
+    )
+
+
+class _StageChild(subprocess.Popen[bytes]):
+    """A stage with the pipe into which it writes its signs of life."""
+
+    def __init__(self, command: list[str]) -> None:
+        read, write = os.pipe()
+        try:
+            super().__init__(
+                [*command, "--supervised", "--beat-fd", str(write)],
+                stdin=subprocess.PIPE,
+                pass_fds=(write,),
+            )
+        except BaseException:
+            os.close(read)
+            raise
+        finally:
+            os.close(write)
+        os.set_blocking(read, False)
+        self._beats, self._pipe = 0, read
+
+    def beats(self) -> int:
+        with contextlib.suppress(OSError):  # nothing to read
+            while self._pipe >= 0 and (got := os.read(self._pipe, 4096)):
+                self._beats += len(got)
+        return self._beats
+
+    def close(self) -> None:
+        if self._pipe >= 0:
+            os.close(self._pipe)
+            self._pipe = -1
+        if self.stdin is not None:
+            self.stdin.close()
+
+
+def supervise_stage_command(stage: str, command: list[str], run_dir: Path, bus: str) -> int:
+    """Supervise one stage until SIGTERM or SIGINT. Its note and lock lie in `run_dir`."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    state = run_dir / stage
+
+    def obstacle() -> str | None:
+        return _bus_obstacle(bus)  # a stage needs nothing else: a full disk does not stop it
+
+    return _supervise(
+        state,
+        obstacle,
+        lambda say, wait: StageSupervisor(
+            state, lambda _: _StageChild(command), obstacle=obstacle, say=say, wait=wait
+        ),
+    )
+
+
+def _supervise(
+    state: Path,
+    obstacle: Callable[[], str | None],
+    make: Callable[[Callable[[str], None], Callable[[float], bool]], Supervisor],
+) -> int:
     # A pipe and not a `threading.Event`: a signal that comes while the program waits for an event
     # would wait for the event's own lock, for ever.
     told, tell = os.pipe()
@@ -456,12 +568,6 @@ def supervise_command(command: list[str], state: Path, obstacle: Callable[[], st
 
     def wait(seconds: float) -> bool:
         return bool(select.select([told], [], [], seconds)[0])
-
-    def start(despite_clock: bool) -> subprocess.Popen[bytes]:
-        # The pipe is never written to. It ends when this program does, and then the feed ends.
-        return subprocess.Popen(
-            [*command, *(["--despite-clock"] if despite_clock else [])], stdin=subprocess.PIPE
-        )
 
     def say(text: str) -> None:
         _say(f"{datetime.now(tz=UTC):%Y-%m-%dT%H:%M:%SZ} supervisor: {text}")
@@ -480,7 +586,44 @@ def supervise_command(command: list[str], state: Path, obstacle: Callable[[], st
         except BlockingIOError:
             say(f"REFUSED: another supervisor works on {state}")
             return BLOCKED  # it may end
-        return Supervisor(state, start, obstacle=obstacle, say=say, wait=wait).run()
+        return make(say, wait).run()
+
+
+@app.command("supervise-stage")
+def supervise_stage(
+    stage: Annotated[str, typer.Argument(help="detector (the stub) or cap.")],
+    run_dir: Annotated[
+        Path, typer.Option("--run-dir", help="Writable folder for the supervisor's note and lock.")
+    ],
+    bus: Annotated[str, typer.Option("--bus", help="redis (SERAC_REDIS_URL).")] = "redis",
+    repo: RepoOption = Path("."),
+) -> None:
+    """Run the detector stage or the alert stage and start it again when it dies or hangs. Meant
+    for a service, see docs/UNATTENDED_FEED.md. Every alert is status=Test; nobody is told.
+
+    Exit code 0: it was told to stop. 5: the command is not usable. 6: it gave up, nobody is
+    listening, and a person has to look. 75: another supervisor does this already.
+
+    \b
+    The detector is the stub. The trained one is not offered: a new run of it would begin with
+    empty buffers.
+    """
+    xsd = repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
+    wrong = (
+        f"unknown stage {stage!r}; use detector or cap"
+        if stage not in ("detector", "cap")
+        else "the bus of a service has to be redis: nothing else is shared between programs"
+        if bus != "redis"
+        else f"{xsd} is not there; give --repo"
+        if stage == "cap" and not xsd.is_file()
+        else None
+    )
+    if wrong:
+        _say(f"serac stream supervise-stage: REFUSED, nothing is listening: {wrong}")
+        raise typer.Exit(REFUSED)
+    command = [sys.executable, "-P", "-m", "serac.cli_stream", "run", stage, "--bus", bus]
+    command += ["--repo", str(repo.resolve())]
+    raise typer.Exit(supervise_stage_command(stage, command, run_dir, bus))
 
 
 @app.command("feed-status")
@@ -712,6 +855,8 @@ def run_detector(
             ),
         ),
     ] = "stub",
+    supervised: Annotated[bool, typer.Option("--supervised", hidden=True)] = False,
+    beat_fd: Annotated[int | None, typer.Option("--beat-fd", hidden=True)] = None,
     repo: RepoOption = Path("."),
     inventory: Annotated[
         Path | None,
@@ -743,6 +888,8 @@ def run_detector(
             _bus(bus),
             max_seconds,
             consumer,
+            supervised=supervised,
+            beat_fd=beat_fd,
         )
         return
 
@@ -761,7 +908,14 @@ def run_detector(
         f"detector={info.name} version={info.version} is_stub={info.is_stub}; the CAP stage "
         "downstream emits status=Test (research output, not an alert system)"
     )
-    _run_stage(DetectorStage(trained), _bus(bus), max_seconds, consumer)
+    _run_stage(
+        DetectorStage(trained),
+        _bus(bus),
+        max_seconds,
+        consumer,
+        supervised=supervised,
+        beat_fd=beat_fd,
+    )
 
 
 @run_app.command("cap")
@@ -769,6 +923,8 @@ def run_cap(
     bus: BusOption = "in_memory",
     consumer: ConsumerOption = DEFAULT_CONSUMER,
     max_seconds: Annotated[float | None, typer.Option("--max-seconds")] = None,
+    supervised: Annotated[bool, typer.Option("--supervised", hidden=True)] = False,
+    beat_fd: Annotated[int | None, typer.Option("--beat-fd", hidden=True)] = None,
     repo: RepoOption = Path("."),
     cap: Annotated[
         str,
@@ -789,7 +945,14 @@ def run_cap(
         raise typer.Exit(1) from exc
     xsd = repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
     typer.echo(cap_lane_banner(kind))
-    _run_stage(build_cap_stage(kind, xsd_path=xsd), _bus(bus), max_seconds, consumer)
+    _run_stage(
+        build_cap_stage(kind, xsd_path=xsd),
+        _bus(bus),
+        max_seconds,
+        consumer,
+        supervised=supervised,
+        beat_fd=beat_fd,
+    )
 
 
 @app.command("golden")

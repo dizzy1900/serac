@@ -7,6 +7,7 @@ socket in a folder, so that no network is used and nothing outlives the program 
 from __future__ import annotations
 
 import contextlib
+import os
 import socketserver
 import sys
 import threading
@@ -23,6 +24,28 @@ class _Handler(TCPFakeRequestHandler):
         # clients by it.
         self.client_address = f"client-{next(self.server.client_ids)}"  # type: ignore[assignment]
         super().setup()
+        # The handler makes the socket non-blocking, and then a large answer over a Unix socket
+        # fails. It also spins on a read that gives nothing. Blocking does neither.
+        os.set_blocking(self.connection.fileno(), True)
+
+    def handle(self) -> None:
+        # The handler of fakeredis hangs up after any error, also after "the group exists
+        # already", which every new run of a stage gets. Redis answers and goes on.
+        while not self.server._shutdown_event.is_set():
+            try:
+                while self.current_client.can_read():
+                    self.writer.dump(self.current_client.read_response())
+                if not (data := self.rfile.readline()):
+                    return
+                self.current_client.get_socket().sendall(data)
+            except OSError:
+                return  # the client is gone
+            except Exception as exc:
+                self.writer.dump(exc)
+
+    def finish(self) -> None:
+        with contextlib.suppress(OSError):  # a client that was killed
+            super().finish()
 
 
 class _Server(socketserver.ThreadingUnixStreamServer):
