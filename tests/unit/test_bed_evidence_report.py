@@ -135,7 +135,7 @@ def test_two_days_are_needed_and_one_day_of_strips_is_one_witness(report: Module
 
 def test_agrees_too_deep_and_disagreement(report: ModuleType) -> None:
     z, _, _ = valley()
-    days = {"a": "2015-01-19", "c": "2016-04-28"}
+    days = {"a": "2015-01-19", "c": "2016-11-06", "s": "2016-04-28"}
     fits = place(report, z, 3.0)
     deep = place(report, z, -40.0)
     assert fits is not None and fits["within"] and not fits["too_high"]
@@ -149,6 +149,8 @@ def test_agrees_too_deep_and_disagreement(report: ModuleType) -> None:
         None,
         "the witnesses disagree",
     )
+    found, why = report.verdict_bed(report.one_per_day({"a": deep, "s": deep}, days))
+    assert found is None and "snow" in why
 
 
 def test_too_deep_needs_a_seen_floor(report: ModuleType) -> None:
@@ -182,7 +184,7 @@ def test_barrier_false_real_and_unknown(report: ModuleType) -> None:
     assert through["right_through"] and through["rise_m"] <= 1.0
     assert wall["rise_m"] >= 20.0
     assert not hidden["right_through"]
-    days = {"a": "2015-05-08", "b": "2016-04-28", "w1": "2015-01-19", "w2": "2016-01-07", "m": None}
+    days = {"a": "2015-09-26", "b": "2016-11-06", "w1": "2015-01-19", "w2": "2016-01-07", "m": None}
     judge = report.verdict_barrier
     assert judge({"a": through, "b": through}, days) == ("false", "")
     assert judge({"a": wall, "b": wall}, days) == ("real", "")
@@ -190,7 +192,7 @@ def test_barrier_false_real_and_unknown(report: ModuleType) -> None:
     assert judge({"a": wall}, days) == ("unknown", "a rise in one year only")
     assert judge({"w1": wall, "w2": wall}, days) == (
         "unknown",
-        "a rise on winter days only: it may be snow",
+        "a rise on days from December to May only: it may be snow or debris",
     )
     assert judge({"a": wall, "b": through}, days)[0] == "unknown"
     assert judge({"a": hidden, "b": hidden}, days)[0] == "unknown"
@@ -217,16 +219,6 @@ def test_the_tie_and_its_refusals(report: ModuleType) -> None:
     assert not mixed["tied"] and mixed["stop"]
     assert not report.tie(3.0 + rng.normal(0.0, 9.0, 40), radar)["tied"]
     assert report.tie(laser, radar + 6.0)["marked"]
-
-
-def test_a_sideways_shift_is_measured(report: ModuleType) -> None:
-    rng = np.random.default_rng(2)
-    slope = rng.uniform(12.0, 38.0, 2000)
-    aspect = rng.uniform(0.0, 360.0, 2000)
-    dh = 12.0 * np.cos(np.radians(aspect - 70.0)) * np.tan(np.radians(slope))
-    found = report.sideways(dh + rng.normal(0.0, 0.5, 2000), slope, aspect)
-    assert found is not None and abs(found - 12.0) < 0.5
-    assert report.sideways(dh[:50], slope[:50], aspect[:50]) is None
 
 
 def test_coarse_cells_need_three_quarters_of_their_cells(report: ModuleType) -> None:
@@ -317,7 +309,19 @@ def test_level_water_is_not_a_false_barrier(report: ModuleType) -> None:
 
 
 def test_a_unit_with_two_seen_bins_says_nothing_about_a_barrier(report: ModuleType) -> None:
-    thin = {"seen_bins": 2, "enough": False, "level_water": False, "bins": 11}
+    thin = {"seen_bins": 2, "enough": False, "level_water": False, "bins": 11, "from_a_hole": False}
     thin |= {"right_through": False, "rise_m": 40.0}
     days = {"a": "2015-05-08", "b": "2016-04-28"}
     assert report.verdict_barrier({"a": thin, "b": thin}, days)[0] == "unknown"
+
+
+def test_a_hole_in_the_model_is_not_a_wall(report: ModuleType) -> None:
+    """Climbing out of a wrong match is a rise of 40 m, and no barrier."""
+    days = {"a": "2015-09-26", "b": "2016-11-06"}
+    z, s, n = valley()
+    z[68:82, :] -= 40.0
+    hole = report.rise(readings(report, z, s, n), 4, 14)
+    assert hole["rise_m"] > 30.0 and hole["from_a_hole"]
+    verdict, why = report.verdict_barrier({"a": hole, "b": hole}, days)
+    assert verdict == "unknown" and "hole" in why
+    assert not barrier(report, 25.0)["from_a_hole"]

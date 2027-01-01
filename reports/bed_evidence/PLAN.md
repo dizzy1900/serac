@@ -411,3 +411,133 @@ count against a bed; that one works the same way in both directions and for both
 
 Coded and tested on made-up ground: A2.1 to A2.6 without the works. Not coded: A2.7, like the rest
 of the copy test. No second agent has tried to refute this amendment.
+
+---
+
+# Amendment 3 (1 January 2027, before any height of a finer model was read)
+
+The text above is kept as written. Where the two differ, this holds. An AI agent (Claude) wrote it.
+No person has reviewed it.
+
+**Seen since Amendment 2:** no height of a finer model, of GEDI, of an original ICESat-2 file or of a
+ground scan; none is held. Seen were: made-up valleys whose truth is known, read by the new code
+([`trial.json`](trial.json), section 11 of `RESULTS.md`); how much open ground GLO-30's own masks
+leave under the outline of each strip; the makers' documents on GEDI and ICESat-2; and the mapped
+bridges, weirs and dams on the river. The agent had also read the results of 1 January, so it knew
+which bed the levels lean towards and which places decide.
+
+**What loosens a rule** is A3.2 (fewer open cells are enough to tie a strip) and A3.5 (the guard
+against level water fires less often). Both were needed for any verdict at all, and the reasons are
+given there. Everything else makes a verdict harder to reach. R3a and every limit of the bed design
+(5 m, 15 m, 14.1 m, 20 m, L11) are untouched.
+
+## The 8 m models
+
+- **A3.1. Gaps and frame.** A height at or below 0 m or above 9,000 m over the ellipsoid is a gap,
+  whatever the file says. A file that is not a north-up grid of 8 m cells with a stated projection,
+  or whose name has no day and is not a mosaic's, is refused. Section 4's conversion stands: height
+  above the ellipsoid **minus** the geoid height, which is minus 51 to minus 38 m here.
+- **A3.2. The tie.** Section 4 asks for 200 open radar cells. Counted from GLO-30's masks inside the
+  windows that the account command fetches (1.5 km either side), the strips that end above km 26
+  have at most 185, *if they have no gap at all*: 16 of the 29 strips whose outline crosses the river
+  could never be tied, among them nearly all over the barriers above km 16. Eight of the 16 have 60
+  or more. The laser gives no help: 6 points in
+  the whole corridor met nearly the same conditions on 1 January, where 30 are asked for. So now
+  **60 open cells are enough, if they lie in at least 3 different kilometres of river.** 60 cells in
+  clumps of four with a spread of 5 m still fix a median to about 2 m, against a limit of 15 m. In
+  exchange two checks are added, and a unit that fails one is not tied:
+    - the vertical shift is measured a second time, on slopes of 10 to 40 degrees, together with the
+      sideways shift (at least 200 cells). The two may differ by at most 5 m;
+    - a unit whose sideways shift cannot be measured is refused.
+  And where a 5 km piece has 60 open cells or more that still stand over 5 m off after the tie (a
+  strip that leans), that piece gives no reading.
+- **A3.3. The sideways shift** is fitted to the east and north gradient of GLO-30 and measured again
+  after it is taken off, until nothing is left: a single fit finds too little of a large shift. It is
+  still not corrected, and over 16 m still refused. For the tie GLO-30 is brought to 30 m cells
+  bilinearly; taking the nearest cell would itself move it by up to 15 m.
+- **A3.4. The copy test.** Amendment 2's box of 80 m misses what it was written for: on made-up
+  ground it marked 0 to 47 % of a fill 24 m wide at the floor. It stays, and two tests are added:
+    - **even patches.** The unit minus a source is taken cell by cell, with the source brought to the
+      cells in three ways (nearest, bilinear, cubic), as laid and moved by the unit's own sideways
+      shift; and, for the cells within 16 m of the line, the cubic one also where it would have to
+      lie to fit best, for each 300 m of river. Where at least 12 neighbouring cells change by no more than 5 cm from one to the next,
+      they repeat that source;
+    - **straight pieces.** A surface drawn out of coarser cells is straight between them. Where 7 of
+      25 cells lie within 3 cm of the line between their neighbours, the patch is not a measurement.
+      This needs no source. If more than 5 % of the unit's ground away from the river is like that,
+      the test cannot tell, and says so.
+  Marked cells count as gaps. **ASTER GDEM is not held and needs the same login,** so Amendment 2's
+  comparison with it cannot be made; only the second test speaks about it. **What still passes:** a
+  cubic fill from ASTER GDEM or another model that is not held, a fill that was warped or smoothed
+  again afterwards, and any fill with its own texture.
+- **A3.5. Level water.** Amendment 2 took two neighbouring pieces within 0.5 m as a lake. With noise
+  of half a metre ordinary river does that somewhere in nearly every place, and on made-up ground
+  **no barrier could ever be called false.** Now: four neighbouring seen pieces (240 m) within 2.5 m.
+  A lake behind a dam of 15 m is longer than that where the river falls by less than 6 %. Where a
+  river falls by less than about 1.4 % without a lake, a false barrier stays `unknown`. The guard
+  blocks "false" only; level water does not speak against "real".
+  **And a hole is not the foot of a wall.** Section 8 takes the largest climb down the river. A wrong
+  match, a hole 40 m deep and 100 m long on every day, was called a real barrier in every made-up
+  valley. A climb now counts for "real" only if the floor above its foot comes down gently: if, within
+  180 m up the river, the floor drops to the foot by half the climb or more, or if nothing is seen
+  there, the climb is not believed. It still stands against "false".
+- **A3.6. Snow and debris.** "Winter" was December to March. Avalanche snow can lie in a gorge into
+  May, and slides of the earthquake of 25 April 2015 lay across streams in May 2015. So "real" for a
+  barrier, and "too deep" for a bed, now need at least one of their days from **June to November**.
+  This costs the only day outside winter at km 35.1, 36.3 and 38.8 (24 May 2015): with the strips that
+  exist those three can no longer be called real.
+- **A3.7. Mapped works.** Amendment 2 says that the committed map extract holds no works. **That is
+  wrong:** it holds no bridges, and 15 dams and hydropower sites within 600 m of the river line. Used
+  now are that extract and OpenStreetMap's bridges, weirs and dams **as the map stood on 25 August
+  2026** (`scripts/bed_evidence_works.py`, public Overpass service, no login). A dam, weir or
+  hydropower site flags the river from 1 km above to 300 m below, as before; a bridge within 120 m of
+  the line flags its own 60 m piece and the two beside it. Flagged pieces give no verdict for a bed
+  and no "real"; the finding with them is printed beside. "False" needs pieces away from dams and may
+  include bridges, because a deck only raises. A map shows what someone drew: a work that is not on
+  it, or was gone before it was drawn, is not flagged.
+- **A3.8. Two grids.** Each bed is judged at 60 m and at 30 m. If the two differ the place is `null`
+  and both findings are given as the reason.
+
+## GEDI: a rule, which section 12 left open
+
+What its own documents say: a footprint is about 25 m wide; over sloped ground the echo has several
+parts; the height used, `elev_lowestmode`, is the *middle* of the lowest one; the mean error of
+position is 10.3 m in version 2; beams 0000 and 0001 have a range fault before 6 February 2020;
+shots with a degraded orbit are to be left out; and in high mountains such as the Himalaya the
+surface flag can be wrongly 0. (User guide and algorithm document of GEDI L2, read from the Internet
+Archive because NASA's page answered with an error.) They give no figure for the height error on
+steep ground.
+
+- **A3.9. Which shots.** `quality_flag` 1, `degrade_flag` 0, sensitivity 0.95 to 1 (the guide's 0.9
+  is a least value and it advises more under forest), not the two faulty beams before that day, and
+  within 90 m of the river line. Good shots that the surface flag wrongly drops stay lost.
+- **A3.10. What a shot can say.** On steep ground the middle of the lowest echo lies above the lowest
+  ground in the footprint. So a shot bounds the river from above and no more. **GEDI can say "too
+  high" and nothing else:** never "too deep", never "agrees", nothing about a barrier. It gives no
+  two-sided level, so it does not enter R3a.
+- **A3.11. How many.** A false low echo looks like a low river. GEDI speaks against a bed only where
+  at least **three shots from two different days within 300 m of river** each lie more than 15 m
+  below the bed, and the bed is given its lowest floor within 90 m, because of the position error.
+
+## The original ICESat-2 photons
+
+Their documents say: on steep ground the search for signal misses surface, and a surface that looks
+coherent there is "very likely spurious" beyond a limit of slope; the position is known to 5 m, and
+on a slope that becomes a height error of up to 6.5 m times its tangent; afterpulses, echoes of the
+transmitter, bursts and streaks are marked in `quality_ph`, and may still be called signal.
+
+- **A3.12.** They are read by the river levels plan as it stands, with these additions. Photons
+  whose `quality_ph` is not 0, 10 or 20 are dropped first: an afterpulse lies below the ground, and
+  the plan takes the lowest group. The confidence is the higher of the file's classes for land and
+  for inland water. The file's own geoid height must agree with the grid used here to 1 m, or the
+  run stops. A pass held both ways is one witness, and the original is used (section 12).
+- No margin is added for slope, and no limit moves. Missing signal on a wall is missing, not low.
+
+## A scan from the ground (gap 292; not fetched)
+
+- **A3.13.** Points are put into cells of 8 m. A cell needs at least three points within 1.5 m of
+  height and takes the median of all points that have such company, so a lone wrong point gives
+  nothing. A cell without them is a gap: scan shadow, or water, which swallows the laser.
+- **A3.14.** The scan was placed by surveyed points, so it is **checked and not shifted**: against the
+  radar's slopes it may stand at most 3 m up or down and 16 m sideways, or it is refused. Then it is
+  read like a strip. It has no day. It is one witness, and by section 7 it decides nothing.

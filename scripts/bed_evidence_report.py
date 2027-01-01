@@ -35,7 +35,6 @@ import json
 import sys
 import warnings
 from collections import defaultdict
-from itertools import pairwise
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -65,14 +64,18 @@ INNER_SHARE = 0.8
 BELT_SHARE = 0.9
 """PLAN.md Amendment 2: a gap anywhere in the belt may hide the channel."""
 RUN_BINS = 5
-FLAT_M = 0.5
+HOLE_BINS = 3
+FLAT_BINS = 4
+FLAT_M = 2.5
+"""PLAN.md Amendment 3: level water is four pieces in a row within 2.5 m, not two within 0.5 m."""
 SIDE_RISE_M = 3.0
 COARSE_M = 30.0
 COARSE_SHARE = 0.75
 COPY_SPREAD_M = 0.5
 COPY_CELLS = 100
 TIE_A_MIN = 30
-TIE_B_MIN = 200
+TIE_B_MIN = 60
+"""PLAN.md Amendment 3: 60 cells, not 200, spread over at least 3 km of river."""
 SHIFT_MAX_M = 30.0
 SPREAD_MAX_M = 5.0
 SIDEWAYS_MAX_M = 16.0
@@ -286,6 +289,12 @@ def one_per_day(found: dict[str, dict[str, Any]], days: dict[str, str | None]) -
     return merged
 
 
+def snow_free(day: str) -> bool:
+    """June to November. Amendment 3: avalanche snow, and the slides of spring 2015, can lie
+    across a stream from December to May."""
+    return str(day)[5:7] in ("06", "07", "08", "09", "10", "11")
+
+
 def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     """The finding for a bed at a place, and the reason where there is none (PLAN section 8)."""
     if not by_day:
@@ -300,6 +309,8 @@ def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     if len(high) >= 2 and not seen_within:
         return "against: too high", ""
     if len(deep) >= 2 and not seen_within:
+        if not any(snow_free(d) for d in deep):
+            return None, "too deep on days from December to May only: it may be snow or debris"
         return "against: too deep", ""
     if len(seen_within) >= 2 and not high and not deep:
         return "agrees", ""
@@ -308,6 +319,19 @@ def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     if (high or deep) and seen_within:
         return None, "the witnesses disagree"
     return None, "too few witnesses saw the floor"
+
+
+def climbs_out_of_a_hole(
+    readings: list[dict[str, Any]], foot: dict[str, Any], climb: float
+) -> bool:
+    """Whether a rise starts from a hole and not from ordinary river floor (Amendment 3).
+
+    Up the river of a wall the floor comes down gently. Up the river of a wrong match it drops
+    into the hole: by half the rise or more, within 180 m. With nothing seen there, nobody knows,
+    and the rise is not believed either.
+    """
+    above = [r["fine"] for r in readings if r["seen"] and 0 < foot["bin"] - r["bin"] <= HOLE_BINS]
+    return not above or max(above) - foot["fine"] >= 0.5 * climb
 
 
 def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any]:
@@ -319,17 +343,23 @@ def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any
     total = last - first + 1
     missing = [b for b in range(first, last + 1) if b not in have]
     pair = any(b + 1 in missing for b in missing)
-    climb, lowest = 0.0, np.inf
+    climb, low = 0.0, None
+    foot = None
     for r in rows:
-        lowest = min(lowest, r["fine"])
-        climb = max(climb, r["fine"] - lowest)
+        if low is None or r["fine"] < low["fine"]:
+            low = r
+        if r["fine"] - low["fine"] > climb:
+            climb, foot = r["fine"] - low["fine"], low
     level = any(
-        b["bin"] - a["bin"] == 1 and abs(b["fine"] - a["fine"]) < FLAT_M for a, b in pairwise(rows)
+        d[-1]["bin"] - d[0]["bin"] == FLAT_BINS - 1
+        and max(r["fine"] for r in d) - min(r["fine"] for r in d) < FLAT_M
+        for d in (rows[i : i + FLAT_BINS] for i in range(len(rows) - FLAT_BINS + 1))
     )
     return {
         "seen_bins": len(rows),
         "enough": len(rows) >= needed_bins(total),
         "level_water": level,
+        "from_a_hole": foot is not None and climbs_out_of_a_hole(readings, foot, climb),
         "bins": total,
         "right_through": len(rows) >= 0.8 * total and not pair,
         "rise_m": round(float(climb), 1) if rows else None,
@@ -347,20 +377,25 @@ def verdict_barrier(
     }
     if not dated:
         return "unknown", "no strip saw the floor here"
-    if any(v["level_water"] for v in dated.values()):
-        return "unknown", "level water: it may be a lake behind a real dam, which shows no rise"
     flat = {days[u] for u, v in dated.items() if v["right_through"] and v["rise_m"] <= AGREE_M}
     steep = {days[u] for u, v in dated.items() if v["rise_m"] >= LIMIT_M}
+    if flat and any(v["level_water"] for v in dated.values()):
+        return "unknown", "level water: it may be a lake behind a real dam, which shows no rise"
     if len(flat) >= 2 and not steep:
         return "false", ""
-    years = {str(d)[:4] for d in steep}
-    winter_only = bool(steep) and all(str(d)[5:7] in ("12", "01", "02", "03") for d in steep)
+    believed = {
+        days[u] for u, v in dated.items() if v["rise_m"] >= LIMIT_M and not v["from_a_hole"]
+    }
+    if steep and not flat and not believed:
+        return "unknown", "the rise starts from a hole in the model, not from the river's floor"
+    years = {str(d)[:4] for d in believed}
+    winter_only = bool(believed) and not any(snow_free(str(d)) for d in believed)
     if len(years) >= 2 and not flat and not winter_only:
         return "real", ""
     if steep and flat:
         return "unknown", "the witnesses disagree: the valley may have changed between them"
     if winter_only:
-        return "unknown", "a rise on winter days only: it may be snow"
+        return "unknown", "a rise on days from December to May only: it may be snow or debris"
     if steep:
         return "unknown", "a rise in one year only"
     if flat:
@@ -416,18 +451,6 @@ def tie(a: np.ndarray, b: np.ndarray) -> dict[str, Any]:
         "radar_minus_laser_m": cross,
         "marked": cross is not None and abs(cross) > CROSS_CHECK_M,
     }
-
-
-def sideways(dh: np.ndarray, slope_deg: np.ndarray, aspect_deg: np.ndarray) -> float | None:
-    """The sideways shift in metres that the dependence of `dh` on aspect implies (Nuth, Kaab)."""
-    ok = (slope_deg >= 10.0) & (slope_deg <= 40.0) & np.isfinite(dh)
-    if ok.sum() < TIE_B_MIN:
-        return None
-    y = dh[ok] / np.tan(np.radians(slope_deg[ok]))
-    asp = np.radians(aspect_deg[ok])
-    design = np.column_stack([np.cos(asp), np.sin(asp), np.ones(asp.size)])
-    coef, *_ = np.linalg.lstsq(design, y, rcond=None)
-    return float(np.hypot(coef[0], coef[1]))
 
 
 # --- previews -------------------------------------------------------------------------------------
@@ -739,7 +762,8 @@ def stage_heights(args: argparse.Namespace) -> None:
     repo: Path = args.repo
     windows = sorted((repo / RAW / "hma8m").glob("*.tif"))
     places = json.loads((repo / OUT / "places.json").read_text())["places"]
-    if not windows:
+    scans = sorted((repo / RAW / "scan").glob("*.xyz"))
+    if not windows and not scans:
         reason = (
             "no height of a finer model is held: the 8 m models need an Earthdata login; the one "
             "open product made from them fails the plan's date rule; the open lidar scans are "
@@ -771,11 +795,19 @@ def stage_heights(args: argparse.Namespace) -> None:
         (repo / OUT / "heights.json").write_text(json.dumps(out, indent=1) + "\n")
         say("no 8 m window is held:", len(places), "places are null")
         return
-    raise SystemExit(
-        "8 m windows are held, and the part that lays them on the river (geoid, tie on open "
-        "ground, copy test) is not written yet: it could not be tried without real windows. "
-        "The rules it must call are the functions above. See reports/bed_evidence/RESULTS.md."
+    out = script(repo, "bed_evidence_windows").run(args, windows, scans, places)
+    out["why_no_bed_is_recommended"] = (
+        "PLAN.md section 9: R3a, as evaluated on 1 January 2027, passes for no bed at both grids "
+        "in all three variants, so no finer model can lead to a recommendation."
     )
+    out["before_this_file_is_committed"] = (
+        "The record of the 8 m models points to the NextView licence guidance. Whether figures "
+        "derived from them may be published is for the owner to settle first (BED_EVIDENCE.md)."
+    )
+    (repo / OUT / "heights.json").write_text(json.dumps(out, indent=1) + "\n")
+    for p in out["places"]:
+        said = [p[bed]["verdict"] for bed in BEDS]
+        say(p["id"], *said, p.get("barrier", {}).get("verdict", ""))
 
 
 def stage_results(args: argparse.Namespace) -> None:
