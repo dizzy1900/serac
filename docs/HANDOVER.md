@@ -98,7 +98,7 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)). Most of its runs with r.avaflow break the plan's limit on volume.
 - `claude/ravaflow-volume`: why they do, and whether a fair comparison is possible (gap 39; new gaps 281 to 283). It contains the branch of pull request 64.
-- `claude/river-levels`: whether free, independent river levels exist that can tell the two candidate river beds apart (Q3, rule R3a, gap 98; new gaps 244 to 248).
+- `claude/river-levels`: free satellite river levels exist and were compared with every bed. No bed passes R3a at both grids and none is recommended; the levels speak against `patch-breach` where the two beds differ most (`docs/RIVER_LEVELS.md`; Q3, gap 98 partly closed; new gaps 244 to 248).
 - `claude/cell-size`: what smaller cells would cure, what they would cost, and how the cost could come down (Q4; new gaps 267 to 270; ADR-0041).
 - `claude/side-slope-gravity`: whether steep valley sides should weaken the drive along the valley, as they do in the solver today (gaps 109, 206, 263; new gaps 271 to 273; ADR-0042; draft pull request [84](https://github.com/dizzy1900/serac/pull/84)).
 - `claude/silence-is-not-safety`: signs of life along the whole chain, so that nobody takes a dead feed for a quiet valley (gaps 276, 277; new gaps 284 to 286; ADR-0044).

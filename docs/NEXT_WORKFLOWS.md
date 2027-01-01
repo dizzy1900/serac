@@ -107,6 +107,9 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 
 - Option B of Q3 is carried out: `patch-breach`, which is `glo-breach` with longer cuts through ground that GLO-30 patched (Amendment 4 of the design, section 13 of the results).
 
+- Option C of Q3 is carried out as far as it goes without an account: satellite levels from before 26 August 2026 were compared with every bed, by rules written first (`docs/RIVER_LEVELS.md`, `reports/river_levels/RESULTS.md`). **R3a is evaluated and no bed passes it at both grids, so no bed is recommended.**
+  `patch-breach` fails at both; `lower-of-two` fails at 60 m by one place in 89 and passes at 30 m. Where the two differ most, km 12.3 to 14.2, a laser found the floor 32 to 68 m below `patch-breach` on three days. No person has reviewed this.
+
 **What is wrong with `lower-of-two`** (`reports/runout_bed/RESULTS.md`):
 
 - it fails nine of its own rules at 60 m, and one more at 30 m (at 30 m alone: seven). A channel's size still depends on the grid;
@@ -126,7 +129,7 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 1. The owner decides whether `lower-of-two` or `patch-breach` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
 2. If yes, follow [`docs/FROM_ANSWER_TO_RUN.md`](FROM_ANSWER_TO_RUN.md). The launcher can build both beds by name and checks their hashes, and the amendment for each is drafted in `reports/runout_v2/drafts/`.
    The amendment and the constant `IN_FORCE` in `src/serac/models/runout/bed_choice.py` go into one commit. The owner's entry in `owner_decisions.json` is a second act. With one or two of the three, nothing runs.
-3. If neither, what is left is option C: measured river levels (gap 98). Do not adjust either bed until it passes more rules: both designs say that they get one attempt.
+3. If neither, what is left of option C: more laser crossings and GEDI with an Earthdata account, levels from the hydropower operators, or a survey (gaps 244 to 248). Do not adjust either bed until it passes more rules or fits the levels: both designs say that they get one attempt.
 
 **Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
 **Stop if** no bed can pass. Say so to the owner.
