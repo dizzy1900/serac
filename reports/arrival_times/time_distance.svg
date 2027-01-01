@@ -40,15 +40,14 @@
 <g><title>parraguirre-1987: La Paloma construction camp, 23 to 32 km, 41 to 53 min</title><path d="M198.2 222.1V215.6M191.4 218.8H204.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="198.2" cy="218.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>parraguirre-1987: Los Maitenes hydroelectric plant, 35 to 53 km, 95 to 107 min</title><path d="M218.0 200.8V197.8M208.3 199.3H225.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="218.0" cy="199.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>parraguirre-1987: Cabimbao gauge, Río Maipo (first rise), 187 to 256 km, 1005 to 1009 min</title><path d="M286.5 141.2V141.1M279.3 141.1H292.7" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="286.5" cy="141.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<path d="M171.2 289.7L236.1 201.7L258.9 188.6L268.7 180.2" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
-<g><title>huascaran-1970: Yungay (cemetery), 12 to 17 km, 2.0 to 4.0 min</title><path d="M171.2 298.5V280.9M164.3 289.7H177.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="171.2" cy="289.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M236.1 201.7L258.9 188.6L268.7 180.2" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
 <g><title>huascaran-1970: Huallanca, 57 to 78 km, 66 to 128 min</title><path d="M236.1 210.0V193.3M228.7 201.7H242.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="236.1" cy="201.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>huascaran-1970: Mirador railway station, 97 to 133 km, 126 to 188 min</title><path d="M258.9 193.7V183.6M251.7 188.6H265.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="258.9" cy="188.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>huascaran-1970: Tablones, 123 to 168 km, 186 to 248 min</title><path d="M268.7 183.8V176.6M261.6 180.2H274.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="268.7" cy="180.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>bondo-2017: Bondo, 5.5 to 7.5 km, 1.0 to 27 min</title><path d="M137.2 316.0V232.7M130.3 274.3H143.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="137.2" cy="274.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>meager-2010-rock-slide: Wall of Meager Creek opposite Capricorn Creek, 6.6 to 9.0 km, 2.5 to 2.6 min</title><path d="M144.9 292.4V291.8M138.0 292.1H150.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="144.9" cy="292.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>seti-2012: Kharapani, 17 to 34 km, 19 to 39 min</title><path d="M195.4 241.5V223.4M177.9 232.4H207.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="195.4" cy="232.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<text x="58" y="350" fill="#52514e">valleys: 6, events: 6, places: 13, any distance</text>
+<text x="58" y="350" fill="#52514e">valleys: 6, events: 6, places: 12, any distance</text>
 <text x="420" y="86" font-weight="600">Glacial lake behind a moraine or rock</text>
 <path d="M420.0 96V316" stroke="#e1e0d9"/>
 <text x="420.0" y="332" text-anchor="middle" fill="#52514e">1</text>
@@ -204,5 +203,6 @@
 <g><title>ruiz-1985: Armero, 63 to 85 km, 122 to 165 min</title><path d="M602.1 498.5V490.9M595.2 494.7H608.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="602.1" cy="494.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>redoubt-2009-03-23: Drift River Marine Terminal, 42 to 46 km, 51 to 263 min</title><path d="M580.1 520.6V479.1M577.9 499.8H582.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="580.1" cy="499.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
 <g><title>redoubt-2009-04-04: Dumbbell Hill, 11 to 15 km, 11 to 15 min</title><path d="M528.5 559.4V551.5M521.7 555.4H534.4" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="528.5" cy="555.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
-<text x="420" y="654" fill="#52514e">valleys: 4, events: 5, places: 10, any distance</text>
+<g><title>paez-1994: Belalcazar, 26 to 35 km, 20 to 30 min</title><path d="M564.3 544.2V534.0M557.5 539.1H570.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="564.3" cy="539.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="420" y="654" fill="#52514e">valleys: 5, events: 6, places: 11, any distance</text>
 </svg>

@@ -2,44 +2,38 @@
  "warning": "NOT FOR PLANNING. No person has checked this. No forecast for any valley.",
  "plan": "reports/arrival_times/PLAN.md",
  "counts": {
-  "valleys": 25,
-  "events": 33,
-  "rows": 120,
+  "valleys": 28,
+  "events": 38,
+  "rows": 136,
   "rows_in_a_band": 32,
-  "rows_beyond_25_km_in_a_band": 21,
-  "rows_read_only_once": 0,
-  "rows_corrected_on_reading_again": 60
+  "rows_beyond_25_km_in_a_band": 22,
+  "rows_read_only_once": 8,
+  "rows_corrected_on_reading_again": 66
  },
  "bands": {
   "rock_ice": {
    "5-25 km": {
-    "valleys": 4,
-    "events": 4,
-    "places": 4,
+    "valleys": 3,
+    "events": 3,
+    "places": 3,
     "middles_m_s": {
      "cengalo-bondasca": 20.61,
      "ronti-rishiganga-dhauliganga-alaknanda": 34.68,
-     "meager-capricorn-lillooet": 50.01,
-     "huascaran-santa": 84.48
+     "meager-capricorn-lillooet": 50.01
     },
     "range_seen_m_s": [
      3.4,
-     139.0
+     125.0
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     8.7,
-     199.0
+     7.3,
+     148.0
     ],
-    "band_ratio": 22.9,
+    "band_ratio": 20.2,
     "left_out": [
      {
       "valley": "ronti-rishiganga-dhauliganga-alaknanda",
-      "miss": null,
-      "strict": true
-     },
-     {
-      "valley": "huascaran-santa",
       "miss": null,
       "strict": true
      },
@@ -396,24 +390,25 @@
     "verdict": "no band: too few valleys"
    },
    "25-60 km": {
-    "valleys": 3,
-    "events": 3,
-    "places": 4,
+    "valleys": 4,
+    "events": 4,
+    "places": 5,
     "middles_m_s": {
      "ruapehu-whangaehu": 5.43,
      "redoubt-drift": 6.32,
-     "st-helens-toutle": 8.12
+     "st-helens-toutle": 8.12,
+     "huila-paez": 20.38
     },
     "range_seen_m_s": [
      2.6,
-     15.1
+     29.0
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     3.3,
-     13.0
+     1.8,
+     41.3
     ],
-    "band_ratio": 3.9,
+    "band_ratio": 22.6,
     "left_out": [
      {
       "valley": "ruapehu-whangaehu",
@@ -429,10 +424,15 @@
       "valley": "redoubt-drift",
       "miss": null,
       "strict": true
+     },
+     {
+      "valley": "huila-paez",
+      "miss": "fast",
+      "strict": false
      }
     ],
-    "misses": 0,
-    "strict_misses": 0,
+    "misses": 1,
+    "strict_misses": 1,
     "verdict": "no band: too few valleys"
    },
    "60-100 km": {
@@ -480,9 +480,9 @@
   },
   "all_kinds": {
    "5-25 km": {
-    "valleys": 10,
-    "events": 10,
-    "places": 11,
+    "valleys": 9,
+    "events": 9,
+    "places": 10,
     "middles_m_s": {
      "katla-myrdalssandur": 3.17,
      "ruapehu-whangaehu": 8.56,
@@ -492,19 +492,18 @@
      "redoubt-drift": 16.68,
      "cengalo-bondasca": 20.61,
      "ronti-rishiganga-dhauliganga-alaknanda": 34.68,
-     "meager-capricorn-lillooet": 50.01,
-     "huascaran-santa": 84.48
+     "meager-capricorn-lillooet": 50.01
     },
     "range_seen_m_s": [
      1.6,
-     139.0
+     125.0
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     2.7,
-     106.0
+     2.8,
+     70.3
     ],
-    "band_ratio": 39.8,
+    "band_ratio": 24.9,
     "left_out": [
      {
       "valley": "ronti-rishiganga-dhauliganga-alaknanda",
@@ -515,11 +514,6 @@
       "valley": "south-lhonak-teesta",
       "miss": null,
       "strict": true
-     },
-     {
-      "valley": "huascaran-santa",
-      "miss": "fast",
-      "strict": false
      },
      {
       "valley": "gietro-dranse",
@@ -544,7 +538,7 @@
      {
       "valley": "meager-capricorn-lillooet",
       "miss": null,
-      "strict": true
+      "strict": false
      },
      {
       "valley": "katla-myrdalssandur",
@@ -557,14 +551,14 @@
       "strict": true
      }
     ],
-    "misses": 2,
+    "misses": 1,
     "strict_misses": 3,
-    "verdict": "no band: misses valleys left out"
+    "verdict": "no band: too wide to be of use"
    },
    "25-60 km": {
-    "valleys": 8,
-    "events": 8,
-    "places": 11,
+    "valleys": 9,
+    "events": 9,
+    "places": 12,
     "middles_m_s": {
      "jinsha-baige": 1.51,
      "ruapehu-whangaehu": 5.43,
@@ -573,7 +567,8 @@
      "st-helens-toutle": 8.12,
      "parraguirre-colorado-maipo": 8.35,
      "annapurna-iv-seti": 14.83,
-     "ronti-rishiganga-dhauliganga-alaknanda": 19.85
+     "ronti-rishiganga-dhauliganga-alaknanda": 19.85,
+     "huila-paez": 20.38
     },
     "range_seen_m_s": [
      0.4,
@@ -581,10 +576,10 @@
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     1.5,
-     33.5
+     1.7,
+     38.4
     ],
-    "band_ratio": 21.8,
+    "band_ratio": 22.8,
     "left_out": [
      {
       "valley": "ronti-rishiganga-dhauliganga-alaknanda",
@@ -623,6 +618,11 @@
      },
      {
       "valley": "annapurna-iv-seti",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huila-paez",
       "miss": null,
       "strict": true
      }
@@ -746,14 +746,14 @@
  },
  "kinds_differ": {
   "5-25 km": {
-   "medians_m_s": {
-    "rock_ice": 42.34
-   },
+   "medians_m_s": {},
    "factor": null,
    "mixing_justified": null
   },
   "25-60 km": {
-   "medians_m_s": {},
+   "medians_m_s": {
+    "debris_flow_lahar": 7.22
+   },
    "factor": null,
    "mixing_justified": null
   },
@@ -1321,10 +1321,10 @@
   "d_with_unclear_arrivals": {
    "rock_ice": {
     "5-25 km": {
-     "valleys": 4,
+     "valleys": 3,
      "misses": 0,
      "band_m_s": null,
-     "band_ratio": 22.9,
+     "band_ratio": 20.2,
      "verdict": "no band: too few valleys"
     },
     "25-60 km": {
@@ -1448,10 +1448,10 @@
      "verdict": "no band: too few valleys"
     },
     "25-60 km": {
-     "valleys": 3,
-     "misses": 0,
+     "valleys": 4,
+     "misses": 1,
      "band_m_s": null,
-     "band_ratio": 3.1,
+     "band_ratio": 20.2,
      "verdict": "no band: too few valleys"
     },
     "60-100 km": {
@@ -1471,17 +1471,17 @@
    },
    "all_kinds": {
     "5-25 km": {
-     "valleys": 11,
+     "valleys": 10,
      "misses": 2,
      "band_m_s": null,
-     "band_ratio": 31.3,
-     "verdict": "no band: too wide to be of use"
+     "band_ratio": 19.9,
+     "verdict": "no band: misses valleys left out"
     },
     "25-60 km": {
-     "valleys": 8,
+     "valleys": 9,
      "misses": 1,
      "band_m_s": null,
-     "band_ratio": 21.3,
+     "band_ratio": 22.5,
      "verdict": "no band: too wide to be of use"
     },
     "60-100 km": {
@@ -1699,12 +1699,12 @@
  "against_today_rule": {
   "5-25 km": {
    "inside": 2,
-   "partly inside": 7,
+   "partly inside": 6,
    "slower": 2,
    "faster": 0
   },
   "25-60 km": {
-   "inside": 1,
+   "inside": 2,
    "partly inside": 4,
    "slower": 6,
    "faster": 0

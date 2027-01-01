@@ -2879,6 +2879,24 @@
        "locator": "p. 9",
        "second_hand": false,
        "start_source": null
+      },
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": null,
+       "arrival_printed_to": null,
+       "clock_zone": "local",
+       "elapsed_min": {
+        "low": 3,
+        "high": 3
+       },
+       "elapsed_printed_to": "minute",
+       "stated_error_min": null,
+       "source": "scott-2001-pp1630",
+       "locator": "Table 8, p. 45 and its footnote",
+       "second_hand": true,
+       "start_source": null
       }
      ],
      "mean_slope": null,
@@ -4160,6 +4178,24 @@
        "locator": "Table 2, p. B16; text p. B7",
        "second_hand": false,
        "start_source": null
+      },
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": null,
+       "arrival_printed_to": null,
+       "clock_zone": "local",
+       "elapsed_min": {
+        "low": 300,
+        "high": 300
+       },
+       "elapsed_printed_to": "hour",
+       "stated_error_min": null,
+       "source": "scott-1988-pp1447a",
+       "locator": "Figure 2, p. A7: 5 hours marked between the eruption and the peak",
+       "second_hand": false,
+       "start_source": null
       }
      ],
      "mean_slope": null,
@@ -4241,6 +4277,44 @@
      "checked": {
       "result": "corrected",
       "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed."
+     }
+    },
+    {
+     "place": "Castle Rock Bridge gauge, Cowlitz River",
+     "distance_km": {
+      "low": 83.85,
+      "high": 83.85,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "cummans1981",
+      "locator": "Table 2, p. B16"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": "1980-05-18T08:32:00",
+       "start_printed_to": "minute",
+       "start_seen_by": "not_stated",
+       "arrival_clock": "1980-05-18T13:05:00",
+       "arrival_printed_to": "five_min",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 30,
+       "source": "scott-1988-pp1447a",
+       "locator": "Figure 2, p. A7, read off the recorder curve; start: eruption time in the same figure",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "foot of the steep rise on the recorder curve, read by the second reader (about +-30 min)",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
      }
     }
    ]
@@ -4609,6 +4683,21 @@
        "locator": "Table 2, p. B16; text p. B12",
        "second_hand": false,
        "start_source": null
+      },
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "1980-05-19T00:00:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 45,
+       "source": "scott-1988-pp1447a",
+       "locator": "Figure 2, p. A7: 10.5 hours marked between the two peaks; top of the curve",
+       "second_hand": false,
+       "start_source": null
       }
      ],
      "mean_slope": null,
@@ -4667,6 +4756,44 @@
      "checked": {
       "result": "corrected",
       "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed."
+     }
+    },
+    {
+     "place": "Castle Rock Bridge gauge, Cowlitz River",
+     "distance_km": {
+      "low": 91.25,
+      "high": 91.25,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "cummans1981",
+      "locator": "Table 2, p. B16"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "1980-05-18T20:10:00",
+       "arrival_printed_to": "five_min",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 30,
+       "source": "scott-1988-pp1447a",
+       "locator": "Figure 2, p. A7, read off the curve",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "the rise starts where the recorder orifice was plugged by the lahar, read off the curve (about +-30 min); the table has 20:30 for the mouth of the Toutle a few km upstream, so the two sources do not fit to the minute",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
      }
     }
    ]
@@ -5362,20 +5489,20 @@
    "kind_note": "drainage of a lake under Vatnajökull",
    "start_place": "edge of the glacier where the Skaftá leaves it",
    "start_basis": "unknown",
-   "start_note": "time of outflow at the glacier edge not found in an opened source",
+   "start_note": "time of outflow at the glacier edge not found in an opened source. The lake itself (eastern Skaftá cauldron) began to drain 33 h before the flood was at Sveinstindur (VÍ 2018-016, Table 2); that is the way under the ice too and is not used as the start",
    "volume_m3": null,
    "peak_discharge_m3_s": null,
-   "notes": "Crests only. The page gives no time zone; Iceland is on UTC all year.",
+   "notes": "Iceland is on UTC all year; the sources print no time zone. In 2015 most of the water came out of the ice nearer to Sveinstindur than usual (20 km instead of about 28). The same report says that the warning from the lake came two to three days before the water reached Skaftárdalur, which does not sit well with the 38 h of its Table 2.",
    "rows": [
     {
      "place": "Gauge Sveinstindur, Skaftá",
      "distance_km": {
-      "low": 25,
-      "high": 25,
+      "low": 20,
+      "high": 27.6,
       "stated_error": false,
-      "basis": "unspecified",
-      "source": "imo-2018-08",
-      "locator": "paragraph on the warning (25 km below Vatnajökull)"
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "printed p. 47: 20 km down the channel from where the water came out at the ice edge in 2015; VÍ 2013-003, Table 3, p. 16: 27.6 km from the glacier; the 25 km of imo-2018-08 lie between"
      },
      "arrival": "crest",
      "seen_by": "gauge",
@@ -5399,13 +5526,20 @@
      "discharge_m3_s": null,
      "note": null,
      "checked": {
-      "result": "confirmed",
-      "note": null
+      "result": "corrected",
+      "note": "Second search: distance spanned over three sources."
      }
     },
     {
      "place": "Gauge Eldvatn near Ásar",
-     "distance_km": null,
+     "distance_km": {
+      "low": 78.8,
+      "high": 86.4,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "20 km (p. 47) + 58.8 km (Table 1, p. 25); within VÍ 2013-003, Table 3, p. 16: 27.6 + 58.8 km"
+     },
      "arrival": "crest",
      "seen_by": "gauge",
      "readings": [
@@ -5426,10 +5560,200 @@
      "mean_slope": null,
      "slope_source": null,
      "discharge_m3_s": 2200,
-     "note": "no distance in an opened source",
+     "note": null,
      "checked": {
-      "result": "confirmed",
-      "note": null
+      "result": "corrected",
+      "note": "Second search: distance spanned over three sources."
+     }
+    },
+    {
+     "place": "Gauge Sveinstindur, Skaftá",
+     "distance_km": {
+      "low": 20,
+      "high": 27.6,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "printed p. 47: 20 km down the channel from where the water came out at the ice edge in 2015; VÍ 2013-003, Table 3, p. 16: 27.6 km from the glacier; the 25 km of imo-2018-08 lie between"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2015-10-01T04:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 90,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31)",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "foot of the rise, read off the plotted curve by the second reader (about +-90 min, the rise starts gently). Table 2 gives 33 h from the Skaftá cauldron, the lake under the ice",
+     "checked": {
+      "result": "corrected",
+      "note": "The place of the start stays the ice edge (section 4), so the hours from the lake under the ice are in the note and not in a reading. Clock time read off Figure 8 instead; its steps between the gauges agree with Table 2. Distances given by the source added."
+     }
+    },
+    {
+     "place": "Gauge Skaftárdalur",
+     "distance_km": {
+      "low": 60.3,
+      "high": 67.9,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "20 km (p. 47) + 40.3 km (Table 1, p. 25); within VÍ 2013-003, Table 3, p. 16: 27.6 + 40.3 km"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2015-10-01T09:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 90,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31)",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "foot of the rise, read off the plotted curve by the second reader (about +-90 min, the rise starts gently). Table 2 gives 38 h from the Skaftá cauldron, the lake under the ice and 5 h from Sveinstindur",
+     "checked": {
+      "result": "corrected",
+      "note": "The place of the start stays the ice edge (section 4), so the hours from the lake under the ice are in the note and not in a reading. Clock time read off Figure 8 instead; its steps between the gauges agree with Table 2. Distances given by the source added."
+     }
+    },
+    {
+     "place": "Gauge Eldvatn near Ásar",
+     "distance_km": {
+      "low": 78.8,
+      "high": 86.4,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "20 km (p. 47) + 58.8 km (Table 1, p. 25); within VÍ 2013-003, Table 3, p. 16: 27.6 + 58.8 km"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2015-10-01T13:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 90,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31)",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "foot of the rise, read off the plotted curve by the second reader (about +-90 min, the rise starts gently). Table 2 gives 42 h from the Skaftá cauldron, the lake under the ice and 9 h from Sveinstindur",
+     "checked": {
+      "result": "corrected",
+      "note": "The place of the start stays the ice edge (section 4), so the hours from the lake under the ice are in the note and not in a reading. Clock time read off Figure 8 instead; its steps between the gauges agree with Table 2. Distances given by the source added."
+     }
+    },
+    {
+     "place": "Gauge Kirkjubæjarklaustur, Skaftá",
+     "distance_km": {
+      "low": 97.2,
+      "high": 97.2,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2013-003",
+      "locator": "Table 3, p. 16: 27.6 + 40.3 + 29.3 km from the glacier"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2015-10-01T15:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 90,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 8, printed p. 26, read off the curve",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "foot of a weak, slow rise, read off the plotted curve (about +-90 min). In 2015 the water left the ice some km lower than the distance assumes",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
+     }
+    },
+    {
+     "place": "Gauge Kirkjubæjarklaustur, Skaftá",
+     "distance_km": {
+      "low": 97.2,
+      "high": 97.2,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2013-003",
+      "locator": "Table 3, p. 16: 27.6 + 40.3 + 29.3 km from the glacier"
+     },
+     "arrival": "crest",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2015-10-02T20:00:00",
+       "arrival_printed_to": "hour",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 240,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 8, printed p. 26, read off the curve",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "very flat top between about 16:00 and 23:00, read off the plotted curve",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
      }
     }
    ]
@@ -5970,6 +6294,455 @@
      "checked": {
       "result": "corrected",
       "note": "Read by a second agent, which confirmed times, distances and pages; the start of the first reading was marked second hand."
+     }
+    }
+   ]
+  },
+  {
+   "id": "paez-1994",
+   "name": "Paez earthquake debris flow of 6 June 1994",
+   "country": "Colombia",
+   "valley": "huila-paez",
+   "date": "1994-06-06",
+   "kind": "debris_flow_lahar",
+   "kind_note": "many shallow slides set off by an earthquake on the slopes round Nevado del Huila ran together into one debris flow in the Rio Paez",
+   "start_place": "epicentral area near Dublin, about 10 km south-west of the summit of Nevado del Huila",
+   "start_basis": "flow_begins",
+   "start_note": "the time counts from the earthquake; the report says that the slides became flows during the about 30 s of shaking and that the flow in the river began nearly at the same time as the quake (pp. 10-13). No clock time of the earthquake is given for the arrival",
+   "volume_m3": null,
+   "peak_discharge_m3_s": null,
+   "notes": "Times for Dublin, Irlanda and Toez in Table 8 and Figure 11 are left out: the caption says estimated, measured or from accounts and not which. The wave grew by tributary slides on the way. Paicol (91.4 km) has no time.",
+   "rows": [
+    {
+     "place": "Belalcazar",
+     "distance_km": {
+      "low": 30.3,
+      "high": 30.3,
+      "stated_error": false,
+      "basis": "unspecified",
+      "source": "scott-2001-pp1630",
+      "locator": "text p. 13 (30.3 km downstream); Table 8, p. 45, rounds to 30"
+     },
+     "arrival": "front",
+     "seen_by": "witness",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": null,
+       "arrival_printed_to": null,
+       "clock_zone": "local",
+       "elapsed_min": {
+        "low": 20,
+        "high": 30
+       },
+       "elapsed_printed_to": "stated_error",
+       "stated_error_min": null,
+       "source": "scott-2001-pp1630",
+       "locator": "text pp. 13-14; Table 8, p. 45",
+       "second_hand": true,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "interval between the earthquake and the arrival from accounts of eyewitnesses in two newspapers, as the report says; it takes 20 to 30 min. An account of 10 min is of the flow being felt while still 5 km away and is not an arrival",
+     "checked": {
+      "result": "corrected",
+      "note": "Time confirmed. The report says downstream and not along which line, so the kind of distance is unspecified, as at other places of the table."
+     }
+    }
+   ]
+  },
+  {
+   "id": "st-helens-1982-03-19",
+   "name": "Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River",
+   "country": "USA",
+   "valley": "st-helens-toutle",
+   "date": "1982-03-19",
+   "kind": "debris_flow_lahar",
+   "kind_note": "snow melted by an eruption, briefly ponded in the crater, bulked to a lahar and diluted to a runout flow (PP 1447-A pp. A8, A57)",
+   "start_place": "crater of Mount St. Helens",
+   "start_basis": "unknown",
+   "start_note": "the opened report gives the date of the eruption and no time",
+   "volume_m3": null,
+   "peak_discharge_m3_s": null,
+   "notes": "Peak times at two gauges are printed (Table 8); Tower Road is read off Figure 42. Distances of the gauges from the crater are not given. Highway 99 is 1.6 km above the Cowlitz confluence (p. A64). Castle Rock has no time.",
+   "rows": [
+    {
+     "place": "Kid Valley gaging station",
+     "distance_km": null,
+     "arrival": "crest",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "1982-03-19T22:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": null,
+       "source": "scott-1988-pp1447a",
+       "locator": "Table 8 footnote 1, p. A67",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": 960,
+     "note": "time of peak discharge",
+     "checked": {
+      "result": "confirmed",
+      "note": "Time and discharge read on the page image."
+     }
+    },
+    {
+     "place": "Highway 99 gaging station",
+     "distance_km": null,
+     "arrival": "crest",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "1982-03-20T00:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": null,
+       "source": "scott-1988-pp1447a",
+       "locator": "Table 8 footnote 2, p. A67",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": 450,
+     "note": "time of peak discharge",
+     "checked": {
+      "result": "confirmed",
+      "note": "Time and discharge read on the page image."
+     }
+    },
+    {
+     "place": "Tower Road gaging station",
+     "distance_km": null,
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "1982-03-20T00:00:00",
+       "arrival_printed_to": "five_min",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 10,
+       "source": "scott-1988-pp1447a",
+       "locator": "Figure 42, p. A64, read off the curve",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "foot of the steep rise, read off the plotted curve by the second reader (about +-10 min); distance from the crater not given",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
+     }
+    },
+    {
+     "place": "Tower Road gaging station",
+     "distance_km": null,
+     "arrival": "crest",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "1982-03-20T00:20:00",
+       "arrival_printed_to": "five_min",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 10,
+       "source": "scott-1988-pp1447a",
+       "locator": "Figure 42, p. A64, read off the curve; discharge in the text beside it",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": 650,
+     "note": "point A of the figure, read off the plotted curve (about +-10 min). Only about 10 min before the peak printed for the next station, Highway 99, while the stretch above took nearly two hours: the times of the source do not sit well together",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lemthang-tsho-2015",
+   "name": "Lemthang Tsho outburst, Mo Chhu",
+   "country": "Bhutan",
+   "valley": "lemthang-mo-chhu",
+   "date": "2015-06-28",
+   "kind": "lake_moraine",
+   "kind_note": "moraine-dammed lake filled suddenly by draining supraglacial ponds",
+   "start_place": "moraine breach at Lemthang Tsho",
+   "start_basis": "outflow_begins",
+   "start_note": "breach about 17:00 Bhutan time by eyewitness report (p. 8)",
+   "volume_m3": {
+    "low": 370000,
+    "high": 370000,
+    "what": "water in the lake",
+    "source": "gurung2017",
+    "locator": "pp. 1 and 6"
+   },
+   "peak_discharge_m3_s": {
+    "low": 1253,
+    "high": 1562,
+    "what": "peak near the confluence 5.5 km down, from boulder sizes",
+    "source": "gurung2017",
+    "locator": "p. 9 and Table 2"
+   },
+   "notes": "The abstract prints 28 July 2015; the text (pp. 3, 6, 8) prints 28 June. Travel times on p. 9 (1 h 30 min to Taktsemakhang, from there 1 h 45 min to Trashithang and 2 h 45 min to Yabesa) are left out: the paper takes them from a newspaper and does not say that they were observed. Flood came in two phases an hour apart.",
+   "rows": [
+    {
+     "place": "Taktsemakhang station, Laya",
+     "distance_km": null,
+     "arrival": "crest",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": "2015-06-28T17:00:00",
+       "start_printed_to": "hour",
+       "start_seen_by": "witness",
+       "arrival_clock": "2015-06-28T19:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local (BST, UTC+6)",
+       "stated_error_min": null,
+       "source": "gurung2017",
+       "locator": "p. 8 (both the breach and the peaks)",
+       "second_hand": true,
+       "start_source": null,
+       "elapsed_min": null,
+       "elapsed_printed_to": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "first of two peaks (19:30 and 20:30) at Laya station; the breach is printed as about 17:00. The distance of the station is not given",
+     "checked": {
+      "result": "confirmed",
+      "note": "Both clock times are on p. 8. The paper takes them from a newspaper: second hand."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ventisquero-negro-2009",
+   "name": "Ventisquero Negro outburst, Río Manso",
+   "country": "Argentina",
+   "valley": "ventisquero-negro-manso",
+   "date": "2009-05-21",
+   "kind": "lake_moraine",
+   "kind_note": "failure of an end moraine",
+   "start_place": "breach in the Ventisquero Negro end moraine",
+   "start_basis": "unknown",
+   "start_note": "time of the breach not given",
+   "volume_m3": {
+    "low": 10000000,
+    "high": 10000000,
+    "what": "released water, from lake level and bathymetry",
+    "source": "worni2012",
+    "locator": "p. 137"
+   },
+   "peak_discharge_m3_s": null,
+   "notes": "Modelled peak discharge and times of the paper are left out. The arrival comes from eyewitness reports.",
+   "rows": [
+    {
+     "place": "Pampa Linda",
+     "distance_km": {
+      "low": 7,
+      "high": 7,
+      "stated_error": false,
+      "basis": "unspecified",
+      "source": "worni2012",
+      "locator": "p. 137 (7 km downstream of the lake)"
+     },
+     "arrival": "front",
+     "seen_by": "witness",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2009-05-21T22:30:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "stated_error_min": null,
+       "source": "worni2012",
+       "locator": "p. 137, section 5",
+       "second_hand": false,
+       "start_source": null,
+       "elapsed_min": null,
+       "elapsed_printed_to": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "printed as around 10.30 pm; inundation lasted 7 +- 2 h",
+     "checked": {
+      "result": "confirmed",
+      "note": "Eyewitness reports, p. 137."
+     }
+    }
+   ]
+  },
+  {
+   "id": "skafta-2018-08",
+   "name": "Skaftá flood of August 2018",
+   "country": "Iceland",
+   "valley": "skaftarjokull-skafta",
+   "date": "2018-08-03",
+   "kind": "lake_ice",
+   "kind_note": "drainage of two lakes under Vatnajökull, the eastern one first",
+   "start_place": "edge of the glacier where the Skaftá leaves it",
+   "start_basis": "unknown",
+   "start_note": "time of outflow at the glacier edge not given. The ice over the eastern lake began to sink early on 31 July after imo-2018-08; the curve in VÍ 2018-016 (Figure 26, p. 59) turns only around midnight of 1 to 2 August",
+   "volume_m3": {
+    "low": 435000000,
+    "high": 435000000,
+    "what": "water of the flood from both lakes, without the base flow",
+    "source": "imo-2018-08",
+    "locator": "section on two subglacial lakes"
+   },
+   "peak_discharge_m3_s": null,
+   "notes": "Times in UTC, which is local time.",
+   "rows": [
+    {
+     "place": "Gauge Sveinstindur, Skaftá",
+     "distance_km": {
+      "low": 20,
+      "high": 27.6,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "printed p. 47: 20 km down the channel from where the water came out at the ice edge in 2015; VÍ 2013-003, Table 3, p. 16: 27.6 km from the glacier; the 25 km of imo-2018-08 lie between"
+     },
+     "arrival": "front",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2018-08-03T12:35:00",
+       "arrival_printed_to": "hour",
+       "clock_zone": "UTC",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": null,
+       "source": "imo-2018-08",
+       "locator": "section on early warning: warning at 16:35 on 2 August, about 20 h before the water reached the gauge",
+       "second_hand": false,
+       "start_source": null
+      },
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2018-08-03T12:45:00",
+       "arrival_printed_to": "quarter_or_half",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 90,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 27, printed p. 59, read off the curve",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": null,
+     "note": "the clock time is the time of the warning plus the about 20 h of the page",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
+     }
+    },
+    {
+     "place": "Gauge Sveinstindur, Skaftá",
+     "distance_km": {
+      "low": 20,
+      "high": 27.6,
+      "stated_error": false,
+      "basis": "along_river",
+      "source": "imo-vi2018-016",
+      "locator": "printed p. 47: 20 km down the channel from where the water came out at the ice edge in 2015; VÍ 2013-003, Table 3, p. 16: 27.6 km from the glacier; the 25 km of imo-2018-08 lie between"
+     },
+     "arrival": "crest",
+     "seen_by": "gauge",
+     "readings": [
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2018-08-05T00:00:00",
+       "arrival_printed_to": "hour",
+       "clock_zone": "UTC",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": null,
+       "source": "imo-2018-08",
+       "locator": "section on one of the larger floods",
+       "second_hand": false,
+       "start_source": null
+      },
+      {
+       "start_clock": null,
+       "start_printed_to": null,
+       "start_seen_by": null,
+       "arrival_clock": "2018-08-04T23:30:00",
+       "arrival_printed_to": "hour",
+       "clock_zone": "local",
+       "elapsed_min": null,
+       "elapsed_printed_to": null,
+       "stated_error_min": 90,
+       "source": "imo-vi2018-016",
+       "locator": "Figure 27, printed p. 59, read off the curve",
+       "second_hand": false,
+       "start_source": null
+      }
+     ],
+     "mean_slope": null,
+     "slope_source": null,
+     "discharge_m3_s": 2000,
+     "note": "printed as around 00:00 UTC on 5 August",
+     "checked": {
+      "result": "read_once",
+      "note": "Found by the second reader in an opened source; no other agent has read it."
      }
     }
    ]
@@ -6672,6 +7445,108 @@
    "content_type": "application/pdf;charset=UTF-8",
    "licence": "not stated; cited only",
    "read": "relevant pages"
+  },
+  {
+   "id": "scott-2001-pp1630",
+   "kind": "agency_official",
+   "authors": "Scott, K.M., Macias, J.L., Naranjo, J.A., Rodriguez, S. and McGeehin, J.P.",
+   "year": 2001,
+   "title": "Catastrophic debris flows transformed from landslides in volcanic terrains: mobility, hazard assessment and mitigation strategies (USGS Professional Paper 1630)",
+   "publisher": "USGS",
+   "doi": "10.3133/pp1630",
+   "crossref_checked_utc": "2027-01-01T07:35:08Z",
+   "url": "https://pubs.usgs.gov/pp/1630/report.pdf",
+   "retrieved_utc": "2027-01-01T07:06:36Z",
+   "sha256": "8e7ddc7aa32ffd4eb6e2240bfa5d10ab783ce20946741d4baac769b60d2ed3be",
+   "size_bytes": 17215421,
+   "content_type": "application/pdf",
+   "licence": "US government work",
+   "read": "relevant pages"
+  },
+  {
+   "id": "scott-1988-pp1447a",
+   "kind": "agency_official",
+   "authors": "Scott, K.M.",
+   "year": 1988,
+   "title": "Origins, behavior, and sedimentology of lahars and lahar-runout flows in the Toutle-Cowlitz River system (USGS Professional Paper 1447-A)",
+   "publisher": "USGS",
+   "doi": "10.3133/pp1447a",
+   "crossref_checked_utc": "2027-01-01T07:35:08Z",
+   "url": "https://pubs.usgs.gov/pp/1447a/report.pdf",
+   "retrieved_utc": "2027-01-01T07:09:34Z",
+   "sha256": "d865f9465949dabb3a6db0d098629d320e3e96b8729d7d6e15ce72de0ef5a2e9",
+   "size_bytes": 16172356,
+   "content_type": "application/pdf",
+   "licence": "US government work",
+   "read": "relevant pages"
+  },
+  {
+   "id": "gurung2017",
+   "kind": "peer_reviewed",
+   "authors": "Gurung et al.",
+   "year": 2017,
+   "title": "Lemthang Tsho glacial Lake outburst flood (GLOF) in Bhutan: cause and impact",
+   "publisher": "Geoenvironmental Disasters 4:17 (Springer)",
+   "doi": "10.1186/s40677-017-0080-2",
+   "crossref_checked_utc": "2027-01-01T07:35:09Z",
+   "url": "https://link.springer.com/content/pdf/10.1186/s40677-017-0080-2.pdf",
+   "retrieved_utc": "2027-01-01T07:09:43Z",
+   "sha256": "17373a485212c8a1eaa7a5713168a8525f8bee2dc4502735bf80bdb7874cab10",
+   "size_bytes": 2847880,
+   "content_type": "application/pdf",
+   "licence": "CC BY 4.0",
+   "read": "relevant pages"
+  },
+  {
+   "id": "imo-vi2018-016",
+   "kind": "agency_official",
+   "authors": "Egilson et al.",
+   "year": 2018,
+   "title": "Hættumat vegna jökulhlaupa í Skaftá: Samantekt (VÍ 2018-016)",
+   "publisher": "Veðurstofa Íslands",
+   "doi": null,
+   "crossref_checked_utc": null,
+   "url": "https://eldri.vedur.is/media/vedurstofan-utgafa-2018/VI_2018_016_rs.pdf",
+   "retrieved_utc": "2027-01-01T07:17:06Z",
+   "sha256": "7e56b4a16525db83874f4ffe00700ba729dec32c0b4c4b3e7b6a197b5f274f19",
+   "size_bytes": 16012624,
+   "content_type": "application/pdf",
+   "licence": "not stated; cited only",
+   "read": "relevant pages"
+  },
+  {
+   "id": "worni2012",
+   "kind": "peer_reviewed",
+   "authors": "Worni et al.",
+   "year": 2012,
+   "title": "Analysis and dynamic modeling of a moraine failure and glacier lake outburst flood at Ventisquero Negro, Patagonian Andes (Argentina)",
+   "publisher": "Journal of Hydrology 444-445 (repository copy, CONICET Digital)",
+   "doi": "10.1016/j.jhydrol.2012.04.013",
+   "crossref_checked_utc": "2027-01-01T07:35:09Z",
+   "url": "https://ri.conicet.gov.ar/server/api/core/bitstreams/ab11484a-ad17-47a5-a4d5-01f7c48c1860/content",
+   "retrieved_utc": "2027-01-01T07:21:20Z",
+   "sha256": "cbfec69f5e4fb9e6db82bc5f80af31b7ebc144b56c9725620a05bed1edcf0ec7",
+   "size_bytes": 2727187,
+   "content_type": "application/pdf;charset=UTF-8",
+   "licence": "not stated; cited only",
+   "read": "relevant pages"
+  },
+  {
+   "id": "imo-vi2013-003",
+   "kind": "agency_official",
+   "authors": "Auður Atladóttir (ed.)",
+   "year": 2013,
+   "title": "Handbók um Skaftárhlaup: Viðbragðsáætlun (VÍ 2013-003)",
+   "publisher": "Veðurstofa Íslands",
+   "doi": null,
+   "crossref_checked_utc": null,
+   "url": "https://eldri.vedur.is/media/vedurstofan/utgafa/skyrslur/2013/2013_003_Skafta_handbok.pdf",
+   "retrieved_utc": "2027-01-01T07:14:26Z",
+   "sha256": "dcf3d608513a71957608022bf16d775958ee873ddd2471487c8b4ed18937c09d",
+   "size_bytes": 9601883,
+   "content_type": "application/pdf",
+   "licence": "not stated; cited only",
+   "read": "relevant pages"
   }
  ],
  "looked_at_without_result": [
@@ -7018,6 +7893,276 @@
   {
    "event": "Upper Bhote Koshi 2016",
    "why": "opened paper gives modelled speeds; news page gives speeds of two seismic peaks and no times"
+  },
+  {
+   "event": "Pierson et al. 2014, Table 1 (all rows)",
+   "why": "opened (p. 2). Not used: the footnote says the travel times come from eyewitnesses, instruments AND back-calculations of flow velocity, without saying which value is which. Printed km/min: Hurano 1926 2.4/1, 6.4/4, 20.0/17, 23.2/29; Pine Creek 1980 10.1/7, 14.1/11, 16.8/13, 20.9/19; Denjo (Ontake) 1985 11.4/10; Rio Chinchina (Ruiz) 1985 11.3/20, 33.0/70, 68.6/172; Drift River 1990 7.6/8, 18.5/27; Rio Paez 1994 4/2-3, 9/6-9, 30/20-30. Second reader: left out rightly, by the same rule as the three upper places of PP 1630",
+   "search": 2
+  },
+  {
+   "event": "Pine Creek 1980, Ontake 1984/85, Rio Chinchina 1985, Drift River 1990 (distances of Pierson 2014 table)",
+   "why": "only seen in the Table 1 above, origin not identified; the primary sources were not open",
+   "search": 2
+  },
+  {
+   "event": "Pierson 1998 (Bulletin of Volcanology)",
+   "why": "not opened: closed access (OpenAlex), no open copy found in one search",
+   "search": 2
+  },
+  {
+   "event": "Lake Rupanco 1960",
+   "why": "PP 1630 Table 8: under 4 km and under 2 min, upper bounds only; run of 5 km to a lake",
+   "search": 2
+  },
+  {
+   "event": "Rio Due and Rio Coca, Ecuador 1987",
+   "why": "PP 1630 Table 8: probably about 2 to 25 min at towns about 2 to 20 km, no single place, said as probable",
+   "search": 2
+  },
+  {
+   "event": "Huascaran 1962 (Ranrahirca)",
+   "why": "PP 1630 Table 9 and p. 48: noise about 14 km and about 4 min before arrival, a warning time worked out from sound, not a time from the start",
+   "search": 2
+  },
+  {
+   "event": "Volcan Casita 1998",
+   "why": "PP 1630 opened: noise 2.5 to 3 min before arrival and speeds, no time from the start",
+   "search": 2
+  },
+  {
+   "event": "Yanatile, Peru 1998; Osceola; Mount Rainier 1947 and 1988",
+   "why": "PP 1630 opened: no arrival time from a start",
+   "search": 2
+  },
+  {
+   "event": "Polallie Creek 1980",
+   "why": "USGS WSP 2273 opened: start about 21:00 on 25 December, lake breached after about 12 min (worked out from inflow), one witness about 1 mile down with no clock time; no arrival time",
+   "search": 2
+  },
+  {
+   "event": "Mount St. Helens 1980, times in PP 1447-A",
+   "why": "opened: flow seen in the South Fork 8 km west of the crater less than 10 min after 08:32 (p. A7, upper bound only); North Fork lahar formed after about 5 h (p. A7, no place); deposition within about 15 min from deposits (p. A52, not an observed arrival). Figure 2 (Castle Rock) gave two rows and two readings, added by the second reader",
+   "search": 2
+  },
+  {
+   "event": "Nevado del Ruiz 1985 (Lowe et al. 1986, Nature)",
+   "why": "not opened: closed access; the repository record at USF holds no file",
+   "search": 2
+  },
+  {
+   "event": "Nevado del Ruiz 1985 (Pierson et al. 1990, JVGR)",
+   "why": "not opened: closed access, no open copy found in one search",
+   "search": 2
+  },
+  {
+   "event": "Nevado del Ruiz 1985 (National Research Council report 1991, doi 10.17226/1784)",
+   "why": "not opened: the publisher page answered 403; an attempt at a web-archive copy was blocked by the permission system and not pursued",
+   "search": 2
+  },
+  {
+   "event": "Nevado del Ruiz 1985 (Voight 1990)",
+   "why": "not opened: closed access, no open copy found in one search",
+   "search": 2
+  },
+  {
+   "event": "Mount St. Helens 1980, USGS Professional Paper 1250 chapters",
+   "why": "not opened: the only file found is the whole volume of 262 MB, above the 45 MB limit",
+   "search": 2
+  },
+  {
+   "event": "Mount St. Helens 1980, Pine Creek and Muddy River (Pierson 1985, GSA Bulletin)",
+   "why": "not opened: closed access, no open copy found",
+   "search": 2
+  },
+  {
+   "event": "Mount St. Helens 19 March 1982 (USGS Professional Paper 1586)",
+   "why": "not opened: 30.1 MB did not fit into the 22.5 MB left of the share after PP 1447-A",
+   "search": 2
+  },
+  {
+   "event": "Popocatepetl 1997 and 2001 (Capra et al. 2004)",
+   "why": "not opened: closed access; the Oviedo repository record has no file",
+   "search": 2
+  },
+  {
+   "event": "Calbuco 2015",
+   "why": "one search; the first two paper/thesis/agency results did not open: Bristol thesis record answered 403, the Universidad de Chile repository showed a browser access check. EGU abstracts in the results do not count",
+   "search": 2
+  },
+  {
+   "event": "Upper Bhote Koshi of Sindhupalchok 2016: Cook et al. 2018 (A1 of share B)",
+   "why": "not opened. Crossref and OpenAlex: closed. HAL record 404; GFZ repository did not answer (two hosts); Potsdam publishup is a record page; no web-archive copy of the GFZ item. A copy of the published pdf on a third-party university seminar page was seen in search results and not used (neither author institution nor archive)",
+   "search": 2
+  },
+  {
+   "event": "Lemthang Tsho 2015, ICIMOD page",
+   "why": "opened: no clock or travel time (speeds and volume only)",
+   "search": 2
+  },
+  {
+   "event": "Dig Tsho 1985: Vuichard and Zimmermann 1987",
+   "why": "not opened: repository of Bern marks the file restricted to registered users; publisher closed",
+   "search": 2
+  },
+  {
+   "event": "Dig Tsho 1985: Cenderelli and Wohl 2001 and 2003",
+   "why": "not opened: closed (OpenAlex); ICIMOD library record for 2003 holds metadata only",
+   "search": 2
+  },
+  {
+   "event": "Kolka 2002: Huggel et al. 2005",
+   "why": "opened (NHESS 5, 173): start in the evening of 20 September, mean speed 50 to 80 m/s from a seismic record and a power-line break attributed to Haeberli et al.; no clock or travel time printed",
+   "search": 2
+  },
+  {
+   "event": "Kolka 2002: Kääb et al. 2003 (Eos)",
+   "why": "not opened: publisher answered with a browser challenge (403). A following call for repository and web-archive copies was refused by the permission system; not tried again",
+   "search": 2
+  },
+  {
+   "event": "Kolka 2002: Kotlyakov et al. 2004 (MRD)",
+   "why": "not opened: publisher answered with a browser challenge. A following call for a web-archive copy was refused by the permission system; not tried again",
+   "search": 2
+  },
+  {
+   "event": "Kolka 2002: Evans et al. 2009; Zaalishvili (and Mel'kov) 2014",
+   "why": "not opened: both closed (OpenAlex)",
+   "search": 2
+  },
+  {
+   "event": "Skaftá floods in general: IMO handbook VÍ 2013-003",
+   "why": "opened. Typical travel times at flood onset over many floods, no date, so no event: Sveinstindur to Skaftárdalur 40.3 km in 4-5 h; Skaftárdalur to Eldvatn 18.5 km in 4-5 h; Sveinstindur to Eldvatn 58.8 km in 8-10 h; peak to peak Sveinstindur to Ásar 19-22 h and to Skaftárdalur 12-13 h in large floods (pp. 13-16). Second reader: rightly left out, ranges over many floods and no event; the distances of its Table 3 are used",
+   "search": 2
+  },
+  {
+   "event": "Skaftá flood of 1995 (handbook VÍ 2013-003 p. 14)",
+   "why": "39 h from start at Sveinstindur to peak at Skaftárdalur (40.3 km); no clock time, no start at the lake: cannot be written as a reading. Aerial photographs of 1995 and 2010 give times relative to a peak, not arrivals",
+   "search": 2
+  },
+  {
+   "event": "Skaftá September 2006, western cauldron (Einarsson 2009 pp. 50-51; Einarsson et al. 2017, J. Glaciol. 63, 670, doi 10.1017/jog.2017.33)",
+   "why": "Second reader: rightly left out. The flow at the glacier edge is worked out backwards from the gauge with a hydraulic model (Einarsson 2009, sections 3.3 and 6.1), and the 4 h from the edge to Sveinstindur are modelled; the daily GPS leaves 24 h open at the start",
+   "search": 2
+  },
+  {
+   "event": "Skaftá 2002 and 2008 floods (same two documents)",
+   "why": "speeds only, no arrival times",
+   "search": 2
+  },
+  {
+   "event": "Björnsson 2002, subglacial lakes and jökulhlaups in Iceland",
+   "why": "not opened: closed (DOI 10.1016/s0921-8181(02)00130-3)",
+   "search": 2
+  },
+  {
+   "event": "Search \"jökulhlaup travel time gauge\"",
+   "why": "IMO hazard book chapter VII not tried (refused in the first search); EGU2015 abstract does not count; timarit.is page (Jökull 2021) answered with a browser check, not opened; Einarsson et al. 2017 opened (see above)",
+   "search": 2
+  },
+  {
+   "event": "Palcacocha 1941: Mergili et al. 2020 (HESS 24, 93)",
+   "why": "opened (HTML): says no travel times or velocities are documented for 1941; all times modelled",
+   "search": 2
+  },
+  {
+   "event": "Laguna 513, 2010: Schneider et al. 2014",
+   "why": "opened: event about 08:00 local on 11 April 2010; all arrival times in it are modelled",
+   "search": 2
+  },
+  {
+   "event": "Laguna 513: Carey et al. 2012",
+   "why": "not opened: only open copy listed is in the Zurich repository (ZORA), which was part of the refused call above; left alone",
+   "search": 2
+  },
+  {
+   "event": "Salkantay 2020: Vilca et al. 2021",
+   "why": "not opened: closed",
+   "search": 2
+  },
+  {
+   "event": "Mantaro 1974: Lee and Duncan 1975 (report PB297287, NEHRP clearinghouse)",
+   "why": "opened: overtopping from 6 June, erosion about noon and peak at the dam about 16:00 on 8 June; no observed arrival downstream (Table 3 is model heights and damage only)",
+   "search": 2
+  },
+  {
+   "event": "Mantaro 1945 (same report, p. 3 area)",
+   "why": "river dammed 73 days from 16 August 1945; no flood times",
+   "search": 2
+  },
+  {
+   "event": "Mantaro 1945: Snow 1964",
+   "why": "not opened: no open copy found",
+   "search": 2
+  },
+  {
+   "event": "Riñihuazo 1960",
+   "why": "search; the two results opened (USGS record page and Andean Geology 40(3)) are on the tsunami at Maullín; no flood time",
+   "search": 2
+  },
+  {
+   "event": "Poerua 1999",
+   "why": "search; civil defence page refused before; University of Tasmania repository gave an empty answer (202); the research report (11 MB) over the remaining share; the Rome journal article opened is on Taupo volcanic lakes (gave ruapehu-1953), nothing on Poerua",
+   "search": 2
+  },
+  {
+   "event": "Shishper 2022",
+   "why": "Nie et al. 2023 (White Rose) opened: measured hydrographs only as a figure, no times printed; EGUsphere preprint 2026-4316 over the remaining share, not opened",
+   "search": 2
+  },
+  {
+   "event": "Badswat 2018",
+   "why": "Anwar et al. conference paper opened: outburst 18:45 local on 17 July, overflow of the river blockage 19:55; no place and distance for an arrival downstream of a start, so no row. Second result (BioOne) not tried (browser challenge on that site)",
+   "search": 2
+  },
+  {
+   "event": "Dharali 2025",
+   "why": "ISRO page (no time) and ReliefWeb situation report (about 13:45, one place, compiled from first reports) opened; no start and arrival pair, no distance",
+   "search": 2
+  },
+  {
+   "event": "Guangxieco 1988",
+   "why": "NHESS 14, 3065 abstract page opened only; the full paper did not fit the share (see search: outburst 23:30 on 15 July 1988 is from a search summary and is NOT used)",
+   "search": 2
+  },
+  {
+   "event": "Ranzeria Co 2013",
+   "why": "search; first result (PMC7494340) is Maurer et al. 2020 on Luggye 1994, already in the table, nothing new taken; the second (PreventionWeb abstract page) not opened",
+   "search": 2
+  },
+  {
+   "event": "Bashkara 2017 (ges.rgo.ru)",
+   "why": "not opened: 6.9 MB, over the remaining share",
+   "search": 2
+  },
+  {
+   "event": "Review of the Almatinka debris flows (about 10 MB); Zenkoji 1847 chapter (about 40 MB)",
+   "why": "not opened: over the remaining share",
+   "search": 2
+  },
+  {
+   "event": "Mount St. Helens 1982, Castle Rock",
+   "why": "PP 1447-A: stage rose 0.3 m, no clock time",
+   "search": 2
+  },
+  {
+   "event": "Paez 1994 (Dublin, Irlanda, Toez), Barranca Grande 1920",
+   "why": "PP 1630 Table 8: times not said to be observed; see removed",
+   "search": 2
+  },
+  {
+   "event": "Lemthang Tsho 2015, travel times between stations",
+   "why": "from a newspaper, not said to be observed; see removed",
+   "search": 2
+  },
+  {
+   "event": "Grímsvötn, November 1996",
+   "why": "Einarsson 2009, p. 51: one travel time after another paper, origin and place not said; see removed",
+   "search": 2
+  },
+  {
+   "event": "Ruapehu 1953 (Manville and Hodgson 2006)",
+   "why": "travel time not said to be observed; see removed",
+   "search": 2
   }
  ],
  "removed_by_second_reading": [
@@ -7030,6 +8175,144 @@
    "event": "ruapehu-1953",
    "place": "Tangiwai rail bridge",
    "why": "The report (section 4.1) gives only a probable travel time of the order of 2.25 h that evidence of the event points to; no start and no arrival is said to have been observed."
+  },
+  {
+   "event": "paez-1994",
+   "place": "Dublin",
+   "why": "Figure 11 says that times are estimated, measured or from accounts and not which; no text gives an account for this place. Section 3: origin not said to be observed. (0.5 min at 1 km)",
+   "search": 2
+  },
+  {
+   "event": "paez-1994",
+   "place": "Irlanda",
+   "why": "Figure 11 says that times are estimated, measured or from accounts and not which; no text gives an account for this place. Section 3: origin not said to be observed. (2 to 3 min at 4.3 km)",
+   "search": 2
+  },
+  {
+   "event": "paez-1994",
+   "place": "Toez",
+   "why": "Figure 11 says that times are estimated, measured or from accounts and not which; no text gives an account for this place. Section 3: origin not said to be observed. The footnote on hearing the flow 5 min before is about the warning. (6 to 9 min at 9.4 km)",
+   "search": 2
+  },
+  {
+   "event": "barranca-grande-1920",
+   "place": "Barranca Grande",
+   "why": "Table 8 gives 10 min at 15 km after two reports of 1922 and does not say that it was observed; the witness account in the text (p. 18) is only of hearing the flow 5 min before. Event falls out, no other row.",
+   "search": 2
+  },
+  {
+   "event": "lemthang-tsho-2015",
+   "place": "Taktsemakhang station, Laya (front)",
+   "why": "A travel time the paper takes from a newspaper without saying that it was observed (section 3, last sentences). (1 h 30 min)",
+   "search": 2
+  },
+  {
+   "event": "lemthang-tsho-2015",
+   "place": "Trashithang station",
+   "why": "A travel time the paper takes from a newspaper without saying that it was observed (section 3, last sentences). (1 h 45 min from Taktsemakhang; the sum was not the reason: sums within one source are used elsewhere in the table.)",
+   "search": 2
+  },
+  {
+   "event": "lemthang-tsho-2015",
+   "place": "Yabesa station",
+   "why": "A travel time the paper takes from a newspaper without saying that it was observed (section 3, last sentences). (2 h 45 min from Taktsemakhang)",
+   "search": 2
+  },
+  {
+   "event": "grimsvotn-1996-11",
+   "place": "Glacier margin, outlet of the subglacial flood",
+   "why": "One sentence (50 km in 10.5 h) after another paper, with no word on how the time was got, and no place named. Also a way under the ice, which ends where the table starts. Event falls out.",
+   "search": 2
+  },
+  {
+   "event": "ruapehu-1953",
+   "place": "Tangiwai rail bridge (front)",
+   "why": "A little over 2 h after two reports of 1954, not said to be observed. The first search took the same travel time out for the same reason (another report calls it only probable).",
+   "search": 2
+  },
+  {
+   "event": "ruapehu-1953",
+   "place": "Tangiwai rail bridge (crest)",
+   "why": "2.1 to 2.3 h stands in a passage on the reconstruction of the flow and is not said to be observed. Event falls out.",
+   "search": 2
+  }
+ ],
+ "second_search_list": [
+  {
+   "item": "A1",
+   "what_happened": "Pierson et al. 2014 opened from the publisher (open PDF); Table 1 not used because its times mix back-calculations. Of its table sources, PP 1630 (Scott et al. 2001) opened: rows for Paez 1994, Barranca Grande 1920, a second reading for Yungay 1970. Pierson 1998 closed"
+  },
+  {
+   "item": "A2",
+   "what_happened": "Pierson 1998 not opened (closed). Its table therefore not read, nor the sources it cites"
+  },
+  {
+   "item": "A3",
+   "what_happened": "Lowe et al. 1986 and Pierson et al. 1990 not opened (closed)"
+  },
+  {
+   "item": "A4",
+   "what_happened": "NRC report not opened (403; archive attempt blocked by permission system); Voight 1990 not opened (closed)"
+  },
+  {
+   "item": "A5",
+   "what_happened": "PP 1250 not opened (262 MB); PP 1447-A opened: two crest rows for March 1982, no new 1980 arrival; Pierson 1985 not opened (closed)"
+  },
+  {
+   "item": "A6",
+   "what_happened": "PP 1586 not opened (did not fit the share); OFR 85-500 above the file limit"
+  },
+  {
+   "item": "A7",
+   "what_happened": "Capra et al. 2004 not opened (closed)"
+  },
+  {
+   "item": "A8",
+   "what_happened": "one search; both first two results refused or behind a browser check"
+  },
+  {
+   "item": "A9",
+   "what_happened": "WSP 2273 opened: no arrival time"
+  },
+  {
+   "item": "B1",
+   "what_happened": "Cook et al. 2018 not opened (closed; repository unreachable)"
+  },
+  {
+   "item": "B2",
+   "what_happened": "Gurung et al. 2017 and ICIMOD page opened; new event lemthang-tsho-2015 (4 rows)"
+  },
+  {
+   "item": "B3",
+   "what_happened": "nothing opened that holds the papers: Vuichard restricted, both Cenderelli and Wohl closed"
+  },
+  {
+   "item": "B4",
+   "what_happened": "Huggel 2005 opened, no times; Kääb and Kotlyakov blocked/refused; Evans and Zaalishvili closed"
+  },
+  {
+   "item": "B5",
+   "what_happened": "IMO VÍ 2013-003, VÍ 2018-016 and Einarsson 2009 opened; 3 front rows and 2 distance notes for skafta-2015; the 2018 hazard reports other than 016 not opened"
+  },
+  {
+   "item": "B6",
+   "what_happened": "Björnsson 2002 closed; search made; Einarsson et al. 2017 opened; one row for Grímsvötn 1996 (from Einarsson 2009)"
+  },
+  {
+   "item": "B7",
+   "what_happened": "Palcacocha and Laguna 513 (Schneider) opened, no observed arrivals; Carey and Vilca not opened; Worni opened: new event ventisquero-negro-2009"
+  },
+  {
+   "item": "B8",
+   "what_happened": "Lee and Duncan 1975 opened, no downstream times; Snow 1964 not opened"
+  },
+  {
+   "item": "B9",
+   "what_happened": "searches made for all seven; Riñihuazo, Shishper, Badswat, Dharali gave no row; Poerua none (but ruapehu-1953, 2 rows, from the article opened there); Guangxieco abstract only; Ranzeria nothing"
+  },
+  {
+   "item": "B10",
+   "what_happened": "none of the three opened: over the remaining share"
   }
  ]
 }

@@ -20,7 +20,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | Los Maitenes hydroelectric plant | 35 to 53 | unspecified | 95 to 107 | not stated | front | 5.4 to 9.3 | yes | furst-2025, Table 1, p. 3563 |
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | Cabimbao gauge, Río Maipo (first rise) | 187 to 256 | unspecified | 1005 to 1009 | gauge | front |  | no | furst-2025, Table 1, p. 3563 |
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | Cabimbao gauge, Río Maipo (peak) | 187 to 256 | unspecified | 1225 to 1292 | gauge | crest |  | no | furst-2025, Table 1, p. 3563; furst-2025, section 5.3, p. 3569 |
-| Huascarán rock-ice avalanche, debris flow and Santa river flood | Yungay (cemetery) | 12 to 17 | unspecified | 2.0 to 4.0 | witness | front | 51 to 139 | yes | ericksen-1970, p. 9 |
+| Huascarán rock-ice avalanche, debris flow and Santa river flood | Yungay (cemetery) | 12 to 17 | unspecified | -2.0 to 8.0 | witness | front |  | no | ericksen-1970, p. 9; scott-2001-pp1630, Table 8, p. 45 and its footnote |
 | Huascarán rock-ice avalanche, debris flow and Santa river flood | Huallanca | 57 to 78 | unspecified | 66 to 128 | witness | front | 7.4 to 20 | yes | ericksen-1970, p. 12 (start: main shock time, p. 4) |
 | Huascarán rock-ice avalanche, debris flow and Santa river flood | Mirador railway station | 97 to 133 | unspecified | 126 to 188 | not stated | front | 8.6 to 18 | yes | ericksen-1970, p. 12 (start: main shock time, p. 4) |
 | Huascarán rock-ice avalanche, debris flow and Santa river flood | Tablones | 123 to 168 | unspecified | 186 to 248 | not stated | front | 8.3 to 15 | yes | ericksen-1970, p. 12 (start: main shock time, p. 4) |
@@ -38,6 +38,8 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | South Lhonak lake outburst, Teesta | Chungthang, Teesta III dam | 64 to 71 | along river | 132 to 153 | not stated | front | 7.0 to 8.9 | yes | sattar2025, p. 3 and p. 11 |
 | Luggye Tsho outburst, Pho Chhu | Pho Chhu, reach about 70 km below the breach | 60 to 80 | unspecified | 230 to 250 | seismic | unclear |  | no | maurer2020, results, seismic section and Fig. 2 |
 | Luggye Tsho outburst, Pho Chhu | Punakha | 76 to 113 | unspecified | 280 to 350 | witness | front | 3.6 to 6.7 | yes | maurer2020, results and discussion on Punakha |
+| Lemthang Tsho outburst, Mo Chhu | Taktsemakhang station, Laya | unknown | unknown | 110 to 190 | gauge | crest |  | no | gurung2017, p. 8 (both the breach and the peaks) |
+| Ventisquero Negro outburst, Río Manso | Pampa Linda | 6.0 to 8.0 | unspecified | start unknown | witness | front |  | no | worni2012, p. 137, section 5 |
 
 ## Lake held by ice, or water under a glacier
 
@@ -73,8 +75,15 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Katla flood of 12 October 1918, second phase | Hjörleifshöfði | unknown | unknown | start unknown | witness | front |  | no | larsen2021, p. 13 |
 | Múlakvísl flood of July 2011 | Gauge at Léreftshöfuð, Múlakvísl | unknown | unknown | start unknown | gauge | front |  | no | galeczka2014, section 3.1, The Mulakvisl flood |
 | Múlakvísl flood of July 2011 | Road 1 bridge, Múlakvísl | unknown | unknown | start unknown | failure time | unclear |  | no | galeczka2014, section 3.1 and Fig. 2b |
-| Skaftá flood of October 2015 | Gauge Sveinstindur, Skaftá | 21 to 29 | unspecified | start unknown | gauge | crest |  | no | imo-2015-10-02, Discharge |
-| Skaftá flood of October 2015 | Gauge Eldvatn near Ásar | unknown | unknown | start unknown | gauge | crest |  | no | imo-2015-10-02, Discharge |
+| Skaftá flood of October 2015 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | crest |  | no | imo-2015-10-02, Discharge |
+| Skaftá flood of October 2015 | Gauge Eldvatn near Ásar | 75 to 91 | along river | start unknown | gauge | crest |  | no | imo-2015-10-02, Discharge |
+| Skaftá flood of October 2015 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31) |
+| Skaftá flood of October 2015 | Gauge Skaftárdalur | 57 to 71 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31) |
+| Skaftá flood of October 2015 | Gauge Eldvatn near Ásar | 75 to 91 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31) |
+| Skaftá flood of October 2015 | Gauge Kirkjubæjarklaustur, Skaftá | 92 to 102 | along river | start unknown | gauge | front |  | read once | imo-vi2018-016, Figure 8, printed p. 26, read off the curve |
+| Skaftá flood of October 2015 | Gauge Kirkjubæjarklaustur, Skaftá | 92 to 102 | along river | start unknown | gauge | crest |  | read once | imo-vi2018-016, Figure 8, printed p. 26, read off the curve |
+| Skaftá flood of August 2018 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | front |  | read once | imo-2018-08, section on early warning: warning at 16:35 on 2 August, about 20 h before the water reached the gauge; imo-vi2018-016, Figure 27, printed p. 59, read off the curve |
+| Skaftá flood of August 2018 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | crest |  | read once | imo-2018-08, section on one of the larger floods; imo-vi2018-016, Figure 27, printed p. 59, read off the curve |
 
 ## Break of a landslide dam
 
@@ -125,9 +134,10 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Confluence with North Fork / Highway 504 Bridge | 50 to 55 | along river | 98 to 118 | official log | front | 7.0 to 9.4 | yes | cummans1981, text p. B7 |
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Confluence with North Fork / Highway 504 Bridge | 50 to 55 | along river | 108 to 168 | official log | crest |  | no | cummans1981, Table 2, p. B16 |
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Tower Bridge | 66 to 72 | along river | 168 to 228 | official log | crest |  | no | cummans1981, Table 2, p. B16 |
-| Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 80 to 88 | along river | 283 to 313 | gauge | crest |  | no | cummans1981, Table 2, p. B16; text p. B7 |
+| Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 80 to 88 | along river | 280 to 320 | gauge | crest |  | no | cummans1981, Table 2, p. B16; text p. B7; scott-1988-pp1447a, Figure 2, p. A7: 5 hours marked between the eruption and the peak |
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Longview Water Treatment Plant intake, Cowlitz River | 98 to 108 | along river | 443 to 483 | witness | front | 3.4 to 4.1 | yes | cummans1981, text p. B7 |
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Longview Water Treatment Plant intake, Cowlitz River | 98 to 108 | along river | 478 to 538 | witness | crest |  | no | cummans1981, Table 2, p. B16 |
+| Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 80 to 88 | along river | 243 to 303 | gauge | front |  | read once | scott-1988-pp1447a, Figure 2, p. A7, read off the recorder curve; start: eruption time in the same figure |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Elk Rock area | 17 to 19 | along river | start unknown | witness | front |  | no | cummans1981, text p. B8 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Weyerhaeuser Camp Baker | 29 to 32 | along river | start unknown | witness | front |  | no | cummans1981, text p. B9 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Weyerhaeuser Camp Baker | 29 to 32 | along river | start unknown | witness | crest |  | no | cummans1981, Table 2, p. B16 |
@@ -137,8 +147,9 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Toutle River gauge below Highway 504 Bridge | 57 to 64 | along river | start unknown | not stated | crest |  | no | cummans1981, Table 2, p. B16 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Tower Bridge | 73 to 80 | along river | start unknown | official log | crest |  | no | cummans1981, Table 2, p. B16 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Mouth of the Toutle River | 83 to 91 | along river | start unknown | not stated | front |  | no | cummans1981, text p. B11 |
-| Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 87 to 96 | along river | start unknown | not stated | crest |  | no | cummans1981, Table 2, p. B16; text p. B12 |
+| Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 87 to 96 | along river | start unknown | not stated | crest |  | no | cummans1981, Table 2, p. B16; text p. B12; scott-1988-pp1447a, Figure 2, p. A7: 10.5 hours marked between the two peaks; top of the curve |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Longview Water Treatment Plant intake, Cowlitz River | 105 to 116 | along river | start unknown | witness | crest |  | no | cummans1981, Table 2, p. B16; cummans1981, text p. B12 |
+| Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 87 to 96 | along river | start unknown | gauge | front |  | read once | scott-1988-pp1447a, Figure 2, p. A7, read off the curve |
 | Taisho mudflow of Tokachidake | Motoyama mine office | 2.3 to 2.5 | along river | -0.1 to 1.9 | failure time | unclear |  | no | mlit-taisho-qa, sheet p. 26, speed table |
 | Taisho mudflow of Tokachidake | Upper end of the Furano River gorge | 6.1 to 6.7 | along river | -1.0 to 9.0 | witness | unclear |  | no | mlit-taisho-qa, sheet p. 26, 0.9 + 3.1 min |
 | Taisho mudflow of Tokachidake | Lower end of the Furano River gorge | 19 to 21 | along river | 14 to 24 | witness | unclear |  | no | mlit-taisho-qa, sheet p. 26, 0.9 + 3.1 + 14.6 min |
@@ -150,6 +161,11 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Nevado del Ruiz 1985, Lagunillas | Armero | 63 to 85 | unspecified | 122 to 165 | witness | front | 6.4 to 12 | yes | noaa-ruiz, web page, section Lahars; usgs-ruiz, web page, sections on the eruption and Armero |
 | Redoubt 23 March 2009, Drift River | Drift River Marine Terminal | 42 to 46 | along river | 51 to 263 | witness | front | 2.6 to 15 | yes | waythomas-2012, p. 6, if lahar 2; waythomas-2012, p. 6, if lahar 3; waythomas-2012, p. 6, lahar 3 as first detected seismically |
 | Redoubt 4 April 2009, Drift River | Dumbbell Hill | 11 to 15 | unspecified | 11 to 15 | video clock | front | 12 to 23 | yes | waythomas-2012, section Lahar of April 4 |
+| Paez earthquake debris flow of 6 June 1994 | Belalcazar | 26 to 35 | unspecified | 20 to 30 | witness | front | 14 to 29 | yes | scott-2001-pp1630, text pp. 13-14; Table 8, p. 45 |
+| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Kid Valley gaging station | unknown | unknown | start unknown | gauge | crest |  | no | scott-1988-pp1447a, Table 8 footnote 1, p. A67 |
+| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Highway 99 gaging station | unknown | unknown | start unknown | gauge | crest |  | no | scott-1988-pp1447a, Table 8 footnote 2, p. A67 |
+| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Tower Road gaging station | unknown | unknown | start unknown | gauge | front |  | read once | scott-1988-pp1447a, Figure 42, p. A64, read off the curve |
+| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Tower Road gaging station | unknown | unknown | start unknown | gauge | crest |  | read once | scott-1988-pp1447a, Figure 42, p. A64, read off the curve; discharge in the text beside it |
 
 ## Sources
 
@@ -160,12 +176,15 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 - `furst-2025`: Fürst et al. (2025), The Parraguirre ice–rock avalanche 1987, semi-arid Andes, Chile – a holistic revision. peer reviewed. <https://doi.org/10.5194/nhess-25-3559-2025>
 - `galeczka2014`: Galeczka et al. (2014), The chemistry and element fluxes of the July 2011 Múlakvísl and Kaldakvísl glacial floods, Iceland. peer reviewed. <https://doi.org/10.1016/j.jvolgeores.2013.12.004>
 - `gan2020`: Gan et al. (2020), Flood Routing Process and High Dam Interception of Natural Discharge from the 2018 Baige Landslide-Dammed Lake. peer reviewed. <https://doi.org/10.3390/w12020605>
+- `gurung2017`: Gurung et al. (2017), Lemthang Tsho glacial Lake outburst flood (GLOF) in Bhutan: cause and impact. peer reviewed. <https://doi.org/10.1186/s40677-017-0080-2>
 - `guthrie2012`: Guthrie et al. (2012), The 6 August 2010 Mount Meager rock slide-debris flow, Coast Mountains, British Columbia: characteristics, dynamics, and implications for hazard and risk assessment. peer reviewed. <https://doi.org/10.5194/nhess-12-1277-2012>
 - `hj1930-chart`: Mason (data: Gunn, Todd, Barron, Walker, Carson) (1930), Chart to illustrate the Shyok Flood 1929. society journal. <https://www.himalayanclub.org/images/hj/02/large/Hj2last.jpg>
 - `hj1930-shyok1929`: Gunn, Todd and Mason (1930), The Shyok Flood, 1929. society journal. <https://www.himalayanclub.org/hj/2/5/the-shyok-flood-1929/>
 - `hj1933-shyok1932`: Mason (editor's paper; data: Durgi, Gregory) (1933), The Chong Kumdan Glacier 1932. society journal. <https://www.himalayanclub.org/hj/5/11/the-chong-kumdan-glacier-1932/>
 - `imo-2015-10-02`: Icelandic Meteorological Office (2015), Jökulhlaup in Skaftá - progress. agency official. <https://en.vedur.is/about-imo/news/nr/3211>
 - `imo-2018-08`: Icelandic Meteorological Office (2018), The August glacial outburst: one of the larger jökulhlaups to have affected Skaftá in recent decades. agency official. <https://en.vedur.is/about-imo/news/the-august-glacial-outburst-one-of-the-larger-jokulhlaups-to-have-affected-skafta-in-recent-decades>
+- `imo-vi2013-003`: Auður Atladóttir (ed.) (2013), Handbók um Skaftárhlaup: Viðbragðsáætlun (VÍ 2013-003). agency official. <https://eldri.vedur.is/media/vedurstofan/utgafa/skyrslur/2013/2013_003_Skafta_handbok.pdf>
+- `imo-vi2018-016`: Egilson et al. (2018), Hættumat vegna jökulhlaupa í Skaftá: Samantekt (VÍ 2018-016). agency official. <https://eldri.vedur.is/media/vedurstofan-utgafa-2018/VI_2018_016_rs.pdf>
 - `jia2019`: Jia et al. (2019), Disaster Chain Analysis of Avalanche and Landslide and the River Blocking Dam of the Yarlung Zangbo River in Milin County of Tibet on 17 and 29 October 2018. peer reviewed. <https://doi.org/10.3390/ijerph16234707>
 - `lambiel-2019`: Lambiel et al. (2019), Sur les traces de la débâcle du Giétro, de Mauvoisin à Martigny. peer reviewed. <https://wp.unil.ch/hmg/files/2023/04/Lambiel-et-al.-2019.pdf>
 - `larsen2021`: Larsen et al. (2021), The explosive basaltic Katla eruption in 1918, south Iceland, I: Course of events, tephra fall and flood routes. peer reviewed. <https://doi.org/10.33799/jokull2021.71.001>
@@ -181,6 +200,8 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 - `ramos-2017`: Ramos (2017), El aluvión del Río Colorado de 1914: primera contribución geológica de Groeber desde su llegada a la Argentina. peer reviewed. <https://revista.geologica.org.ar/raga/article/download/260/308/856>
 - `rautela2022`: Rautela et al. (2022), Disaster Risk Reduction Lessons from February 7, 2021 Flash Flood in Uttarakhand Province of India. peer reviewed. <https://doi.org/10.18502/jder.9741>
 - `sattar2025`: Sattar et al. (2025), The Sikkim flood of October 2023: Drivers, causes, and impacts of a multihazard cascade. peer reviewed. <https://doi.org/10.1126/science.ads2659>
+- `scott-1988-pp1447a`: Scott, K.M. (1988), Origins, behavior, and sedimentology of lahars and lahar-runout flows in the Toutle-Cowlitz River system (USGS Professional Paper 1447-A). agency official. <https://doi.org/10.3133/pp1447a>
+- `scott-2001-pp1630`: Scott, K.M., Macias, J.L., Naranjo, J.A., Rodriguez, S. and McGeehin, J.P. (2001), Catastrophic debris flows transformed from landslides in volcanic terrains: mobility, hazard assessment and mitigation strategies (USGS Professional Paper 1630). agency official. <https://doi.org/10.3133/pp1630>
 - `shugar2021`: Shugar et al. (2021), A massive rock and ice avalanche caused the 2021 disaster at Chamoli, Indian Himalaya (accepted version). peer reviewed. <https://doi.org/10.1126/science.abh4455>
 - `song2022`: Song et al. (2022), What Controls the Magnitude and the Shape of Landslide Dam-Breaching Flood Hydrograph? Case Studies of Emergent Forecast. peer reviewed. <https://doi.org/10.3389/frwa.2022.834132>
 - `tiwari2022`: Tiwari et al. (2022), Potential seismic precursors and surficial dynamics of a deadly Himalayan disaster: an early warning approach. peer reviewed. <https://doi.org/10.1038/s41598-022-07491-y>
@@ -192,5 +213,6 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 - `walsh-2023`: Walsh et al. (2023), Characterizing the evolution of mass flow properties and dynamics through analysis of seismic signals: insights from the 18 March 2007 Mt. Ruapehu lake-breakout lahar. peer reviewed. <https://doi.org/10.5194/nhess-23-1029-2023>
 - `wangchuk2024`: Wangchuk et al. (2024), A glacial lake outburst flood risk assessment for the Phochhu river basin, Bhutan. peer reviewed. <https://doi.org/10.5194/nhess-24-2523-2024>
 - `waythomas-2012`: Waythomas et al. (2012), Preliminary observations of voluminous ice-rich and water-rich lahars generated during the 2009 eruption of Redoubt Volcano, Alaska (OFR 2012-1078). agency official. <https://pubs.usgs.gov/of/2012/1078/pdf/ofr20121078.pdf>
+- `worni2012`: Worni et al. (2012), Analysis and dynamic modeling of a moraine failure and glacier lake outburst flood at Ventisquero Negro, Patagonian Andes (Argentina). peer reviewed. <https://doi.org/10.1016/j.jhydrol.2012.04.013>
 - `zhang2024`: Zhang et al. (2024), Landslide hazard cascades can trigger earthquakes. peer reviewed. <https://doi.org/10.1038/s41467-024-47130-w>
 - `zhou2019`: Zhou (2019), Emergency response to Baige Landslide Dam on the Jinsha River in China (slides, POWERCHINA; symposium of the French dam committee CFBR). conference paper. <https://barrages-cfbr.eu/IMG/pdf/symposium2019-landslide_dam_on_jinsha_river.pdf>
