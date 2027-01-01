@@ -2,6 +2,8 @@
 
 1 January 2027. Solver `serac-swe-voellmy` v0.7.0. **NOT r.avaflow.**
 
+> Nothing here comes from the stored ensemble or its surrogate, which were made with solver v0.2.0 and are superseded. This line was added after the runs, because the runout suite asks for it; nothing else in this plan was changed after it was pushed.
+
 This plan was committed and pushed before any program for it was written and before any run for it was made.
 Its results go to `reports/runout/SIDE_SLOPE.md` and to ADR-0042, which will be *proposed* and no more.
 

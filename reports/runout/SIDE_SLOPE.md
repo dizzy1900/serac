@@ -2,6 +2,8 @@
 
 1 January 2027. Solver `serac-swe-voellmy` v0.7.0. **NOT r.avaflow.**
 
+> Nothing here comes from the stored ensemble or its surrogate, which were made with solver v0.2.0 and are superseded.
+
 The plan, with the derivation, is [`SIDE_SLOPE_PLAN.md`](SIDE_SLOPE_PLAN.md); it was committed and pushed before any program or
 run. The records are `side_slope_v0.7.0.json` (584 runs of the solver, 385 minutes of processor time) and
 `side_slope_exact.json` (a program apart from the solver). The decision record is ADR-0042, proposed.
