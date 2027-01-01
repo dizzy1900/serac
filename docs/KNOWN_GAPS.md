@@ -273,7 +273,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
 | 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
 | 271 | Between steep valley sides the solver's drive is up to 25 % too weak | still true | life safety | owner, no question yet |
-| 272 | On a steep open slope the solver moves flow over the map at its speed along the slope, 15 % too fast at 30 degrees | still true | result | owner, no question yet |
+| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | owner, no question yet |
 | 273 | Friction on a steep valley side is not settled; whether 271 makes flow late depends on it | still true | life safety | outside person |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
