@@ -147,11 +147,10 @@ class InMemoryBus(MessageBus):
     def read_after(self, topic: str, message_id: str | None, *, count: int = 1000) -> list[Stored]:
         self._check_open()
         after = 0 if message_id is None else int(message_id.partition("-")[0])
+        # Messages are numbered by their place in the log.
         return [
-            Stored(i, codec.decode(raw))
-            for i, raw in self._logs.get(topic, [])
-            if int(i.partition("-")[0]) > after
-        ][:count]
+            Stored(i, codec.decode(raw)) for i, raw in self._logs.get(topic, [])[after:][:count]
+        ]
 
     def last_delivered(self, topic: str, group: str) -> str | None:
         self._check_open()

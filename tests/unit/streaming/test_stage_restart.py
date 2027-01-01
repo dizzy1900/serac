@@ -212,14 +212,6 @@ def test_a_new_detector_is_not_killed_by_a_record_that_was_given_up(
     assert bus.unfinished(topics.WAVEFORMS, "detector") == 0
 
 
-def test_a_burst_of_late_records_does_not_push_a_stream_out_of_the_memory(
-    repo_root: Path,
-) -> None:
-    from serac.streaming import detector_stub
-
-    assert detector_stub.RECALL_CHUNKS >= 50_000
-
-
 def test_an_alert_is_not_sent_a_second_time_for_the_same_detection(
     bus: MessageBus, repo_root: Path
 ) -> None:
