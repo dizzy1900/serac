@@ -44,7 +44,7 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -100,6 +100,7 @@ ATL03_VARIABLES = tuple(
         "heights/delta_time",
         "heights/signal_conf_ph",
         "heights/quality_ph",
+        "geophys_corr/delta_time",
         "geophys_corr/geoid",
         "geophys_corr/geoid_free2mean",
     )
@@ -125,7 +126,7 @@ GEDI_VARIABLES = tuple(
 """`digital_elevation_model` is TanDEM-X as GEDI carries it. It is kept to mark shots, never as
 a level: it is not independent of GLO-30."""
 
-LASER = {
+LASER: dict[str, dict[str, Any]] = {
     "atl03": {
         "short_name": "ATL03",
         "version": "007",
@@ -188,7 +189,7 @@ class BearerForNasaHosts(httpx.Auth):
     def __init__(self, token: str) -> None:
         self._token = token
 
-    def auth_flow(self, request: httpx.Request) -> Iterator[httpx.Request]:
+    def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
         if request.url.scheme == "https" and request.url.host in TOKEN_HOSTS:
             request.headers["Authorization"] = f"Bearer {self._token}"
         else:
@@ -335,7 +336,7 @@ def hma_items(repo: Path, client: httpx.Client) -> list[Item]:
             if not before_the_event(day):
                 continue
             rows.append((day, name, entry))
-        rows.sort(key=lambda r: r[0], reverse=True)
+        rows.sort(key=lambda r: str(r[0]), reverse=True)
         for day, name, entry in rows:
             outline = footprint(entry)
             for part in parts:
@@ -717,7 +718,13 @@ def _load_hma_files(load: Loader, by_file: dict[str, list[Item]], start: int, al
                 }
                 with rasterio.open(path, "w", **profile) as out:
                     out.write(data, 1)
-                    out.update_tags(source_granule=granule, source_url=item.url, day=item.day)
+                    out.update_tags(
+                        source_granule=granule,
+                        source_url=item.url,
+                        day=item.day,
+                        km_from=item.detail["km_from"],
+                        km_to=item.detail["km_to"],
+                    )
                 load.row(
                     item,
                     product_level=f"{item.detail['product']} version 1, a window",
