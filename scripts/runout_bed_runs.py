@@ -24,7 +24,6 @@ changes that. `--bed` has to be typed so that nobody starts on a bed they did no
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import re
@@ -47,8 +46,8 @@ from serac.models.runout.launch import MAX_BYTES, MAX_CORE_HOURS
 from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
-    _split,
     amendments,
+    blanked_sha256,
 )
 
 DRAFTS_DIR = DESIGN_V2_DIR / "drafts"
@@ -80,14 +79,16 @@ CELLS = {
 }
 """Cells of each grid. Counted on 31 December 2026 by building the beds. A candidate has the whole
 AOI grid, because its side valleys leave the window that today's bed is cropped to."""
-SECONDS = {60: (39.8, 95.6, 209.0), 30: (344.8, 1100.4, 2790.0)}
+SECONDS = {60: (39.8, 95.6, 209.0), 30: (344.8, 1100.4, 2644.2)}
 """Processor seconds of one six-hour member on today's grid: low, central, high.
 
-Low and central are the made-up valley with the size of this corridor, solver v0.7.0
-(`reports/runout_benchmark/cost_v0.7.0.json`, event `langtang-lhende-2026`). That record's own high
-figures are 184.2 and 2,644. The high ones here are a little higher: one low-friction member of four
-hours on the corridor with solver v0.6.0 took 103.31 and 984.19 s (`compiled_v0.6.0.json`).
-Times 1.5 for six hours, and 1.35 and 1.4 for the dearer steps of v0.7.0 (ADR-0030: 1.3 to 1.4).
+They are the made-up valley with the size of this corridor, solver v0.7.0
+(`reports/runout_benchmark/cost_v0.7.0.json`, event `langtang-lhende-2026`). Its high figure at 60 m
+is 184.2. 209 is taken, from one member (mu 0.05) of four hours on the corridor with solver v0.6.0:
+103.31 s (`compiled_v0.6.0.json`), times 1.5 for six hours, times 1.35 for the dearer steps of
+v0.7.0 (ADR-0030: 1.3 to 1.4). At 30 m the same sum gives 2,067 (984.19 s, 1.4), below the valley's
+2,644.
+Members with less friction than that one may cost more than any figure here.
 """
 KILOBYTES = {60: (168.0, 400.0), 30: (672.0, 1500.0)}
 """Of one stored member: the v0 average at 60 m, and four times that at 30 m, where there are four
@@ -126,6 +127,7 @@ def estimate(name: str, main_grid: int) -> dict[str, Any]:
         "runs": runs,
         "core_hours": [round(h, 1) for h in hours],
         "megabytes": [round(m) for m in megabytes],
+        # two runs; three times the cost of an average moment, because a slide starts fast
         "stability_minutes": [
             round(2 * s * f * 300.0 / 21_600.0 * 3.0 / 60.0, 1)
             for s, f in zip(SECONDS[main_grid], area_factors(name, main_grid), strict=True)
@@ -177,7 +179,7 @@ def filled_amendment(repo: Path, name: str, date: str) -> str:
     return (
         draft[found.start() :]
         .replace("Amendment NUMBER (DATE)", f"Amendment {len(amendments(plan)) + 1} ({date})", 1)
-        .replace("PREVIOUS", hashlib.sha256(plan.encode("utf-8")).hexdigest(), 1)
+        .replace("PREVIOUS", blanked_sha256(plan), 1)
         .rstrip("\n")
         + "\n\n"
     )
@@ -185,8 +187,8 @@ def filled_amendment(repo: Path, name: str, date: str) -> str:
 
 def with_amendment(plan: str, amendment: str) -> str:
     """The plan with the amendment in its place, before the references."""
-    before, entries, after = _split(plan)
-    return before + "".join(entries) + amendment + after
+    at = plan.rindex("\n## 12.") + 1
+    return plan[:at] + amendment + plan[at:]
 
 
 # -- the runs --------------------------------------------------------------------------------------

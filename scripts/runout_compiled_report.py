@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from runout_connectivity_report import terrain
+from runout_connectivity_report import ground_to_run_on
 
 from serac.models.runout.params import (
     SOLVER_NAME,
@@ -129,7 +129,7 @@ def main() -> None:
     args = parser.parse_args()
     rows: dict[str, Any] = {}
     for dx in CELLS_M:
-        ground = terrain(args.repo, args.dem, dx, "links")
+        ground = ground_to_run_on(args.repo, args.dem, dx, "links")
         solve(ground, dx, 5.0, True)  # load the compiled code before the clock starts
         kept: list[Start] = []
         solve(ground, dx, LATE_FROM_S, True, keep=kept)

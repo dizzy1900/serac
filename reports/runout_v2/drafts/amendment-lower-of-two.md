@@ -28,11 +28,11 @@ which amendments 11 and 12 say how to count. The paired block `bed_alt` gets the
 
 **What it rests on.** On AW3D30 being right where GLO-30 and SRTM agree against it. If the patches that SRTM agrees with are kept, the bed misses the river limit at 30 m, with 34.8 m of fill. No measured river level was compared with it.
 
-**What had been seen when this was written.** No member of any block has been run, and the solver has not run on this bed. Older beds of the same family had two short runs each, of 300 s with solver v0.6.0, for stability only. AI agents knew the results of L11 and of the bed's own rules (`reports/runout_bed/RESULTS.md`).
+**What had been seen when this was written.** No member of any block has been run, and no full run was made on this bed. Two short runs were made on it at 60 m, of 300 s with solver v0.6.0. `RESULTS.md`, section 8, says that neither hit a limit of the solver, and holds no numbers of them. With v0.7.0, and at 30 m, the solver has not run on it. AI agents knew the results of L11 and of the bed's own rules (`reports/runout_bed/RESULTS.md`).
 Members of the retired v0 ensemble ran on today's bed with earlier solvers, and their stored outcomes are in the repository. None was read for this text. No arrival time and no reach at Langtang, observed or modelled, was used to choose between the beds.
 
 **Still to be done before any member: the stability run.** Two runs of 300 simulated seconds on this bed, at 60 m and at 30 m, with `scripts/runout_bed_runs.py stability`. They ask whether every number is finite, whether the solver hit one of its limits, and whether the volume is kept.
-They report no arrival and no reach. If one fails, no member is run, and a further amendment says what follows. They are not evidence for L1 to L11.
+They report no arrival and no reach. If one fails, no member is run, and a further amendment says what follows. They are not evidence for L1 to L11, and **no program checks that they were made**: the launcher does not ask for them. People have to keep to this.
 
 **Known direction of bias.** Wherever a wall that this bed took away is real, the flow passes too early. Every forecast says so. The bed holds AW3D30 heights, so every output carries the credit: ALOS World 3D-30m, original data provided by JAXA. The size of its channel depends on the grid, by a factor of about 1.6 for a flow 10 m deep.
 

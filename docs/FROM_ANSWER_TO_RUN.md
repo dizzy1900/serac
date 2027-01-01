@@ -15,7 +15,7 @@ Nothing runs on a bed until three things name it, and each is committed in git:
 | 2 | `IN_FORCE` in `src/serac/models/runout/bed_choice.py`, in the same commit | an agent |
 | 3 | the owner's own entry in `owner_decisions.json`, beside the plan | **the owner, and nobody else** |
 
-With one or two of them, the launcher, the timing scripts and the stability run all refuse. There is no option and no environment variable for it. The program checks that a name and a date are there. **It cannot tell who wrote the file.**
+With one or two of them, the launcher, the timing scripts and the stability run all refuse. There is no option and no environment variable for it. Today's bed is refused in the same way. The program checks that a name and a date are there. **It cannot tell who wrote the file.**
 
 Both beds that meet L11 can be built by name, `lower-of-two` and `patch-breach`, and each is checked against its recorded hash. Any other ground is refused.
 
@@ -31,7 +31,7 @@ Times of the solver are estimates, explained below. The others are an agent's gu
 | 4 | Set `IN_FORCE = "NAME"`, and change the tests that say that today's bed is in force (below). Commit both with the amendment, and open a pull request. **After this commit the amendment can never be changed** | agent | 30 min, and 10 for CI |
 | 5 | Write `owner_decisions.json` and commit it: name, date, the 60 m hash of the bed, and `true`. [The form](NEXT_WORKFLOWS.md#4-meet-the-launch-conditions-of-the-new-ensemble-then-run-it) | **owner** | 10 min |
 | 6 | See that L11 holds: `uv run serac runout launch-v2 --check`. It runs no flow | agent | 2 min |
-| 7 | The stability run, at both grids: `uv run python scripts/runout_bed_runs.py stability --bed NAME --res 60 --work DIR`, then `--res 30`. **This is the first time the solver runs on the bed.** If it fails, stop | agent | under 10 min |
+| 7 | The stability run, at both grids: `uv run python scripts/runout_bed_runs.py stability --bed NAME --res 60 --work DIR`, then `--res 30`. **The first runs on the bed** with this solver (`lower-of-two` had two short ones with v0.6.0). If one fails, stop. **No program checks that this step was done** | agent | under 10 min |
 | 8 | The timing, for Q4: `uv run python scripts/runout_bed_runs.py timing --bed NAME --work DIR`, then `uv run python scripts/runout_timing_sweep.py report --work DIR`. On a quiet machine | agent | 0.5 to 6 h |
 | 9 | Answer Q4 (grid and computing) and Q5 (evidence for L2). An answer that changes the plan needs its own amendment | **owner** | |
 | 10 | Compare the two steps of the solver, for L4: `uv run python scripts/runout_kernel_check.py measure --work DIR`, then `report` | agent | hours, not measured |
@@ -51,7 +51,7 @@ Step 12 is the first member. Step 5 may also come before step 4, but it counts o
 |---|---|---|
 | L2 | 14 of the 38 test cases that the solver misses have no measured effect at 60 m. More runs will not give one | owner, Q5 |
 | L3 | the pilot has to show where a release enters the river | agent, step 12 |
-| L4 | the fast and the plain step were never compared on a full member | agent, step 10 |
+| L4 | the fast and the plain step were never compared on a full member. The evidence has to be of the bed in force: the report names its bed, but the launcher does not check it (gap 258) | agent, step 10 |
 | L5 | the pilot has to project at most 40 core-hours and 512 MB | agent, step 12, and owner, Q4, if it projects more |
 | L9 | the owner's entry: two questions beside the volume range and the bed | owner |
 | Q4 | the grid. 60 m is registered; 30 m needs an amendment and breaks both limits | owner |
@@ -62,14 +62,14 @@ From `uv run python scripts/runout_bed_runs.py estimate`. **Nothing of this was 
 
 | Bed | Main grid | Cells | Core-hours: low, central, high | MB |
 |---|---|---|---|---|
-| today's | 60 m | 900,096 | 13, 33, 75 | 165 to 389 |
-| either candidate | 60 m | 1,203,579 | 13, 35, 100 | 165 to 520 |
-| today's | 30 m | 3,572,040 | 83, 264, 668 | 578 to 1,291 |
-| either candidate | 30 m | 4,812,210 | 83, 282, 900 | 578 to 1,739 |
+| today's | 60 m | 900,096 | 13, 33, 73 | 165 to 389 |
+| either candidate | 60 m | 1,203,579 | 13, 35, 98 | 165 to 520 |
+| today's | 30 m | 3,572,040 | 83, 264, 633 | 578 to 1,291 |
+| either candidate | 30 m | 4,812,210 | 83, 282, 854 | 578 to 1,739 |
 
-- **So at 60 m the plan's stop at 40 core-hours may or may not hold, and at 30 m it does not.** Q4 gives 60 to 75 hours for 60 m: it scales one low-friction member, and low friction is dear. Both lie in the range.
-- **Seconds of a member.** Low and central are from a made-up valley of Langtang's size with solver v0.7.0 (`reports/runout_benchmark/cost_v0.7.0.json`). High is one low-friction member of four hours on the corridor with v0.6.0, times 1.5 for six hours and
-  1.35 to 1.4 for the newer solver. They are 40, 96 and 209 s at 60 m, and 345, 1,100 and 2,790 s at 30 m, on today's grid.
+- **So at 60 m the plan's stop at 40 core-hours may or may not hold, and at 30 m it does not.** Q4 gives 60 to 75 hours for 60 m: it scales one member (friction 0.05) on the corridor to all. That lies in the range.
+- **Seconds of a member**, on today's grid: 40, 96 and 209 at 60 m, and 345, 1,100 and 2,644 at 30 m. They are from a made-up valley of Langtang's size with solver v0.7.0 (`reports/runout_benchmark/cost_v0.7.0.json`). Only the 209 is not: there one member of four hours on
+  the corridor with v0.6.0 gives more than the valley's 184, after a factor of 1.5 for six hours and 1.35 for the newer solver. Members with very low friction may cost more than that.
 - **The larger grid.** A candidate has 1.34 times (30 m: 1.35) the cells, because it needs the whole area and not the window that today's bed is cropped to. Low: no dearer, because the solver steps only round the water.
   Central: the recorder alone is dearer, a fifth of a step, timed on a made-up valley on a busy machine. High: everything is dearer in proportion.
 - **Disk.** Low is the average member of the v0 ensemble, 168 kB, and four times that at 30 m. High is the plan's upper figure times the cells. On a made-up valley a grid twice as large made a member less than 15 % larger.

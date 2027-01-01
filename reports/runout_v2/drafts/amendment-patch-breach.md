@@ -32,7 +32,7 @@ which amendments 11 and 12 say how to count. The paired block `bed_alt` gets the
 Members of the retired v0 ensemble ran on today's bed with earlier solvers, and their stored outcomes are in the repository. None was read for this text. No arrival time and no reach at Langtang, observed or modelled, was used to choose between the beds.
 
 **Still to be done before any member: the stability run.** Two runs of 300 simulated seconds on this bed, at 60 m and at 30 m, with `scripts/runout_bed_runs.py stability`. They ask whether every number is finite, whether the solver hit one of its limits, and whether the volume is kept.
-They report no arrival and no reach. If one fails, no member is run, and a further amendment says what follows. They are not evidence for L1 to L11.
+They report no arrival and no reach. If one fails, no member is run, and a further amendment says what follows. They are not evidence for L1 to L11, and **no program checks that they were made**: the launcher does not ask for them. People have to keep to this.
 
 **Known direction of bias.** Wherever a wall that this bed took away is real, the flow passes too early. Every forecast says so. The size of its channel depends on the grid, by a factor of about 1.6 for a flow 10 m deep.
 

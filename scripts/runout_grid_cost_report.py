@@ -20,7 +20,7 @@ from pathlib import Path
 from types import ModuleType
 
 import numpy as np
-from runout_connectivity_report import terrain
+from runout_connectivity_report import ground_to_run_on
 from runout_step_cost_report import solver_at
 
 from serac.models.runout import solver as current
@@ -80,7 +80,7 @@ def main() -> None:
     solvers = {name: solver_at(args.repo, revision), f"v{SOLVER_VERSION}": current}
     measured: dict[str, dict[str, dict[str, float]]] = {n: {} for n in solvers}
     for dx in CELLS_M:
-        ground = terrain(args.repo, args.dem, dx, "links")
+        ground = ground_to_run_on(args.repo, args.dem, dx, "links")
         for n, module in solvers.items():
             measured[n][f"{dx:g} m"] = cost(module, ground, dx)
     now = measured[f"v{SOLVER_VERSION}"]

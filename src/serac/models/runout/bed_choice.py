@@ -23,6 +23,7 @@ import functools
 import json
 import re
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -213,26 +214,62 @@ def accepting_sentence(name: str) -> str:
     )
 
 
+def _accepted_in(text: str) -> tuple[re.Match[str] | None, list[str]]:
+    """The sentence that counts, and what is wrong with any other.
+
+    It counts as the first line of an amendment's own text, and the last such amendment counts. The
+    same words further down may be a quotation or an option that was turned down, so they stop all.
+    """
+    last, problems = None, []
+    for entry in amendments(text):
+        found = list(ACCEPTING.finditer(entry.text))
+        if not found:
+            continue
+        above = entry.text[: found[0].start()].rstrip("\n").splitlines()[-1]
+        if len(found) > 1 or not above.startswith("- Member outcomes existed: "):
+            problems.append(
+                f"amendment {entry.number} names a bed twice or not in its first line, so it is "
+                "not clear which one it accepts"
+            )
+        last = found[0]
+    return last, problems
+
+
 def plan_problems(text: str) -> list[str]:
     """Why the plan in `text` does not name the bed in force.
 
-    The last amendment with the sentence counts. Without one the plan means today's bed (amendments
-    1 and 13).
+    Without a sentence that accepts a bed the plan means today's (amendments 1 and 13). That is
+    enough to measure it, and not to run on it: see `acceptance_problems`.
     """
-    named = [m for a in amendments(text) for m in ACCEPTING.finditer(a.text)]
-    name = named[-1]["name"] if named else TODAY
-    if name != IN_FORCE:
-        return [f"the plan names the bed {name!r} and the code builds {IN_FORCE!r}"]
+    named, problems = _accepted_in(text)
+    name = named["name"] if named else TODAY
     bed = NAMED_BEDS[IN_FORCE]
-    if named and (named[-1]["at_60"], named[-1]["at_30"]) != (bed.sha256_60m, bed.sha256_30m):
-        return [f"the plan gives the bed {name!r} other hashes than the code"]
-    return []
+    if name != IN_FORCE:
+        problems.append(f"the plan names the bed {name!r} and the code builds {IN_FORCE!r}")
+    elif named and (named["at_60"], named["at_30"]) != (bed.sha256_60m, bed.sha256_30m):
+        problems.append(f"the plan gives the bed {name!r} other hashes than the code")
+    return problems
+
+
+def _once(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """A JSON object in which no key is there twice. Python would keep the last without a word."""
+    found = dict(pairs)
+    if len(found) != len(pairs):
+        raise ValueError("a key is there twice")
+    return found
+
+
+def _is_date(value: Any) -> bool:
+    try:
+        return isinstance(value, str) and bool(date.fromisoformat(value))
+    except ValueError:
+        return False
 
 
 def _decision_problems(path: Path) -> list[str]:
     """What is missing from the owner's answer about the bed in force."""
     try:
-        decisions = json.loads(path.read_text(encoding="utf-8"))
+        decisions = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_once)
     except FileNotFoundError:
         return [f"{path.name} does not exist: the owner has accepted no bed"]
     except (OSError, ValueError) as exc:
@@ -240,9 +277,11 @@ def _decision_problems(path: Path) -> list[str]:
     if not isinstance(decisions, dict):
         return [f"{path.name} is not a JSON object"]
     problems = []
-    for key, what in (("decided_by", "name"), ("decided_on", "date")):
-        if not str(decisions.get(key) or "").strip():
-            problems.append(f"{path.name} has no {what}")
+    who = decisions.get("decided_by")
+    if not isinstance(who, str) or not who.strip():
+        problems.append(f"{path.name} has no name")
+    if not _is_date(decisions.get("decided_on")):
+        problems.append(f"{path.name} has no date such as 2027-01-15")
     answer = decisions.get("bed")
     if not isinstance(answer, dict) or answer.get("sha256") != NAMED_BEDS[IN_FORCE].sha256_60m:
         problems.append(f"{path.name} does not answer for the bed in force, {IN_FORCE!r}")
@@ -263,6 +302,8 @@ def acceptance_problems(repo: Path, name: str) -> list[str]:
     if plan.is_file():
         text = plan.read_text(encoding="utf-8")
         problems += plan_problems(text) + text_problems(text)
+        if _accepted_in(text)[0] is None:
+            problems.append("no amendment of the plan accepts a bed")
         history = history_problems(repo, DESIGN_V2_DIR, text)
         problems += ["git does not hold the plan's history"] if history is None else history
     else:
@@ -272,6 +313,10 @@ def acceptance_problems(repo: Path, name: str) -> list[str]:
         f"{path.name} is not committed as it stands"
         for path in (plan, decisions)
         if path.is_file() and not is_committed(repo, path)
+    ]
+    # git keeps only where a link points to, and not what stands there
+    problems += [
+        f"{path.name} is a symbolic link" for path in (plan, decisions) if path.is_symlink()
     ]
     return problems
 

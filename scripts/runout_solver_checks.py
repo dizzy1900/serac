@@ -125,13 +125,13 @@ def lockstep(kind: str, dx: float, steps: int, *, nudge: bool = False) -> dict[s
     `nudge` moves one depth of the compiled start by its last digit: a comparison that calls that
     equal is worth nothing.
     """
-    from runout_connectivity_report import terrain
+    from runout_connectivity_report import ground_to_run_on
 
     from serac.models.runout import solver as module
     from serac.models.runout.params import SolverSettings, VoellmyParameters
     from serac.models.runout.release import emplace_release
 
-    ground = terrain(REPO, None, dx, "links")
+    ground = ground_to_run_on(REPO, None, dx, "links")
     debris = kind != "scattered water"
     parameters = VoellmyParameters(
         release_volume_m3=5.6e7,
@@ -291,7 +291,7 @@ def lockstep(kind: str, dx: float, steps: int, *, nudge: bool = False) -> dict[s
 
 
 def step(workers: int) -> None:
-    from runout_connectivity_report import terrain
+    from runout_connectivity_report import ground_to_run_on
 
     cases = [(kind, dx, steps, False) for (kind, dx), steps in STEPS.items()]
     cases.append(("scattered debris", 60.0, 20, True))
@@ -301,7 +301,7 @@ def step(workers: int) -> None:
         {
             "note": "Water made up, on the elevation of the corridor. Depths and velocities only: "
             "the arrival field was not opened, and no arrival, reach or place is here.",
-            "dem_sha256": terrain(REPO, None, 60.0, "links").dem_sha256,
+            "dem_sha256": ground_to_run_on(REPO, None, 60.0, "links").dem_sha256,
             "seed": SEED,
             "patches": PATCHES,
             "runs": [row for row in rows if not row["one_depth_nudged"]],

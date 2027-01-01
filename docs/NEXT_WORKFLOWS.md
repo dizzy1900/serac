@@ -62,9 +62,8 @@ part 1 of L0 (ADR-0023).
 **Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 7 to 46 % early in tests, on seven beds with the grid at four places on each,
 against an independent scheme; at 30 m, 4 to 22 %. But the plan stops at 40 core-hours.
 
-1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes a record for v0.7.0 into `reports/runout/`. The committed one, `reports/runout/compiled_v0.6.0.json`, is of the version before. It is a run on today's bed, and no gate stops it (gap 256).
-2. **From here on a bed has to be accepted first** (workflow 3): every command that runs the solver on the corridor for this plan refuses until then.
-   The record of step 1 is one member with one friction, for four simulated hours, and without the recorder that every member of the ensemble carries. So also time five library
+1. **A bed has to be accepted first** (workflow 3). Every command of this plan that runs the solver on the corridor refuses until then, and so do the older cost reports, `scripts/runout_compiled_report.py` among them.
+2. What is on record is one member with one friction, for four simulated hours with v0.6.0 (`reports/runout/compiled_v0.6.0.json`), and without the recorder that every member of the ensemble carries. So, on a machine doing nothing else, time five library
    members across the plan's range of friction, each to the plan's six hours, at both grids, one at a time:
 
    ```bash
@@ -118,7 +117,7 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 - it fails nine of its own rules at 60 m, and one more at 30 m (at 30 m alone: four), among them the old limits on the length and depth of a cut. A channel's size depends on the grid as much as before;
 - a pass of L11 was expected and is weak evidence;
 - it runs at the level of pits that are too deep, and cuts 61 cells at 30 m that all three sources show. With patches spared that SRTM agrees with, it fails L11 at 30 m;
-- the solver has never run on it, nor on `lower-of-two`. **That check needs the owner's acceptance of the bed**, because it is a run on the corridor: `scripts/runout_bed_runs.py stability --bed NAME`, 300 simulated seconds twice, no arrival reported. It refuses before.
+- the solver has never run on it, and on `lower-of-two` only twice, for 300 s at 60 m with v0.6.0. **That check needs the owner's acceptance of the bed**, because it is a run on the corridor: `scripts/runout_bed_runs.py stability --bed NAME`, 300 simulated seconds twice, no arrival reported. It refuses before.
 
 **What is left, in order:**
 

@@ -162,7 +162,9 @@ def test_an_act_that_is_not_committed_does_not_count(act: Any, name: str, which:
     "change",
     [
         {"decided_by": " "},
+        {"decided_by": 7},
         {"decided_on": None},
+        {"decided_on": "not yet"},
         {"bed": {"sha256": "0" * 64, "may_carry_the_ensemble": True}},
         {"bed": {"sha256": NAMED_BEDS["lower-of-two"].sha256_60m}},
         {"bed": {"sha256": NAMED_BEDS["lower-of-two"].sha256_60m, "may_carry_the_ensemble": "yes"}},
@@ -175,6 +177,48 @@ def test_an_incomplete_entry_of_the_owner_is_no_acceptance(act: Any, change: Any
     _write(repo / DESIGN_V2_DIR / "owner_decisions.json", entry)
     _commit(repo)
     assert acceptance_problems(repo, "lower-of-two")
+
+
+def test_the_owners_entry_alone_does_not_open_todays_bed(act: Any) -> None:
+    """The plan and the code mean it already, so one act would have been enough."""
+    repo = act(TODAY, {"owner"})
+    with pytest.raises(BedNotAcceptedError, match="no amendment of the plan accepts a bed"):
+        require_accepted_bed(repo)
+
+
+@pytest.mark.parametrize("quoted", ["in the text", "first line"])
+def test_a_bed_that_an_amendment_only_mentions_is_not_accepted(act: Any, quoted: str) -> None:
+    repo = act("patch-breach", set(ACTS))
+    plan = _plan(repo)
+    text = plan.read_text(encoding="utf-8")
+    real, other = accepting_sentence("patch-breach"), accepting_sentence("lower-of-two")
+    if quoted == "in the text":
+        text = text.replace(real, f"{real}\n\n```\n{other}\n```")
+    else:
+        text = text.replace(real, f"Turned down:\n\n{real}")
+    plan.write_text(text, encoding="utf-8")
+    _commit(repo)
+    assert any("not clear which one" in p for p in acceptance_problems(repo, "patch-breach"))
+
+
+def test_an_answer_that_is_there_twice_is_no_answer(act: Any) -> None:
+    repo = act("patch-breach", set(ACTS))
+    path = repo / DESIGN_V2_DIR / "owner_decisions.json"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("{", '{"bed": {"may_carry_the_ensemble": false}, ', 1))
+    _commit(repo)
+    assert any("twice" in p for p in acceptance_problems(repo, "patch-breach"))
+
+
+def test_an_answer_behind_a_symbolic_link_is_no_answer(act: Any) -> None:
+    """git would keep the place the link points to, and not the words that stand there."""
+    repo = act("patch-breach", set(ACTS))
+    path = repo / DESIGN_V2_DIR / "owner_decisions.json"
+    elsewhere = repo / "elsewhere.json"
+    path.rename(elsewhere)
+    path.symlink_to(elsewhere)
+    _commit(repo)
+    assert any("symbolic link" in p for p in acceptance_problems(repo, "patch-breach"))
 
 
 @pytest.mark.parametrize("name", CANDIDATES)
@@ -271,6 +315,19 @@ def test_a_draft_becomes_an_amendment_that_the_plan_accepts(
     assert plan_problems(text) == []
 
 
+def test_a_draft_follows_a_plan_whose_launch_record_is_filled_in(
+    nobody_chose: Path, repo_root: Path, runs: ModuleType
+) -> None:
+    plan = _plan(nobody_chose)
+    row = "| Corridor elevation model sha256 | `{}` |"
+    text = plan.read_text(encoding="utf-8")
+    assert row.format("_" * 10) in text
+    plan.write_text(text.replace(row.format("_" * 10), row.format("0" * 64)), encoding="utf-8")
+    _amend(nobody_chose, runs, repo_root, "patch-breach")
+    text = plan.read_text(encoding="utf-8")
+    assert text_problems(text) == [] and row.format("0" * 64) in text
+
+
 @pytest.mark.parametrize("name", CANDIDATES)
 def test_a_draft_says_what_it_has_to(repo_root: Path, runs: ModuleType, name: str) -> None:
     text = runs.draft_path(repo_root, name).read_text(encoding="utf-8")
@@ -321,6 +378,21 @@ def test_the_short_runs_of_the_bed_report_refuse_too(
     for name in (*NAMED_BEDS, "glo-breach"):
         with pytest.raises(BedNotAcceptedError):
             report.stage_short(argparse.Namespace(repo=tmp_path, bed=name, work=tmp_path))
+
+
+def test_the_older_reports_that_run_the_solver_refuse_too(
+    tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.syspath_prepend(str(repo_root / "scripts"))
+    shared = _script(repo_root, "runout_connectivity_report")
+    with pytest.raises(BedNotAcceptedError):
+        shared.ground_to_run_on(tmp_path, None, 60.0, "links")
+    for name in ("compiled_report", "stability_report", "step_cost_report", "grid_cost_report"):
+        text = (repo_root / f"scripts/runout_{name}.py").read_text(encoding="utf-8")
+        assert "VoellmySolver(" in text and "ground_to_run_on(args" in text
+    for name in ("compiled_report", "stability_report", "step_cost_report", "solver_checks"):
+        text = (repo_root / f"scripts/runout_{name}.py").read_text(encoding="utf-8")
+        assert not re.search(r"(?<!\w)(corridor_)?terrain\(", text), name
 
 
 def test_an_accepted_bed_gets_its_stability_run(
