@@ -33,7 +33,10 @@ The plan is [`FIRST_STEPS_PLAN.md`](FIRST_STEPS_PLAN.md), committed and pushed b
 6. **Recommendation: leave the solver as it is** (ADR-0047). The gain in an arrival is about a second. If a new version is made one
    day for another reason, the centred drive is the piece to look at first.
 
-(The comparison with references on finer cells is still running and comes here.)
+**How much of the arrival error is the steps.** Against references on cells of 3.75 m the solver arrives up to 2.1 % late at 60 m cells
+and up to 1.3 % at 30 m. At 2 km the steps make it late and the coarse cells make it early at 60 m, so the two partly cancel.
+From 10 km on the steps are at most 0.33 points, towards early, and what stays, up to 1.7 points late at 60 m, comes from the cells.
+Curing the steps would not cure the arrival there: it would make it slightly later.
 
 ## 2. Where this page leaves the plan
 
@@ -44,8 +47,11 @@ The plan is [`FIRST_STEPS_PLAN.md`](FIRST_STEPS_PLAN.md), committed and pushed b
 4. **The rest test "slab at 0.99" was badly chosen**: the slab's own edge is steeper than friction holds, so it slumps in v0.7.0 too,
    by the same 2.5 m. An even sheet at 0.99 of its yield was run beside it and is the real test.
 5. **"Worse by more than one point" for tests that stay missed** was read from the number in each message, by hand.
-6. **The runs were stopped twice for 15 minutes and for a minute**, because less than 6 GB of disk were free on the shared machine.
+6. **The solver was not run on 3.75 m cells.** It would have taken several hours of processor time, and the references agreed without it.
+7. **The runs were stopped twice for 15 minutes and for a minute**, because less than 6 GB of disk were free on the shared machine.
    For about a minute each, six and four processes ran where three were allowed.
+
+   Later the machine ran short of memory, and the reference runs were stopped and started again. Each run is stored whole or not at all.
 
 ## 3. One column
 
@@ -105,7 +111,29 @@ So the start is worth 0.3 to 0.5 s. The 0.1 s in the fourth column are runs whos
 way, and how was not found. It is not the reading: seen only every 18th output, a run with short steps gives the same arrival to
 0.06 s. The first guess in this work, that it was, was wrong.
 
-(The references on finer cells are still running; their table comes here.)
+**What is the steps and what stays.** Reference: the independent scheme of `scripts/runout_independent_1d.py` on 3.75 m cells. Whole error
+at a CFL number of 0.45, then (in brackets) the part from the steps and the part that stays with short steps, in per cent:
+
+| Valley | Cells | 2 km | 5 km | 10 km | 20 km | 40 km |
+|---|---|---|---|---|---|---|
+| 3 % | 60 m | +1.0 (+1.5, -0.5) | -0.1 (+0.5, -0.5) | 0.0 (0.0, 0.0) | +0.3 (-0.2, +0.5) | +0.5 (-0.1, +0.6) |
+| 5 % | 60 m | +1.0 (+1.6, -0.5) | +0.3 (+0.4, -0.1) | +0.5 (-0.1, +0.6) | +0.7 (-0.2, +1.0) | +0.6 (-0.2, +0.8) |
+| 10 % | 60 m | +1.1 (+1.7, -0.6) | +0.9 (+0.3, +0.6) | +1.0 (-0.2, +1.2) | +1.1 (-0.2, +1.3) | +0.8 (-0.2, +1.0) |
+| 20 % | 60 m | +0.8 (+1.8, -1.0) | +1.6 (+0.1, +1.6) | +1.4 (-0.3, +1.7) | +1.2 (-0.3, +1.5) | +0.9 (-0.2, +1.1) |
+| 20 % flattening to 2.5 % | 60 m | +0.7 (+1.7, -1.0) | +2.1 (-0.2, +2.3) | +1.2 (-0.2, +1.4) | +0.8 (-0.1, +0.8) | +0.6 (-0.1, +0.8) |
+| 3 % | 30 m | +1.1 (+0.7, +0.3) | 0.0 (+0.2, -0.2) | -0.1 (0.0, -0.1) | 0.0 (-0.1, 0.0) | +0.2 (-0.1, +0.2) |
+| 5 % | 30 m | +1.1 (+0.8, +0.3) | +0.2 (+0.2, 0.0) | +0.3 (0.0, +0.3) | +0.3 (-0.1, +0.4) | +0.3 (-0.1, +0.3) |
+| 10 % | 30 m | +1.2 (+0.8, +0.4) | +0.5 (+0.1, +0.4) | +0.5 (-0.1, +0.6) | +0.5 (-0.1, +0.6) | +0.4 (-0.1, +0.5) |
+| 20 % | 30 m | +1.0 (+0.9, +0.1) | +1.0 (0.0, +1.0) | +0.8 (-0.2, +1.0) | +0.7 (-0.2, +0.8) | +0.5 (-0.1, +0.6) |
+| 20 % flattening to 2.5 % | 30 m | +0.9 (+0.9, 0.0) | +1.3 (-0.1, +1.4) | +0.7 (-0.1, +0.8) | +0.4 (0.0, +0.4) | +0.3 (-0.1, +0.4) |
+
+In seconds the whole error at 60 m is 0.5 to 1.6 s at 2 km, 7 to 8 s at 10 km on the steep valleys, and 29 to 76 s at 40 km.
+
+**Are the references good enough?** The independent scheme changes by at most 0.21 % between 7.5 and 3.75 m. The solver itself on 15 m
+cells with a CFL number of 0.05 is within 0.8 % of it at every station, and on 7.5 m within 0.33 % where it was run. Both are inside the 1 % that the plan
+set, so every station counts as settled. A step part below about 0.3 % is no larger than that spread, but it is a difference between
+two runs on the same cells and does not use the reference. Between 20 and 40 km the time of the kinematic front is 4,527, 3,698, 2,870
+and 2,044 s on the four even slopes, and the reference takes 4,576, 3,726, 2,881 and 2,048 s: within 1.1 %.
 
 **The mends**, lateness from the steps at 2 km and 60 m, in seconds:
 
