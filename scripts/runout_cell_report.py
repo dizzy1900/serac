@@ -35,6 +35,8 @@ MEDIAN_LIMIT, P90_LIMIT, DISAGREE_LIMIT = 0.10, 0.20, 3 / 32
 SETTLED = 0.05
 MOMENTS = 7
 HORIZON = 21_600.0
+QUIET_S = 0.060
+"""The yardstick of `runout_benchmark_cost.py` when this machine had nothing else to do."""
 RESAMPLES = 4000
 
 
@@ -350,12 +352,15 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
             "with_its_block_of_32_at_half_the_size": [round(float(x), 1) for x in paired],
             "runs": sum(n for _, n, _, _ in blocks),
         }
+    yards = [r[k] for r in rows for k in ("yardstick_before_s", "yardstick_after_s") if k in r]
+    if yards:
+        out["times_as_fast_on_a_quiet_machine"] = round(statistics.median(yards) / QUIET_S, 2)
     out["machine"] = {
         "load_average": spread_of([r["load_average"] for r in rows if "load_average" in r]),
         "yardstick_s": spread_of(
             [r[k] for r in rows for k in ("yardstick_before_s", "yardstick_after_s") if k in r]
         ),
-        "yardstick_on_a_quiet_machine_s": 0.060,
+        "yardstick_on_a_quiet_machine_s": QUIET_S,
     }
     out["peak_memory_gb"] = {
         c: max(r["peak_memory_gb"] for r in rows if f"{r.get('cells_m', 0):g}" == c and "how" in r)
