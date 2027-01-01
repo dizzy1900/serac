@@ -442,7 +442,8 @@ def stage_atl03(repo: Path) -> None:
 
 SWOT_START_REACH = "45243601321"
 """A reach west of the corridor in SWORD version 17b, which Hydrocron uses. The walk through
-neighbouring reaches, up and down, starts here and keeps those inside `SWOT_REGION`. The feature service lists version 16, whose numbers mean other reaches."""
+neighbouring reaches, up and down, starts here and keeps those inside `SWOT_REGION`. The feature service lists version 16,
+whose numbers mean other reaches."""
 SWOT_REACH_FIELDS = (
     "reach_id,time_str,p_lat,p_lon,p_n_nodes,rch_id_up,rch_id_dn,p_dist_out,wse,wse_u,reach_q"
 )
