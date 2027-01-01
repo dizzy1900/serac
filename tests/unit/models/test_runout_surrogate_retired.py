@@ -8,6 +8,7 @@ from __future__ import annotations
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -18,7 +19,7 @@ from typer.testing import CliRunner
 from serac.cli_runout import app
 from serac.domain.forecast import ConfidenceTier
 from serac.models.runout.conformal import ConformalCalibration, ConformalMode, apply_correction
-from serac.models.runout.errors import SolverVersionMismatchError
+from serac.models.runout.errors import SolverVersionMismatchError, SurrogateOutOfBoundsError
 from serac.models.runout.forecast import RunoutSurrogate
 from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.surrogate import (
@@ -222,3 +223,37 @@ def test_m4_1_evaluation_reports_each_side_so_a_dead_lower_head_shows(
         head.bias[0] = -1.0e3
     rates = evaluate(trained, data)["coverage"]["max_depth_miss_rates"]
     assert rates["below_low"] == 0.0
+
+
+def test_a_negative_stage_quantile_gives_no_stage_and_says_why() -> None:
+    """The v0 heads were not shown to stay above zero, and the contract refuses a negative depth."""
+    prediction = SimpleNamespace(
+        transect_ids=["fictional-transect-a", "fictional-transect-b"],
+        transect_reach_probability=np.array([0.9, 0.9]),
+        transect_arrival_q=np.array([[60.0, 120.0, 180.0], [60.0, 120.0, 180.0]]),
+        transect_stage_q=np.array([[-0.4, 1.0, 2.0], [0.5, 1.0, 2.0]]),
+    )
+    first, second = RunoutSurrogate._transect_arrivals(
+        None,  # type: ignore[arg-type]
+        prediction,  # type: ignore[arg-type]
+        0.5,
+    )
+    assert first.peak_stage_m is None
+    assert first.arrival_time_min.notes is not None
+    assert "No stage" in first.arrival_time_min.notes
+    assert second.peak_stage_m is not None and second.peak_stage_m.low == 0.5
+
+
+def test_an_arrival_past_the_longest_simulation_is_refused_by_name() -> None:
+    prediction = SimpleNamespace(
+        transect_ids=["fictional-transect-a"],
+        transect_reach_probability=np.array([0.9]),
+        transect_arrival_q=np.array([[3600.0, 7200.0, 21660.0]]),
+        transect_stage_q=np.array([[0.5, 1.0, 2.0]]),
+    )
+    with pytest.raises(SurrogateOutOfBoundsError, match="fictional-transect-a"):
+        RunoutSurrogate._transect_arrivals(
+            None,  # type: ignore[arg-type]
+            prediction,  # type: ignore[arg-type]
+            0.5,
+        )

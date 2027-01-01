@@ -21,11 +21,12 @@ Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are n
 On 1 January 2027 the live feed got a supervisor: 199 is closed, 200 and 221 are partly closed, 274 to 277 are new.
 On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
 Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
+On 1 January 2027 the published contracts got bounds and a test of their versions: 54, 78, 237 and 249 are closed, 192 is partly closed, 287 to 289 are new.
 The cost and gain of smaller cells were then measured on made-up ground: 267 to 270 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 226 gaps, 26 are closed, 34 partly closed, 155 still true, and 11 cannot be checked from the repository.** Of the 200 not closed, 88 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 46 later, and 25 by nobody.
+**Of 229 gaps, 30 are closed, 33 partly closed, 155 still true, and 11 cannot be checked from the repository.** Of the 199 not closed, 88 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 45 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -109,7 +110,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 51 | Seven assets have no value, and travellers are not counted | still true | result | outside person |
 | 52 | Both full replays stop at detection; no total delay was measured | still true | life safety | owner Q14, Q18 |
 | 53 | A CAP signature proves bytes, not who sent them | still true | life safety | outside person |
-| 54 | Loss totals add ends to ends; the wrong credit without lead time is mended | partly closed | result | agent, later |
+| 54 | Loss totals add ends to ends; the output now says that a total has no stated chance | closed | result | done: `src/serac/cascade/compute.py` |
 | 55 | `validate-e2e` passes although the chain produces nothing | still true | documents | owner Q14, Q18 |
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
@@ -133,7 +134,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 75 | Elevation crops with different boxes shared one path | closed | result | done: `src/serac/adapters/eo/dem_glo30.py` |
 | 76 | Expiring links went into the ledger; three old rows keep theirs | closed | documents | done: `src/serac/pipelines/sources.py` |
 | 77 | Alerts rest on assumptions, and nobody outside serac has read one | still true | life safety | outside person |
-| 78 | Stages, discharges and dam sizes may still be negative | partly closed | contract | agent, later |
+| 78 | Stages, discharges, dam sizes and arrival times had no bounds | closed | contract | done: `tests/contract/test_bounds.py` |
 | 79 | Gates trust reports and lists that no person has checked | still true | documents | outside person |
 | 80 | The slope watch's displacements use later data | still true | result | owner Q17 |
 | 81 | The snow index was wrong for one source of scenes; the radar layer's sign was described wrongly | closed | result | done: `src/serac/adapters/eo/s2_radiometry.py` |
@@ -225,7 +226,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 189 | The comparison's lock stops mistakes, not intent | still true | result | nobody: no program can |
 | 190 | The comparison may misjudge why r.avaflow failed, or its speed | still true | result | agent after timing run |
 | 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
-| 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
+| 192 | The MintPy work folder and the watch cube are written without a ledger row | partly closed | documents | agent, later |
 | 193 | Live reception was measured for four hours; a week is running until 7 January 2027 | partly closed | running it | agent, later |
 | 194 | The live feed gave up after a minute without connection; it now goes on and catches up | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
 | 195 | The first default live server fell silent, reason unknown; serac now has a second one | partly closed | running it | agent, later |
@@ -249,11 +250,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is coded, not judged | partly closed | result | agent, later |
 | 235 | `validate-runout` recomputes the two new forecast fields; no forecast is stored yet | closed | result | done: `src/serac/validation/runout_v2.py` |
 | 236 | Alerts and avoided loss refuse a v2 forecast, whose places perhaps one run reached | closed | life safety | done: `src/serac/domain/chance_only.py` |
-| 237 | `avoided-loss.v0.json` holds the new forecast fields and kept its version | still true | contract | agent, later |
+| 237 | `avoided-loss.v0.json` changed and kept its version | closed | contract | done: `tests/contract/test_contract_versions.py` |
 | 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
 | 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
 | 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
-| 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | still true | documents | agent, later |
+| 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | closed | documents | done: `reports/runout_v2/ERRATA.md` |
 | 250 | Test A's first part sees only gross faults in a volume class | still true | result | nobody: too few check runs |
 | 251 | The alert lock knows a v2 forecast by marks; a file without any passes | still true | life safety | agent, later |
 | 252 | Over a pass higher than the flow can just climb, the solver arrives up to 77 % early | still true | life safety | agent, later |
@@ -282,3 +283,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
+| 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
+| 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
+| 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |

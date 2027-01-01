@@ -11,6 +11,7 @@ from serac.validation.drift import (
     stable_text,
     stable_view,
 )
+from serac.validation.e2e import as_the_record_was_written
 
 
 @pytest.mark.parametrize(
@@ -108,3 +109,31 @@ def test_the_dropped_durations_are_still_collected_for_reporting() -> None:
 def test_a_timestamp_is_collected_as_a_duration_by_nobody() -> None:
     """`measured_values` is about numbers, so a clock string must not appear in it."""
     assert measured_values({"finished_utc": "2026-09-05T06:35:06+00:00"}) == {}
+
+
+def _record(version: str, status: str = "insufficient_input") -> dict[str, object]:
+    return {"avoided_loss_response": {"contract_version": version, "status": status}}
+
+
+def test_a_record_of_an_older_response_version_is_compared_in_its_own_version() -> None:
+    committed = _record("0.2.0")
+    compared, note = as_the_record_was_written(committed, _record("0.3.0"))
+    assert drift(committed, compared) == []
+    assert "0.2.0" in note
+
+
+def test_nothing_but_the_version_is_forgiven() -> None:
+    committed = _record("0.2.0")
+    compared, _ = as_the_record_was_written(committed, _record("0.3.0", status="computed"))
+    assert len(drift(committed, compared)) == 1
+
+
+@pytest.mark.parametrize("version", ["0.0.9", "0.4.0", "nonsense"])
+def test_a_version_the_contract_does_not_accept_is_drift(version: str) -> None:
+    committed = _record(version)
+    compared, note = as_the_record_was_written(committed, _record("0.3.0"))
+    assert note == "" and len(drift(committed, compared)) == 1
+
+
+def test_a_record_without_a_response_is_left_alone() -> None:
+    assert as_the_record_was_written({"a": 1}, {"a": 2}) == ({"a": 2}, "")

@@ -30,6 +30,7 @@ from numpy.typing import NDArray
 
 from serac.domain.common import Range
 from serac.domain.forecast import (
+    LONGEST_SIMULATION_MIN,
     CascadeForecast,
     ConfidenceTier,
     ForecastModel,
@@ -42,7 +43,7 @@ from serac.models.runout.conformal import (
     ConformalMode,
     apply_correction,
 )
-from serac.models.runout.errors import SolverVersionMismatchError
+from serac.models.runout.errors import SolverVersionMismatchError, SurrogateOutOfBoundsError
 from serac.models.runout.params import (
     SOLVER_NAME,
     superseded_notice,
@@ -386,7 +387,22 @@ class RunoutSurrogate:
                 # would be a fabricated number, so the transect is simply omitted
                 continue
             arrival = prediction.transect_arrival_q[j]
+            if float(np.max(arrival)) / 60.0 > LONGEST_SIMULATION_MIN:
+                # Leaving the place out would read as "the flow does not get there".
+                raise SurrogateOutOfBoundsError(
+                    f"no forecast: at {transect_id} the surrogate gives an arrival later than "
+                    f"{LONGEST_SIMULATION_MIN:g} min, longer than any simulation it learned from"
+                )
             stage = prediction.transect_stage_q[j]
+            # The v0 heads were never shown to stay above zero (gap 78). A depth below zero is no
+            # depth: the stage is left out, not cut off at zero, and the arrival says so.
+            impossible = bool(np.min(stage) < 0.0)
+            no_stage = (
+                " No stage is given: a quantile of this model's stage is below zero, which no "
+                "depth is."
+                if impossible
+                else ""
+            )
             out.append(
                 TransectArrival(
                     transect_id=transect_id,
@@ -398,10 +414,10 @@ class RunoutSurrogate:
                         notes=(
                             "Minutes after origin_time_utc. The release is emplaced at rest at "
                             "the channel head, so this is biased late by the unmodelled fall "
-                            "from the detachment."
+                            "from the detachment." + no_stage
                         ),
                     ),
-                    peak_stage_m=_range(stage[0], stage[1], stage[2], "m"),
+                    peak_stage_m=None if impossible else _range(stage[0], stage[1], stage[2], "m"),
                     peak_discharge_m3s=None,
                     lead_time_min=None,
                 )
