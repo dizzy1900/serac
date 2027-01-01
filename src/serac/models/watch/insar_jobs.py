@@ -28,11 +28,11 @@ from serac.adapters.eo.hyp3_burst import (
     Hyp3BurstInsarAdapter,
     Hyp3Error,
 )
-from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource
 from serac.models.watch import watch_reports_dir
 from serac.models.watch.crop import make_cropper
-from serac.models.watch.ledger import SENTINEL_LICENCE, record_written_file
+from serac.models.watch.ledger import SENTINEL_LICENCE, is_recorded, record_written_file
 from serac.models.watch.plan import NetworkPlan, load_network_plan
 from serac.ports.ingest import IngestRequest, ProductRecord
 
@@ -139,13 +139,15 @@ def _grid_bbox_4326(plan: NetworkPlan) -> tuple[float, float, float, float]:
 
 @contextmanager
 def recording_jobs_file(data_dir: Path, aoi_id: str) -> Iterator[None]:
-    """Give the jobs file one ledger row if the run changed it, also a run that broke off."""
+    """After a run, also a broken one, give the jobs file a ledger row if its newest one is stale.
+
+    So the row that a killed run could not write is made up by the next run.
+    """
     path = jobs_ledger_path(data_dir, aoi_id)
-    before = sha256_of_file(path) if path.exists() else None
     try:
         yield
     finally:
-        if path.exists() and sha256_of_file(path) != before:
+        if path.exists() and not is_recorded(data_dir, path):
             record_written_file(
                 data_dir,
                 path,

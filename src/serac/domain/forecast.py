@@ -83,9 +83,20 @@ class TransectArrival(BaseModel):
         Field(
             default=None,
             description="Minutes between the first alert and arrival. Negative where the flow "
-            "is there before the alert",
+            "is there before the alert. Never longer than the arrival, since no alert is before "
+            "the origin",
         )
     )
+
+    @model_validator(mode="after")
+    def _lead_within_arrival(self) -> Self:
+        lead, arrival = self.lead_time_min, self.arrival_time_min
+        if lead is not None and (lead.low > arrival.low or lead.high > arrival.high):
+            raise ValueError(
+                f"lead_time_min {lead.low:g}-{lead.high:g} is longer than arrival_time_min "
+                f"{arrival.low:g}-{arrival.high:g}: an alert cannot be before the origin"
+            )
+        return self
 
 
 class SecondarySurge(BaseModel):
@@ -119,7 +130,8 @@ class DammingEstimate(BaseModel):
         default=None,
         description="Null when the breach is not dated, which never means that the dam holds. It "
         "has no upper limit: nothing serac runs says when a dam breaks, and a dam can stand for "
-        "months. An alert that warns of the surge stays in force as long as this says.",
+        "months. Where the forecast also lists a surge at a transect and an arrival, serac's alert "
+        "about the surge can stay in force as long as this says.",
     )
     secondary_surges: list[SecondarySurge] = Field(default_factory=list)
 

@@ -33,7 +33,9 @@ from serac.domain.common import (
 )
 
 EVENT_CONTRACT_VERSION = "0.3.0"
-"""0.2.0: every range's unit is enforced. A record written at 0.1.0 still validates."""
+"""0.2.0: every range's unit is enforced. A record written at 0.1.0 still validates.
+0.3.0: the schema also holds each `estimates[]` figure to the unit of its field, and to its
+limits."""
 
 
 class FailureType(StrEnum):

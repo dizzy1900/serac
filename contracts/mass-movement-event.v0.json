@@ -915,6 +915,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m3"
                   }
@@ -980,6 +986,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m"
                   }
@@ -1018,6 +1030,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "persons"
                   }
@@ -1100,6 +1118,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m/s"
                   }
@@ -1156,6 +1180,14 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "fraction"
                   }
@@ -1199,6 +1231,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "km"
                   }
@@ -1299,6 +1337,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m3"
                   }

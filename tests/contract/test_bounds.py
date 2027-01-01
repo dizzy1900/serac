@@ -94,7 +94,10 @@ def test_a_time_past_the_longest_simulation_is_refused(
 
 @pytest.mark.parametrize("path", NOT_PAST_THE_SIMULATION)
 def test_the_longest_simulation_itself_is_accepted(repo_root: Path, path: Path_) -> None:
-    _accepted_by_both(repo_root, _forecast_with(path, high=LONGEST_SIMULATION_MIN))
+    payload = _forecast_with(path, high=LONGEST_SIMULATION_MIN)
+    if path == (*ARRIVAL, "lead_time_min"):  # a lead is never longer than its arrival
+        _at(payload, (*ARRIVAL, "arrival_time_min"))["high"] = LONGEST_SIMULATION_MIN
+    _accepted_by_both(repo_root, payload)
 
 
 def test_a_dam_that_stands_for_a_month_is_accepted(repo_root: Path) -> None:
@@ -249,3 +252,30 @@ def test_the_schema_holds_an_estimate_to_the_unit_of_its_field(repo_root: Path) 
         {"low": 10.0, "high": 20.0, "unit": "s", "source_ref": "fictional"}
     ]
     _refused_by_both(repo_root, payload)
+
+
+@pytest.mark.parametrize(
+    ("path", "low", "high"),
+    [
+        ((*ARRIVAL, "peak_stage_m"), -50.0, -10.0),
+        ((*ARRIVAL, "arrival_time_min"), 10.0, 5.0e7),
+        (("damming", "probability"), 0.5, 7.0),
+    ],
+)
+def test_an_estimate_holds_to_the_limits_of_its_field(
+    repo_root: Path, path: Path_, low: float, high: float
+) -> None:
+    payload = check_forecast().model_dump(mode="json")
+    field = _at(payload, path)
+    field["estimates"] = [
+        {"low": low, "high": high, "unit": field["unit"], "source_ref": "fictional"}
+    ]
+    _refused_by_both(repo_root, payload)
+
+
+@pytest.mark.parametrize("change", [{"low": 31.0, "high": 40.0}, {"low": 12.0, "high": 20.0}])
+def test_a_lead_time_longer_than_its_arrival_is_refused(change: dict[str, float]) -> None:
+    """A rule between two fields, so the model's only. No alert can be before the origin."""
+    payload = _forecast_with((*ARRIVAL, "lead_time_min"), best=None, **change)
+    with pytest.raises(ValidationError, match="lead_time_min"):
+        CascadeForecast.model_validate(payload)

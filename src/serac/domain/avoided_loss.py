@@ -167,7 +167,7 @@ class ScenarioLoss(BaseModel):
     scenario_id: Slug
     expected_loss: MoneyRange = Field(
         description="An interval, not an expected value. The sums of the assets' low and high "
-        "ends: not a range with a known chance, and with no central value"
+        "ends: not a range with a known chance, and serac gives a total no central value"
     )
     expected_fatalities: Annotated[Range, RangeUnit("persons", minimum=0)] | None = None
     avoided_vs_baseline: MoneyRange | None = None

@@ -7,19 +7,19 @@
   ],
   "asset-scenario-loss": [
     {
-      "shape": "de0415c32c21d88d872bb03b8b5ac4810e1eae028044be24c426c116bafc77f2",
+      "shape": "8705cf45326c9e86e7642be51caef87c93247a9fa70a7f721535565589240c05",
       "version": "0.1.0"
     }
   ],
   "avoided-loss": [
     {
-      "shape": "f8b7ee357b49ccb50ac2af581d6dd55e7ae21fa4682e32e61c6e5433a6c47946",
+      "shape": "84a970ae637e19affedd6b406c6a61e686a459f541e9826c85d5c520cd15ebb5",
       "version": "0.3.0"
     }
   ],
   "avoided-loss-response": [
     {
-      "shape": "8befe7e9f0500189c600c8913295a5f17f14e52d7b1641ea37f210de40a30371",
+      "shape": "124420b0d1c8a0f9d94f6e724a722f5fcd1705771dd346fcb1373fdb2e1b6d3b",
       "version": "0.3.0"
     }
   ],
@@ -31,7 +31,7 @@
   ],
   "cascade-forecast": [
     {
-      "shape": "ea7408aebf4a653d59a0436195109022f8c57f19d4f9e095e40abc9739454ea5",
+      "shape": "ee9925f83e373a8dbe6d1974d4fc72fde091622e64a27a6ec0fe714df7b587ec",
       "version": "0.5.0"
     }
   ],
@@ -55,7 +55,7 @@
   ],
   "exposed-asset": [
     {
-      "shape": "090bfeeb7011c455750412a66764435f9b8dad2556c2fbd9bb8ffe17c3041d32",
+      "shape": "89fe9f887e759ba147bb3e2d449b5f02af9bbdde69b389b272a37323d6dff68a",
       "version": "0.3.0"
     }
   ],
@@ -91,7 +91,7 @@
   ],
   "mass-movement-event": [
     {
-      "shape": "fb60199f4c76d03bd40379689a609ffbd658a429837d63ddd23ff6e7eef1325e",
+      "shape": "f8a053564b92a548f078ae665856bad0b8dd2977517d994b6d61b11b886b8342",
       "version": "0.3.0"
     }
   ],

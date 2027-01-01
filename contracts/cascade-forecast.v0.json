@@ -75,6 +75,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "min"
                       }
@@ -97,7 +103,7 @@
             }
           ],
           "default": null,
-          "description": "Null when the breach is not dated, which never means that the dam holds. It has no upper limit: nothing serac runs says when a dam breaks, and a dam can stand for months. An alert that warns of the surge stays in force as long as this says."
+          "description": "Null when the breach is not dated, which never means that the dam holds. It has no upper limit: nothing serac runs says when a dam breaks, and a dam can stand for months. Where the forecast also lists a surge at a transect and an arrival, serac's alert about the surge can stay in force as long as this says."
         },
         "dam_height_m": {
           "anyOf": [
@@ -114,6 +120,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "m"
                       }
@@ -163,6 +175,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "m3"
                       }
@@ -200,6 +218,14 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "probability"
                   }
@@ -543,6 +569,14 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "min"
                   }
@@ -588,6 +622,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "m3s"
                       }
@@ -645,6 +685,14 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "min"
                   }
@@ -679,6 +727,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "maximum": 360.0
+                      },
+                      "low": {
+                        "maximum": 360.0
+                      },
                       "unit": {
                         "const": "min"
                       }
@@ -701,7 +755,7 @@
             }
           ],
           "default": null,
-          "description": "Minutes between the first alert and arrival. Negative where the flow is there before the alert"
+          "description": "Minutes between the first alert and arrival. Negative where the flow is there before the alert. Never longer than the arrival, since no alert is before the origin"
         },
         "peak_discharge_m3s": {
           "anyOf": [
@@ -718,6 +772,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "m3s"
                       }
@@ -756,6 +816,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "m"
                       }
@@ -818,6 +884,14 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "probability"
                   }
@@ -959,6 +1033,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m3"
                   }
@@ -990,6 +1070,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m3"
                   }
@@ -1138,6 +1224,12 @@
         "estimates": {
           "items": {
             "properties": {
+              "high": {
+                "minimum": 0
+              },
+              "low": {
+                "minimum": 0
+              },
               "unit": {
                 "const": "km"
               }
@@ -1179,6 +1271,12 @@
         "estimates": {
           "items": {
             "properties": {
+              "high": {
+                "minimum": 0
+              },
+              "low": {
+                "minimum": 0
+              },
               "unit": {
                 "const": "m3"
               }

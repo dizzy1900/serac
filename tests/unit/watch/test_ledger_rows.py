@@ -175,3 +175,26 @@ def test_the_jobs_file_gets_one_row_per_run_that_changed_it_even_a_broken_one(
     with insar_jobs.recording_jobs_file(data, "test-aoi"):
         pass
     assert len(list(JsonlManifestLedger(data / "manifest.jsonl").entries())) == 1
+
+
+def test_a_later_run_records_a_jobs_file_that_a_killed_run_left_without_a_row(
+    tmp_path: Path,
+) -> None:
+    data = tmp_path / "data"
+    path = insar_jobs.jobs_ledger_path(data, "test-aoi")
+    with insar_jobs.recording_jobs_file(data, "test-aoi"):
+        insar_jobs.append_job(path, _job("a"))
+    insar_jobs.append_job(path, _job("b"))  # a killed run: written, and no row
+    with insar_jobs.recording_jobs_file(data, "test-aoi"):
+        pass
+    _assert_recorded(data, path)
+
+
+def test_a_path_that_climbs_out_of_the_data_folder_is_refused(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    (tmp_path / "out.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError):
+        record_written_file(
+            data, data / ".." / "out.json", product_id="x", aoi_id="test-aoi", licence="f"
+        )

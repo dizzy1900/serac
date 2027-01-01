@@ -206,6 +206,14 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "min"
                   }
@@ -300,6 +308,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "m"
                   }

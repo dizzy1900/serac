@@ -544,6 +544,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "MW"
                   }
@@ -643,6 +649,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "persons"
                   }

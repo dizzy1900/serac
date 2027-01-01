@@ -45,16 +45,17 @@ No program of serac's sends a message with them yet: they need stored simulation
 **What is refused now**, by the schemas and by serac:
 
 - A depth (`peak_stage_m`, `flow_depth_m`), a discharge, a dam height or a lake volume below zero.
-- An arrival or a lead time after **360 minutes** from the origin, and a simulation horizon longer than that. That is the length of the longest simulation serac runs, so nothing it could know reaches further.
+- An arrival later than **360 minutes** after the origin, a lead time longer than 360 minutes, and a simulation horizon longer than that. That is the length of the longest simulation serac runs, so nothing it could know reaches further.
   It says nothing about when a real flow arrives. A lead time may be negative: the flow came before the alert.
+- A lead time longer than its arrival: no alert is before the origin. The schemas cannot say this; serac checks it.
 - A count of people, or an installed capacity, below zero or in another unit; in a row of the loss response, a wrong unit; anywhere, an `estimates[]` figure in another unit than its field.
-- One rule the schemas cannot say: an arrival later than the `horizon_min` of its own place. serac checks it.
+- Also not in the schemas: an arrival later than the `horizon_min` of its own place. serac checks it.
 
-**The time until a dam breaks has no upper limit** (`breach_time_after_formation_min`, gap 287). Nothing serac runs says when a dam breaks. An alert that warns of a surge lasts as long as it says.
+**The time until a dam breaks has no upper limit** (`breach_time_after_formation_min`, gap 287). Nothing serac runs says when a dam breaks. Where a forecast also lists a surge at a transect and an arrival, serac's alert about the surge can last as long as that time says.
 
-**An older file that breaks a limit** is still a message of the version it names. Read it with the schema of that version, which is in git (`git show <commit>:contracts/<name>.v0.json`).
+**An older file that breaks a limit** is still a message of the version it names. Read it with the schema of that version, which is in git. The schemas before this day's changes are those of commit `68a5cac`: `git show 68a5cac:contracts/<name>.v0.json`.
 serac now refuses it and names the field. It changes no number in a file. No file in this repository breaks a limit, and serac's stored records are not rewritten.
 
 **A total of losses** (`losses[]`) is the sum of the assets' low ends and of their high ends. It is not a range with a known chance, and not an expected value.
 
-**Since this day a contract cannot change its content and keep its number**: a test compares each schema, with the contracts nested in it, with `tests/contract/versions.json`.
+**Since this day a test fails when a schema changes and its number does not**: it compares each schema, with the contracts nested in it, with `tests/contract/versions.json`. A rule that only serac's code holds, such as the two named above, can change without it (gap 288).

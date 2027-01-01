@@ -1,6 +1,7 @@
 """A contract whose content changes gets a new version (gap 237).
 
-`versions.json` beside this file holds, for each published contract, every version with the digest
+`versions.json` beside this file holds, for each published contract, each version since 1 January
+2027 with the digest
 of its *shape*: the schema without the words for people (`description`, `title`). A schema holds the
 contracts nested in it under `$defs`, so a change inside a nested one changes the outer digest
 too.

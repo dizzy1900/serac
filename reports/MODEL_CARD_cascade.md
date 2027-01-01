@@ -217,9 +217,9 @@ an absolute endpoint, is disabled unless explicitly enabled, and imports `reques
    nothing, because an early stop is the outcome to record rather than a harness failure. The
    suite's own `how_to_read_this_suite` check and its `chain_produced_a_forecast` warnings say
    so; the module docstring says so; this card says so.
-4. **Comonotonic aggregation.** Totals sum interval endpoints with endpoints. That is the
-   widest honest bound for parameters that move together, and it is **not** a convolution of
-   independent uncertainties. Read as one it would look like a distribution and is not.
+4. **A total is a sum of ends.** Totals add the assets' low ends and their high ends. That holds
+   the total of the costed assets only if each range holds its asset's loss. It is not a range with a
+   known chance, and no bound on a distribution (`serac.cascade.compute`, gap 54).
 5. **The assumption set drifting into being treated as calibrated.** The parameters are
    round numbers with reasoning, not estimates. `damage.py` marks each with
    `ASSUMPTION`, and the marker is asserted per function in the unit tests.

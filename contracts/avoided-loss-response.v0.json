@@ -20,6 +20,14 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "maximum": 360.0,
+                        "minimum": 0
+                      },
+                      "low": {
+                        "maximum": 360.0,
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "min"
                       }
@@ -114,6 +122,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "m"
                       }
@@ -465,6 +479,12 @@
                 "estimates": {
                   "items": {
                     "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
                       "unit": {
                         "const": "persons"
                       }
@@ -490,7 +510,7 @@
         },
         "expected_loss": {
           "$ref": "#/$defs/MoneyRange",
-          "description": "An interval, not an expected value. The sums of the assets' low and high ends: not a range with a known chance, and with no central value"
+          "description": "An interval, not an expected value. The sums of the assets' low and high ends: not a range with a known chance, and serac gives a total no central value"
         },
         "scenario_id": {
           "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
@@ -556,6 +576,12 @@
             "estimates": {
               "items": {
                 "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
                   "unit": {
                     "const": "persons"
                   }

@@ -97,8 +97,9 @@ from serac.domain.forecast import CascadeForecast, TransectArrival
 from serac.errors import SeracError
 
 TOTALS_ARE = (
-    "A total is the sum of its assets' low ends and the sum of their high ends. It holds the true "
-    "total if every asset's range holds that asset's loss. It is not a range with a known chance, "
+    "A total is the sum of the costed assets' low ends and the sum of their high ends. It holds "
+    "their true total if each of their ranges holds that asset's loss. Assets that could not be "
+    "costed are not in it. It is not a range with a known chance, "
     "and not an expected value: the ranges it adds are not certain limits."
 )
 
