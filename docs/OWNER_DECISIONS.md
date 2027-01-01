@@ -169,6 +169,15 @@ Free satellite levels from before 26 August 2026 were found for 89 of the river'
 - **C, measured river levels:** done as far as it can be without an account. What is left would need a free Earthdata account (about 360 more laser crossings and a second laser, GEDI), levels from the hydropower operators, or a survey. Four of the nine suspected barriers have no level at all.
 - **What the levels cannot tell you:** whether a wall across the river is real, how deep the water was, and anything about the flow.
 
+**What finer elevation data mean for each option.** An agent wrote this on 1 January 2027, after you answered "wait for more evidence" ([plain account](BED_EVIDENCE.md), [results](../reports/bed_evidence/RESULTS.md)). It is no answer, no bed is accepted, and no person has reviewed it.
+Elevation data with cells finer than 30 m, independent of the beds' sources and from before 26 August 2026, were searched for. The rules were written down before anything was compared; a second agent found holes in them, which were mended before any data were read. No simulation was run and no bed was changed.
+
+- **Nothing could be compared with a bed.** One family of such data covers the corridor: NASA's 8 m models of 2002 to 2016. They need a free NASA account, and agents may not make one or log in. So every place is `null`, each of the nine barriers is `unknown`, and **no bed is recommended.**
+- **A, `lower-of-two`, and B, `patch-breach`:** nothing new for or against either. What the river levels said stands.
+- **C, more evidence:** the next step is yours. With an account, one command fetches windows of the 8 m strips and the original laser data ([what you would have to do](BED_EVIDENCE.md)); it has never run with a token. Small public pictures of the strips show some data on at least three days around every judged place: on 9 and 12 days where the beds differ most, on 3 to 6 days between km 12 and km 44. They cannot show whether a strip saw the floor of a gorge. At three barriers (km 35.1, 36.3, 38.8) only one of those days is outside winter, so evidence that a wall there is real would be thin.
+- **Even with the 8 m data the plan recommends no bed** while no bed passes R3a on both grids. The data could speak against a bed at a place, or call a barrier false or real.
+- **Three smaller choices are yours too** and are set out in the plain account: whether an open product made from the same strips in November 2026 may be read, whether records about the event may be opened for their older elevation models, and whether to ask for data that are not public.
+
 Places to look at, for you or anybody who knows the valley: [Amendment 4, section D5](../reports/runout_bed/DESIGN.md).
 
 Before 31 December, the recommendation was to decide nothing until a terrain or runout specialist had looked at the deep cuts and at the four places in [`l11_profiles.csv`](../reports/runout_bed/l11_profiles.csv). That is still the better way if one is found.

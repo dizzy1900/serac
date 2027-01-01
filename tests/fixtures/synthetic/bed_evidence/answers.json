@@ -1,0 +1,25 @@
+{
+  "provenance": "synthetic",
+  "notes": "Made-up answers in the shape of NASA's catalogue (CMR) and of the Harmony service, for the offline tests of scripts/bed_evidence_earthdata.py. No file, identifier, size or date here describes a real granule, and nothing here was measured.",
+  "cmr": {
+    "ATL03": [
+      {"id": "G0000000001-SYNTH", "title": "ATL03_20240102030405_01230101_007_01.h5", "collection_concept_id": "C0000000001-SYNTH", "time_start": "2024-01-02T03:04:05.000Z", "granule_size": "2500.0"},
+      {"id": "G0000000002-SYNTH", "title": "ATL03_20250607080910_04560101_007_01.h5", "collection_concept_id": "C0000000001-SYNTH", "time_start": "2025-06-07T08:09:10.000Z", "granule_size": "3100.0"}
+    ],
+    "GEDI02_A": [
+      {"id": "G0000000003-SYNTH", "title": "GEDI02_A_2021045010203_O12345_02_T01234_02_003_02_V002.h5", "collection_concept_id": "C0000000002-SYNTH", "time_start": "2021-02-14T01:02:03.000Z", "granule_size": "2200.0"}
+    ],
+    "HMA_DEM8m_MOS": [
+      {"id": "G0000000004-SYNTH", "title": "HMA_DEM8m_MOS_20170716_tile-000.tif", "time_start": "2002-01-28T00:00:00.000Z", "time_end": "2016-11-24T23:59:59.000Z", "granule_size": "340.0",
+       "polygons": [["28.40 84.90 27.70 84.90 27.70 85.55 28.40 85.55 28.40 84.90"]],
+       "links": [{"rel": "http://esipfed.org/ns/fedsearch/1.1/data#", "href": "https://data.nsidc.earthdatacloud.nasa.gov/synthetic/HMA_DEM8m_MOS_20170716_tile-000.tif"}]}
+    ],
+    "HMA_DEM8m_AT": [],
+    "HMA_DEM8m_CT": []
+  },
+  "harmony_results": {
+    "2024": ["ATL03_20240102030405_01230101_007_01_subsetted.h5"],
+    "2025": ["ATL03_20250607080910_04560101_007_01_subsetted.h5"],
+    "2021": ["GEDI02_A_2021045010203_O12345_02_T01234_02_003_02_V002_subsetted.h5"]
+  }
+}
