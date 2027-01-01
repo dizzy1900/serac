@@ -229,7 +229,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
-| 230 | The one band that passes the rule mixes kinds and rests on six valleys | still true | result | nobody: too few events |
+| 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
 | 231 | The first search for arrival times stopped at its limit; a second read what opened | partly closed | documents | outside person |
 | 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
 | 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |

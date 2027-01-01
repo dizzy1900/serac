@@ -277,3 +277,22 @@ Crossref resolved it.
 its source again; what it cannot confirm is corrected or taken out, and both are counted. A fourth, given this plan,
 the changes and these rules, opens at least a third of the new sources and all of those behind a new row beyond
 25 km, and computes the bands with its own program.
+
+### What was done differently in the second search
+
+Added after it, by the coordinating agent. Nothing above was edited.
+
+1. **The order for large files was not kept.** Two files of over 10 MB in each share were fetched before the rest of their
+   share (in share B: VÍ 2018-016 and Lee and Duncan). Some later items were then listed as not fitting the share. The size
+   limits were kept: about 127 MB for the two shares, well under 1 MB for the second reading and about 18 MB for the last check.
+2. **Refusals.** Publishers refused several items. Twice the tool's permission system refused an agent that went on to
+   look for an open copy; neither was tried another way.
+3. **Times read off plotted curves** were added by the second reader, with errors of its own judgement, as the first search
+   did at Baige.
+4. **One reading kept twice was taken out by the last check** (Yungay, 3 minutes), by section 3. With it, the row at Yungay
+   entered no band; without it, it does.
+5. **Section 10 in the program, noted now:** for an event without a start, "at least 1.5 times as far" compares the last place
+   with the second, not the first. Read the other way, Skaftá 2015 votes too: 9 of 10 (p = 0.02), with the Shyok 9 of 11
+   (p = 0.07). The rule's word is the same either way. The program was not changed.
+6. **Section 8 in the program, noted now:** the distance class is taken from the middle after the distance error. With the
+   printed middle, Kharapani (20 to 30 km) would fall in 5 to 25 km instead of beyond.

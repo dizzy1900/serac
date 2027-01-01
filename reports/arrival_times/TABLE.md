@@ -20,7 +20,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | Los Maitenes hydroelectric plant | 35 to 53 | unspecified | 95 to 107 | not stated | front | 5.4 to 9.3 | yes | furst-2025, Table 1, p. 3563 |
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | Cabimbao gauge, Río Maipo (first rise) | 187 to 256 | unspecified | 1005 to 1009 | gauge | front |  | no | furst-2025, Table 1, p. 3563 |
 | Estero Parraguirre / Río Colorado ice-rock avalanche and debris flow | Cabimbao gauge, Río Maipo (peak) | 187 to 256 | unspecified | 1225 to 1292 | gauge | crest |  | no | furst-2025, Table 1, p. 3563; furst-2025, section 5.3, p. 3569 |
-| Huascarán rock-ice avalanche, debris flow and Santa river flood | Yungay (cemetery) | 12 to 17 | unspecified | -2.0 to 8.0 | witness | front |  | no | ericksen-1970, p. 9; scott-2001-pp1630, Table 8, p. 45 and its footnote |
+| Huascarán rock-ice avalanche, debris flow and Santa river flood | Yungay (cemetery) | 12 to 17 | unspecified | 2.0 to 4.0 | witness | front | 51 to 139 | yes | ericksen-1970, p. 9 |
 | Huascarán rock-ice avalanche, debris flow and Santa river flood | Huallanca | 57 to 78 | unspecified | 66 to 128 | witness | front | 7.4 to 20 | yes | ericksen-1970, p. 12 (start: main shock time, p. 4) |
 | Huascarán rock-ice avalanche, debris flow and Santa river flood | Mirador railway station | 97 to 133 | unspecified | 126 to 188 | not stated | front | 8.6 to 18 | yes | ericksen-1970, p. 12 (start: main shock time, p. 4) |
 | Huascarán rock-ice avalanche, debris flow and Santa river flood | Tablones | 123 to 168 | unspecified | 186 to 248 | not stated | front | 8.3 to 15 | yes | ericksen-1970, p. 12 (start: main shock time, p. 4) |
@@ -80,10 +80,10 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Skaftá flood of October 2015 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31) |
 | Skaftá flood of October 2015 | Gauge Skaftárdalur | 57 to 71 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31) |
 | Skaftá flood of October 2015 | Gauge Eldvatn near Ásar | 75 to 91 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26 (pdf p. 28), read off the curve; Table 2, printed p. 29 (pdf p. 31) |
-| Skaftá flood of October 2015 | Gauge Kirkjubæjarklaustur, Skaftá | 92 to 102 | along river | start unknown | gauge | front |  | read once | imo-vi2018-016, Figure 8, printed p. 26, read off the curve |
-| Skaftá flood of October 2015 | Gauge Kirkjubæjarklaustur, Skaftá | 92 to 102 | along river | start unknown | gauge | crest |  | read once | imo-vi2018-016, Figure 8, printed p. 26, read off the curve |
-| Skaftá flood of August 2018 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | front |  | read once | imo-2018-08, section on early warning: warning at 16:35 on 2 August, about 20 h before the water reached the gauge; imo-vi2018-016, Figure 27, printed p. 59, read off the curve |
-| Skaftá flood of August 2018 | Gauge Sveinstindur, Skaftá | 19 to 29 | along river | start unknown | gauge | crest |  | read once | imo-2018-08, section on one of the larger floods; imo-vi2018-016, Figure 27, printed p. 59, read off the curve |
+| Skaftá flood of October 2015 | Gauge Kirkjubæjarklaustur, Skaftá | 92 to 102 | along river | start unknown | gauge | front |  | no | imo-vi2018-016, Figure 8, printed p. 26, read off the curve |
+| Skaftá flood of October 2015 | Gauge Kirkjubæjarklaustur, Skaftá | 92 to 102 | along river | start unknown | gauge | crest |  | no | imo-vi2018-016, Figure 8, printed p. 26, read off the curve |
+| Skaftá flood of August 2018 | Gauge Sveinstindur, Skaftá | 21 to 29 | unspecified | start unknown | gauge | front |  | no | imo-2018-08, section on early warning: warning at 16:35 on 2 August, about 20 h before the water reached the gauge; imo-vi2018-016, Figure 27, printed p. 59, read off the curve |
+| Skaftá flood of August 2018 | Gauge Sveinstindur, Skaftá | 21 to 29 | unspecified | start unknown | gauge | crest |  | no | imo-2018-08, section on one of the larger floods; imo-vi2018-016, Figure 27, printed p. 59, read off the curve |
 
 ## Break of a landslide dam
 
@@ -137,7 +137,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 80 to 88 | along river | 280 to 320 | gauge | crest |  | no | cummans1981, Table 2, p. B16; text p. B7; scott-1988-pp1447a, Figure 2, p. A7: 5 hours marked between the eruption and the peak |
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Longview Water Treatment Plant intake, Cowlitz River | 98 to 108 | along river | 443 to 483 | witness | front | 3.4 to 4.1 | yes | cummans1981, text p. B7 |
 | Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Longview Water Treatment Plant intake, Cowlitz River | 98 to 108 | along river | 478 to 538 | witness | crest |  | no | cummans1981, Table 2, p. B16 |
-| Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 80 to 88 | along river | 243 to 303 | gauge | front |  | read once | scott-1988-pp1447a, Figure 2, p. A7, read off the recorder curve; start: eruption time in the same figure |
+| Mount St. Helens lahar of 18 May 1980, South Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 80 to 88 | along river | 243 to 303 | gauge | front | 4.4 to 6.0 | yes | scott-1988-pp1447a, Figure 2, p. A7, read off the recorder curve; start: eruption time in the same figure |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Elk Rock area | 17 to 19 | along river | start unknown | witness | front |  | no | cummans1981, text p. B8 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Weyerhaeuser Camp Baker | 29 to 32 | along river | start unknown | witness | front |  | no | cummans1981, text p. B9 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Weyerhaeuser Camp Baker | 29 to 32 | along river | start unknown | witness | crest |  | no | cummans1981, Table 2, p. B16 |
@@ -149,7 +149,7 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Mouth of the Toutle River | 83 to 91 | along river | start unknown | not stated | front |  | no | cummans1981, text p. B11 |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 87 to 96 | along river | start unknown | not stated | crest |  | no | cummans1981, Table 2, p. B16; text p. B12; scott-1988-pp1447a, Figure 2, p. A7: 10.5 hours marked between the two peaks; top of the curve |
 | Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Longview Water Treatment Plant intake, Cowlitz River | 105 to 116 | along river | start unknown | witness | crest |  | no | cummans1981, Table 2, p. B16; cummans1981, text p. B12 |
-| Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 87 to 96 | along river | start unknown | gauge | front |  | read once | scott-1988-pp1447a, Figure 2, p. A7, read off the curve |
+| Mount St. Helens lahar of 18 May 1980, North Fork Toutle River | Castle Rock Bridge gauge, Cowlitz River | 87 to 96 | along river | start unknown | gauge | front |  | no | scott-1988-pp1447a, Figure 2, p. A7, read off the curve |
 | Taisho mudflow of Tokachidake | Motoyama mine office | 2.3 to 2.5 | along river | -0.1 to 1.9 | failure time | unclear |  | no | mlit-taisho-qa, sheet p. 26, speed table |
 | Taisho mudflow of Tokachidake | Upper end of the Furano River gorge | 6.1 to 6.7 | along river | -1.0 to 9.0 | witness | unclear |  | no | mlit-taisho-qa, sheet p. 26, 0.9 + 3.1 min |
 | Taisho mudflow of Tokachidake | Lower end of the Furano River gorge | 19 to 21 | along river | 14 to 24 | witness | unclear |  | no | mlit-taisho-qa, sheet p. 26, 0.9 + 3.1 + 14.6 min |
@@ -164,8 +164,8 @@ Distance and time are as the source gives them, with the errors the plan adds. T
 | Paez earthquake debris flow of 6 June 1994 | Belalcazar | 26 to 35 | unspecified | 20 to 30 | witness | front | 14 to 29 | yes | scott-2001-pp1630, text pp. 13-14; Table 8, p. 45 |
 | Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Kid Valley gaging station | unknown | unknown | start unknown | gauge | crest |  | no | scott-1988-pp1447a, Table 8 footnote 1, p. A67 |
 | Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Highway 99 gaging station | unknown | unknown | start unknown | gauge | crest |  | no | scott-1988-pp1447a, Table 8 footnote 2, p. A67 |
-| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Tower Road gaging station | unknown | unknown | start unknown | gauge | front |  | read once | scott-1988-pp1447a, Figure 42, p. A64, read off the curve |
-| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Tower Road gaging station | unknown | unknown | start unknown | gauge | crest |  | read once | scott-1988-pp1447a, Figure 42, p. A64, read off the curve; discharge in the text beside it |
+| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Tower Road gaging station | unknown | unknown | start unknown | gauge | front |  | no | scott-1988-pp1447a, Figure 42, p. A64, read off the curve |
+| Mount St. Helens lahar and lahar-runout flow of 19 to 20 March 1982, North Fork Toutle River | Tower Road gaging station | unknown | unknown | start unknown | gauge | crest |  | no | scott-1988-pp1447a, Figure 42, p. A64, read off the curve; discharge in the text beside it |
 
 ## Sources
 

@@ -2879,24 +2879,6 @@
        "locator": "p. 9",
        "second_hand": false,
        "start_source": null
-      },
-      {
-       "start_clock": null,
-       "start_printed_to": null,
-       "start_seen_by": null,
-       "arrival_clock": null,
-       "arrival_printed_to": null,
-       "clock_zone": "local",
-       "elapsed_min": {
-        "low": 3,
-        "high": 3
-       },
-       "elapsed_printed_to": "minute",
-       "stated_error_min": null,
-       "source": "scott-2001-pp1630",
-       "locator": "Table 8, p. 45 and its footnote",
-       "second_hand": true,
-       "start_source": null
       }
      ],
      "mean_slope": null,
@@ -4204,7 +4186,7 @@
      "note": "the source excepts this place from its half-hour error",
      "checked": {
       "result": "corrected",
-      "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed."
+      "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed. A reading added by the second reader was confirmed by the last check."
      }
     },
     {
@@ -4313,8 +4295,8 @@
      "discharge_m3_s": null,
      "note": "foot of the steep rise on the recorder curve, read by the second reader (about +-30 min)",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "confirmed",
+      "note": "Found by the second reader; read again at the source by the last check."
      }
     }
    ]
@@ -4706,7 +4688,7 @@
      "note": "staff measured the stage by hand; within 0.2 foot of the crest from 23:55 to 00:45",
      "checked": {
       "result": "corrected",
-      "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed."
+      "note": "Page numbers corrected (Table 2 is on p. B16, text one page later than given). Time and distance confirmed. A reading added by the second reader was confirmed by the last check."
      }
     },
     {
@@ -4792,8 +4774,8 @@
      "discharge_m3_s": null,
      "note": "the rise starts where the recorder orifice was plugged by the lahar, read off the curve (about +-30 min); the table has 20:30 for the mouth of the Toutle a few km upstream, so the two sources do not fit to the minute",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "confirmed",
+      "note": "Found by the second reader; read again at the source by the last check."
      }
     }
    ]
@@ -5714,8 +5696,8 @@
      "discharge_m3_s": null,
      "note": "foot of a weak, slow rise, read off the plotted curve (about +-90 min). In 2015 the water left the ice some km lower than the distance assumes",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "confirmed",
+      "note": "Found by the second reader; read again at the source by the last check."
      }
     },
     {
@@ -5752,8 +5734,8 @@
      "discharge_m3_s": null,
      "note": "very flat top between about 16:00 and 23:00, read off the plotted curve",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "confirmed",
+      "note": "Found by the second reader; read again at the source by the last check."
      }
     }
    ]
@@ -6460,8 +6442,8 @@
      "discharge_m3_s": null,
      "note": "foot of the steep rise, read off the plotted curve by the second reader (about +-10 min); distance from the crater not given",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "confirmed",
+      "note": "Found by the second reader; read again at the source by the last check."
      }
     },
     {
@@ -6491,8 +6473,8 @@
      "discharge_m3_s": 650,
      "note": "point A of the figure, read off the plotted curve (about +-10 min). Only about 10 min before the peak printed for the next station, Highway 99, while the stretch above took nearly two hours: the times of the source do not sit well together",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "confirmed",
+      "note": "Found by the second reader; read again at the source by the last check."
      }
     }
    ]
@@ -6642,12 +6624,12 @@
     {
      "place": "Gauge Sveinstindur, Skaftá",
      "distance_km": {
-      "low": 20,
-      "high": 27.6,
+      "low": 25,
+      "high": 25,
       "stated_error": false,
-      "basis": "along_river",
-      "source": "imo-vi2018-016",
-      "locator": "printed p. 47: 20 km down the channel from where the water came out at the ice edge in 2015; VÍ 2013-003, Table 3, p. 16: 27.6 km from the glacier; the 25 km of imo-2018-08 lie between"
+      "basis": "unspecified",
+      "source": "imo-2018-08",
+      "locator": "paragraph on the warning (25 km below Vatnajökull)"
      },
      "arrival": "front",
      "seen_by": "gauge",
@@ -6688,19 +6670,19 @@
      "discharge_m3_s": null,
      "note": "the clock time is the time of the warning plus the about 20 h of the page",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "corrected",
+      "note": "Last check: the 20 km used before are the outlet of 2015; the page on 2018 prints 25 km."
      }
     },
     {
      "place": "Gauge Sveinstindur, Skaftá",
      "distance_km": {
-      "low": 20,
-      "high": 27.6,
+      "low": 25,
+      "high": 25,
       "stated_error": false,
-      "basis": "along_river",
-      "source": "imo-vi2018-016",
-      "locator": "printed p. 47: 20 km down the channel from where the water came out at the ice edge in 2015; VÍ 2013-003, Table 3, p. 16: 27.6 km from the glacier; the 25 km of imo-2018-08 lie between"
+      "basis": "unspecified",
+      "source": "imo-2018-08",
+      "locator": "paragraph on the warning (25 km below Vatnajökull)"
      },
      "arrival": "crest",
      "seen_by": "gauge",
@@ -6741,8 +6723,8 @@
      "discharge_m3_s": 2000,
      "note": "printed as around 00:00 UTC on 5 August",
      "checked": {
-      "result": "read_once",
-      "note": "Found by the second reader in an opened source; no other agent has read it."
+      "result": "corrected",
+      "note": "Last check: the 20 km used before are the outlet of 2015; the page on 2018 prints 25 km."
      }
     }
    ]
@@ -7957,7 +7939,8 @@
   {
    "event": "Nevado del Ruiz 1985 (National Research Council report 1991, doi 10.17226/1784)",
    "why": "not opened: the publisher page answered 403; an attempt at a web-archive copy was blocked by the permission system and not pursued",
-   "search": 2
+   "search": 2,
+   "doi_note": "DOI resolved at Crossref by the last check, 2026-12-31"
   },
   {
    "event": "Nevado del Ruiz 1985 (Voight 1990)",
@@ -8042,7 +8025,8 @@
   {
    "event": "Skaftá September 2006, western cauldron (Einarsson 2009 pp. 50-51; Einarsson et al. 2017, J. Glaciol. 63, 670, doi 10.1017/jog.2017.33)",
    "why": "Second reader: rightly left out. The flow at the glacier edge is worked out backwards from the gauge with a hydraulic model (Einarsson 2009, sections 3.3 and 6.1), and the 4 h from the edge to Sveinstindur are modelled; the daily GPS leaves 24 h open at the start",
-   "search": 2
+   "search": 2,
+   "doi_note": "DOI resolved at Crossref by the last check, 2026-12-31"
   },
   {
    "event": "Skaftá 2002 and 2008 floods (same two documents)",
@@ -8235,84 +8219,90 @@
    "place": "Tangiwai rail bridge (crest)",
    "why": "2.1 to 2.3 h stands in a passage on the reconstruction of the flow and is not said to be observed. Event falls out.",
    "search": 2
+  },
+  {
+   "event": "huascaran-1970",
+   "place": "Yungay (cemetery), second reading of 3 min",
+   "search": 2,
+   "why": "Taken out by the last check. USGS PP 1630, Table 8, explains it by how long before arrival the flow was heard, corrected for the speed of sound, and does not say that the time from the start was observed (section 3). The Paez places and Barranca Grande of the same table were taken out for the same kind of reason."
   }
  ],
  "second_search_list": [
   {
    "item": "A1",
-   "what_happened": "Pierson et al. 2014 opened from the publisher (open PDF); Table 1 not used because its times mix back-calculations. Of its table sources, PP 1630 (Scott et al. 2001) opened: rows for Paez 1994, Barranca Grande 1920, a second reading for Yungay 1970. Pierson 1998 closed"
+   "what_happened": "As collected, before the second reading: Pierson et al. 2014 opened from the publisher (open PDF); Table 1 not used because its times mix back-calculations. Of its table sources, PP 1630 (Scott et al. 2001) opened: rows for Paez 1994, Barranca Grande 1920, a second reading for Yungay 1970. Pierson 1998 closed"
   },
   {
    "item": "A2",
-   "what_happened": "Pierson 1998 not opened (closed). Its table therefore not read, nor the sources it cites"
+   "what_happened": "As collected, before the second reading: Pierson 1998 not opened (closed). Its table therefore not read, nor the sources it cites"
   },
   {
    "item": "A3",
-   "what_happened": "Lowe et al. 1986 and Pierson et al. 1990 not opened (closed)"
+   "what_happened": "As collected, before the second reading: Lowe et al. 1986 and Pierson et al. 1990 not opened (closed)"
   },
   {
    "item": "A4",
-   "what_happened": "NRC report not opened (403; archive attempt blocked by permission system); Voight 1990 not opened (closed)"
+   "what_happened": "As collected, before the second reading: NRC report not opened (403; archive attempt blocked by permission system); Voight 1990 not opened (closed)"
   },
   {
    "item": "A5",
-   "what_happened": "PP 1250 not opened (262 MB); PP 1447-A opened: two crest rows for March 1982, no new 1980 arrival; Pierson 1985 not opened (closed)"
+   "what_happened": "As collected, before the second reading: PP 1250 not opened (262 MB); PP 1447-A opened: two crest rows for March 1982, no new 1980 arrival; Pierson 1985 not opened (closed)"
   },
   {
    "item": "A6",
-   "what_happened": "PP 1586 not opened (did not fit the share); OFR 85-500 above the file limit"
+   "what_happened": "As collected, before the second reading: PP 1586 not opened (did not fit the share); OFR 85-500 above the file limit"
   },
   {
    "item": "A7",
-   "what_happened": "Capra et al. 2004 not opened (closed)"
+   "what_happened": "As collected, before the second reading: Capra et al. 2004 not opened (closed)"
   },
   {
    "item": "A8",
-   "what_happened": "one search; both first two results refused or behind a browser check"
+   "what_happened": "As collected, before the second reading: one search; both first two results refused or behind a browser check"
   },
   {
    "item": "A9",
-   "what_happened": "WSP 2273 opened: no arrival time"
+   "what_happened": "As collected, before the second reading: WSP 2273 opened: no arrival time"
   },
   {
    "item": "B1",
-   "what_happened": "Cook et al. 2018 not opened (closed; repository unreachable)"
+   "what_happened": "As collected, before the second reading: Cook et al. 2018 not opened (closed; repository unreachable)"
   },
   {
    "item": "B2",
-   "what_happened": "Gurung et al. 2017 and ICIMOD page opened; new event lemthang-tsho-2015 (4 rows)"
+   "what_happened": "As collected, before the second reading: Gurung et al. 2017 and ICIMOD page opened; new event lemthang-tsho-2015 (4 rows)"
   },
   {
    "item": "B3",
-   "what_happened": "nothing opened that holds the papers: Vuichard restricted, both Cenderelli and Wohl closed"
+   "what_happened": "As collected, before the second reading: nothing opened that holds the papers: Vuichard restricted, both Cenderelli and Wohl closed"
   },
   {
    "item": "B4",
-   "what_happened": "Huggel 2005 opened, no times; Kääb and Kotlyakov blocked/refused; Evans and Zaalishvili closed"
+   "what_happened": "As collected, before the second reading: Huggel 2005 opened, no times; Kääb and Kotlyakov blocked/refused; Evans and Zaalishvili closed"
   },
   {
    "item": "B5",
-   "what_happened": "IMO VÍ 2013-003, VÍ 2018-016 and Einarsson 2009 opened; 3 front rows and 2 distance notes for skafta-2015; the 2018 hazard reports other than 016 not opened"
+   "what_happened": "As collected, before the second reading: IMO VÍ 2013-003, VÍ 2018-016 and Einarsson 2009 opened; 3 front rows and 2 distance notes for skafta-2015; the 2018 hazard reports other than 016 not opened"
   },
   {
    "item": "B6",
-   "what_happened": "Björnsson 2002 closed; search made; Einarsson et al. 2017 opened; one row for Grímsvötn 1996 (from Einarsson 2009)"
+   "what_happened": "As collected, before the second reading: Björnsson 2002 closed; search made; Einarsson et al. 2017 opened; one row for Grímsvötn 1996 (from Einarsson 2009)"
   },
   {
    "item": "B7",
-   "what_happened": "Palcacocha and Laguna 513 (Schneider) opened, no observed arrivals; Carey and Vilca not opened; Worni opened: new event ventisquero-negro-2009"
+   "what_happened": "As collected, before the second reading: Palcacocha and Laguna 513 (Schneider) opened, no observed arrivals; Carey and Vilca not opened; Worni opened: new event ventisquero-negro-2009"
   },
   {
    "item": "B8",
-   "what_happened": "Lee and Duncan 1975 opened, no downstream times; Snow 1964 not opened"
+   "what_happened": "As collected, before the second reading: Lee and Duncan 1975 opened, no downstream times; Snow 1964 not opened"
   },
   {
    "item": "B9",
-   "what_happened": "searches made for all seven; Riñihuazo, Shishper, Badswat, Dharali gave no row; Poerua none (but ruapehu-1953, 2 rows, from the article opened there); Guangxieco abstract only; Ranzeria nothing"
+   "what_happened": "As collected, before the second reading: searches made for all seven; Riñihuazo, Shishper, Badswat, Dharali gave no row; Poerua none (but ruapehu-1953, 2 rows, from the article opened there); Guangxieco abstract only; Ranzeria nothing"
   },
   {
    "item": "B10",
-   "what_happened": "none of the three opened: over the remaining share"
+   "what_happened": "As collected, before the second reading: none of the three opened: over the remaining share"
   }
  ]
 }
