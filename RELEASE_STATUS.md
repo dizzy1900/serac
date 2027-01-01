@@ -980,6 +980,10 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     warning with no lead time was credited with up to 98.8 of a 100 million bridge. It is now the
     baseline loss times the avoidable share, and exactly zero without lead time. No published
     figure was affected, because 0 of 14 assets have ever been costed (gap 50).
+    **Closed 2027-01-01 as to what a total says.** Adding ends to ends holds the true total if every
+    asset's range holds its loss. The ranges are percentile intervals and assumptions, so a total has
+    no stated chance, and the sentence above that it is the widest honest bound was wrong. The output
+    says this now (`serac.cascade.compute`, with a derivation). The arithmetic is unchanged.
 55. **`validate-e2e` passes while the chain produces nothing.** An early stop is the outcome to
     record rather than a harness failure. The suite's own warnings say so, and so does
     `reports/MODEL_CARD_cascade.md`; a green gate here is not a working system.
@@ -1289,6 +1293,12 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     far away to be a date is refused when an alert is built, but a merely absurd one gives an alert
     that expires centuries from now. The schemas do not check that the unit
     inside `estimates[]` matches the field, and `ExposedAsset` ranges carry no unit rule at all.
+    **Closed 2027-01-01.** Depths, discharges, dam heights and lake volumes are refused below zero;
+    arrivals and lead times are refused past 360 minutes, the length of the longest simulation;
+    the schemas say the same and hold an estimate to the unit of its field; `ExposedAsset` ranges
+    carry units (`tests/contract/test_bounds.py`). No forecast is clipped: the retired surrogate
+    gives no stage where a quantile of it is below zero, and says so. The one time left without an
+    upper limit is the time until a dam breaks (gap 287).
 79. **A green gate is only as good as the reports and lists behind it.** Found 2026-12-24 by an
     adversarial review. A required check now counts only when it was reported at a severity that can
     fail its suite, and `promote` works the stamp out again from the reports. **Still open:**
@@ -1855,6 +1865,10 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 192. **The slope watch writes other files under `data/` without a ledger row.** The burst listings have one now (gap 71). The slope units and their label raster, the network plan, MintPy's working files and the watch cube have none.
     None of them is committed. The single files are easy to record when they are next made; for a folder somebody has to decide what a row hashes, as in gap 146.
+    **Partly closed 2027-01-01.** The network plan, the slope units, their records and label raster,
+    the note beside the clipped glacier outlines and the jobs file get a row when they are written.
+    The MintPy work folder and the watch cube have none; ADR-0045 proposes what a row of a folder
+    would hash, and nothing of it is built. Files written before have no row.
 193. **Live reception was measured for four hours on one day, and not longer.** Partly closed 2026-12-31: delay, gaps and lost data of 15 stations are in `docs/LIVE_RECEPTION.md`, by rules written down first. serac now asks for the location code,
     and four more faults of its client are mended there. Left: weeks, storms, winters and power cuts; coming back after a break was shown live for minutes only, at one server. **A week is being measured** from 31 December 2026 to 7 January 2027, 19:12 UTC, by rules written down first (`reports/live_reception/PLAN_WEEK.md`). It has no result yet.
     The online test skipped on any error, which is how gap 58 stayed hidden. It now skips only when no server can be reached, and fails otherwise, also if a server that answers sends nothing for two minutes.
@@ -1925,6 +1939,10 @@ Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`
 235. ~~**`validate-runout` does not work out the two new fields again.**~~ Fixed 2026-12-31. The check `v2.chance_and_classes_are_the_members` works out every number of `transect_reach` and `volume_classes` of the stored forecast from the member tables, with code of its own, and compares their notes word for word. On made-up libraries it notices each number moved by a hundred-thousandth, six faults put into the forecaster's numbers and eight into its words. An AI agent found that the first version let wrong words pass. **No v2 forecast is stored, so it has checked none:** the suite warns "NOT CHECKED". A forecast without its library is an error.
 236. ~~**`serac alerting` takes any valid forecast file, a v2 one too.**~~ Fixed 2026-12-31. It would have announced every place that at least one simulation reached as one the flow reaches. `build_alert` and `compute_avoided_loss` now refuse such a forecast as a whole, say why, and send nothing (ADR-0019, "The lock"). Taking out the two fields, renaming the model or an older contract version does not help. How an alert should speak of a chance is still the owner's to decide. What the lock cannot see is gap 251.
 237. **`avoided-loss.v0.json` changed and its version did not.** It contains a forecast, so the two new fields are in it as well, and it still says 0.2.0. The same was done when dam-breach surges were added. A reader has to look at the version of the forecast inside. A request without the fields is accepted by the old file.
+    **Closed 2027-01-01.** `avoided-loss` is 0.3.0, and a test fails when the content of any contract
+    changes, also inside a nested one, and its version does not (`tests/contract/test_contract_versions.py`).
+    History shows the same fault before: `manifest-entry` changed twice under 0.2.0, since passed by
+    0.3.0, and several contracts changed in the first days under one number.
 
 ### Found while building a sixth river bed (numbered from 239)
 
@@ -1935,6 +1953,7 @@ Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`
 ### Found while locking alerts against forecasts of chances (numbered from 249)
 
 249. **Two cells in the table of amendment 18 are 0.01 too high.** With 100 arrivals and a true early share of 20 % the chance to find a need is 0.97 and not 0.98, and with 120 at 12 % it is 0.47 and not 0.48. The other ten cells and the four counts come out of the code as written. No rule uses a chance, so nothing that would be decided changes. An amendment is not edited: a later one can say it.
+    **Closed 2027-01-01:** written down beside the plan, `reports/runout_v2/ERRATA.md`.
 250. **Passing A1 of test A will say little about a class.** About 32 check runs fall in a class, and A1's regions are wide because up to 48 counts share 1 %. With 160 arrivals in a class, a bound missed 20 % of the time instead of 5 % is found at that place with a chance of 0.09, 30 % with 0.50 and 40 % with 0.88. The amendment says that correct code passes by construction; it does not give these figures. A2 found a need up to 0.09 less often and up to 0.04 more often than its table says, in 1,000 made-up libraries a cell, because the bound itself scatters. "Judged once" rests on the file `class_trial.json` beside the library: whoever deletes it, or copies the library, can judge again.
 251. **The lock on alerts knows a v2 forecast by its marks.** They are the two fields, the forecaster's name, the source its numbers name and the sentences it writes. Any one is enough. An AI agent got an alert out of the first version by four edits that left 15 of its 19 statements in the file; several of those are marks now, and a test tries each sentence alone. A file from which somebody removed every one is a list of numbers like any other, and would be announced. Nothing signs a forecast, so nothing can show where one comes from. Another forecaster that lists places by chance and does not use the two fields would not be recognised either.
 
@@ -1995,3 +2014,10 @@ Found 2027-01-01 by AI agents that had only the repository. No person has review
 279. **The question that holds up the first forecast is easy to miss.** Q3, which river bed may carry the runs, is open and the second bed is built. The summary of `docs/OWNER_DECISIONS.md` does not mark it "now" and its form has no line for it, so an owner who answers what is marked "now" leaves it out. Marks and form were not changed by this test.
 
 280. **The pages use words before they explain them.** A reader without the field's words was stopped in `README.md` (M1, M2, solver, ensemble, CAP), `docs/FROM_ANSWER_TO_RUN.md` (member, launcher, pilot, hash) and `docs/ARRIVAL_TIMES.md`. A few words are now explained in `docs/OWNER_DECISIONS.md` and `docs/ARRIVAL_TIMES.md`; the rest is not.
+
+### Found while bounding the contracts (numbered from 287)
+
+Found 2027-01-01 by AI agents. No person has reviewed it.
+
+287. **The time until a landslide dam breaks has no upper limit.** No simulation and no model of serac says when a dam breaks, so any limit in the contract would be taste. A forecast with an absurd time gives an alert that warns of the surge for as long; a time too far to be a date is refused. No serac model gives a breach time today.
+288. **Eight contracts carry no version of their own, and the version test cannot see an edited past.** `aoi`, `asset-scenario-loss`, `detection-location`, `grid-spec`, `mass-estimate`, `slope-unit`, `source-ref` and `transect` have no field that says a version, so a reader cannot tell two apart. Their numbers are in `tests/contract/versions.json` only. Somebody who changes an old entry of that file instead of adding one passes the test; only a reviewer sees it.
