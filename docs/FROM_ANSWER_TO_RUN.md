@@ -27,7 +27,7 @@ Times of the solver are estimates, explained below. The others are an agent's gu
 |---|---|---|---|
 | 1 | Answer Q3: `lower-of-two`, `patch-breach`, or neither. An answer in words is enough to start steps 2 to 4 | owner | |
 | 2 | Fetch the elevation data, if they are not there: [the two commands](NEXT_WORKFLOWS.md#before-any-of-them) | agent | minutes, 400 MB |
-| 3 | Print the finished amendment, read it, correct what had been seen, and put it before "## 12. References" in the plan: `uv run python scripts/runout_bed_runs.py amendment --bed NAME` | agent | 15 min |
+| 3 | Print the finished amendment, read it, correct what had been seen, and put it before "## 12. References" in the plan: `uv run python scripts/runout_bed_runs.py amendment --bed NAME > FILE`. Its number, its date and the hash of the plan before it are filled in. Print it again if the plan changed meanwhile | agent | 15 min |
 | 4 | Set `IN_FORCE = "NAME"`, and change the tests that say that today's bed is in force (below). Commit both with the amendment, and open a pull request. **After this commit the amendment can never be changed** | agent | 30 min, and 10 for CI |
 | 5 | Write `owner_decisions.json` and commit it: name, date, the 60 m hash of the bed, and `true`. [The form](NEXT_WORKFLOWS.md#4-meet-the-launch-conditions-of-the-new-ensemble-then-run-it) | **owner** | 10 min |
 | 6 | See that L11 holds: `uv run serac runout launch-v2 --check`. It runs no flow | agent | 2 min |
@@ -35,15 +35,54 @@ Times of the solver are estimates, explained below. The others are an agent's gu
 | 8 | The timing, for Q4: `uv run python scripts/runout_bed_runs.py timing --bed NAME --work DIR`, then `uv run python scripts/runout_timing_sweep.py report --work DIR`. On a quiet machine | agent | 0.5 to 6 h |
 | 9 | Answer Q4 (grid and computing) and Q5 (evidence for L2). An answer that changes the plan needs its own amendment | **owner** | |
 | 10 | Compare the two steps of the solver, for L4: `uv run python scripts/runout_kernel_check.py measure --work DIR`, then `report` | agent | hours, not measured |
-| 11 | Write the evidence for L2 and L4 into `launch_evidence.json`, and fill in section 10 of the plan (record, L1, L8) | agent | 1 h |
-| 12 | The pilot, eight members: `uv run serac runout launch-v2 --pilot`. It gives L3 and L5 | agent | 0.1 to 0.7 h at 60 m |
-| 13 | When `launch-v2 --check` says that all twelve hold (the plan's record, and L1 to L11): `uv run serac runout launch-v2` | agent | see below |
+| 11 | Write the evidence for L2 and L4 into `launch_evidence.json`, and fill in section 10 of the plan ([how](#filling-in-section-10)). Commit both. **From here on no file under `src/` may change** | agent | 1 h |
+| 12 | The pilot, eight members: `uv run serac runout launch-v2 --pilot`. Then `uv run serac runout record-pilot-v2`, which writes its rows into `launch_evidence.json` and prints the line for "Timing pilot" in section 10. Put that line in, and commit both. This gives L3 and L5 | agent | PILOTTIME |
+| 13 | When `launch-v2 --check` says that all twelve hold (the plan's record, and L1 to L11): `uv run serac runout launch-v2`. Without `--block` it runs the library | agent | see below |
+| 14 | The library: `uv run serac runout assemble-v2`. Put the sha256 of `library.parquet` into the row "Library outcome table" of section 10, and commit it with the files that the command wrote. **The verification block is refused until this is committed** | agent | 10 min |
+| 15 | The other blocks, one after another: `launch-v2 --block` with `grid30`, `bed_alt`, `no_entrainment`, `half_cfl`, `dry_5mm`, `repeat`, and then `verification` | agent | see below |
+| 16 | `assemble-v2` again. It adds the paired blocks to the library and writes the calibration report and the reference forecast. Commit them | agent | 10 min |
+| 17 | `uv run serac runout validate`. It says whether the library passes its verification | agent | 5 min |
+| 18 | Count test A of amendment 18, **once** ([workflow 4](NEXT_WORKFLOWS.md#4-meet-the-launch-conditions-of-the-new-ensemble-then-run-it)). No command does it (gap 234) | agent | |
 
-Step 12 is the first member. Step 5 may also come before step 4, but it counts only once the code builds that bed.
+Step 12 is the first member. Steps 14 to 18 were missing here until 1 January 2027. Step 5 may also come before step 4, but it counts only once the code builds that bed.
+
+**A forecast of this ensemble may not feed an alert or a loss.** `serac alerting cap` and `serac cascade avoided-loss` both refuse it, and that is meant.
 
 **If the owner answers "neither":** change nothing. Today's bed stays in force and refused.
 
 **Tests that step 4 has to change:** `test_todays_bed_is_in_force_and_refused_in_this_repository` in `tests/unit/models/test_runout_bed_choice.py`. Tried on 31 December 2026 on a scratch copy of the code with `patch-breach`, with ten test files of the ensemble and not the whole suite: no other test there has to change.
+
+## Filling in section 10
+
+Every value goes between backticks. Print the values with:
+
+```bash
+uv run python -c "
+from serac.models.runout.bed_choice import BED_SHA256
+from serac.models.runout.design_v2 import design_hash
+from serac.models.runout.launch import statistics_source_sha256
+from serac.models.runout.library import solver_source_sha256
+from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.preregistration import PREREGISTRATION_SHA256
+print('SOLVER_VERSION', SOLVER_VERSION); print('Solver source', solver_source_sha256())
+print('Forecast statistics', statistics_source_sha256()); print('This file', PREREGISTRATION_SHA256)
+print('Design, library', design_hash('library')); print('Design, verification', design_hash('verification'))
+print('Corridor elevation', BED_SHA256)"
+```
+
+"Launch commit" is the commit before this one (`git rev-parse HEAD`). Two rows stay empty at first: "Timing pilot" (step 12) and "Library outcome table" (step 14). `launch_evidence.json` does not exist at first. Its empty form:
+
+```bash
+uv run python -c "import json; from serac.models.runout.launch import launch_evidence_template as t; print(json.dumps(t(), indent=2))"
+```
+
+## When something breaks
+
+- **A stopped or killed run:** start the same command again. Finished members are kept. The one that was running starts again from its beginning.
+- **"another launcher is at work":** only one may run, for all blocks together. The lock goes when its process ends.
+- **"may not be written to", or too little disk:** nothing was run. Mend it and start again.
+- **"is changed since it was stored":** the member is not used and nothing is deleted. Find out why before you move its folder away.
+- The budget counts finished members only. Time spent on a killed member is not in it.
 
 ## What still stops the first member
 
