@@ -526,7 +526,8 @@ def test_killed_at_every_stage_nothing_is_lost(
         return programs[-1]
 
     first = supervise()
-    _until(lambda: not (tmp_path / "deaths").read_text())
+    # Each death is a new start of Python, 2 to 5 s on a busy computer, one after the other.
+    _until(lambda: not (tmp_path / "deaths").read_text(), seconds=240.0)
     newest = max(got())
     _until(lambda: max(got()) > newest + 10)
 
