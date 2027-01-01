@@ -9,6 +9,7 @@ Made-up ground, one phase, no event: a comparison of two programs and no validat
 | `RESULT.md` | the verdicts, written by the program from `rows.jsonl`, unedited |
 | `rows.jsonl`, `parameters/`, `probes.json` | every run but the three of r.avaflow that cannot be read, what r.avaflow prints of its parameters, and what the probes decided |
 | `HOWTO.md` | the steps |
+| `VOLUME_PLAN.md`, `VOLUME_RESULT.md`, `volume/` | another agent's search for why the volume was not kept |
 
 ## What was measured
 - **The probes agree with the formulas.** r.avaflow's speeds in a wide sheet are within 5 % of the exact ones: 15.57 m/s for 15.61 (no turbulent friction), 13.06 for 12.62 and 9.10 for 8.92. So its third friction value is ξ in m/s², with a minus sign, and not ξ / g. A pushed block moved the right way, to within 1 m.
@@ -22,7 +23,7 @@ Made-up ground, one phase, no event: a comparison of two programs and no validat
   Both are right in the straight channels (B), in C4, on the lower drops (D1 and D2 at 30 m, 7 and 9 % early, which the plan allows), in the dam break (F) and in A otherwise. H has no truth and no verdict.
 
 ## What it does not say
-- **Not that r.avaflow is a bad model.** The ground was made for this plan, with a closed rim of two cells and at least 100 m high. Another agent's work, not merged when this was written (branch `claude/ravaflow-volume`, gaps 281 to 283), finds that r.avaflow computes nothing in its three outermost rings of cells, so that this rim is no wall for it.
+- **Not that r.avaflow is a bad model.** The ground was made for this plan, with a closed rim of two cells and at least 100 m high. Another agent's work (`VOLUME_RESULT.md`, gaps 281 to 283) finds that r.avaflow computes nothing in its three outermost rings of cells, so that this rim is no wall for it.
 - **Not that our build is sound.** It was made for an arm64 processor, with one small library of ours that mends a fault in GRASS. No result of r.avaflow's author was reproduced with it (gap 217).
 - **Nothing about speed.** Step 10 was left out: the plan times case H at 15 m only after it has worked, and it failed; the machine was also too busy. By the plan an unknown time rules out either recommendation.
 
@@ -38,4 +39,4 @@ Made-up ground, one phase, no event: a comparison of two programs and no validat
 - r.avaflow used 17.0 of its 20 core-hours, half of them for the repeats; serac 0.10 (0.7.0) and 0.08 (0.6.0).
 
 ## What could come next
-Another rim changes the ground that was registered, after failures were seen. That needs a new plan or an amendment that somebody other than the agent who wants a result agrees to. It is the owner's to say.
+Another rim changes the ground that was registered, after failures were seen. That needs a new plan or an amendment that somebody other than the agent who wants a result agrees to. It is the owner's to say: question Q23 of `docs/OWNER_DECISIONS.md`. That question was written before this result, and says that no speeds had been seen. They have been now: serac's in every case, and r.avaflow's in A2 at 60 m.

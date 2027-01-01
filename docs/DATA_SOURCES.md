@@ -497,6 +497,20 @@ or fails; it never synthesises discharges.
 | Ledger state | 12 rows, all `listed`, 2026-12-30 |
 | Known gaps | half of the assets have no usable value and none is at today's prices (`docs/ASSET_VALUES.md`, `RELEASE_STATUS.md` known gaps 120 to 123) |
 
+## r.avaflow 4.0G (a program, not data)
+
+| | |
+|---|---|
+| URL | `https://www.landslidemodels.org/r.avaflow/software/r.avaflow.40G.zip` (revision 7, 2 September 2025) |
+| Licence | GNU GPL, version 3 (its `LICENSE` file). It stays a separate program: nothing of it is in this repository, and the image that holds it is never published |
+| Cadence | none; a revision now and then |
+| Latency | not applicable |
+| Credentials | none |
+| Adapter | `infra/docker/ravaflow/Dockerfile`, which fetches it and checks its sha256 |
+| Ledger source | `source_document`, the nearest kind there is |
+| Ledger state | 1 row, `fetched`, 2026-12-31, hashed on arrival and not kept (`transient`) |
+| Known gaps | used only for the comparison on made-up ground, `reports/ravaflow_comparison/` |
+
 ## Published arrival times of past flows
 
 | | |
@@ -538,17 +552,3 @@ or fails; it never synthesises discharges.
 | Ledger source | `source_document` |
 | Ledger state | 6 rows, all `fetched`, 2026-12-31 |
 | Known gaps | no document states its height system or survey; four levels can be placed on the river and none is at a deciding place; several documents could not be obtained (`RELEASE_STATUS.md` known gap 248) |
-
-## r.avaflow 4.0G (a program, not data)
-
-| | |
-|---|---|
-| URL | `https://www.landslidemodels.org/r.avaflow/software/r.avaflow.40G.zip` (revision 7, 2 September 2025) |
-| Licence | GNU GPL, version 3 (its `LICENSE` file). It stays a separate program: nothing of it is in this repository, and the image that holds it is never published |
-| Cadence | none; a revision now and then |
-| Latency | not applicable |
-| Credentials | none |
-| Adapter | `infra/docker/ravaflow/Dockerfile`, which fetches it and checks its sha256 |
-| Ledger source | `source_document`, the nearest kind there is |
-| Ledger state | 1 row, `fetched`, 2026-12-31, hashed on arrival and not kept (`transient`) |
-| Known gaps | used only for the comparison on made-up ground, `reports/ravaflow_comparison/` |

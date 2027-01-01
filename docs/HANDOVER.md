@@ -1,4 +1,4 @@
-# Handover, 31 December 2026
+# Handover, 1 January 2027
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
 One draft pull request waits for the owner, and agents are at work: see "What is still open".
@@ -86,7 +86,7 @@ Of these only 40 makes a model better. None meets another criterion.
 
 ## What is still open
 
-As of 31 December. `gh pr list` has the current state.
+As of 1 January 2027. `gh pr list` has the current state.
 
 | Pull request | What it is | What it waits for |
 |---|---|---|
@@ -94,17 +94,20 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027:** seven agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 1 January 2027:** two branches. Go on from them and do not start a second one.
 
-- `claude/ravaflow-comparison`: the comparison with r.avaflow was run by its registered plan and ended as "comparison not done", because r.avaflow broke the plan's limit on volume in 80 of 86 runs (pull request [64](https://github.com/dizzy1900/serac/pull/64), waiting to be merged; `reports/ravaflow_comparison/README.md`; 160, 178, 179, 182, 183 and 187 closed; new gaps 216 to 218).
-- `claude/ravaflow-volume`: why they do, and whether a fair comparison is possible (gap 39; new gaps 281 to 283). It contains the branch of pull request 64.
-- `claude/river-levels`: free satellite river levels exist and were compared with every bed. No bed passes R3a at both grids and none is recommended; the levels speak against `patch-breach` where the two beds differ most (`docs/RIVER_LEVELS.md`; Q3, gap 98 partly closed; new gaps 244 to 248).
-- `claude/cell-size`: what smaller cells would cure, what they would cost, and how the cost could come down (Q4; new gaps 267 to 270; ADR-0041).
-- `claude/side-slope-gravity`: whether steep valley sides should weaken the drive along the valley, as they do in the solver today (gaps 109, 206, 263; new gaps 271 to 273; ADR-0042; draft pull request [84](https://github.com/dizzy1900/serac/pull/84)).
-- `claude/silence-is-not-safety`: signs of life along the whole chain, so that nobody takes a dead feed for a quiet valley (gaps 276, 277; new gaps 284 to 286; ADR-0044).
-- `claude/contract-bounds`: bounds, versions and ledger rows that the published contracts lack (gaps 54, 78, 192, 237, 249; new gaps 287 to 289; ADR-0045 if needed).
+- `claude/ravaflow-comparison`: the comparison with r.avaflow was run by its registered plan and ended as "comparison not done", because r.avaflow broke the plan's limit on volume in 80 of 86 runs (pull request [64](https://github.com/dizzy1900/serac/pull/64), waiting to be merged; `reports/ravaflow_comparison/README.md`; 160, 178, 179, 182, 183 and 187 closed; new gaps 216 to 218). [90](https://github.com/dizzy1900/serac/pull/90) found why.
+- `claude/silence-is-not-safety`: signs of life along the whole chain, so that nobody takes a dead feed for a quiet valley (draft pull request [89](https://github.com/dizzy1900/serac/pull/89); gaps 276, 277; new gaps 284 to 286; ADR-0044, proposed). It is finished and reviewed by an AI agent. Its checks fail on one thing only: a person has to approve its new field names.
 
-None of them may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
+Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
+
+**Landed on 1 January 2027:**
+
+- **why r.avaflow lost or gained most of its water** ([90](https://github.com/dizzy1900/serac/pull/90), `reports/ravaflow_comparison/VOLUME_RESULT.md`, gaps 281 to 283). r.avaflow never computes the three outermost rings of cells of its grid, and the plan's rim is two cells wide. So its runs say very little yet about its physics. Whether the rim may be widened is the owner's Q23. The pull request also brought in the registered plan, the container recipe and the first rows of 64;
+- **steep valley sides** ([84](https://github.com/dizzy1900/serac/pull/84), `reports/runout/SIDE_SLOPE.md`, ADR-0042, proposed; gaps 271 to 273). In a valley that the flow fills, steep sides should not weaken the drive along it, and solver 0.7.0 lets them. Arrivals on made-up valleys move by 0 to 12 % at 60 and 30 m cells. The advice is to change nothing yet, because the friction on a steep side is not settled and weighs as much the other way;
+- **the cost and gain of smaller cells** ([86](https://github.com/dizzy1900/serac/pull/86), ADR-0041, proposed; gaps 267 to 270): the evidence for Q4;
+- **river levels from satellites against every bed** ([91](https://github.com/dizzy1900/serac/pull/91), `docs/RIVER_LEVELS.md`, gaps 244 to 248, 98 partly closed): the evidence for Q3. No bed passes R3a at both grids and none is recommended; the levels speak against `patch-breach` where the two beds differ most;
+- **bounds and a version test for the published contracts** ([88](https://github.com/dizzy1900/serac/pull/88), ADR-0045; gaps 54, 78, 237 and 249 closed, 192 partly; gaps 287 to 289). A changed contract now needs a line in `tests/contract/versions.json`.
 
 **Landed in the night to 1 January 2027:**
 
@@ -209,7 +212,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, 281 to 283 for `claude/ravaflow-volume`, 284 to 286 with ADR-0044 for `claude/silence-is-not-safety`, and 287 to 289 with ADR-0045 for `claude/contract-bounds`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 284 to 286 with ADR-0044 for `claude/silence-is-not-safety`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

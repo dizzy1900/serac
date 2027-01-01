@@ -25,10 +25,11 @@ On 1 January 2027 the published contracts got bounds and a test of their version
 The cost and gain of smaller cells were then measured on made-up ground: 267 to 270 are new.
 Then it was asked whether steep valley sides should weaken the drive along a valley: 271 to 273 are new, and none is closed.
 Then the comparison with r.avaflow was run: 160, 178, 179, 182, 183 and 187 are closed, 216 to 218 are new, 39 stays.
+Then it was searched why r.avaflow gains or loses most of its water in the comparison: 281 to 283 are new, and 39 is not closed by it.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 240 gaps, 36 are closed, 31 partly closed, 163 still true, and 10 cannot be checked from the repository.** Of the 204 not closed, 95 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 51 later, and 24 by nobody.
+**Of 243 gaps, 36 are closed, 31 partly closed, 166 still true, and 10 cannot be checked from the repository.** Of the 207 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 52 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -97,7 +98,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 36 | Quiet on hard rock does not mean stable | still true | life safety | nobody: rock can fail without warning |
 | 37 | "Insufficient data" can be read as safe; serac's own table now says "not watched" | partly closed | life safety | outside person |
 | 38 | Slope units are home-made, not comparable with published ones | still true | result | agent, later |
-| 39 | Solver v0.7.0 has no comparison with an independent model that says anything; the one with r.avaflow failed | still true | result | owner, no question yet |
+| 39 | Solver v0.7.0 has no comparison with an independent model that says anything; the one with r.avaflow failed | still true | result | owner Q23 |
 | 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q3, Q4 |
 | 41 | 222 of 230 stored runs have 60 m cells, justified by one test | still true | result | owner Q4 |
 | 42 | The old surrogate misses its coverage gate; it is retired | still true | result | agent, later |
@@ -243,7 +244,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 208 | The grid solver has not converged at 2.5 m in three V-shaped valleys | still true | result | agent, later |
 | 211 | A reference without a wall made flow over drops look earlier than it is | closed | result | done: `reports/runout/DROP_REFERENCE.md` |
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
-| 216 | The comparison with r.avaflow is not done: it broke the volume limit in 80 of 86 runs | still true | result | owner, no question yet |
+| 216 | The comparison with r.avaflow is not done: it broke the volume limit in 80 of 86 runs | still true | result | owner Q23 |
 | 217 | The build of r.avaflow was never checked against a result of its author | still true | result | agent, later |
 | 218 | serac starts 8 % too slowly on a steep slope at 60 m cells | still true | result | agent, later |
 | 221 | The live feed's restart was tried at no real server; after a day it goes on | partly closed | running it | agent, later |
@@ -296,6 +297,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
+| 281 | The comparison's rim lies where r.avaflow computes nothing, so its r.avaflow runs say little yet | still true | result | owner Q23 |
+| 282 | r.avaflow has no closed edge, and water creeps up any wall in it | still true | result | nobody: that is how it works |
+| 283 | The search for r.avaflow's water ran nothing at the plan's size; hydrograph and revision 6 untried | still true | result | agent, later |
 | 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
