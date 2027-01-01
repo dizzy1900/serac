@@ -726,6 +726,109 @@ def _register_trials() -> None:
 _register_trials()
 
 
+def bowl(bed: F64, depth: F64, cells: int, rise: float) -> tuple[F64, F64]:
+    """A rim that goes on rising outward by `rise` metres a cell, in place of a level one."""
+    top = float(bed.max()) + 100.0
+    rows, columns = bed.shape
+    y, x = np.mgrid[-cells : rows + cells, -cells : columns + cells]
+    out = np.maximum.reduce([-x, x - (columns - 1), -y, y - (rows - 1)])
+    high = top + (out - 1) * rise
+    padded = np.pad(bed, cells, constant_values=0.0)
+    return np.where(out > 0, high, padded), np.pad(depth, cells)
+
+
+def _register_mend() -> None:
+    three = {"limiter": "3"}
+    for name in ("K4-against-wide-rim", "MA-wide-rim", "MA", "K4-against"):
+        one = copy.deepcopy(CASES[name]())
+        one.name, one.differs = f"{name}+limiter3", f"{name} with limiter 3 (Woodward)"
+        one.options = one.options | three
+        add(one)
+    for tag, words, options in (
+        ("fluid+limiter3", "no friction and limiter 3", {"friction": "0,0,0", "limiter": "3"}),
+        (
+            "noturb+limiter3",
+            "third friction value 0 and limiter 3",
+            {"friction": "0.2291819,0.2291819,0", "limiter": "3"},
+        ),
+        ("cfl0.1+limiter3", "CFL number 0.1 and limiter 3", {"cfl": "0.1,0.001", "limiter": "3"}),
+        ("cfl0.1+limiter4", "CFL number 0.1 and limiter 4", {"cfl": "0.1,0.001", "limiter": "4"}),
+    ):
+        one = copy.deepcopy(CASES["MD-wide-rim"]())
+        one.name, one.differs = f"MD-wide-rim+{tag}", f"MD-wide-rim with {words}"
+        one.options = one.options | options
+        add(one)
+    inner_bed, inner_depth = small_d(rim=None)
+    for rise in (25.0, 100.0):
+        bed, depth = bowl(inner_bed, inner_depth, 8, rise)
+        for tag, options in (("", D_FRICTION), ("+fluid", {"friction": "0,0,0"})):
+            add(
+                Case(
+                    f"MD-bowl{rise:g}{tag}",
+                    f"MD{tag} with a rim 8 cells wide that rises outward by {rise:g} m a cell",
+                    bed,
+                    depth,
+                    dx=30.0,
+                    end_s=200.0,
+                    options=options,
+                )
+            )
+    bed, depth = bowl(*small_a(rim=None), 8, 100.0)
+    add(
+        Case(
+            "MA-bowl100",
+            "MA with a rim 8 cells wide that rises outward by 100 m a cell",
+            bed,
+            depth,
+            dx=30.0,
+            end_s=60.0,
+        )
+    )
+    b, d, v = small_b(rim=None)
+    bed, depth = bowl(b, d, 8, 100.0)
+    speed = np.pad(v, 8)
+    add(
+        Case(
+            "MB-bowl100",
+            "MB with a rim 8 cells wide that rises outward by 100 m a cell",
+            bed,
+            depth,
+            dx=30.0,
+            end_s=60.0,
+            speed_x=speed,
+            speed_y=np.zeros(speed.shape),
+        )
+    )
+    bed, depth = with_rim(level(36, 36), block((36, 36), slice(13, 23), slice(26, 36), 4.0))
+    bed, depth, _ = widened(bed, depth, None, 20)
+    for end in (300.0, 1200.0):
+        add(
+            k0(
+                name=f"K4-against-rim20-{end:g}s",
+                differs=f"K4-against-rim20 for {end:g} s",
+                bed=bed,
+                depth=depth,
+                end_s=end,
+                every_s=end / 30,
+            )
+        )
+    bed, depth = bowl(level(36, 36), block((36, 36), slice(13, 23), slice(26, 36), 4.0), 8, 100.0)
+    for end in (60.0, 1200.0):
+        add(
+            k0(
+                name=f"K4-against-bowl100-{end:g}s",
+                differs=f"K4-against with a rim 8 cells wide that rises outward by 100 m a cell, for {end:g} s",
+                bed=bed,
+                depth=depth,
+                end_s=end,
+                every_s=end / 30,
+            )
+        )
+
+
+_register_mend()
+
+
 DEPTHS_KEPT = (
     "K4-against",
     "K4-against-wide-rim",
@@ -968,6 +1071,42 @@ def run(one: Case, work: Path, keep: bool) -> dict[str, Any]:
     return row
 
 
+def deficit(name: str, cells: int = 8) -> dict[str, Any]:
+    """Where a case with the plan's rim has more (+) or less (-) water than its twin with a wide rim.
+
+    Both were given the same ground and water; the twin only has more rim round it, and keeps its
+    volume to within 2 %. So the difference, cell by cell on the cells that both have, shows where
+    the plan's rim made or took water, at each of the times that both runs wrote.
+    """
+    own, twin = (
+        json.loads((OUT / "maps" / f"{n}.depths.json").read_text())
+        for n in (name, f"{name}-wide-rim")
+    )
+    more = cells - 2
+    out: dict[str, Any] = {"case": name, "twin": f"{name}-wide-rim", "at": []}
+    for t, depth in zip(own["times_s"], own["depth_m_southern_row_first"], strict=True):
+        nearest = min(range(len(twin["times_s"])), key=lambda k: abs(twin["times_s"][k] - t))
+        other = np.array(twin["depth_m_southern_row_first"][nearest])[more:-more, more:-more]
+        left = np.array(depth) - other
+        ring = np.zeros(left.shape, dtype=bool)
+        ring[2, 2:-2], ring[-3, 2:-2], ring[2:-2, 2], ring[2:-2, -3] = True, True, True, True
+        beside = np.zeros(left.shape, dtype=bool)
+        beside[3:6, 3:-3], beside[-6:-3, 3:-3], beside[3:-3, 3:6], beside[3:-3, -6:-3] = (True,) * 4
+        out["at"].append(
+            {
+                "time_s": t,
+                "time_of_twin_s": twin["times_s"][nearest],
+                "sum_m": round(float(left.sum()), 2),
+                "in the held ring of ground cells": round(float(left[ring].sum()), 2),
+                "in the three cells beside it": round(float(left[beside].sum()), 2),
+                "farther in": round(float(left[~ring & ~beside].sum()), 2),
+                "by_column_m": np.round(left.sum(axis=0), 2).tolist(),
+                "by_row_m": np.round(left.sum(axis=1), 2).tolist(),
+            }
+        )
+    return out
+
+
 def say(text: str) -> None:
     sys.stdout.write(text + "\n")
     sys.stdout.flush()
@@ -981,7 +1120,17 @@ def main() -> int:
     running.add_argument("names", nargs="+")
     running.add_argument("--work", type=Path, required=True)
     running.add_argument("--keep", action="store_true", help="leave the raw files of the run")
+    commands.add_parser("deficit")
     given = parser.parse_args()
+    if given.what == "deficit":
+        for name in DEPTHS_KEPT[::2]:
+            found = deficit(name)
+            (OUT / "maps" / f"{name}.deficit.json").write_text(json.dumps(found) + "\n")
+            for at in found["at"]:
+                say(
+                    f"{name} {json.dumps({k: v for k, v in at.items() if not k.startswith('by_')})}"
+                )
+        return 0
     if given.what == "list":
         for name, make in CASES.items():
             say(f"{name:28} {make().differs}")
