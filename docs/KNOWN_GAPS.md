@@ -18,11 +18,11 @@ Then the launcher was made ready for either candidate bed: 255 to 258 are new.
 Then a model along the valley line was tried and not taken up: 204 to 208 are new.
 A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
-On 1 January 2027 the older v0 commands got a gate: 256 is closed.
+On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 210 gaps, 25 are closed, 32 partly closed, 142 still true, and 11 cannot be checked from the repository.** Of the 185 not closed, 82 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 40 later, and 23 by nobody.
+**Of 213 gaps, 25 are closed, 33 partly closed, 144 still true, and 11 cannot be checked from the repository.** Of the 188 not closed, 84 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 23 by nobody.
 
 ## The ten that matter most
 
@@ -263,3 +263,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 259 | Many named sources on past flows did not open | still true | documents | outside person |
 | 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
 | 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
+| 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
+| 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
+| 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |

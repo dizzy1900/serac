@@ -1963,3 +1963,13 @@ Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`. Not for planning: no per
     the second reading out on another ground (it was worked out, not observed). The rule was not changed.
 261. **Tables of travel times that mix observed and computed values are left out whole.** Pierson and others 2014, Table 1, and a figure
     of USGS Professional Paper 1630 do not say which value is which. They may hold several timed lahars; their originals are needed.
+
+### Found by a stranger test of the pages (numbered from 278)
+
+Found 2027-01-01 by AI agents that had only the repository. No person has reviewed it.
+
+278. **The front page shows how the model compares with Langtang.** `README.md`, "What serac is not", sets frozen simulations beside what was recorded. `docs/OWNER_DECISIONS.md` asks the owner not to open that page while blind questions are open, but a visitor reads it first. A warning now stands at the top. Moving the comparison off the page is the owner's choice.
+
+279. **The question that holds up the first forecast is easy to miss.** Q3, which river bed may carry the runs, is open and the second bed is built. The summary of `docs/OWNER_DECISIONS.md` does not mark it "now" and its form has no line for it, so an owner who answers what is marked "now" leaves it out. Marks and form were not changed by this test.
+
+280. **The pages use words before they explain them.** A reader without the field's words was stopped in `README.md` (M1, M2, solver, ensemble, CAP), `docs/FROM_ANSWER_TO_RUN.md` (member, launcher, pilot, hash) and `docs/ARRIVAL_TIMES.md`. A few words are now explained in `docs/OWNER_DECISIONS.md` and `docs/ARRIVAL_TIMES.md`; the rest is not.
