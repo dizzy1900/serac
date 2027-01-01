@@ -309,5 +309,5 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
 | 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
-| 301 | A restarted stage reads back only the newest records and outputs; the trained detector none | still true | life safety | agent, later |
+| 301 | A restarted stage reads back a limited window; a doubled record fires twice; trained one none | still true | life safety | agent, later |
 | 302 | The trial at real servers: server order, no restart of its own program, not all disturbances | still true | running it | agent, later |

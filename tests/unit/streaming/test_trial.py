@@ -335,8 +335,16 @@ def test_a_message_is_not_passed_over_when_the_bus_fails_while_the_trial_reads(
 def test_a_supervisor_of_the_trial_ends_when_the_trial_is_gone(tmp_path: Path) -> None:
     with tempfile.TemporaryDirectory(dir="/tmp") as short, serving(f"{short}/bus") as url:
         program = subprocess.Popen(
-            [sys.executable, "-m", "serac.cli_stream", "supervise-stage", "detector"]
-            + ["--run-dir", str(tmp_path), "--with-parent"],
+            [
+                sys.executable,
+                "-m",
+                "serac.cli_stream",
+                "supervise-stage",
+                "detector",
+                "--run-dir",
+                str(tmp_path),
+                "--with-parent",
+            ],
             env=os.environ | {"SERAC_REDIS_URL": url},
             stdin=subprocess.PIPE,
         )

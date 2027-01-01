@@ -81,11 +81,31 @@ Every waiting time is a guess of an AI agent. They stand in one file, `src/serac
 
 On the same day a fresh AI agent, given this design and the code only, tried to build a chain that is dead and looks healthy. It found eight ways, and four other faults in the feed and in the counting. The worst: only the newest sample counted, so that two detectors that shared the signal, or a stream of which 96 % was missing, looked whole. Seven of the eight are mended, and so are the four, though a bus that empties itself again and again is now only filled more slowly. Each mend has a test that fails without it, and the agent's scripts were run again afterwards. The eighth way is the third point below.
 
+## What an attack on the restarts and the trial found
+
+Later on 1 January 2027 a fresh AI agent, which had not written the code, was given the change and tried to break it, with made-up signal and a made-up bus. It reported eleven faults:
+
+| Fault | Now |
+|---|---|
+| A record that had been given up killed every later start of the detector | mended: it is not read back, and no record can end the reading |
+| A bus that refused an alert but took signs of life had it given up after five starts | mended: the stage waits and says so |
+| 5,000 records over all streams were too few after a burst of late ones | ten times as many are read back; a limit stays (gap 301) |
+| A long record that was on the bus twice gave one alert twice | mended in the alert stage; the detector still makes two detections (gap 301) |
+| One record dated in the future blinded rule 5 of the trial | mended |
+| The trial passed with deaths that it had not made, and with alerts that had no detection or could not be read | mended: rules 7 and 9 |
+| A used Redis falsified the trial's evidence | the trial refuses a bus that is not empty |
+| The trial passed over messages when the bus failed while it read | mended |
+| One slow `feed-status` ended the trial | mended |
+| A trial that was killed left all its programs running | mended: its supervisors end with it |
+| The script of the trial did not exist yet | it does, `scripts/chain_trial.sh` |
+
+It also read two things in the service files: the answer for the chain was out of date half the time, because it was asked once a minute and holds for 30 seconds (now every 20), and the installation left out the extra that the alert stage needs (added). It found no way to make a dead stage look alive beyond the minute described above. The mends have tests; the agent's own scripts were not run again.
+
 ## What stays unseen
 
 - A detector that takes signal and recognises nothing; whether enough stations are heard to decide at all.
 - The way from the bus to people: none is built.
-- A detector or alert stage that may read the bus and give signs, but may not write its own messages. It stops at the first one.
+- A detector or alert stage that may not write its messages is seen only from the first message that it has to write. Until then it looks well.
 - An alert that is written and lost again before the next sign, so for up to ten seconds; and a loss that was told only by a program that has ended, once its signs have left the bus, after about an hour.
 - On a Redis older than version 7, what was trimmed before a stage read it.
 - A link dies and is still shown as alive for up to a minute, and an answer may be shown for half a minute more.
