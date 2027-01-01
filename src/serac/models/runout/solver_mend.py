@@ -427,7 +427,7 @@ def _drive_and_friction(stack: ExitStack, *, exact: bool, centred: bool) -> None
         self: Any, made: Any, h: F64, hu: F64, hv: F64, erodible: F64, dt: float, flags: Any
     ) -> Any:
         window = self._mend_window
-        if self._mend_gradient is None:
+        if getattr(self, "_mend_gradient", None) is None:  # also where a step is taken by hand
             # a step of no length finds the gradient of the water as it lies at the start
             self._mend_gradient = np.zeros((2, *self.bed.shape))
             still = h.copy(), hu.copy(), hv.copy(), erodible.copy()
