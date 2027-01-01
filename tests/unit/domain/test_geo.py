@@ -172,7 +172,7 @@ def _asset(make_range: RangeFactory, **overrides: Any) -> ExposedAsset:
 def test_exposed_asset_hydropower(make_range: RangeFactory) -> None:
     asset = _asset(make_range)
     assert asset.capacity_mw is not None
-    with pytest.raises(ValidationError, match=r"capacity_mw\.unit must be 'MW'"):
+    with pytest.raises(ValidationError, match="unit must be 'MW'"):
         _asset(make_range, capacity_mw=make_range(unit="kW"))
     with pytest.raises(ValidationError, match="capacity_mw: only valid for hydropower_plant"):
         _asset(make_range, asset_type=AssetType.bridge)
@@ -188,7 +188,7 @@ def test_exposed_asset_settlement(make_range: RangeFactory) -> None:
         geometry=Polygon(coordinates=[RING]),
     )
     assert village.population is not None
-    with pytest.raises(ValidationError, match=r"population\.unit must be 'persons'"):
+    with pytest.raises(ValidationError, match="unit must be 'persons'"):
         _asset(
             make_range, asset_type=AssetType.settlement, capacity_mw=None, population=make_range()
         )

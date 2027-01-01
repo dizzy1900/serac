@@ -5,7 +5,7 @@ warning/intervention scenarios (always including the `none` baseline);
 `AvoidedLossResponse` returns expected loss per scenario, and `by_asset` returns the rows
 behind that total, each either costed or explicitly blocked with the input that stopped it.
 
-The `contract_version` of both the response and the request is `"0.2.0"`. The three statuses
+The `contract_version` of both the response and the request is `"0.3.0"`. The three statuses
 are distinct on purpose:
 `not_implemented` means no computation was attempted, `insufficient_input` means it ran and
 its upstream inputs did not arrive, and `computed` carries numbers. Collapsing the middle one
@@ -24,17 +24,22 @@ from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from serac.domain.common import DOMAIN_CONFIG, Range, RangeUnit, Slug
 from serac.domain.events import AssetType
-from serac.domain.forecast import CascadeForecast, ForecastModel
+from serac.domain.forecast import LONGEST_SIMULATION_MIN, CascadeForecast, ForecastModel
 
-AVOIDED_LOSS_CONTRACT_VERSION: Final = "0.2.0"
+AVOIDED_LOSS_CONTRACT_VERSION: Final = "0.3.0"
 """Version of the response. serac writes it, so its row units are not enforced by the schema.
 
 0.2.0: `losses` holds one row per scenario, currency and price year, so a scenario can have
-several. Amounts in different money are never added up. A 0.1.0 response is still accepted."""
+several. Amounts in different money are never added up.
+0.3.0: the ranges of a row carry their units and bounds in the schema, and counts of people are in
+persons and not negative. An older response that keeps these rules is still accepted."""
 
-AVOIDED_LOSS_REQUEST_CONTRACT_VERSION: Final = "0.2.0"
+AVOIDED_LOSS_REQUEST_CONTRACT_VERSION: Final = "0.3.0"
 """0.2.0: units are enforced on the request, which other systems write. A 0.1.0 request that
-already used the units its field names state is still accepted."""
+already used the units its field names state is still accepted.
+0.3.0: the forecast inside is `cascade-forecast` 0.5.0. The two lists that the forecast gained in
+its 0.4.0 were in this schema from 2026-12-31 on, under the number 0.2.0 (gap 237). An older request
+that keeps the forecast's rules is still accepted."""
 
 
 class MoneyRange(BaseModel):
@@ -106,7 +111,7 @@ class AvoidedLossRequest(BaseModel):
 
     model_config = DOMAIN_CONFIG
 
-    contract_version: Literal["0.1.0", "0.2.0"] = AVOIDED_LOSS_REQUEST_CONTRACT_VERSION
+    contract_version: Literal["0.1.0", "0.2.0", "0.3.0"] = AVOIDED_LOSS_REQUEST_CONTRACT_VERSION
     request_id: Slug
     requested_utc: AwareDatetime
     requester: str | None = None
@@ -160,8 +165,11 @@ class ScenarioLoss(BaseModel):
     model_config = DOMAIN_CONFIG
 
     scenario_id: Slug
-    expected_loss: MoneyRange
-    expected_fatalities: Range | None = None
+    expected_loss: MoneyRange = Field(
+        description="An interval, not an expected value. The sums of the assets' low and high "
+        "ends: not a range with a known chance, and serac gives a total no central value"
+    )
+    expected_fatalities: Annotated[Range, RangeUnit("persons", minimum=0)] | None = None
     avoided_vs_baseline: MoneyRange | None = None
 
 
@@ -180,9 +188,15 @@ class AssetScenarioLoss(BaseModel):
     determined: bool
     blocked_by: LossBlockedBy | None = None
     blocked_detail: str | None = None
-    arrival_time_min: Range | None = None
-    lead_time_min: Range | None = None
-    flow_depth_m: Range | None = None
+    arrival_time_min: (
+        Annotated[Range, RangeUnit("min", minimum=0, maximum=LONGEST_SIMULATION_MIN)] | None
+    ) = None
+    lead_time_min: Annotated[Range, RangeUnit("min")] | None = Field(
+        default=None,
+        description="The forecast's own lead time at this place, else the one the scenario "
+        "states, which is the caller's and has no limit",
+    )
+    flow_depth_m: Annotated[Range, RangeUnit("m", minimum=0)] | None = None
     replacement_value: MoneyRange | None = None
     expected_loss: MoneyRange | None = None
     avoided_vs_baseline: MoneyRange | None = None
@@ -209,7 +223,7 @@ class AvoidedLossResponse(BaseModel):
 
     model_config = DOMAIN_CONFIG
 
-    contract_version: Literal["0.1.0", "0.2.0"] = AVOIDED_LOSS_CONTRACT_VERSION
+    contract_version: Literal["0.1.0", "0.2.0", "0.3.0"] = AVOIDED_LOSS_CONTRACT_VERSION
     request_id: Slug
     status: AvoidedLossStatus
     computed_utc: AwareDatetime
@@ -220,7 +234,7 @@ class AvoidedLossResponse(BaseModel):
         description="One row per scenario, currency and price year; rows must not be added up",
     )
     by_asset: list[AssetScenarioLoss] = Field(default_factory=list)
-    lives_in_warned_zone: Range | None = Field(
+    lives_in_warned_zone: Annotated[Range, RangeUnit("persons", minimum=0)] | None = Field(
         default=None, description="Null when no exposure carries a population; never 0 by default."
     )
     notes: str | None = None

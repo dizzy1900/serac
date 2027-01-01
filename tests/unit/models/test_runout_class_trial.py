@@ -519,3 +519,11 @@ def test_a_forecast_still_says_that_it_was_not_judged(copy: Path) -> None:
     judge(copy)
     said = " ".join(calibration_v2.reference_forecast(EnsembleForecaster.load(copy)).assumptions)
     assert "has not been tested (test A" in said
+
+
+def test_the_two_wrong_cells_of_amendment_18_are_as_the_errata_says(repo_root: Path) -> None:
+    """Gap 249. Two figures of the plan are corrected beside it, since the plan is not edited."""
+    rows = {n: chances for n, _, chances in power_table()}
+    assert f"{rows[100][2]:.2f}" == "0.97" and f"{rows[120][0]:.2f}" == "0.47"
+    errata = (repo_root / "reports" / "runout_v2" / "ERRATA.md").read_text(encoding="utf-8")
+    assert "| 100 | 20 % | 0.98 | 0.97 |" in errata and "| 120 | 12 % | 0.48 | 0.47 |" in errata

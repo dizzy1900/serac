@@ -46,6 +46,8 @@ With no volume, ADR-0019 uses every member. Its 5 % bounds then hold on average 
 - With a volume supplied there are no classes, whatever its source. That is not decision 5: nothing here says which source is good enough.
 - Whether the classes are needed is not known. Test A needs the ensemble. It is coded since 2026-12-31 (`src/serac/models/runout/class_trial.py`), is judged once after
   the calibration report, and nothing calls it. Every forecast with classes goes on saying that it has not been judged (gap 234).
+- Added 2027-01-01: two cells of the table of what test A2 can find, in amendment 18, are 0.01 too high
+  (`reports/runout_v2/ERRATA.md`, gap 249).
 - **What test A can see**, on made-up runs. Right bounds failed A1 in 2 of 1,200 libraries, where at most 1 % may. A bound put at the median failed it in 200 of 200. Smaller faults pass: with 160 arrivals
   in a class and 32 in its check runs, a bound that is missed 20 % of the time and not 5 % is found at that place with a chance of 0.09, and one missed 40 % of the time with 0.88. So passing A1 says little about a class (gap 250).
 - **Two readings of test A were fixed where amendment 18 is silent**, before any run exists. If failed runs leave no bound at a place with 100 arrivals, that place cannot be counted. If no
