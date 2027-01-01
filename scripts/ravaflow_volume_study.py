@@ -94,6 +94,9 @@ class Case:
     want_map: bool = False
     extra_files: dict[str, str] = field(default_factory=dict)
     preload: bool = True
+    limit_s: int = 420
+    given_m3: float | None = None
+    """The volume to compare with, where the water does not come from the depth grid."""
 
     def command(self) -> list[str]:
         told = dict(PLAN_OPTIONS) | {
@@ -817,7 +820,7 @@ def _register_mend() -> None:
         add(
             k0(
                 name=f"K4-against-bowl100-{end:g}s",
-                differs=f"K4-against with a rim 8 cells wide that rises outward by 100 m a cell, for {end:g} s",
+                differs=f"K4-against, rim 8 cells wide rising outward by 100 m a cell, {end:g} s",
                 bed=bed,
                 depth=depth,
                 end_s=end,
@@ -827,6 +830,145 @@ def _register_mend() -> None:
 
 
 _register_mend()
+
+
+def _register_steps() -> None:
+    """Steps and walls with so much ground round them that no water comes near the edge."""
+    depth = block((40, 80), slice(15, 25), slice(15, 25), 4.0)
+    for height in (4.0, 12.0, 60.0):
+        bed = np.full((40, 80), height)
+        bed[:, 31:] = 0.0
+        for tag, turns in (("east", 0), ("west", 2)):
+            add(
+                k0(
+                    name=f"S-down{height:g}-{tag}",
+                    differs=f"a step of {height:g} m down to the {tag}, far from any edge",
+                    bed=turned(bed, turns),
+                    depth=turned(depth, turns),
+                    end_s=12.0,
+                )
+            )
+    for height in (4.0, 12.0, 100.0):
+        bed = np.zeros((40, 80))
+        bed[:, 28:] = height
+        add(
+            k0(
+                name=f"S-up{height:g}",
+                differs=f"a step of {height:g} m up, 3 cells east of the block, 40 x 80 cells",
+                bed=bed,
+                depth=depth,
+                end_s=12.0,
+            )
+        )
+    bed = np.zeros((40, 80))
+    bed[:, 25:] = 100.0
+    for tag, options in (
+        ("", {}),
+        ("+limiter3", {"limiter": "3"}),
+        ("+cfl0.1", {"cfl": "0.1,0.001"}),
+    ):
+        add(
+            k0(
+                name=f"S-against100{tag}",
+                differs=f"the block against a step 100 m up, 55 cells of high ground behind{tag}",
+                bed=bed,
+                depth=depth,
+                end_s=60.0,
+                every_s=5.0,
+                options=options,
+            )
+        )
+
+
+_register_steps()
+
+
+def _register_hydrograph() -> None:
+    """The same water as a hydrograph: 200 m3/s for 20 s at 5 m/s, in the middle of level ground.
+
+    The file's form is inferred from what the program reads: a header line, then time, discharge
+    and speed in each row. Four numbers place it: x, y, the length of its line and its direction.
+    """
+    text = "T\tQ\tV\n0\t200\t5\n20\t200\t5\n20.5\t0\t0\n1000\t0\t0\n"
+    options: dict[str, str | None] = {
+        "hrelease": None,
+        "hydrograph": "/work/hyd.txt",
+        "hydrocoords": "300,300,60,90",
+    }
+    add(
+        k0(
+            name="H-hydrograph",
+            differs="no depth grid: 4,050 m3 fed in as a hydrograph in the middle of level ground",
+            bed=level(60, 60),
+            depth=np.zeros((60, 60)),
+            end_s=30.0,
+            options=options,
+            extra_files={"hyd.txt": text},
+            given_m3=4050.0,
+            limit_s=120,
+        )
+    )
+    puddle = np.zeros((60, 60))
+    puddle[5:7, 5:7] = 0.5
+    add(
+        k0(
+            name="H-hydrograph-2",
+            differs="H-hydrograph with a puddle of 200 m3 as depth grid, file without folder",
+            bed=level(60, 60),
+            depth=puddle,
+            end_s=30.0,
+            options={"hydrograph": "hyd.txt", "hydrocoords": "300,300,60,90"},
+            extra_files={"hyd.txt": text},
+            given_m3=4250.0,
+            limit_s=120,
+        )
+    )
+    depth = np.zeros((60, 60))
+    depth[27:33, 29:31] = 4050.0 / 1200.0
+    add(
+        k0(
+            name="H-depth",
+            differs="H-hydrograph's water as a depth grid: 4,050 m3 on 12 cells",
+            bed=level(60, 60),
+            depth=depth,
+            end_s=30.0,
+        )
+    )
+
+
+_register_hydrograph()
+
+
+def _register_dam() -> None:
+    """F of the plan made small: level, 40 x 8 cells of 30 m, 10 m of water in the upper half."""
+    depth = np.zeros((8, 40))
+    depth[:, :20] = 10.0
+    fluid: dict[str, str | None] = {"friction": "0,0,0"}
+    for cells in (2, 8, 20):
+        bed, water = with_rim(np.zeros((8, 40)), depth)
+        bed, water, _ = widened(bed, water, None, cells)
+        for tag, options in (("", fluid), ("+limiter3", fluid | {"limiter": "3"})):
+            add(
+                Case(
+                    f"MF-rim{cells}{tag}",
+                    f"F of the plan made small, no friction, rim {cells} cells wide{tag}",
+                    bed,
+                    water,
+                    dx=30.0,
+                    end_s=72.0,
+                    options=options,
+                )
+            )
+    bed, water = with_rim(np.zeros((8, 40)), depth)
+    bed, water, _ = widened(bed, water, None, 20)
+    add(
+        Case(
+            "MF-rim20+friction", "MF-rim20 with the friction of A1", bed, water, dx=30.0, end_s=72.0
+        )
+    )
+
+
+_register_dam()
 
 
 DEPTHS_KEPT = (
@@ -864,7 +1006,7 @@ def write_work(one: Case, folder: Path) -> None:
         (folder / name).write_text(text, encoding="ascii")
     inner += [
         f"g.region -s raster=bed{stop}",
-        f"timeout -k 30 1500 {shlex.join(one.command())} > run.log 2>&1",
+        f"timeout -k 30 {one.limit_s} {shlex.join(one.command())} > run.log 2>&1",
         "echo $? > exit.txt",
     ]
     outer = ["#!/bin/sh", f"cd /work{stop}", f"grass -c XY -e /work/grass{stop}"]
@@ -979,7 +1121,7 @@ def read(one: Case, folder: Path, clock_s: float) -> dict[str, Any]:
     times = (
         {int(r[head.index("nout")]): r[head.index("tsum")] for r in rows} if "tsum" in head else {}
     )
-    given = float(one.depth.sum())
+    given = float(one.depth.sum()) if one.given_m3 is None else one.given_m3 / one.dx**2
     numbers = sorted(frames)
     errors = [float(np.nansum(frames[n])) / given - 1.0 for n in numbers]
     worst = max(errors, key=abs)
@@ -1012,7 +1154,8 @@ def read(one: Case, folder: Path, clock_s: float) -> dict[str, Any]:
             2,
         )
     last = np.nan_to_num(frames[numbers[-1]])
-    lowest_wet = float(one.bed[one.depth > 0].max()) + float(one.depth.max())
+    wet = one.depth > 0 if one.depth.any() else np.ones(one.depth.shape, dtype=bool)
+    lowest_wet = float(one.bed[wet].max()) + float(one.depth.max())
     high = one.bed > lowest_wet + 1.0
     rings = np.ones(one.bed.shape, dtype=bool)
     rings[3:-3, 3:-3] = False
@@ -1072,7 +1215,7 @@ def run(one: Case, work: Path, keep: bool) -> dict[str, Any]:
 
 
 def deficit(name: str, cells: int = 8) -> dict[str, Any]:
-    """Where a case with the plan's rim has more (+) or less (-) water than its twin with a wide rim.
+    """Where a case with the plan's rim has more (+) or less (-) water than its wide-rim twin.
 
     Both were given the same ground and water; the twin only has more rim round it, and keeps its
     volume to within 2 %. So the difference, cell by cell on the cells that both have, shows where
@@ -1107,6 +1250,43 @@ def deficit(name: str, cells: int = 8) -> dict[str, Any]:
     return out
 
 
+def table() -> str:
+    """Every case that was run, one line each, from the rows; the last run of a name counts."""
+    rows: dict[str, dict[str, Any]] = {}
+    for line in (OUT / "rows.jsonl").read_text().splitlines():
+        row = json.loads(line)
+        rows[row["case"]] = row
+    out = [
+        "# Every small case of the volume search, one line each",
+        "",
+        "Written by `python scripts/ravaflow_volume_study.py table` from `rows.jsonl`.",
+        "r.avaflow 4.0G revision 7, one phase, made-up ground. Not part of the registered",
+        "comparison;",
+        "nothing here is scored. An AI agent made it and no person has reviewed it.",
+        "",
+        "*Worst* and *last*: the volume of an output over the volume given, less 1, in per cent.",
+        "*High*: the share of the given volume that stands, at the end, on ground more than 1 m",
+        "above",
+        "the highest level the water had at the start. *Steps*: r.avaflow's own count.",
+        "",
+        "| Case | What sets it apart | Cells | Result | Worst % | Last % | High % | Steps |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for name, row in rows.items():
+        if "volume_error_worst" not in row:
+            out.append(f"| {name} | {row['differs']} | | **no output** | | | | |")
+            continue
+        share = row.get("share_of_given_volume_at_the_end", {})
+        high = share.get("on ground higher than the water ever stood")
+        shape = "x".join(str(n) for n in row["cells"])
+        out.append(
+            f"| {name} | {row['differs']} | {shape} of {row['cells_m']:g} m | {row['status']} "
+            f"| {100 * row['volume_error_worst']:+.2f} | {100 * row['volume_error_last']:+.2f} "
+            f"| {'' if high is None else f'{100 * high:.1f}'} | {row['steps']} |"
+        )
+    return "\n".join(out) + "\n"
+
+
 def say(text: str) -> None:
     sys.stdout.write(text + "\n")
     sys.stdout.flush()
@@ -1121,7 +1301,11 @@ def main() -> int:
     running.add_argument("--work", type=Path, required=True)
     running.add_argument("--keep", action="store_true", help="leave the raw files of the run")
     commands.add_parser("deficit")
+    commands.add_parser("table")
     given = parser.parse_args()
+    if given.what == "table":
+        (OUT / "TABLE.md").write_text(table())
+        return 0
     if given.what == "deficit":
         for name in DEPTHS_KEPT[::2]:
             found = deficit(name)
