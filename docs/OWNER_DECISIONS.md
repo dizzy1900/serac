@@ -178,6 +178,23 @@ A later estimate is in [`FROM_ANSWER_TO_RUN.md`, "Time and disk"](FROM_ANSWER_TO
 - **Mixed.** Risk: low and high friction then carry different grid errors.
 - **Any of them on a rented machine:** faster, for money. No price is held.
 
+**What was found on 1 January 2027** ([results](../reports/runout/CELL_SIZE.md), [ADR-0041](adr/ADR-0041-which-cell-size-for-the-runout-ensemble.md), proposed). Made-up ground and a made-up valley with the size of the corridor; an AI agent did it and no person has reviewed it. These costs replace the table above.
+
+| Main grid | Arrival error, median and worst | All 884 runs, hours of one core | Disk |
+|---|---|---|---|
+| 60 m, as registered | 15 %, 47 % early | about 94 (88 to 115); quiet machine about 65 | 160 MB |
+| 30 m | 7 %, 26 % early | about 640 (560 to 940), or 815 with a check at 15 m; quiet about 460 | about 500 MB |
+| 15 m | 9 %, 32 % early | about 5,600 (5,300 to 8,000) | about 1.6 GB |
+| 7.5 m | 8 %, 29 % early | about 50,000, a guess from the growth | about 5 GB |
+
+- **60 m:** breaks the plan's 40-hour stop too, and did not meet the plan's own limit for arrivals on these beds.
+- **30 m:** half the error, and **at the limit**: it meets it on valleys with several faults, and misses it on high drops alone, on pools alone, and by a little when the elevation samples lie elsewhere. One laptop with three programs at a time would need about nine days; rented machines about 55 dollars if they are as fast as this laptop, up to about 235 if they are much slower. Nothing was rented.
+- **15 m or finer:** no gain with the elevation data as they are, one height every 30 m, when the ground between is drawn in straight lines. Drawn by a curve, the error halves on most made-up beds, and on a few the flow never arrives. That is not ready for use.
+- **Fine cells only along the river:** tried small, failed its test and saves little. **Tables inside a cell:** the trial was badly built, so this is open.
+- **A mix of 60 m runs corrected by about 128 runs at 30 m:** nearly as good as 30 m on one made-up valley, at about a third of the cost. It gives up the plan's guarantee and would need a new plan.
+- **At no size:** a valley that crosses the grid at about 20 degrees, where the flow may come far too late or never.
+- **Anything but 60 m with a 40-hour stop needs an amendment** before the first run: main grid, the paired check, the stop, the disk limit and where it runs. ADR-0041 lists it.
+
 **Recommendation:** wait. After Q3, let an agent run the timing test on a quiet machine ([workflow 2](NEXT_WORKFLOWS.md)). Then take 30 m if you can accept the measured time, otherwise 60 m with its
 errors stated in every forecast. Avoid the mix, and approve no paid computing before that. **Unknown:** the real cost across the friction range.
 
