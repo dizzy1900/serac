@@ -536,6 +536,17 @@ def test_a_bus_that_comes_back_empty_is_noticed(world: World) -> None:
     assert len(given) == 1 and "serac-detection-two" in str(given[0].payload)
 
 
+def test_after_the_bus_was_away_each_link_has_to_speak_anew(world: World) -> None:
+    healthy(world, 60)
+    world.bus.away = True
+    assert world.run(1).condition is NOBODY
+    world.bus.away = False
+    assert world.states[-1].condition is NOBODY
+    state = world.watch.look()
+    assert state.condition is NOBODY and not any(link.alive for link in state.links)
+    healthy(world)
+
+
 def test_an_alert_that_cannot_be_read_is_not_quiet(world: World) -> None:
     client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
     client.xadd(topics.ALERTS, {b"envelope": b"damaged"})
