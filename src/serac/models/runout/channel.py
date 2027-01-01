@@ -214,11 +214,15 @@ def _depth(table: Any, area: float) -> float:
 
 
 @_njit
-def _limited(a: float, b: float) -> float:
-    """The mean of two slopes, at most twice the smaller, and 0 where they differ in sign."""
+def _minmod(a: float, b: float) -> float:
+    """The smaller of two slopes, 0 where they differ in sign.
+
+    A steeper choice, the mean of the two up to twice the smaller, brought the front of a dam break
+    nearer to the exact one and flow over drops of 60 m half as late again: ADR-0037.
+    """
     if a * b <= 0.0:
         return 0.0
-    return math.copysign(min(2.0 * abs(a), 2.0 * abs(b), abs(a + b) / 2.0), a)
+    return a if abs(a) < abs(b) else b
 
 
 @_njit
@@ -242,6 +246,8 @@ def _state(area: Any, flow: Any, cells: Any, h: Any, u: Any) -> None:
 def _euler(
     area: Any,
     flow: Any,
+    h: Any,
+    u: Any,
     bed: Any,
     cells: Any,
     faces: Any,
@@ -249,11 +255,9 @@ def _euler(
     dt: float,
     mu: float,
     xi: float,
-) -> tuple[Any, Any, float]:
+) -> tuple[Any, Any, Any, Any, float]:
     """One step of flow, then friction. Also what left at the lower end; the upper is a wall."""
     n, g = len(area), GRAVITY
-    h, u = np.empty(n), np.empty(n)
-    _state(area, flow, cells, h, u)
     dh, dw, du = np.zeros(n), np.zeros(n), np.zeros(n)
     for i in range(1, n - 1):
         if h[i] <= DRY_M:
@@ -262,10 +266,10 @@ def _euler(
         below = h[i + 1] - h[i] + bed[i + 1] - bed[i]
         wet_above, wet_below = h[i - 1] > DRY_M, h[i + 1] > DRY_M
         if (wet_above or above >= 0.0) and (wet_below or below <= 0.0):  # not beside a dry bank
-            dh[i] = _limited(h[i] - h[i - 1], h[i + 1] - h[i])
-            dw[i] = _limited(above, below)
+            dh[i] = _minmod(h[i] - h[i - 1], h[i + 1] - h[i])
+            dw[i] = _minmod(above, below)
             if wet_above and wet_below:
-                du[i] = _limited(u[i] - u[i - 1], u[i + 1] - u[i])
+                du[i] = _minmod(u[i] - u[i - 1], u[i + 1] - u[i])
     mass, push_up, push_down = np.zeros(n + 1), np.zeros(n + 1), np.zeros(n + 1)
     for f in range(1, n):  # the face between the cells f - 1 and f
         a, b = f - 1, f
@@ -304,6 +308,7 @@ def _euler(
             push_up[f] *= share[giver]
             push_down[f] *= share[giver]
     new_area, new_flow = np.empty(n), np.zeros(n)
+    new_h, new_u = np.empty(n), np.zeros(n)
     for i in range(n):
         new_area[i] = max(area[i] + dt / dx * (mass[i] - mass[i + 1]), 0.0)
         change = push_down[i] - push_up[i + 1]
@@ -314,6 +319,7 @@ def _euler(
             change -= g * weight * dw[i]
         q = flow[i] + dt / dx * change
         depth = _depth(cells[i], new_area[i])
+        new_h[i] = depth
         if depth <= DRY_M:
             continue
         at = _place(depth, cells)
@@ -321,8 +327,9 @@ def _euler(
         left = max(abs(speed) - dt * mu * g * weight / new_area[i], 0.0)
         drag = dt * g * weight * new_area[i] / (xi * _read(cells[i], *at, CONVEYANCE) ** 2)
         slowed = 2.0 * left / (1.0 + math.sqrt(1.0 + 4.0 * drag * left))
-        new_flow[i] = math.copysign(slowed, speed) * new_area[i]
-    return new_area, new_flow, mass[n] * dt
+        new_u[i] = math.copysign(slowed, speed)
+        new_flow[i] = new_u[i] * new_area[i]
+    return new_area, new_flow, new_h, new_u, mass[n] * dt
 
 
 @_njit
@@ -362,8 +369,8 @@ def _march(
         if b - a < 4:
             a, b = max(b - 4, 0), min(a + 4, n)
         ground = (bed[a:b], cells[a:b], faces[a : b + 1], dx, dt, mu, xi)
-        one, q_one, out_one = _euler(area[a:b], flow[a:b], *ground)
-        two, q_two, out_two = _euler(one, q_one, *ground)
+        one, q_one, h_one, u_one, out_one = _euler(area[a:b], flow[a:b], h[a:b], u[a:b], *ground)
+        two, q_two, _, _, out_two = _euler(one, q_one, h_one, u_one, *ground)
         area[a:b] = (area[a:b] + two) / 2.0
         flow[a:b] = (flow[a:b] + q_two) / 2.0
         left += (out_one + out_two) / 2.0
@@ -543,7 +550,8 @@ def cut_sections(ground: F64, dx: float, line: F64, half_m: float = 420.0) -> Cu
     reach = LINE_POINTS // 2
     points = round(3 * half_m / dx)
     y = np.asarray(np.arange(-points, points + 1) * dx / 3.0, dtype=np.float64)
-    n, shapes, bed = len(line), [], np.empty(len(line))
+    n, bed = len(line), np.empty(len(line))
+    shapes = np.empty((n, len(y)))
     for i in range(n):
         ahead = line[min(i + reach, n - 1)] - line[max(i - reach, 0)]
         ahead = ahead / np.hypot(*ahead)
@@ -557,17 +565,16 @@ def cut_sections(ground: F64, dx: float, line: F64, half_m: float = 420.0) -> Cu
         right = np.maximum.accumulate(above[low:])
         left = np.maximum.accumulate(above[low::-1])
         highest = max(right[np.isfinite(right)].max(), left[np.isfinite(left)].max())
-        # the shape is held on distances from the lowest point; past the cut stands its last height
-        d = np.abs(y)
-        steps = np.arange(len(y)) * (y[1] - y[0])
-        side_r = np.interp(d, steps[: len(right)], np.minimum(right, highest))
-        side_l = np.interp(d, steps[: len(left)], np.minimum(left, highest))
-        shapes.append(np.where(y >= 0.0, side_r, side_l))
+        shapes[i] = np.minimum(np.r_[left[:0:-1], right], highest)
+    shapes = _running_mean(shapes)
+    # where the lowest point wanders across the line, the mean shape has its bottom above 0
+    lowest = shapes.min(axis=1)
+    bed += lowest
     return CutValley(
         line=line,
         along=np.arange(n, dtype=np.float64) * dx,
         bed_as_read=bed,
         bed=_falling(bed),
         y=y,
-        z=_running_mean(np.array(shapes)),
+        z=shapes - lowest[:, None],
     )

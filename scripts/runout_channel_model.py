@@ -315,7 +315,9 @@ def along_valley(name: str, dx: float = CELL_M, form: str = "plan") -> dict[str,
     return _read_channel(channel, valley, RELEASE_M, STATION_M) | {"making_sections_s": made}
 
 
-def from_grid(name: str, angle: float, dx: float, line_from: str, levelled: bool) -> dict[str, Any]:
+def from_grid(
+    name: str, angle: float, dx: float, line_from: str, levelled: bool, same_volume: bool = False
+) -> dict[str, Any]:
     """With sections cut from a grid of means, along the true line or one found on the grid."""
     valley, grid, true = VALLEYS[name], make_grid(name, angle, dx, True), true_line(name, angle)
     began = time.perf_counter()
@@ -326,13 +328,22 @@ def from_grid(name: str, angle: float, dx: float, line_from: str, levelled: bool
         line = valley_line(grid.bed, dx, grid.cell(true[100]), grid.cell(true[5900]))
     cut: CutValley = cut_sections(grid.bed, dx, line)
 
+    fine = evenly(line, 1.0)
+
     def nearest(s: float) -> float:
-        way = np.hypot(*(line - (true[int(s)] - corner)).T)
-        return float(cut.along[int(way.argmin())])
+        return float(np.hypot(*(fine - (true[int(s)] - corner)).T).argmin())
 
     channel = cut.channel(CELL_M, levelled=levelled)
     made = time.perf_counter() - began
     places = [nearest(s) for s in (*RELEASE_M, STATION_M)]
+    if same_volume:  # the depth at which the valley as read holds what lies on the grid
+        wanted, low, high = float(grid.water.sum()) * dx * dx, 0.0, 200.0
+        held = (channel.x > places[0]) & (channel.x < places[1])
+        for _ in range(40):
+            depth = (low + high) / 2.0
+            volume = channel.of_depth(AREA, np.where(held, depth, 0.0)).sum() * CELL_M
+            low, high = (depth, high) if volume < wanted else (low, depth)
+        valley = replace(valley, depth=depth)
     found = _read_channel(channel, valley, (places[0], places[1]), places[2])
     path = (places[2] - places[1]) / (STATION_M - RELEASE_M[1])
     return found | {"path_length_ratio": path, "making_sections_s": made}
@@ -560,6 +571,7 @@ def all_runs() -> list[Run]:
         for n, a in CROSSING:
             runs += [("grid", n, a, dx, True), ("cut", n, a, dx, "true", True)]
             runs += [("cut", n, a, dx, "grid", True), ("cut", n, a, dx, "grid", False)]
+            runs += [("cut", n, a, dx, "grid", True, True)]
     runs += [("grid", n, 0.0, dx, False) for dx in (60.0, 30.0, 20.0, 10.0, 5.0) for n in VALLEYS]
     return runs
 
@@ -740,6 +752,9 @@ def cut_rows(found: dict[Run, dict[str, Any]]) -> list[dict[str, Any]]:
                     ),
                     "error_with_true_line_only": _round(near["arrival_s"] / time_s - 1),
                     "error_with_bed_as_read": _round(read["arrival_s"] / time_s - 1),
+                    "error_with_the_true_volume": _round(
+                        found["cut", name, angle, dx, "grid", True, True]["arrival_s"] / time_s - 1
+                    ),
                     "error_of_grid_solver_on_this_grid": _round(
                         found["grid", name, angle, dx, True]["arrival_s"] / time_s - 1
                     ),

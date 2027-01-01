@@ -116,3 +116,13 @@ No limit, case or reference was changed.
 2. **E3 still misses its limit of 3 % in the V and the parabola**, known before the valley runs were made. By the rules above that alone rules out both "useful" answers. The limit stays, and the other cases are run and reported all the same.
 3. In E1 the lower end has a bank. The model lets water out there, so an open lake would not be at rest.
 4. In the 100 km valley of L6 no two sections are alike, because equal ones are worked out only once.
+
+**After the first full run.** Its record is kept as it was, in `channel_model_first.json`. It gave "does not help", with 3 of 40 valleys from a grid and 3 of 21 broken valleys missed. Looking at the misses showed two faults of the code, and both mends go back to the text above:
+
+5. **Point 1 is taken back: the slopes are minmod, as planned.** The steeper ones made flow over 60 m drops (D6) arrive 57 % late; with minmod it is within 2 %. They had been chosen on the exact cases alone, and E3 in the V gets worse again without them.
+   `H` and `eta` keep their slopes in the last wet cell of a front.
+6. **Sections are averaged at the same distance from the line**, as point 3 of the method for X says. The code had moved each one to its own lowest point first. On a level floor any point can be the lowest, so the mean floor came out at half its width.
+   The height by which the lowest point of a mean shape stands above 0 is added to the bed.
+7. Added, not judged: each case of X once more with the release as deep as it takes to hold the volume that lies on the grid. In a V drawn in cells the bottom is raised, and the same depth then holds up to 1.8 times the water.
+
+These changes were made knowing the first results. No limit, case or reference was changed by them, and the runs of the references were not repeated.

@@ -56,8 +56,8 @@ def test_no_mass_is_lost_or_made(cells: int) -> None:
     [
         ("rectangle", 0.0, 0.02),
         ("rectangle", 2.0, 0.005),
-        ("V", 0.0, 0.12),
-        ("parabola", 0.0, 0.06),
+        ("V", 0.0, 0.20),
+        ("parabola", 0.0, 0.11),
     ],
 )
 def test_a_dam_break_comes_nearer_to_the_exact_one_in_finer_cells(
@@ -151,3 +151,20 @@ def test_levelling_the_bed_takes_real_pools_away() -> None:
     cut = cut_sections(ground, 30.0, line, half_m=240.0)
     assert np.diff(cut.bed_as_read).max() > 0.5
     assert np.diff(cut.bed).max() <= 0.0
+
+
+def test_flow_over_high_drops_arrives_when_the_independent_scheme_says() -> None:
+    """592.5 s in the scheme of `runout_independent_1d.py` at 3.75 m cells."""
+    found = cases.flat_flight("60 m every 600 m", "channel", 10.0)
+    assert found["arrival_s"] == pytest.approx(592.5, rel=0.05)
+
+
+@pytest.mark.parametrize("angle", [0.0, 11.0])
+def test_a_wide_level_floor_keeps_its_width(angle: float) -> None:
+    """Any point of a level floor can be the lowest, so sections must not be centred on it."""
+    grid = cases.make_grid("S4 trough 200 m", angle, 30.0, True)
+    true = cases.true_line("S4 trough 200 m", angle)[100:5901]
+    cut = cut_sections(grid.bed, 30.0, evenly(true - np.array([grid.x0, grid.y0]), 30.0))
+    channel = cut.channel(10.0)
+    area = channel.of_depth(cases.AREA, np.full(len(channel.bed), 12.0))
+    assert np.median(area) == pytest.approx(200.0 * 12.0 + 12.0**2 / 3.0, rel=0.25)
