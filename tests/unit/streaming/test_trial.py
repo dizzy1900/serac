@@ -17,6 +17,8 @@ from made_up_bus import serving
 from typer.testing import CliRunner
 
 from serac import cli_stream
+from serac.domain.seismic import Sncl
+from serac.settings import SeracSettings
 from serac.streaming.supervisor import read_note
 from serac.streaming.trial import (
     AlertSeen,
@@ -246,3 +248,14 @@ def test_the_program_runs_kills_each_link_and_leaves_nothing_behind(
         note = read_note(out / ("feed.sqlite" if link == "feed" else link))
         assert note is not None and note.state == "stopped" and not note.pid
     assert (out / "records.csv").stat().st_size and (out / "plan.json").exists()
+
+
+def test_the_script_of_the_trial_names_the_stations_and_servers_of_the_rules(
+    repo_root: Path,
+) -> None:
+    script = (repo_root / "scripts" / "chain_trial.sh").read_text(encoding="utf-8")
+    plan = (repo_root / "reports" / "live_reception" / "PLAN.md").read_text(encoding="utf-8")
+    loop = script.split("for key in ")[1].split("; do")[0].replace("\\\n", " ").split()
+    assert len(loop) == len(set(loop)) == 12
+    assert all(f"`{key}`" in plan and Sncl.from_key(key) for key in loop)
+    assert f"--server {SeracSettings.model_fields['serac_seedlink_server'].default}" in script
