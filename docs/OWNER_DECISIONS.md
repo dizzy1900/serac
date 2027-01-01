@@ -191,6 +191,16 @@ Evidence: [arrival effects, v0.6.0](../reports/runout/ARRIVAL_EFFECTS.md) and [v
 
 **Only if Q4 says 30 m:** L2 also forbids creep of a cell or more. A layer that friction holds moves 0 cells. A test slab with a steep edge slumps 3 cells in half an hour and then rests. Which counts?
 
+**Found on 31 December 2026, on made-up beds** ([evidence](../reports/runout/L2_EVIDENCE.md), [its plan](../reports/runout/L2_EVIDENCE_PLAN.md), [ADR-0038, proposed](adr/ADR-0038-evidence-for-faults-without-a-measured-effect.md)). AI agents designed it, ran it and checked it. No person has reviewed it. It is not an answer.
+
+- **For A.** Two of the three arguments that B asks for cannot be given. The slab argument holds on a plane and breaks wherever a drop lies next to the slab. The argument for the flow that stops gives no bound. So A is no longer only "more runs will not help": for those cases nothing on paper helps either.
+- **For B, the ten.** In seven the whole error is at least as large as the fault's part on the test's own bed. In one it is smaller by 2 to 3 points, in one the methods disagree about the direction, and in one the answer depends on how wide the place is where an arrival is read. When slope, depth, speed and friction were changed, the two parts did not keep their directions. Friction was tried only far below that of real debris. A second agent then broke the seven just beside the tested beds: with a higher pass, with a little more friction, and with a short release.
+- **For B, found on the way.** Where a pass is higher than the flow can just climb, the solver crosses it up to 77 % early at every cell size. Eight cases that L2 already takes hold a number smaller than the fault's part. The pool that had no reference has one 105 m further down: 40 to 47 % early at 60 m cells, 27 to 30 % at 30 m.
+- **For C.** The pass, the slab beside a drop and the pools are faults that only a change of the solver removes. What that costs is not known.
+- **Creep at 30 m.** Counted as a held layer: 0 cells. Counted from half an hour on: 0. Counted beyond what a fine grid gives: 1.5. Counted from the start, as L2 does today: 3, and a solver without any fault would give 1.5 and fail too.
+- **Adding up.** On a made-up valley with several faults the whole error was earlier than the sum of the separate ones in 12 of 12, by 2 to 13 points. In one more valley, tried by a second agent, they did add up. So no list of separate numbers can be relied on to bound the error of a forecast.
+- A rule loosened after its failures were seen is weaker than one fixed before. ADR-0038 holds a draft of such a rule. It is not in force.
+
 **Recommendation:** B, with the argument for each of the three written out and the ten checked for errors that cancel. A specialist was to sign that. Without one (Q1), the forecast has to say that nobody did. For the slab, let the held layer count, and state the slump. **Unknown:** whether these errors add up or cancel on a real valley.
 
 ### Q6. Which range of release volumes? (answered)
