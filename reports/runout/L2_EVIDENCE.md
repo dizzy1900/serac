@@ -386,6 +386,7 @@ too late, but it is wrong all the same, and a real valley may lean the other way
 ## 9. What is not shown
 
 - Nothing here was compared with a real flow, with another program, or with a measurement.
+- Nothing here says anything about the stored ensemble, which is from solver v0.2.0.
 - The reference for material at rest is this solver on a finer grid.
 - Friction in the climbs only up to `mu` 0.02. Noise with friction: no arrival, so no test.
 - Between half the head and 1.05 of it no pass was run. How many plane cells a slab needs below its edge was not measured.
