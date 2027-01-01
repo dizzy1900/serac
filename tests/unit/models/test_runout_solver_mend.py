@@ -290,3 +290,41 @@ def test_the_pages_say_what_they_are_and_never_the_forbidden_word() -> None:
         assert "No person has reviewed" in text or "no person has reviewed" in text, page.name
     assert "NOT r.avaflow" in _PAGES[0].read_text(encoding="utf-8")
     assert "Proposed" in _PAGES[2].read_text(encoding="utf-8")
+
+
+# --- the record and the pages of the slow start -------------------------------------------------
+
+_FIRST_STEPS = _REPO / "reports" / "runout" / "first_steps_v0.7.0.json"
+_FIRST_STEPS_PAGES = (
+    _REPO / "reports" / "runout" / "FIRST_STEPS.md",
+    _REPO / "reports" / "runout" / "FIRST_STEPS_PLAN.md",
+    _REPO / "docs" / "adr" / "ADR-0047-whether-to-cure-the-slow-start.md",
+)
+
+
+def test_the_record_of_the_slow_start_is_simulated_whole_and_names_no_machine() -> None:
+    text = _FIRST_STEPS.read_text(encoding="utf-8")
+    record = json.loads(text)
+    assert record["provenance"] == "simulated"
+    assert record["runs_that_failed"] == 0
+    assert record["solver"].endswith("v0.7.0")
+    assert "/Users/" not in text and "/home/" not in text and "hostname" not in text
+
+
+def test_every_mend_of_the_slow_start_that_was_tested_lost_a_test() -> None:
+    """The reason for which none is recommended. One that loses nothing would need another look."""
+    tests = json.loads(_FIRST_STEPS.read_text(encoding="utf-8"))["the solver's tests"]
+    mends = set(tests) - {"v070 compiled", "plain"}
+    assert len(mends) == 6
+    assert tests["plain"]["met_in_v0.7.0_and_missed_here"] == []
+    for name in mends:
+        assert tests[name]["met_in_v0.7.0_and_missed_here"], name
+
+
+def test_the_pages_of_the_slow_start_say_what_they_are() -> None:
+    for page in _FIRST_STEPS_PAGES:
+        text = page.read_text(encoding="utf-8")
+        assert "validated" not in text.lower(), page.name
+        assert "No person has reviewed" in text, page.name
+    assert "NOT r.avaflow" in _FIRST_STEPS_PAGES[0].read_text(encoding="utf-8")
+    assert "Proposed" in _FIRST_STEPS_PAGES[2].read_text(encoding="utf-8")

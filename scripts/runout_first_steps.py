@@ -462,13 +462,22 @@ def run_lost(test: str, cfl: float, switches: list[str]) -> Result:
 
     module, name, options = LOST[test]
     function = getattr(importlib.import_module(module), name)
-    defaults = ae.march.__kwdefaults__
     message = ""
-    with mock.patch.dict(defaults, {"cfl": cfl}), setting(switches):
+    # the module of `march` may be loaded under two names, and each has its own
+    names = [name for name in sys.modules if name.endswith("test_runout_solver_channels")]
+    with ExitStack() as stack:
+        for each in names:
+            kept = sys.modules[each].march.__kwdefaults__
+            stack.enter_context(mock.patch.dict(kept, {"cfl": cfl}))
+        stack.enter_context(setting(switches))
         try:
             function(**options)
         except AssertionError as error:
             message = " ".join(str(error).split())[:200] or "missed"
+        if test == "pools that should hold":
+            pools = importlib.import_module(module)
+            arrival = pools.pool_arrival(60.0, *pools.BEDS["4 m, 560 m"])
+            return {"met": not message, "message": message, "arrival_s": arrival}
     return {"met": not message, "message": message}
 
 

@@ -30,10 +30,11 @@ That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly c
 Then elevation data finer than 30 m were looked for, to test the river beds: none could be read without an account, 290 to 293 are new, and none is closed.
 Later the stages got a supervisor and the chain a trial: 285 is closed, 300 to 302 are new.
 Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
+Then it was tried to cure the slow start of 218, and measured what it does to an arrival: 294 to 296 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 256 gaps, 38 are closed, 33 partly closed, 175 still true, and 10 cannot be checked from the repository.** Of the 218 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 59 later, and 25 by nobody.
+**Of 259 gaps, 38 are closed, 33 partly closed, 178 still true, and 10 cannot be checked from the repository.** Of the 221 not closed, 101 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 61 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -250,7 +251,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 216 | The comparison with r.avaflow is not done: it broke the volume limit in 80 of 86 runs | still true | result | owner Q23 |
 | 217 | The build of r.avaflow was never checked against a result of its author | still true | result | agent, later |
-| 218 | serac starts 8 % too slowly on steep slopes at 60 m: its first time steps are long | still true | result | agent, later |
+| 218 | serac starts 8 % slow on steep slopes at 60 m; in an arrival about half a second | still true | result | agent, later |
 | 221 | The live feed's restart was tried at no real server; after a day it goes on | partly closed | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
 | 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
@@ -314,6 +315,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 291 | The account command never ran with a token; the part that reads its windows is not written | still true | result | agent, later |
 | 292 | An open laser scan of the gorge was not fetched; the plan cannot read point clouds | still true | result | agent, later |
 | 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner, no question yet |
+| 294 | On a bed with pools the time step decides when, and whether, water gets over | still true | life safety | agent, later |
+| 295 | Stopping flow slides up to 28 m too far at 60 m; each mend tried harms something | still true | result | owner, no question yet |
+| 296 | Where most of the step error 2 km down a smooth valley comes from is unknown | still true | result | agent, later |
 | 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner, no question yet |
 | 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
 | 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
