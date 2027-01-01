@@ -40,8 +40,10 @@ STUB_MARKER = "STUB — replaced in Prompt 2."
 DETECTOR_NAME = "lp-sp-ratio-stub"
 DETECTOR_VERSION = "0.1.0"
 
-RECALL_CHUNKS = 5000
-"""Records that a new run reads back to fill its buffers: some half an hour of twelve streams."""
+RECALL_CHUNKS = 50_000
+"""Records that a new run reads back to fill its buffers, counted over all streams together: some
+four hours of twelve streams. A stream of which none is among them starts with an empty buffer."""
+GIVEN_UP_LOOK = 10_000
 RECALL_DETECTIONS = 1000
 PENDING_AT_MOST = 1000
 
@@ -231,12 +233,14 @@ class DetectorStub(Stage):
                 payload = stored.envelope.payload
                 if isinstance(payload, DetectionCandidate) and payload.detector == DETECTOR_NAME:
                     fired[stored.envelope.causation_id] = payload
+        # A record that was given up may be one that kills whoever reads it.
+        given_up = {d.message_id for d in bus.dead_letters(self.input_topic, count=GIVEN_UP_LOOK)}
         history = bus.read_tail(self.input_topic, count=RECALL_CHUNKS, until=delivered)
         in_hand: list[DetectionCandidate] = []
         for number, stored in enumerate(history):
             if number % 100 == 0:
                 beat()
-            if stored.envelope is None:
+            if stored.envelope is None or stored.message_id in given_up:
                 continue
             chunk = stored.envelope.payload
             detection = fired.get(stored.envelope.message_id)
@@ -250,7 +254,8 @@ class DetectorStub(Stage):
                 continue
             try:
                 state = self._append(chunk, decode_samples(chunk))
-            except UndecodableChunkError:
+            except Exception:  # what one record does must not end every later run, too
+                self._channels.pop(chunk.sncl.key, None)
                 continue
             if detection is not None:
                 state.last_fired_utc = detection.detected_at_stream_utc

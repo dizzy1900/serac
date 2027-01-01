@@ -465,6 +465,12 @@ def supervise(
     status_every: Annotated[
         float, typer.Option("--status-every", min=1, help="Seconds between status lines (stderr).")
     ] = 300.0,
+    with_parent: Annotated[
+        bool,
+        typer.Option(
+            "--with-parent", hidden=True, help="Stop when the standard input ends: for the trial."
+        ),
+    ] = False,
 ) -> None:
     """Run the live feed and start it again whenever it dies. Meant for a service, see
     docs/UNATTENDED_FEED.md. Never tried at a real server.
@@ -489,10 +495,18 @@ def supervise(
     command += ["--status-every", str(status_every)]
     for key in stream:
         command += ["--stream", key]
-    raise typer.Exit(supervise_command(command, state, lambda: _obstacle(state, bus)))
+    raise typer.Exit(
+        supervise_command(command, state, lambda: _obstacle(state, bus), with_parent=with_parent)
+    )
 
 
-def supervise_command(command: list[str], state: Path, obstacle: Callable[[], str | None]) -> int:
+def supervise_command(
+    command: list[str],
+    state: Path,
+    obstacle: Callable[[], str | None],
+    *,
+    with_parent: bool = False,
+) -> int:
     """Supervise one command on one state file until SIGTERM or SIGINT."""
 
     def start(despite_clock: bool) -> subprocess.Popen[bytes]:
@@ -505,6 +519,7 @@ def supervise_command(command: list[str], state: Path, obstacle: Callable[[], st
         state,
         obstacle,
         lambda say, wait: Supervisor(state, start, obstacle=obstacle, say=say, wait=wait),
+        with_parent=with_parent,
     )
 
 
@@ -541,7 +556,9 @@ class _StageChild(subprocess.Popen[bytes]):
             self.stdin.close()
 
 
-def supervise_stage_command(stage: str, command: list[str], run_dir: Path, bus: str) -> int:
+def supervise_stage_command(
+    stage: str, command: list[str], run_dir: Path, bus: str, *, with_parent: bool = False
+) -> int:
     """Supervise one stage until SIGTERM or SIGINT. Its note and lock lie in `run_dir`."""
     run_dir.mkdir(parents=True, exist_ok=True)
     state = run_dir / stage
@@ -555,6 +572,7 @@ def supervise_stage_command(stage: str, command: list[str], run_dir: Path, bus: 
         lambda say, wait: StageSupervisor(
             state, lambda _: _StageChild(command), obstacle=obstacle, say=say, wait=wait
         ),
+        with_parent=with_parent,
     )
 
 
@@ -562,6 +580,8 @@ def _supervise(
     state: Path,
     obstacle: Callable[[], str | None],
     make: Callable[[Callable[[str], None], Callable[[float], bool]], Supervisor],
+    *,
+    with_parent: bool = False,
 ) -> int:
     # A pipe and not a `threading.Event`: a signal that comes while the program waits for an event
     # would wait for the event's own lock, for ever.
@@ -569,8 +589,15 @@ def _supervise(
     for name in (signal.SIGTERM, signal.SIGINT):
         signal.signal(name, lambda *_: os.write(tell, b"."))
 
+    parent = [0] if with_parent else []  # the standard input, which ends with whoever holds it
+
     def wait(seconds: float) -> bool:
-        return bool(select.select([told], [], [], seconds)[0])
+        ready = select.select([told, *parent], [], [], seconds)[0]
+        if 0 in ready and not os.read(0, 1024):
+            parent.clear()
+            os.write(tell, b".")  # so that every later wait says it, too
+            return True
+        return told in ready
 
     def say(text: str) -> None:
         _say(f"{datetime.now(tz=UTC):%Y-%m-%dT%H:%M:%SZ} supervisor: {text}")
@@ -600,6 +627,12 @@ def supervise_stage(
     ],
     bus: Annotated[str, typer.Option("--bus", help="redis (SERAC_REDIS_URL).")] = "redis",
     repo: RepoOption = Path("."),
+    with_parent: Annotated[
+        bool,
+        typer.Option(
+            "--with-parent", hidden=True, help="Stop when the standard input ends: for the trial."
+        ),
+    ] = False,
 ) -> None:
     """Run the detector stage or the alert stage and start it again when it dies or hangs. Meant
     for a service, see docs/UNATTENDED_FEED.md. Every alert is status=Test; nobody is told.
@@ -626,7 +659,7 @@ def supervise_stage(
         raise typer.Exit(REFUSED)
     command = [sys.executable, "-P", "-m", "serac.cli_stream", "run", stage, "--bus", bus]
     command += ["--repo", str(repo.resolve())]
-    raise typer.Exit(supervise_stage_command(stage, command, run_dir, bus))
+    raise typer.Exit(supervise_stage_command(stage, command, run_dir, bus, with_parent=with_parent))
 
 
 @app.command("feed-status")
@@ -1029,10 +1062,19 @@ def trial(
     py = [sys.executable, "-P", "-m", "serac.cli_stream"]
     each = [word for key in stream for word in ("--stream", key)]
     state = str(out / "feed.sqlite")
-    stages = ["--run-dir", str(out), "--repo", str(repo.resolve())]
+    stages = ["--run-dir", str(out), "--repo", str(repo.resolve()), "--with-parent"]
     commands = trials.Commands(
         supervisors={
-            "feed": [*py, "supervise", "--state", state, "--server", ",".join(servers), *each],
+            "feed": [
+                *py,
+                "supervise",
+                "--with-parent",
+                "--state",
+                state,
+                "--server",
+                ",".join(servers),
+                *each,
+            ],
             "detector": [*py, "supervise-stage", "detector", *stages],
             "cap": [*py, "supervise-stage", "cap", *stages],
         },

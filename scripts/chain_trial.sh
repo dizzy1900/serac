@@ -5,7 +5,7 @@
 #
 # Before it: not before 7 January 2027 19:12 UTC (the program refuses), and not before the week's
 # measurement is seen to have stopped. Redis has to run (SERAC_REDIS_URL) and write down each record.
-# At least 10 GB of disk free. NEVER RUN AT A REAL SERVER. Every alert is status=Test; nobody is told.
+# The Redis has to be empty: the program refuses one with messages on it. At least 10 GB of disk free. NEVER RUN AT A REAL SERVER. Every alert is status=Test; nobody is told.
 #
 # The stations are the twelve main streams of reports/live_reception/PLAN_WEEK.md, the servers the
 # two defaults of serac in their order.

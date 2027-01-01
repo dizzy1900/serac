@@ -83,7 +83,7 @@ def supervise_feed(state: Path) -> int:
     for key in KEYS:
         command += ["--stream", key]
     return cli_stream.supervise_command(
-        command, state, lambda: cli_stream._obstacle(state, "redis")
+        command, state, lambda: cli_stream._obstacle(state, "redis"), with_parent=True
     )
 
 
@@ -103,7 +103,7 @@ def trial(out: Path, repo: Path, duration: float, first: float, between: float, 
     py = [sys.executable, "-P", "-m", "serac.cli_stream"]
     each = [word for key in KEYS for word in ("--stream", key)]
     state = str(out / "feed.sqlite")
-    stages = ["--run-dir", str(out), "--repo", str(repo)]
+    stages = ["--run-dir", str(out), "--repo", str(repo), "--with-parent"]
     commands = Commands(
         supervisors={
             "feed": [sys.executable, __file__, "supervise-feed", state],

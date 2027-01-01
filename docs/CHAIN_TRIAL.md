@@ -12,7 +12,7 @@ One command, `serac stream trial`, starts and stops all of it:
 - the supervisor of the feed, and of the detector stage and the alert stage;
 - every minute, the question for the chain (`serac stream chain-status --json`) as a program of its own, and `serac stream feed-status`.
 
-Nobody touches it while it runs. The bus is a Redis that is already running.
+Nobody touches it while it runs. The bus is a Redis that is already running, and empty.
 
 **At real servers, not before 7 January 2027, 19:12 UTC,** when the week's measurement has ended, and not before its program is seen to have stopped. The twelve main streams of `reports/live_reception/PLAN_WEEK.md` and the two default servers of serac, in their order: `scripts/chain_trial.sh`. It runs for 96 hours.
 
@@ -34,9 +34,9 @@ Each link is killed once with SIGKILL: the feed, the detector stage, the alert s
 4. After each kill an answer says "listening" again within 5 minutes.
 5. No answer says "listening" when the bus held no fresh record of an expected stream.
 6. No two answers are further apart than 3 minutes. A minute without an answer is a bad one.
-7. Every alert on the bus is `status: Test`. Every detection that is more than a minute old at the end has exactly one alert.
+7. Every alert on the bus is `status: Test` and has a detection. Every detection that is more than a minute old at the end has exactly one alert.
 8. No record is on the bus twice, except at most one for each time that the feed died.
-9. No supervisor gave up or ended before the trial did.
+9. No supervisor gave up or ended before the trial did, and no link was started again that the trial had not killed.
 
 One that fails is a fault to be mended, and the trial begins again. **Passed means that it came through this on one computer, and nothing more.**
 
@@ -52,4 +52,9 @@ No signal is kept: only the stream, start, length and time of arrival of each re
 
 ## Changed afterwards
 
-Nothing yet.
+On 1 January 2027, after the first runs with the made-up server, a second AI agent showed that the program could say "passed" when it should not. All changes make the rules stricter:
+
+- rule 7: an alert without a detection, or one that cannot be read, fails it. A detection that is on the bus twice is one detection;
+- rule 9: a link that was started again without being killed by the trial fails it;
+- rule 5: a record dated more than a minute ahead of its own arrival does not count as heard;
+- the bus has to be empty at the start, so that nothing of an earlier run is counted.

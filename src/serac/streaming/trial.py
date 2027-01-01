@@ -19,7 +19,7 @@ import signal
 import subprocess
 import time
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
@@ -47,6 +47,8 @@ AGAIN_WITHIN_S = 300.0
 FRESH_S = 360.0
 BETWEEN_ANSWERS_S = 180.0
 ALERTED_WITHIN_S = 60.0
+AHEAD_S = 60.0
+"""A record dated further ahead of its own arrival is not counted, as the chain does not."""
 
 
 def parse_duration(text: str) -> float:
@@ -114,6 +116,8 @@ class Record(NamedTuple):
 @dataclass(frozen=True)
 class Detected:
     message_id: str
+    detection_id: str
+    """The same in two messages if one detection came onto the bus twice."""
     at: datetime
 
 
@@ -136,6 +140,8 @@ class Evidence:
     gave_up: Sequence[str]
     """Supervisors that gave up or ended before the trial did."""
     feed_deaths: int = 1
+    started_again: Mapping[str, int] = field(default_factory=dict)
+    """Of each link, the starts that no kill of the trial explains."""
 
 
 # ---------------------------------------------------------------- the judgement
@@ -217,6 +223,8 @@ def _without_a_record(
     for record in sorted(records, key=lambda r: r.arrived):
         if record.stream not in arrived:
             continue
+        if record.end > record.arrived + timedelta(seconds=AHEAD_S):
+            continue  # a wrong clock: it says nothing about what was heard
         before = newest[record.stream]
         arrived[record.stream].append(record.arrived)
         before.append(max(record.end, before[-1]) if before else record.end)
@@ -266,10 +274,13 @@ def judge(plan: TrialPlan, evidence: Evidence) -> Report:
         if (later - earlier).total_seconds() > BETWEEN_ANSWERS_S
     ]
 
-    of_cause = Counter(alert.cause for alert in evidence.alerts)
+    detection_of = {d.message_id: d.detection_id for d in evidence.detections}
+    alerts_of = Counter(detection_of.get(alert.cause or "") for alert in evidence.alerts)
     due = evidence.ended - timedelta(seconds=ALERTED_WITHIN_S)
-    lost = sum(d.at < due and not of_cause[d.message_id] for d in evidence.detections)
-    twice = sum(of_cause[d.message_id] > 1 for d in evidence.detections)
+    old = {d.detection_id for d in evidence.detections if d.at < due}
+    lost = sum(not alerts_of[detection] for detection in old)
+    twice = sum(n > 1 for detection, n in alerts_of.items() if detection is not None)
+    stray = alerts_of[None]
     not_test = sum(alert.status != "Test" for alert in evidence.alerts)
 
     keys = Counter((r.stream, r.start, r.n) for r in evidence.records)
@@ -301,9 +312,10 @@ def judge(plan: TrialPlan, evidence: Evidence) -> Report:
         ),
         Rule(
             7,
-            "every alert is a test, and each detection has exactly one",
-            not (lost or twice or not_test),
-            f"{lost} lost, {twice} more than once, {not_test} not status Test",
+            "every alert is a test and has a detection, and each detection has exactly one",
+            not (lost or twice or stray or not_test),
+            f"{lost} lost, {twice} more than once, {stray} without a detection, "
+            f"{not_test} not status Test",
         ),
         Rule(
             8,
@@ -313,9 +325,12 @@ def judge(plan: TrialPlan, evidence: Evidence) -> Report:
         ),
         Rule(
             9,
-            "no supervisor gave up or ended",
-            not evidence.gave_up,
-            ", ".join(evidence.gave_up),
+            "no supervisor gave up or ended, and nothing was started again that was not killed",
+            not evidence.gave_up and not any(evidence.started_again.values()),
+            ", ".join(
+                [*evidence.gave_up]
+                + [f"{link} {n} times" for link, n in evidence.started_again.items() if n]
+            ),
         ),
     ]
     dead_answers = {
@@ -414,7 +429,9 @@ def _child_of(parent: int, pid: int) -> bool:
 
 
 @dataclass
-class _Running:
+class Running:
+    """One trial at work."""
+
     plan: TrialPlan
     out: Path
     commands: Commands
@@ -443,29 +460,29 @@ class _Running:
         for link, command in self.commands.supervisors.items():
             log = (self.out / f"{link}.log").open("ab")
             self.supervisors[link] = subprocess.Popen(
-                list(command), stdout=log, stderr=log, stdin=subprocess.DEVNULL
+                list(command), stdout=log, stderr=log, stdin=subprocess.PIPE
             )
             log.close()
 
     # ------------------------------------------------------------ reading the bus
 
-    def _new(self, topic: str) -> list[Stored]:
-        found: list[Stored] = []
+    def _new(self, topic: str) -> Iterator[Stored]:
+        """What is new on a topic. A message counts as read once the next one is asked for."""
         while True:
             page = self.bus.read_after(topic, self.last.get(topic), count=PAGE)
-            if page:
-                self.last[topic] = page[-1].message_id
-            found += page
+            for stored in page:
+                yield stored
+                self.last[topic] = stored.message_id
             if len(page) < PAGE:
-                return found
+                return
 
-    def read_bus(self) -> None:
+    def read_bus(self) -> bool:
+        """False if the bus failed; what was not read is read the next time."""
         try:
             for stored in self._new(topics.LIFE):
                 sign = stored.envelope.payload if stored.envelope else None
                 if isinstance(sign, SignOfLife):
                     self.runs.setdefault((sign.link, sign.run_id), sign.said_at_utc)
-            rows = []
             for stored in self._new(topics.WAVEFORMS):
                 chunk = stored.envelope.payload if stored.envelope else None
                 if isinstance(chunk, SeismicTrace):
@@ -477,29 +494,43 @@ class _Running:
                         _when(stored.message_id),
                     )
                     self.records.append(record)
-                    rows.append(record)
-            if rows:
-                csv.writer(self.file("records.csv")).writerows(
-                    (r.stream, r.start.isoformat(), r.n, r.arrived.isoformat()) for r in rows
-                )
-            for stored in self._new(topics.DETECTIONS):
-                if stored.envelope and isinstance(stored.envelope.payload, DetectionCandidate):
-                    self.detections.append(
-                        Detected(stored.envelope.message_id, _when(stored.message_id))
+                    csv.writer(self.file("records.csv")).writerow(
+                        (
+                            record.stream,
+                            record.start.isoformat(),
+                            record.n,
+                            record.arrived.isoformat(),
+                        )
                     )
+            # Alerts before detections: each alert read has its detection on the bus by then.
             for stored in self._new(topics.ALERTS):
                 envelope = stored.envelope
                 if envelope and isinstance(envelope.payload, CAPMessage):
-                    self.alerts.append(
-                        AlertSeen(
-                            envelope.message_id,
-                            envelope.causation_id,
-                            envelope.payload.status,
-                        )
+                    seen = AlertSeen(
+                        envelope.message_id, envelope.causation_id, envelope.payload.status
                     )
                     self.file("alerts.jsonl").write(envelope.model_dump_json() + "\n")
+                else:
+                    seen = AlertSeen(stored.message_id, None, "unreadable")
+                self.alerts.append(seen)
+            for stored in self._new(topics.DETECTIONS):
+                if stored.envelope and isinstance(stored.envelope.payload, DetectionCandidate):
+                    self.detections.append(
+                        Detected(
+                            stored.envelope.message_id,
+                            stored.envelope.payload.detection_id,
+                            _when(stored.message_id),
+                        )
+                    )
         except BusError as exc:
             self.say(f"the trial cannot read the bus: {exc}")
+            return False
+        return True
+
+    def started_again(self) -> dict[str, int]:
+        killed = Counter(kill.link for kill in self.kills)
+        runs = Counter(link for link, _ in self.runs)
+        return {link: max(0, n - 1 - killed[link]) for link, n in runs.items()}
 
     # ------------------------------------------------------------ the question
 
@@ -515,12 +546,18 @@ class _Running:
                 self.asking = subprocess.Popen(
                     list(self.commands.ask), stdout=answer, stderr=self.file("ask.log")
                 )
-            found = subprocess.run(
-                list(self.commands.feed_status), capture_output=True, timeout=30, check=False
-            )
-            self.file("feed-status.txt").write(
-                f"{datetime.now(tz=UTC):%FT%TZ} {found.returncode}\n"
-            )
+            try:
+                answered = str(
+                    subprocess.run(
+                        list(self.commands.feed_status),
+                        capture_output=True,
+                        timeout=30,
+                        check=False,
+                    ).returncode
+                )
+            except (subprocess.TimeoutExpired, OSError):
+                answered = "no answer"
+            self.file("feed-status.txt").write(f"{datetime.now(tz=UTC):%FT%TZ} {answered}\n")
 
     def _take_answer(self) -> None:
         self.asking = None
@@ -585,6 +622,10 @@ class _Running:
             if program.poll() is None:
                 program.kill()
                 program.wait()
+            if program.stdin is not None:
+                program.stdin.close()
+
+    def close(self) -> None:
         for file in self.files.values():
             file.close()
 
@@ -603,6 +644,12 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError(f"{out} is not empty; a trial needs a folder of its own")
+    used = (topics.LIFE, topics.WAVEFORMS, topics.DETECTIONS, topics.ALERTS)
+    try:
+        if full := [topic for topic in used if bus.read_tail(topic, count=1)]:
+            raise ValueError(f"the bus has to be empty, and holds messages on {', '.join(full)}")
+    except BusError as exc:
+        raise ValueError(f"the bus cannot be read: {exc}") from exc
     started = datetime.now(tz=UTC)
     (out / "plan.json").write_text(
         json.dumps(
@@ -612,7 +659,7 @@ def run(
         ),
         encoding="utf-8",
     )
-    trial = _Running(plan, out, commands, bus, say)
+    trial = Running(plan, out, commands, bus, say)
     due = plan.kills()
     start = time.monotonic()
     read_at = float("-inf")
@@ -632,10 +679,17 @@ def run(
                 for file in trial.files.values():
                     file.flush()
             time.sleep(0.2)
-        trial.read_bus()
         ended = datetime.now(tz=UTC)
+        trial.stop()
+        for _ in range(10):  # what lies on the bus after the programs have ended
+            if trial.read_bus():
+                break
+            time.sleep(3)
+        else:
+            trial.gave_up.append("the trial, which could not read the bus at its end")
     finally:
         trial.stop()
+        trial.close()
     feed_runs = sum(link == "feed" for link, _ in trial.runs)
     evidence = Evidence(
         started=started,
@@ -647,6 +701,7 @@ def run(
         alerts=trial.alerts,
         gave_up=trial.gave_up,
         feed_deaths=max(0, feed_runs - 1),
+        started_again=trial.started_again(),
     )
     report = judge(plan, evidence)
     (out / "report.md").write_text(report_text(plan, report, servers=servers), encoding="utf-8")

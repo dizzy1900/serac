@@ -57,7 +57,7 @@ from serac.domain.detection import DetectionCandidate
 from serac.domain.envelope import Envelope
 from serac.domain.forecast import CascadeForecast
 from serac.errors import SeracError
-from serac.ports.bus import Received
+from serac.ports.bus import MessageBus, Received
 from serac.ports.clock import Clock, WallClock
 from serac.streaming.cap_stub import CapStub, trouble_with
 from serac.streaming.stage import Stage, UnusableMessageError
@@ -350,6 +350,25 @@ class CapStage(Stage):
             return trouble_with(lambda example, now: self.build_detection(example, produced=now))
         finally:
             self.rendered, self.signed = counts
+
+    def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
+        """A detection that is on the bus twice, as when a record came twice, has one alert. Its
+        identifier names the detection."""
+        message = envelope.payload
+        if not isinstance(message, CAPMessage) or not message.identifier.startswith(
+            "serac-detection-"
+        ):
+            return None
+        return next(
+            (
+                stored.message_id
+                for stored in bus.read_tail(topics.ALERTS, count=1000)
+                if stored.envelope is not None
+                and isinstance(stored.envelope.payload, CAPMessage)
+                and stored.envelope.payload.identifier == message.identifier
+            ),
+            None,
+        )
 
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         payload = received.envelope.payload

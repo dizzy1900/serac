@@ -21,6 +21,7 @@ import yaml
 
 from serac.adapters.seismic import feed_numbers as n
 from serac.cli import app
+from serac.streaming.life_numbers import GOOD_FOR_S
 from serac.streaming.supervisor import GAVE_UP, REFUSED
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -119,7 +120,9 @@ def test_the_chain_is_asked_for_every_stream_of_the_feed_and_the_answer_is_kept(
     assert "OnFailure" in service["Unit"]
     assert int(service["Service"]["TimeoutStartSec"]) > 60 + 3 * n.CHECK_S, "it watches for 60 s"
     timer = unit("serac-chain-check.timer")["Timer"]
-    assert "OnCalendar" in timer and timer["Unit"] == "serac-chain-check.service"
+    assert timer["Unit"] == "serac-chain-check.service"
+    every = int(re.fullmatch(r"\*:\*:00/(\d+)", timer["OnCalendar"]).group(1))  # type: ignore[union-attr]
+    assert every < GOOD_FOR_S, "else the file is out of date in the good case, too"
 
 
 def test_systemd_accepts_the_units(tmp_path: Path) -> None:

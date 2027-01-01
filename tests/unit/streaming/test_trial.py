@@ -8,21 +8,29 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from made_up_bus import serving
+from made_up_signal import envelopes
 from typer.testing import CliRunner
 
 from serac import cli_stream
+from serac.adapters.bus.in_memory import InMemoryBus
+from serac.domain import topics
 from serac.domain.seismic import Sncl
+from serac.ports.bus import BusError
 from serac.settings import SeracSettings
+from serac.streaming import trial as trials
 from serac.streaming.supervisor import read_note
 from serac.streaming.trial import (
     AlertSeen,
     Answered,
+    Commands,
     Detected,
     Evidence,
     KillDone,
@@ -33,6 +41,7 @@ from serac.streaming.trial import (
     real_server_too_soon,
     report_text,
 )
+from serac.streaming.trial import run as run_trial
 
 T0 = datetime(2027, 1, 8, tzinfo=UTC)
 STREAMS = ("NK.KKN..BHZ", "IO.EVN..HHZ")
@@ -72,8 +81,8 @@ def good() -> Evidence:
         kills=kills,
         answers=answers,
         records=records,
-        detections=[Detected("d1", at(100)), Detected("d2", at(2390))],
-        alerts=[AlertSeen("a1", "d1", "Test")],
+        detections=[Detected("m1", "d1", at(100)), Detected("m2", "d2", at(2390))],
+        alerts=[AlertSeen("a1", "m1", "Test")],
         gave_up=[],
     )
 
@@ -161,8 +170,8 @@ def test_a_long_time_without_an_answer_fails_rule_6() -> None:
     "alerts",
     [
         [],
-        [AlertSeen("a1", "d1", "Test"), AlertSeen("a1b", "d1", "Test")],
-        [AlertSeen("a1", "d1", "Actual")],
+        [AlertSeen("a1", "m1", "Test"), AlertSeen("a1b", "m1", "Test")],
+        [AlertSeen("a1", "m1", "Actual")],
     ],
     ids=["lost", "twice", "not a test"],
 )
@@ -259,3 +268,87 @@ def test_the_script_of_the_trial_names_the_stations_and_servers_of_the_rules(
     assert len(loop) == len(set(loop)) == 12
     assert all(f"`{key}`" in plan and Sncl.from_key(key) for key in loop)
     assert f"--server {SeracSettings.model_fields['serac_seedlink_server'].default}" in script
+
+
+def test_a_detection_that_is_on_the_bus_twice_needs_one_alert_and_may_not_have_two() -> None:
+    evidence = good()
+    twice = [*evidence.detections, Detected("m1-again", "d1", at(101))]
+    assert not failed(replace(evidence, detections=twice))
+    second = [*evidence.alerts, AlertSeen("a2", "m1-again", "Test")]
+    assert failed(replace(evidence, detections=twice, alerts=second)) == {7}
+
+
+@pytest.mark.parametrize("cause", [None, "of-nothing"])
+def test_an_alert_without_a_detection_or_that_cannot_be_read_fails_rule_7(
+    cause: str | None,
+) -> None:
+    evidence = good()
+    extra = AlertSeen("a9", cause, "Test" if cause else "unreadable")
+    assert failed(replace(evidence, alerts=[*evidence.alerts, extra])) == {7}
+
+
+def test_a_record_dated_in_the_future_hides_no_silent_stream() -> None:
+    evidence = good()
+    records = [r for r in evidence.records if not (r.stream == STREAMS[1] and r.end > at(100))]
+    records.append(Record(STREAMS[1], at(86_400), 100, at(86_405), at(100)))
+    assert 5 in failed(replace(evidence, records=records))
+
+
+def test_a_link_that_died_without_being_killed_fails_rule_9() -> None:
+    assert failed(replace(good(), started_again={"cap": 2})) == {9}
+
+
+def test_a_bus_that_was_used_before_is_refused(tmp_path: Path) -> None:
+    bus = InMemoryBus()
+    for envelope in envelopes(T0, 1):
+        bus.publish(envelope)
+    with pytest.raises(ValueError, match="empty"):
+        run_trial(PLAN, tmp_path / "t", Commands({}, [], []), bus, print)
+
+
+def test_a_message_is_not_passed_over_when_the_bus_fails_while_the_trial_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class FailsOnce(InMemoryBus):
+        calls = 0
+
+        def read_after(self, topic: str, message_id: str | None, *, count: int = 1000) -> Any:
+            if topic == topics.WAVEFORMS:
+                self.calls += 1
+                if self.calls == 2:
+                    raise BusError("made up")
+            return super().read_after(topic, message_id, count=count)
+
+    bus = FailsOnce()
+    for envelope in envelopes(T0, 20):
+        bus.publish(envelope)
+    monkeypatch.setattr(trials, "PAGE", 10)
+    monkeypatch.setattr(trials, "_when", lambda _id: T0)
+    reading = trials.Running(PLAN, tmp_path, Commands({}, [], []), bus, lambda _text: None)
+    assert not reading.read_bus()
+    assert reading.read_bus()
+    assert len(reading.records) == 40
+    for file in reading.files.values():
+        file.close()
+
+
+def test_a_supervisor_of_the_trial_ends_when_the_trial_is_gone(tmp_path: Path) -> None:
+    with tempfile.TemporaryDirectory(dir="/tmp") as short, serving(f"{short}/bus") as url:
+        program = subprocess.Popen(
+            [sys.executable, "-m", "serac.cli_stream", "supervise-stage", "detector"]
+            + ["--run-dir", str(tmp_path), "--with-parent"],
+            env=os.environ | {"SERAC_REDIS_URL": url},
+            stdin=subprocess.PIPE,
+        )
+        try:
+            end = time.monotonic() + 120
+            while not ((note := read_note(tmp_path / "detector")) and note.pid):
+                assert time.monotonic() < end
+                time.sleep(0.2)
+            assert program.stdin is not None
+            program.stdin.close()  # what the end of the trial does, also by SIGKILL
+            assert program.wait(timeout=120) == 0
+        finally:
+            if program.poll() is None:
+                program.kill()
+                program.wait()

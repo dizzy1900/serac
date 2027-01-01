@@ -20,9 +20,12 @@ from serac.adapters.bus.redis_streams import RedisStreamsBus
 from serac.domain import topics
 from serac.domain.cap import CAPMessage
 from serac.domain.detection import DetectionCandidate
-from serac.ports.bus import MessageBus
+from serac.domain.life import SignOfLife
+from serac.ports.bus import BusError, MessageBus
+from serac.ports.clock import VirtualClock
 from serac.streaming.cap_stage import CapStage
 from serac.streaming.detector_stub import DetectorStub
+from serac.streaming.life import Teller
 from serac.streaming.stage import Stage, StageRunner
 
 T0 = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
@@ -182,3 +185,79 @@ def test_the_bus_says_what_a_group_was_handed_and_gives_its_newest_messages(
     upto = bus.read_tail(topics.WAVEFORMS, count=10, until=ids[2])
     assert [s.message_id for s in upto] == ids[:3]
     assert bus.pending(topics.WAVEFORMS, "g") == 3, "looking takes nothing"
+
+
+def test_a_new_detector_is_not_killed_by_a_record_that_was_given_up(
+    bus: MessageBus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nor by one that it cannot take back for a reason that nobody thought of."""
+    sent = list(envelopes(T0, 30))
+    for envelope in sent[:40]:
+        bus.publish(envelope)
+    run(bus, DetectorStub())
+    for envelope in sent[40:]:
+        bus.publish(envelope)
+    bus.read(topics.WAVEFORMS, "detector", "c0", count=1)
+    given_up = bus.pending_entries(topics.WAVEFORMS, "detector")[0].message_id
+    bus.dead_letter(topics.WAVEFORMS, "detector", given_up, reason="made up")
+    plain = DetectorStub._append
+
+    def append(stage: DetectorStub, chunk: Any, samples: Any) -> Any:
+        if chunk.trace_id in (sent[40].payload.trace_id, sent[3].payload.trace_id):
+            raise OverflowError("made up")
+        return plain(stage, chunk, samples)
+
+    monkeypatch.setattr(DetectorStub, "_append", append)
+    run(bus, DetectorStub())
+    assert bus.unfinished(topics.WAVEFORMS, "detector") == 0
+
+
+def test_a_burst_of_late_records_does_not_push_a_stream_out_of_the_memory(
+    repo_root: Path,
+) -> None:
+    from serac.streaming import detector_stub
+
+    assert detector_stub.RECALL_CHUNKS >= 50_000
+
+
+def test_an_alert_is_not_sent_a_second_time_for_the_same_detection(
+    bus: MessageBus, repo_root: Path
+) -> None:
+    for envelope in envelopes(T0, 20, keys=KEYS[:1]):
+        bus.publish(envelope)
+    run(bus, DetectorStub())
+    again = next(s.envelope for s in bus.read_after(topics.DETECTIONS, None) if s.envelope)
+    run(bus, stages(repo_root)["cap"]())
+    bus.publish(again.model_copy(update={"message_id": "a-second-copy"}))
+    run(bus, stages(repo_root)["cap"]())
+    assert len(told(bus)[1]) == 1
+
+
+class RefusesAlerts(InMemoryBus):
+    """As a full Redis, or a user who may not write there: it takes signs, and no alert."""
+
+    refusals = 0
+
+    def publish(self, envelope: Any) -> str:
+        if envelope.topic == topics.ALERTS and self.refusals:
+            self.refusals -= 1
+            raise BusError("made up: may not write there")
+        return super().publish(envelope)
+
+
+def test_an_alert_that_the_bus_refuses_is_tried_again_and_not_given_up(repo_root: Path) -> None:
+    bus = RefusesAlerts()
+    for envelope in envelopes(T0, 20, keys=KEYS[:1]):
+        bus.publish(envelope)
+    run(bus, DetectorStub())
+    bus.refusals = 8  # more often than a message may be delivered
+    clock = VirtualClock(T0)
+    teller = Teller(bus, "cap", steady=lambda: clock.now().timestamp())
+    runner = StageRunner(bus, stages(repo_root)["cap"](), teller=teller)
+    runner.run_forever(
+        clock=clock, should_stop=lambda: bus.unfinished(topics.DETECTIONS, "cap") == 0
+    )
+    assert len(told(bus)[1]) == 1 and not bus.dead_letters(topics.DETECTIONS)
+    said = [e.payload.trouble for e in bus.log(topics.LIFE) if isinstance(e.payload, SignOfLife)]
+    assert any(t and "cannot write" in t for t in said), "the chain has to learn of it"
+    assert said[-1] is None

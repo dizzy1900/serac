@@ -2,11 +2,12 @@
 # Never installed or started anywhere.
 
 [Unit]
-Description=Ask every minute whether serac's whole chain listens
+Description=Ask every 20 seconds whether serac's whole chain listens
 
 [Timer]
-OnCalendar=minutely
-AccuracySec=10s
+# An answer holds for 30 s only. Asked once a minute, the file would be out of date half the time.
+OnCalendar=*:*:00/20
+AccuracySec=1s
 Unit=serac-chain-check.service
 
 [Install]
