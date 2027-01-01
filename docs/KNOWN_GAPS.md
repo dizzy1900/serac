@@ -278,5 +278,5 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
-| 287 | The time until a dam breaks has no upper limit, and an alert lasts as long as it says | still true | life safety | agent, later |
+| 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
