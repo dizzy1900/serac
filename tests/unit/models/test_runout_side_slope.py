@@ -122,3 +122,80 @@ def test_the_compiled_step_and_the_reference_step_give_the_same_in_every_exact_c
                     ), name
                     compared += 1
     assert compared > 300
+
+
+# --- added after the independent check -----------------------------------------------------------
+
+
+def test_the_surface_cosine_keeps_the_drive_of_a_filled_v_across_the_grid() -> None:
+    """Through whole steps, not the factor alone: v0.7.0 loses over a tenth of `g sin(alpha)`."""
+    old = runs.across(36.0, 45.0, 30.0, "v0.7.0")
+    new = runs.across(36.0, 45.0, 30.0, "surface cosine")
+    assert old["error"] < -0.10
+    assert abs(new["error"]) < 0.01
+
+
+def test_side_friction_slows_a_slug_between_steep_sides() -> None:
+    """The switch has to do something where there are sides; on a plane it does nothing."""
+    without = runs.slug("V, sides 1.0", 15.0, "surface cosine", 0.03, 1000.0, 30.0)
+    with_it = runs.slug("V, sides 1.0", 15.0, "surface cosine, side friction", 0.03, 1000.0, 30.0)
+    assert with_it["speed_m_s"] < 0.99 * without["speed_m_s"]
+
+
+def test_the_valleys_arrive_at_the_same_time_by_either_step() -> None:
+    arrivals = {
+        json.dumps(row["args"]): row["arrival_s"]
+        for row in _record()["runs"]
+        if row["kind"] == "valley"
+    }
+    compared = 0
+    for row in _record()["runs"]:
+        if row["kind"] == "valley" and row["args"][3] == "v0.7.0, reference step":
+            twin = json.dumps([*row["args"][:3], "v0.7.0", row["args"][4]])
+            assert arrivals[twin] == row["arrival_s"]
+            compared += 1
+    assert compared == 16
+
+
+def _per_cent(value: float, digits: int) -> str:
+    text = f"{100.0 * value:+.{digits}f}"
+    return text[1:] if float(text) == 0.0 else text
+
+
+def test_the_pages_hold_what_the_record_holds() -> None:
+    """The two tables added after the check, row by row, and what every page has to say."""
+    page = (_REPO / "reports" / "runout" / "SIDE_SLOPE.md").read_text(encoding="utf-8")
+    record = _record()
+    drive = {tuple(row["args"]): row["error"] for row in record["runs"] if row["kind"] == "across"}
+    assert len(drive) == 72
+    for (depth, _, dx, form), _ in drive.items():
+        cells = " | ".join(_per_cent(drive[(depth, a, dx, form)], 1) for a in runs.ANGLES)
+        name = form if form == "v0.7.0" else f"`{form}`"
+        assert f"| {name} | {cells} |" in page, (depth, dx, form)
+    arrival = {
+        tuple(row["args"]): row["arrival_s"] for row in record["runs"] if row["kind"] == "valley"
+    }
+    deep = [key for key in arrival if key[0] == runs.DEEP and key[3] == "v0.7.0"]
+    assert len(deep) == 9
+    for name, angle, dx, _, fill in deep:
+        old = arrival[(name, angle, dx, "v0.7.0", fill)]
+        new = arrival[(name, angle, dx, "surface cosine", fill)]
+        both = arrival[(name, angle, dx, "surface cosine, side friction", fill)]
+        row = (
+            f"| {dx:g} m | {angle:g} | {old:.0f} | {new:.0f} | {both:.0f} "
+            f"| {100 * (new / old - 1):+.0f} | {100 * (both / old - 1):+.0f} |"
+        )
+        assert row in page, row
+    tests = record["the solver's tests"]["settings"]
+    for setting, met in (("surface cosine", 498), ("no cosine", 478), ("v070 reference", 497)):
+        assert tests[setting]["met"] == met and f"| {met} | {535 - met} |" in page
+    assert f"{record['runs_planned']} runs of the solver" in page
+    adr = (_REPO / "docs" / "adr" / "ADR-0042-steep-sides-and-the-factor-on-gravity.md").read_text(
+        encoding="utf-8"
+    )
+    plan = (_REPO / "reports" / "runout" / "SIDE_SLOPE_PLAN.md").read_text(encoding="utf-8")
+    assert "Status: **Proposed.**" in adr
+    for text in (page, adr, plan):
+        assert "validated" not in text.lower()
+        assert "o person has reviewed" in " ".join(text.split())
+        assert "not r.avaflow" in text.lower()

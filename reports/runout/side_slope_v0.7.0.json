@@ -24,10 +24,10 @@
    "path cosine"
   ]
  },
- "runs_planned": 584,
+ "runs_planned": 699,
  "runs_missing": 0,
  "runs_that_failed": 0,
- "processor_seconds": 23087,
+ "processor_seconds": 23805,
  "the solver's tests": {
   "what": "tests/unit/models/test_runout_solver{,_acceptance,_channels,_pools}.py with --runxfail under each setting (scripts/runout_mend_pytest_plugin.py); met and missed against v0.7.0 by the compiled step",
   "settings": {
@@ -9466,6 +9466,1616 @@
    "arrival_s": 232.31794,
    "deepest_pit_filled_m": 0.0,
    "release_m3": 1295000.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    0.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.7,
+   "speed_m_s": 5.18736,
+   "exact_m_s": 5.87665,
+   "error": -0.11729,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    0.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.87381,
+   "exact_m_s": 5.87665,
+   "error": -0.00048,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    0.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.88138,
+   "exact_m_s": 5.87665,
+   "error": 0.00081,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    14.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.5,
+   "speed_m_s": 5.03655,
+   "exact_m_s": 5.87665,
+   "error": -0.14296,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    14.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.49424,
+   "exact_m_s": 5.87665,
+   "error": -0.06507,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    14.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.51084,
+   "exact_m_s": 5.87665,
+   "error": -0.06225,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    31.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.66268,
+   "exact_m_s": 5.87665,
+   "error": -0.20657,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    31.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.28732,
+   "exact_m_s": 5.87665,
+   "error": -0.10028,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    31.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.30828,
+   "exact_m_s": 5.87665,
+   "error": -0.09672,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    45.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.95808,
+   "exact_m_s": 5.87665,
+   "error": -0.15631,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    45.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.88842,
+   "exact_m_s": 5.87665,
+   "error": 0.002,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    45.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.89061,
+   "exact_m_s": 5.87665,
+   "error": 0.00238,
+   "cells_across_the_surface": 3.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    0.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 5.10925,
+   "exact_m_s": 5.87665,
+   "error": -0.13058,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    0.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.85976,
+   "exact_m_s": 5.87665,
+   "error": -0.00287,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    0.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.86998,
+   "exact_m_s": 5.87665,
+   "error": -0.00114,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    14.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.77884,
+   "exact_m_s": 5.87665,
+   "error": -0.18681,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    14.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.76318,
+   "exact_m_s": 5.87665,
+   "error": -0.01931,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    14.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.78217,
+   "exact_m_s": 5.87665,
+   "error": -0.01608,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    31.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.64046,
+   "exact_m_s": 5.87665,
+   "error": -0.21036,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    31.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.73205,
+   "exact_m_s": 5.87665,
+   "error": -0.02461,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    31.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.75107,
+   "exact_m_s": 5.87665,
+   "error": -0.02137,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    45.0,
+    60.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.5727,
+   "exact_m_s": 5.87665,
+   "error": -0.22189,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    45.0,
+    60.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.86208,
+   "exact_m_s": 5.87665,
+   "error": -0.00248,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    180.0,
+    45.0,
+    60.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.87212,
+   "exact_m_s": 5.87665,
+   "error": -0.00077,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 5.72687,
+   "exact_m_s": 5.87665,
+   "error": -0.02549,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.87665,
+   "exact_m_s": 5.87665,
+   "error": 0.0,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.88399,
+   "exact_m_s": 5.87665,
+   "error": 0.00125,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 5.08081,
+   "exact_m_s": 5.87665,
+   "error": -0.13542,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.36341,
+   "exact_m_s": 5.87665,
+   "error": -0.08734,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.38266,
+   "exact_m_s": 5.87665,
+   "error": -0.08406,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.64368,
+   "exact_m_s": 5.87665,
+   "error": -0.20981,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.03612,
+   "exact_m_s": 5.87665,
+   "error": -0.14303,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.06235,
+   "exact_m_s": 5.87665,
+   "error": -0.13857,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 5.10044,
+   "exact_m_s": 5.87665,
+   "error": -0.13208,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.86517,
+   "exact_m_s": 5.87665,
+   "error": -0.00195,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 5.88399,
+   "exact_m_s": 5.87665,
+   "error": 0.00125,
+   "cells_across_the_surface": 2.4
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    0.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 5.11281,
+   "exact_m_s": 5.87665,
+   "error": -0.12998,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    0.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.87665,
+   "exact_m_s": 5.87665,
+   "error": 0.0,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    0.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.88397,
+   "exact_m_s": 5.87665,
+   "error": 0.00125,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    14.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.72852,
+   "exact_m_s": 5.87665,
+   "error": -0.19537,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    14.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.7331,
+   "exact_m_s": 5.87665,
+   "error": -0.02443,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    14.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.75102,
+   "exact_m_s": 5.87665,
+   "error": -0.02138,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    31.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.6191,
+   "exact_m_s": 5.87665,
+   "error": -0.21399,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    31.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.71728,
+   "exact_m_s": 5.87665,
+   "error": -0.02712,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    31.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.73606,
+   "exact_m_s": 5.87665,
+   "error": -0.02392,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    45.0,
+    30.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.56246,
+   "exact_m_s": 5.87665,
+   "error": -0.22363,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    45.0,
+    30.0,
+    "surface cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.8766,
+   "exact_m_s": 5.87665,
+   "error": -1e-05,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    90.0,
+    45.0,
+    30.0,
+    "no cosine"
+   ],
+   "took_s": 0.2,
+   "speed_m_s": 5.88408,
+   "exact_m_s": 5.87665,
+   "error": 0.00126,
+   "cells_across_the_surface": 6.0
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    15.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.9381,
+   "exact_m_s": 5.87665,
+   "error": -0.15971,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    15.0,
+    "surface cosine"
+   ],
+   "took_s": 0.4,
+   "speed_m_s": 5.87664,
+   "exact_m_s": 5.87665,
+   "error": -0.0,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    15.0,
+    "no cosine"
+   ],
+   "took_s": 0.4,
+   "speed_m_s": 5.88398,
+   "exact_m_s": 5.87665,
+   "error": 0.00125,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    15.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.75584,
+   "exact_m_s": 5.87665,
+   "error": -0.19072,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    15.0,
+    "surface cosine"
+   ],
+   "took_s": 0.5,
+   "speed_m_s": 5.5963,
+   "exact_m_s": 5.87665,
+   "error": -0.0477,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    15.0,
+    "no cosine"
+   ],
+   "took_s": 0.5,
+   "speed_m_s": 5.62329,
+   "exact_m_s": 5.87665,
+   "error": -0.04311,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    15.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.56191,
+   "exact_m_s": 5.87665,
+   "error": -0.22372,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    15.0,
+    "surface cosine"
+   ],
+   "took_s": 0.6,
+   "speed_m_s": 5.52902,
+   "exact_m_s": 5.87665,
+   "error": -0.05915,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    15.0,
+    "no cosine"
+   ],
+   "took_s": 0.6,
+   "speed_m_s": 5.55867,
+   "exact_m_s": 5.87665,
+   "error": -0.05411,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    15.0,
+    "v0.7.0"
+   ],
+   "took_s": 0.0,
+   "speed_m_s": 4.6567,
+   "exact_m_s": 5.87665,
+   "error": -0.20759,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    15.0,
+    "surface cosine"
+   ],
+   "took_s": 0.7,
+   "speed_m_s": 5.87323,
+   "exact_m_s": 5.87665,
+   "error": -0.00058,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    15.0,
+    "no cosine"
+   ],
+   "took_s": 0.7,
+   "speed_m_s": 5.88399,
+   "exact_m_s": 5.87665,
+   "error": 0.00125,
+   "cells_across_the_surface": 4.8
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    7.5,
+    "v0.7.0"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 4.72587,
+   "exact_m_s": 5.87665,
+   "error": -0.19582,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    7.5,
+    "surface cosine"
+   ],
+   "took_s": 1.5,
+   "speed_m_s": 5.87664,
+   "exact_m_s": 5.87665,
+   "error": -0.0,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    0.0,
+    7.5,
+    "no cosine"
+   ],
+   "took_s": 1.5,
+   "speed_m_s": 5.88399,
+   "exact_m_s": 5.87665,
+   "error": 0.00125,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    7.5,
+    "v0.7.0"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 4.5321,
+   "exact_m_s": 5.87665,
+   "error": -0.2288,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    7.5,
+    "surface cosine"
+   ],
+   "took_s": 2.7,
+   "speed_m_s": 5.77181,
+   "exact_m_s": 5.87665,
+   "error": -0.01784,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    14.0,
+    7.5,
+    "no cosine"
+   ],
+   "took_s": 2.7,
+   "speed_m_s": 5.79575,
+   "exact_m_s": 5.87665,
+   "error": -0.01377,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    7.5,
+    "v0.7.0"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 4.41867,
+   "exact_m_s": 5.87665,
+   "error": -0.2481,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    7.5,
+    "surface cosine"
+   ],
+   "took_s": 3.4,
+   "speed_m_s": 5.73248,
+   "exact_m_s": 5.87665,
+   "error": -0.02453,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    31.0,
+    7.5,
+    "no cosine"
+   ],
+   "took_s": 3.6,
+   "speed_m_s": 5.75789,
+   "exact_m_s": 5.87665,
+   "error": -0.02021,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    7.5,
+    "v0.7.0"
+   ],
+   "took_s": 0.1,
+   "speed_m_s": 4.41246,
+   "exact_m_s": 5.87665,
+   "error": -0.24915,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    7.5,
+    "surface cosine"
+   ],
+   "took_s": 3.9,
+   "speed_m_s": 5.87158,
+   "exact_m_s": 5.87665,
+   "error": -0.00086,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "across",
+   "args": [
+    36.0,
+    45.0,
+    7.5,
+    "no cosine"
+   ],
+   "took_s": 3.9,
+   "speed_m_s": 5.88332,
+   "exact_m_s": 5.87665,
+   "error": 0.00114,
+   "cells_across_the_surface": 9.6
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    0.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 2.4,
+   "arrival_s": 262.25171,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1836000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    14.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 3.2,
+   "arrival_s": 341.47195,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1911259.93507
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    31.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 3.7,
+   "arrival_s": 319.34947,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1912610.97706
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    45.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 4.9,
+   "arrival_s": 217.49059,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 2010707.5339
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    0.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 11.1,
+   "arrival_s": 244.23326,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1871100.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    14.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 15.4,
+   "arrival_s": 280.12506,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1909640.42812
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    31.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 21.2,
+   "arrival_s": 252.30321,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1932598.35907
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 0.3, slope 5%",
+    45.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 23.6,
+   "arrival_s": 235.12501,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1937371.56056
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    0.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 1.7,
+   "arrival_s": 383.67416,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 734400.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    14.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 2.2,
+   "arrival_s": null,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1320879.49525
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    31.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 2.4,
+   "arrival_s": null,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1277989.24798
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    45.0,
+    60.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 5.1,
+   "arrival_s": 165.71876,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1555200.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    0.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 10.4,
+   "arrival_s": 232.53331,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1247400.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    14.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 11.7,
+   "arrival_s": 785.8276,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1282241.6093
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    31.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 13.3,
+   "arrival_s": null,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1307093.60082
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%",
+    45.0,
+    30.0,
+    "v0.7.0, reference step",
+    false
+   ],
+   "took_s": 28.2,
+   "arrival_s": 178.92088,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 1383989.61158
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    60.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 0.4,
+   "arrival_s": 136.95955,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 7344000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    60.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 5.2,
+   "arrival_s": 136.92372,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 7344000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    60.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 5.2,
+   "arrival_s": 136.92298,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 7344000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    14.0,
+    60.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 0.5,
+   "arrival_s": 246.96036,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8031859.92773
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    14.0,
+    60.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 6.3,
+   "arrival_s": 226.89804,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8031859.92773
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    14.0,
+    60.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 6.3,
+   "arrival_s": 244.17559,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8031859.92773
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    31.0,
+    60.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 0.2,
+   "arrival_s": 344.39211,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8051810.68566
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    31.0,
+    60.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 8.6,
+   "arrival_s": 314.64311,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8051810.68566
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    31.0,
+    60.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 8.3,
+   "arrival_s": 347.00684,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8051810.68566
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    45.0,
+    60.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 0.2,
+   "arrival_s": 105.26087,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8443075.33899
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    45.0,
+    60.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 9.6,
+   "arrival_s": 103.06721,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8443075.33899
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    45.0,
+    60.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 9.6,
+   "arrival_s": 105.0166,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8443075.33899
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    30.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 0.9,
+   "arrival_s": 123.87599,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8019000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    30.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 22.0,
+   "arrival_s": 120.4521,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8019000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    30.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 22.0,
+   "arrival_s": 124.59367,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8019000.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    14.0,
+    30.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 1.5,
+   "arrival_s": 158.53119,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8058906.51738
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    14.0,
+    30.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 40.4,
+   "arrival_s": 146.91515,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8058906.51738
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    14.0,
+    30.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 38.5,
+   "arrival_s": 161.64886,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8058906.51738
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    31.0,
+    30.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 0.9,
+   "arrival_s": 152.71127,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8149158.48941
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    31.0,
+    30.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 35.7,
+   "arrival_s": 135.18236,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8149158.48941
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    31.0,
+    30.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 33.8,
+   "arrival_s": 153.55949,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8149158.48941
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    45.0,
+    30.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 1.2,
+   "arrival_s": 131.71982,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8155998.71293
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    45.0,
+    30.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 43.2,
+   "arrival_s": 122.75545,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8155998.71293
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    45.0,
+    30.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 39.6,
+   "arrival_s": 128.98801,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8155998.71293
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    15.0,
+    "v0.7.0",
+    false
+   ],
+   "took_s": 6.7,
+   "arrival_s": 121.0151,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8140500.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    15.0,
+    "surface cosine",
+    false
+   ],
+   "took_s": 93.4,
+   "arrival_s": 110.55799,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8140500.0
+  },
+  {
+   "kind": "valley",
+   "args": [
+    "V, sides 1.0, slope 5%, release 90 m deep",
+    0.0,
+    15.0,
+    "surface cosine, side friction",
+    false
+   ],
+   "took_s": 83.7,
+   "arrival_s": 122.98768,
+   "deepest_pit_filled_m": 0.0,
+   "release_m3": 8140500.0
   }
  ]
 }

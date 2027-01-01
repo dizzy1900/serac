@@ -324,9 +324,15 @@ def filled(bed: F64, mask: NDArray[np.bool_]) -> F64:
     return np.where(mask, out, bed)
 
 
+DEEP = "V, sides 1.0, slope 5%, release 90 m deep"
+"""Not a valley of gap 109: the steep V with a release 90 m deep, three to six cells across at
+60 and 30 m. Added after the independent check."""
+
+
 def valley(name: str, angle: float, dx: float, form: str, fill: bool) -> dict[str, Any]:
     """`scripts/runout_oblique_channels.py::valley`, with a form and with the pits filled or not."""
-    slope, depth, side = VALLEYS[name]
+    slope, depth, side = VALLEYS["V, sides 1.0, slope 5%" if name == DEEP else name]
+    depth = 90.0 if name == DEEP else depth
     length, half = 6000.0, 420.0
     along, across, _, _ = frame(angle, length, half, dx, 2)
     away = np.abs(across)
@@ -345,6 +351,34 @@ def valley(name: str, angle: float, dx: float, form: str, fill: bool) -> dict[st
         "arrival_s": float(np.nanmin(times)) if np.isfinite(times).any() else None,
         "deepest_pit_filled_m": raised,
         "release_m3": float(pool.sum() * dx * dx),
+    }
+
+
+def across(depth: float, angle: float, dx: float, form: str) -> dict[str, Any]:
+    """E5 at an angle to the grid and for deeper flows: a slug in a V with sides of 1.0 on a fall
+    of 5 %, from rest, no friction; its speed along the valley at 12 s against `g sin(alpha) t`.
+
+    The independent check asked for this: along the grid the cells beside the lowest line do not
+    count the sides, across it they do, and a deep flow has many cells on its sides at any size.
+    """
+    fall, t_end, length = 0.05, 12.0, 2400.0
+    half = depth + 4 * dx
+    along, away, c, s = frame(angle, length, half, dx, 2)
+    away = np.abs(away)
+    mask = away < half
+    bed = (length - along) * fall + away
+    h = np.where((along > 400) & (along < 2000) & mask, np.maximum(depth - away, 0.0), 0.0)
+    result, u, v = run_with(form, bed, h, dx=dx, mask=mask, t_end=t_end, **NO_FRICTION)
+    final = result.final_depth
+    centre = float((final * along).sum() / final.sum())
+    near = np.abs(along - centre) < 150.0
+    speed = float((final * (u * c + v * s))[near].sum() / final[near].sum())
+    exact = G * fall / math.hypot(1.0, fall) * t_end
+    return {
+        "speed_m_s": speed,
+        "exact_m_s": exact,
+        "error": speed / exact - 1.0,
+        "cells_across_the_surface": 2.0 * depth / dx,
     }
 
 
@@ -397,6 +431,27 @@ def jobs() -> list[Job]:
     for form in valley_forms:
         for dx in (7.5, 5.0):
             out.append(("valley", ("V, sides 1.0, slope 5%", 0.0, dx, form, False)))
+    # Added after the independent check, and not in the plan: the drive across the grid and for
+    # deeper flows, and the valleys at 60 and 30 m by the reference step without a switch.
+    for dx, depth in (
+        (60.0, 90.0),
+        (60.0, 180.0),
+        (30.0, 36.0),
+        (30.0, 90.0),
+        (15.0, 36.0),
+        (7.5, 36.0),
+    ):
+        for angle in ANGLES:
+            for form in ("v0.7.0", "surface cosine", "no cosine"):
+                out.append(("across", (depth, angle, dx, form)))
+    for name in V_NAMES:
+        for dx in (60.0, 30.0):
+            for angle in ANGLES:
+                out.append(("valley", (name, angle, dx, "v0.7.0, reference step", False)))
+    for dx in (60.0, 30.0, 15.0):
+        for angle in ANGLES if dx > 15.0 else (0.0,):
+            for form in valley_forms:
+                out.append(("valley", (DEEP, angle, dx, form, False)))
     return out
 
 
@@ -408,13 +463,18 @@ RUNNERS: dict[str, Callable[..., dict[str, Any]]] = {
     "slug": slug,
     "slab": slab,
     "valley": valley,
+    "across": across,
 }
 
 
 def cost(job: Job) -> float:
     """A rough order for the runs: the cheap ones first."""
     kind, args = job
-    dx = next(a for a in args if isinstance(a, float) and a in (*CELLS_M, 60.0, 10.0, 5.0))
+    dx = (
+        args[2]
+        if kind == "across"
+        else next(a for a in args if isinstance(a, float) and a in (*CELLS_M, 60.0, 10.0, 5.0))
+    )
     return (1.0 / dx) ** 3 * (5.0 if kind == "valley" else 1.0) * (3.0 if kind == "swing" else 1.0)
 
 

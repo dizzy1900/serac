@@ -214,7 +214,7 @@ names off CI's list, as far as they are met.
 
 Pull request 40 (solver v0.7.0, merged) worked on G8 and G5: do not start that work again. It mends most of both, and neither condition is met.
 
-Whether steep valley sides should weaken the drive was asked on 1 January 2027 (ADR-0042, proposed; gaps 271 to 273): in a filled valley they should not, v0.7.0 lets them, and at 60 and 30 m cells it moves arrivals by 3 % or less (14 % at 5 m). Do not change the factor on gravity without the friction on a side, which is open (gap 273). The exact cases are a program now: `scripts/runout_side_slope.py`.
+Whether steep valley sides should weaken the drive was asked on 1 January 2027 (ADR-0042, proposed; gaps 271 to 273): in a filled valley they should not, and v0.7.0 lets them: the drive is up to 25 % low where the flow is several cells wide or crosses the grid, and arrivals move by 0 to 12 % at 60 and 30 m cells (14 % at 5 m). Do not change the factor on gravity without the friction on a side, which is open (gap 273). The exact cases are a program now: `scripts/runout_side_slope.py`.
 
 ## 6. Build and test the next force inversion (M2)
 
