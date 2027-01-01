@@ -53,7 +53,7 @@ from serac.domain.forecast import (
 )
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPTIONS
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256, NAMED_BEDS
 from serac.models.runout.cascade import MIN_CHANNEL_DEPTH_M
 from serac.models.runout.design_v2 import (
     BLOCKS,
@@ -146,9 +146,17 @@ BIAS_DIRECTIONS = (
     "16 to 24 m. Total energy rises in some verification cases where it should not. "
     "RELEASE_STATUS.md gap 84 lists the cases this solver misses."
 )
-STATED_FOR = ("0.7.0", "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660")
-"""The solver and the bed that `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` describe. A test fails
-when either one changes, so that somebody reads those sentences again before they are published."""
+STATED_FOR = (
+    "0.7.0",
+    (
+        "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660",
+        "6fd8eeea28accc5d3e2546d9dd2483fa3b69a5e95a7121db15943cb889af3307",
+        "5cf3d9144a184432b299ce87ba04d4741df9c4b91fa16e04a673d29006dda3e2",
+    ),
+)
+"""The solver and the beds that `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` were read for. What
+holds for one bed only is in `bed_choice.NAMED_BEDS`. A test fails when the solver or the bed in
+force is another, so that somebody reads those sentences again before they are published."""
 REACH_IS_A_SHARE = (
     "The chance of arrival in transect_reach is a share of the simulations, not a proven "
     "probability. A transect listed under transect_arrivals is one that at least one member "
@@ -1143,6 +1151,11 @@ class EnsembleForecaster:
                 f"{manifest.added_cells} cells of ground were added outside the corridor. Water "
                 "flows over them, and nothing there counts as having arrived on the river."
             )
+        out += [
+            bed.what_a_forecast_says
+            for bed in NAMED_BEDS.values()
+            if bed.sha256_60m == manifest.bed_sha256 and bed.what_a_forecast_says
+        ]
         return out
 
     def _assumptions(

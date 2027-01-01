@@ -54,7 +54,7 @@ from serac.models.runout import bed_check as serac_bed_check
 from serac.models.runout import bed_layers
 
 BED_CHECK_PATH = "src/serac/models/runout/bed_check.py"
-BED_CHECK_SHA256 = "50bcb134d5968ba33782bd0805ef4dbf93b70a72add85a9df4689a0a3b8a4b6f"
+BED_CHECK_SHA256 = "78c2c4a5e418e84ff9c80e56ab15b520e9c9153079edd0c54de4284944dc8d8a"
 """The definition of L11 the committed numbers were measured with. If the module changes, this stops
 the script and a test fails: measure again, then name the new one."""
 

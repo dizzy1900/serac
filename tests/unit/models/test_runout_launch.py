@@ -26,11 +26,11 @@ from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.cli_runout import app
 from serac.models.runout import launch as launcher
 from serac.models.runout.bed_check import (
-    BED_SHA256,
     BedMeasurement,
     UnaccountedOpeningError,
     fingerprint,
 )
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, LIBRARY_SEED, block, design_hash
 from serac.models.runout.launch import (
     CONDITIONS,

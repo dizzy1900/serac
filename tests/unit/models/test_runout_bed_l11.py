@@ -20,7 +20,7 @@ import pytest
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.bed import BEDS, FLM_ASTER, FLM_SRTM30, FLM_TANDEMX, NativeLayers
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.terrain import CorridorTerrain
 
 RES = 60.0
