@@ -76,6 +76,15 @@ FLUME = {
     "2016_06_22": "d4%2Fb6%2Fc1%2Fd4b6c1f9e8dce2c1af63264299b6e883789ac02b",
     "2016_06_23": "37%2F20%2F2b%2F37202bd7d232ac946effc22c25d4cc6b6a0558e3",
 }
+FLUME_MAPS = {
+    "2016_06_14": "4d%2Fe3%2Fe0%2F4de3e0e477630a26b221e384bc37428d9eb9f6cc",
+    "2016_06_15": "72%2Fe4%2F0b%2F72e40bc35240ef0a223c67fb29e4b5421749fc3c",
+    "2016_06_16": "8c%2F88%2F17%2F8c88179f2892657b1310045690642e0bfb017b9e",
+    "2016_06_21": "99%2Fdf%2F71%2F99df7133e7d6d716aa1acaee8a82b459cddbdd76",
+    "2016_06_22": "36%2F19%2F3b%2F36193bff9231d920f9645fa00f86219ed4756eab",
+    "2016_06_23": "71%2F72%2Faf%2F7172afce524e10a9b81a0463d5cf5ce48bb9f421",
+}
+"""Maps of the deposits on the pad, as PDF. Kept in `data/raw` only."""
 FLUME_METADATA = "5f%2F30%2Fc5%2F5f30c5eefea767e5829a87a19fae650e4ef5ed2d"
 KEPT_FROM_S, KEPT_TO_S, BLOCK = -2.0, 40.0, 10
 
@@ -362,7 +371,37 @@ def fetch_flume(only: tuple[str, ...] = ()) -> None:
         )
 
 
-CASES = {"malpasset": fetch_malpasset, "laboratory": fetch_laboratory, "flume": fetch_flume}
+def fetch_flume_maps() -> None:
+    for day, disk in FLUME_MAPS.items():
+        path = f"{RAW}/usgs_flume_2016/{day}_FC_archive.pdf"
+        digest, size, when = _whole(SCIENCEBASE + disk, path)
+        _ledger(
+            ManifestEntry(
+                source=DataSource.source_document,
+                product_id=f"measured_flows/usgs_flume_2016/{day}_FC_archive.pdf",
+                product_level="Map of the deposit on the pad after one debris flow",
+                path=path,
+                url=SCIENCEBASE + disk,
+                params={"stored": "as received", "doi": FLUME_DOI},
+                sha256=digest,
+                size_bytes=size,
+                retrieved_at=when,
+                licence=FLUME_LICENCE,
+                licence_source_url=FLUME_DOI,
+                provenance=Provenance.real,
+                status=ManifestStatus.fetched,
+                adapter=ADAPTER,
+                adapter_version=VERSION,
+            )
+        )
+
+
+CASES = {
+    "malpasset": fetch_malpasset,
+    "laboratory": fetch_laboratory,
+    "flume": fetch_flume,
+    "maps": fetch_flume_maps,
+}
 
 
 def main(argv: list[str]) -> int:
