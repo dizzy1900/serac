@@ -158,3 +158,8 @@ rules, and tries to refute the result. What it finds is corrected and listed.
 - Nothing here says that a modelled arrival is right for a real flow. Nothing is compared with a measurement.
 
 **Resources.** At most three processes, 15 core-hours and 500 MB.
+
+---
+
+*Added after the runs, 1 January 2027, and nothing above changed: nothing in this plan uses the stored ensemble, which is from solver
+v0.2.0. `validate-runout` asks every page in this folder to say so.*

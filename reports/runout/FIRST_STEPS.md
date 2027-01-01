@@ -14,6 +14,7 @@ The plan is [`FIRST_STEPS_PLAN.md`](FIRST_STEPS_PLAN.md), committed and pushed b
 - The solver was not changed: `solver.py`, `solver_kernel.py` and `params.py` are as they were. So are every bound, every stored
   record and every registered plan. A mend is a switch of `src/serac/models/runout/solver_mend.py`, off by default, without a
   compiled form. None is a solver version.
+- Nothing here uses the stored ensemble or its surrogate, which are from solver v0.2.0 and superseded.
 - "Short steps" means v0.7.0 as it is with a smaller CFL number. Plus is late or too fast, minus is early or too slow.
 
 ## 1. The result in short
