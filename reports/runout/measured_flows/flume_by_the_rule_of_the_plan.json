@@ -1,0 +1,696 @@
+{
+ "solver": "serac-swe-voellmy v0.7.0",
+ "not_ravaflow": true,
+ "written_by": "an AI agent; no person has reviewed it",
+ "plan": "reports/runout/MEASURED_FLOWS_PLAN.md",
+ "case": "D1, USGS debris-flow flume, June 2016 (Iverson and Logan 2017), public domain",
+ "stations_m_from_the_gate": [
+  2.5,
+  31.7,
+  65.4,
+  80.0,
+  89.8
+ ],
+ "measured": {
+  "2016_06_14": {
+   "volume_m3": 8.0,
+   "gate_open_s": 0.804,
+   "arrival_s": [
+    null,
+    3.724,
+    7.154,
+    9.874,
+    18.834
+   ],
+   "arrival_by_the_rule_of_the_plan_s": [
+    null,
+    3.764,
+    7.864,
+    16.595,
+    null
+   ],
+   "highest_thickness_m": [
+    null,
+    0.2636,
+    0.2041,
+    0.216,
+    0.0302
+   ],
+   "level_before_the_gate_opened_m": [
+    null,
+    -0.0013,
+    -0.0001,
+    -0.0001,
+    0.0
+   ]
+  },
+  "2016_06_15": {
+   "volume_m3": 8.0,
+   "gate_open_s": 0.784,
+   "arrival_s": [
+    0.845,
+    3.825,
+    7.274,
+    19.515,
+    null
+   ],
+   "arrival_by_the_rule_of_the_plan_s": [
+    0.845,
+    3.885,
+    12.655,
+    19.575,
+    null
+   ],
+   "highest_thickness_m": [
+    0.4153,
+    0.2458,
+    0.1766,
+    0.2072,
+    0.0
+   ],
+   "level_before_the_gate_opened_m": [
+    0.0,
+    0.0,
+    0.0001,
+    -0.0001,
+    0.0
+   ]
+  },
+  "2016_06_16": {
+   "volume_m3": 8.0,
+   "gate_open_s": 0.784,
+   "arrival_s": [
+    0.845,
+    3.825,
+    7.274,
+    9.204,
+    null
+   ],
+   "arrival_by_the_rule_of_the_plan_s": [
+    0.845,
+    3.925,
+    11.825,
+    15.044,
+    null
+   ],
+   "highest_thickness_m": [
+    0.3981,
+    0.2786,
+    0.3163,
+    0.3213,
+    0.0
+   ],
+   "level_before_the_gate_opened_m": [
+    -0.0002,
+    0.0001,
+    -0.0004,
+    -0.0001,
+    0.0
+   ]
+  },
+  "2016_06_21": {
+   "volume_m3": 8.0,
+   "gate_open_s": 0.794,
+   "arrival_s": [
+    0.865,
+    3.965,
+    7.614,
+    12.085,
+    null
+   ],
+   "arrival_by_the_rule_of_the_plan_s": [
+    0.865,
+    3.994,
+    8.745,
+    19.915,
+    null
+   ],
+   "highest_thickness_m": [
+    0.6652,
+    0.2151,
+    0.2544,
+    0.2963,
+    0.0
+   ],
+   "level_before_the_gate_opened_m": [
+    0.0,
+    -0.0001,
+    0.0002,
+    0.0002,
+    0.0
+   ]
+  },
+  "2016_06_22": {
+   "volume_m3": 10.0,
+   "gate_open_s": 0.774,
+   "arrival_s": [
+    0.825,
+    3.695,
+    6.545,
+    8.614,
+    12.604
+   ],
+   "arrival_by_the_rule_of_the_plan_s": [
+    0.825,
+    3.695,
+    6.814,
+    10.555,
+    null
+   ],
+   "highest_thickness_m": [
+    0.7951,
+    0.2219,
+    0.216,
+    0.2279,
+    0.1494
+   ],
+   "level_before_the_gate_opened_m": [
+    0.0,
+    -0.0001,
+    0.0001,
+    -0.0002,
+    -0.0004
+   ]
+  },
+  "2016_06_23": {
+   "volume_m3": 10.0,
+   "gate_open_s": 0.804,
+   "arrival_s": [
+    0.875,
+    3.814,
+    6.804,
+    9.415,
+    13.745
+   ],
+   "arrival_by_the_rule_of_the_plan_s": [
+    0.875,
+    3.885,
+    7.894,
+    10.684,
+    13.825
+   ],
+   "highest_thickness_m": [
+    0.5371,
+    0.2174,
+    0.2505,
+    0.2627,
+    0.7003
+   ],
+   "level_before_the_gate_opened_m": [
+    0.0002,
+    0.0,
+    0.0001,
+    -0.0001,
+    0.0
+   ]
+  }
+ },
+ "measured_arrival_used": "arrival_by_the_rule_of_the_plan_s",
+ "fitted_to": "arrivals at 31.7 and 65.4 m on 2016_06_14, and nothing else",
+ "fits": {
+  "map": {
+   "mu": 0.006,
+   "xi": 383.3,
+   "left_over_s": [
+    0.004,
+    -0.014
+   ],
+   "runs": 23,
+   "cell_m": 0.25
+  },
+  "slope": {
+   "mu": 0.005,
+   "xi": 609.7,
+   "left_over_s": [
+    0.178,
+    -0.055
+   ],
+   "runs": 24,
+   "cell_m": 0.25
+  }
+ },
+ "runs": [
+  {
+   "friction": "fitted in the map reading",
+   "cell_m": 0.5,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 8.0,
+   "mu": 0.006,
+   "xi": 383.3,
+   "arrival_s": [
+    0.378,
+    3.782,
+    7.872,
+    9.953,
+    12.185
+   ],
+   "highest_thickness_m": [
+    0.4439,
+    0.2702,
+    0.1772,
+    0.1608,
+    0.1156
+   ],
+   "deposit_reaches_bed_distance_m": 109.22,
+   "left_by_the_outlet_m3": 3.099,
+   "steps": 749,
+   "simulated_s": 40.0,
+   "wall_s": 0.2,
+   "mass_error_relative": 2.220446049250313e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the map reading",
+   "cell_m": 0.25,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 8.0,
+   "mu": 0.006,
+   "xi": 383.3,
+   "arrival_s": [
+    0.401,
+    3.768,
+    7.85,
+    9.915,
+    12.214
+   ],
+   "highest_thickness_m": [
+    0.4071,
+    0.2597,
+    0.1773,
+    0.1623,
+    0.1157
+   ],
+   "deposit_reaches_bed_distance_m": 109.6,
+   "left_by_the_outlet_m3": 3.125,
+   "steps": 1497,
+   "simulated_s": 40.0,
+   "wall_s": 2.0,
+   "mass_error_relative": -3.3306690738754696e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the map reading",
+   "cell_m": 0.125,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 8.0,
+   "mu": 0.006,
+   "xi": 383.3,
+   "arrival_s": [
+    0.382,
+    3.772,
+    7.858,
+    9.913,
+    12.172
+   ],
+   "highest_thickness_m": [
+    0.3899,
+    0.246,
+    0.1725,
+    0.1591,
+    0.1149
+   ],
+   "deposit_reaches_bed_distance_m": 109.79,
+   "left_by_the_outlet_m3": 3.144,
+   "steps": 2991,
+   "simulated_s": 40.0,
+   "wall_s": 22.4,
+   "mass_error_relative": -2.220446049250313e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the map reading",
+   "cell_m": 0.5,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 10.0,
+   "mu": 0.006,
+   "xi": 383.3,
+   "arrival_s": [
+    0.326,
+    3.602,
+    7.348,
+    9.211,
+    11.081
+   ],
+   "highest_thickness_m": [
+    0.5036,
+    0.3094,
+    0.2179,
+    0.1998,
+    0.143
+   ],
+   "deposit_reaches_bed_distance_m": 109.22,
+   "left_by_the_outlet_m3": 5.025,
+   "steps": 779,
+   "simulated_s": 40.0,
+   "wall_s": 0.4,
+   "mass_error_relative": 0.0,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the map reading",
+   "cell_m": 0.25,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 10.0,
+   "mu": 0.006,
+   "xi": 383.3,
+   "arrival_s": [
+    0.367,
+    3.589,
+    7.343,
+    9.201,
+    11.157
+   ],
+   "highest_thickness_m": [
+    0.4661,
+    0.2939,
+    0.2143,
+    0.1985,
+    0.1434
+   ],
+   "deposit_reaches_bed_distance_m": 109.6,
+   "left_by_the_outlet_m3": 5.053,
+   "steps": 1554,
+   "simulated_s": 40.0,
+   "wall_s": 2.9,
+   "mass_error_relative": 3.552713678800501e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the map reading",
+   "cell_m": 0.125,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 10.0,
+   "mu": 0.006,
+   "xi": 383.3,
+   "arrival_s": [
+    0.363,
+    3.591,
+    7.35,
+    9.202,
+    11.13
+   ],
+   "highest_thickness_m": [
+    0.4479,
+    0.2803,
+    0.2052,
+    0.1935,
+    0.1419
+   ],
+   "deposit_reaches_bed_distance_m": 109.79,
+   "left_by_the_outlet_m3": 5.08,
+   "steps": 3104,
+   "simulated_s": 40.0,
+   "wall_s": 32.7,
+   "mass_error_relative": -1.7763568394002506e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.5,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "slope",
+   "volume_m3": 8.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.396,
+    3.941,
+    7.804,
+    9.776,
+    11.602
+   ],
+   "highest_thickness_m": [
+    0.4957,
+    0.3053,
+    0.2008,
+    0.1629,
+    0.117
+   ],
+   "deposit_reaches_bed_distance_m": 109.25,
+   "left_by_the_outlet_m3": 4.399,
+   "steps": 833,
+   "simulated_s": 40.0,
+   "wall_s": 0.6,
+   "mass_error_relative": -1.1102230246251565e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.25,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "slope",
+   "volume_m3": 8.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.453,
+    3.942,
+    7.809,
+    9.781,
+    11.619
+   ],
+   "highest_thickness_m": [
+    0.4494,
+    0.2981,
+    0.2022,
+    0.1681,
+    0.1245
+   ],
+   "deposit_reaches_bed_distance_m": 109.62,
+   "left_by_the_outlet_m3": 4.453,
+   "steps": 1662,
+   "simulated_s": 40.0,
+   "wall_s": 4.5,
+   "mass_error_relative": 1.1102230246251568e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.125,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "slope",
+   "volume_m3": 8.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.457,
+    3.947,
+    7.824,
+    9.787,
+    11.589
+   ],
+   "highest_thickness_m": [
+    0.4293,
+    0.2803,
+    0.1972,
+    0.1693,
+    0.1239
+   ],
+   "deposit_reaches_bed_distance_m": 109.81,
+   "left_by_the_outlet_m3": 4.485,
+   "steps": 3321,
+   "simulated_s": 40.0,
+   "wall_s": 34.8,
+   "mass_error_relative": 0.0,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.5,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "slope",
+   "volume_m3": 10.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.344,
+    3.8,
+    7.327,
+    9.077,
+    10.619
+   ],
+   "highest_thickness_m": [
+    0.5635,
+    0.3476,
+    0.249,
+    0.2062,
+    0.146
+   ],
+   "deposit_reaches_bed_distance_m": 109.25,
+   "left_by_the_outlet_m3": 6.356,
+   "steps": 864,
+   "simulated_s": 40.0,
+   "wall_s": 0.6,
+   "mass_error_relative": 5.329070518200751e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.25,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "slope",
+   "volume_m3": 10.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.432,
+    3.791,
+    7.355,
+    9.102,
+    10.661
+   ],
+   "highest_thickness_m": [
+    0.5146,
+    0.3336,
+    0.2472,
+    0.2082,
+    0.155
+   ],
+   "deposit_reaches_bed_distance_m": 109.62,
+   "left_by_the_outlet_m3": 6.413,
+   "steps": 1723,
+   "simulated_s": 40.0,
+   "wall_s": 4.4,
+   "mass_error_relative": -7.105427357601003e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.125,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "slope",
+   "volume_m3": 10.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.435,
+    3.792,
+    7.365,
+    9.115,
+    10.655
+   ],
+   "highest_thickness_m": [
+    0.4934,
+    0.3121,
+    0.2379,
+    0.2034,
+    0.1574
+   ],
+   "deposit_reaches_bed_distance_m": 109.81,
+   "left_by_the_outlet_m3": 6.447,
+   "steps": 3441,
+   "simulated_s": 40.0,
+   "wall_s": 35.9,
+   "mass_error_relative": -3.552713678800501e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.25,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 8.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.385,
+    3.409,
+    6.714,
+    8.308,
+    9.937
+   ],
+   "highest_thickness_m": [
+    0.3996,
+    0.2479,
+    0.1891,
+    0.1733,
+    0.1387
+   ],
+   "deposit_reaches_bed_distance_m": 109.6,
+   "left_by_the_outlet_m3": 5.061,
+   "steps": 1536,
+   "simulated_s": 40.0,
+   "wall_s": 3.8,
+   "mass_error_relative": -2.220446049250313e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  },
+  {
+   "friction": "fitted in the slope reading",
+   "cell_m": 0.25,
+   "dry_depth_m": 0.005,
+   "channel_ends_m": 85.0,
+   "reading": "map",
+   "volume_m3": 10.0,
+   "mu": 0.005,
+   "xi": 609.7,
+   "arrival_s": [
+    0.366,
+    3.266,
+    6.345,
+    7.787,
+    9.204
+   ],
+   "highest_thickness_m": [
+    0.4583,
+    0.2752,
+    0.2251,
+    0.2107,
+    0.1722
+   ],
+   "deposit_reaches_bed_distance_m": 109.6,
+   "left_by_the_outlet_m3": 7.019,
+   "steps": 1591,
+   "simulated_s": 40.0,
+   "wall_s": 4.3,
+   "mass_error_relative": -7.105427357601002e-16,
+   "flags": [
+    "stopped at max_time_s"
+   ]
+  }
+ ]
+}

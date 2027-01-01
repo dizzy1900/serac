@@ -172,3 +172,8 @@ def test_the_scale_of_a_dam_break_does_not_matter(run: ModuleType) -> None:
         large["front_speed_m_s_above_2mm"], rel=1e-6
     )
     assert abs(small["mass_error_relative"]) < 1e-9
+
+
+def test_the_pages_are_what_the_records_give(repo_root: Path) -> None:
+    tables = _script(repo_root, "measured_flows_tables")
+    assert tables.main(["--check"]) == 0

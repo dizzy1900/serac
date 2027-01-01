@@ -214,5 +214,6 @@ What `scripts/measured_flows_run.py` compares solver 0.7.0 with, fetched on 2027
 | `measured_flows/usgs_flume_2016/<day>_thickness_100hz.csv` | 1.2 MB, 6 files | Six debris flows in the USGS flume, June 2016 (Iverson and Logan 2017, doi 10.5066/F7N58JKH, public domain): time, gate angle and flow thickness at five stations. **Reduced:** means of ten samples of the 1,000 Hz tables, from 2 s before the gate opens to 40 s after, and no other column. An empty field is a sensor that gave nothing | `real`, `source_document` |
 
 Not here: the published files of the laboratory case and the flume's metadata go to `data/raw`,
-because they carry people's email addresses. **Malpasset's ground is not committed at all**: no
+because they carry people's email addresses. The six maps of the flume's deposits (PDF, 2.3 MB) go
+there too: they are read by eye and no test needs them. **Malpasset's ground is not committed at all**: no
 licence was found for it. Its ledger rows give the address and the sha256.

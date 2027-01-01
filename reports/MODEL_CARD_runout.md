@@ -166,6 +166,15 @@ was measured on one sheet (20°, 2 m deep, 20 m cells), and the shortfall was `d
 thin flow at 60 to 90 m cells was a complete stall. In every front that was timed (8 m deep, slopes
 of 3 to 20%), mass outrunning the velocity won, and the front was early.
 
+**Against measured flows, 1 January 2027.** Solver 0.7.0 was compared for the first time with
+flows that somebody measured: a dam-break flood of water on a real valley (Malpasset 1959), a
+laboratory dam break, and six debris flows of 8 and 10 m³ in a concrete flume
+(`reports/runout/MEASURED_FLOWS.md`, gaps 312 to 314). The water was between 19 % early and 12 %
+late over 6.5 km, and a friction number that nobody measured decides which. The debris flows were
+not stopped where the real ones stopped. None of the three is a rock-ice avalanche and none is
+longer than 13 km. **This does not validate the solver.** An AI agent did it and no person has
+reviewed it.
+
 ## What this model cannot represent
 
 * **Two- and three-phase physics, and phase separation between rock, ice and fluid.** The solver

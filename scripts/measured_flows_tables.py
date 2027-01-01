@@ -1,6 +1,10 @@
 """The tables of `reports/runout/MEASURED_FLOWS.md`, from the records of `measured_flows_run.py`.
 
-    python scripts/measured_flows_tables.py > tables.md
+    python scripts/measured_flows_tables.py            # writes the two pages below
+    python scripts/measured_flows_tables.py --check    # exit 1 if they differ from the records
+
+It writes `reports/runout/MEASURED_FLOWS_TABLES.md`, and in `reports/runout/MEASURED_FLOWS.md` it
+fills each block between `<!-- table:name -->` and `<!-- /table -->`.
 
 It runs no solver and reads nothing but `reports/runout/measured_flows/*.json`. The rules of
 agreement are those of `reports/runout/MEASURED_FLOWS_PLAN.md`, sections 4.5, 5 and 6.5.
@@ -19,8 +23,19 @@ OUT = Path(__file__).resolve().parents[1] / "reports" / "runout" / "measured_flo
 STATIONS = (2.5, 31.7, 65.4, 80.0, 89.8)
 
 
+SECTIONS: dict[str, tuple[str, list[str]]] = {}
+_current: list[str] = []
+
+
+def section(key: str, title: str) -> None:
+    """Start the table `key`; what `emit` writes goes to it until the next one starts."""
+    global _current
+    _current = []
+    SECTIONS[key] = (title, _current)
+
+
 def emit(line: str = "") -> None:
-    sys.stdout.write(line + "\n")
+    _current.append(line)
 
 
 def _load(name: str) -> Any:
@@ -63,7 +78,7 @@ def malpasset() -> None:
     if not runs:
         return
     measured = runs[0]["measured"]
-    emit("### Malpasset: the three transformers\n")
+    section("transformers", "Malpasset: the three transformers")
     emit(
         "| Cells | Friction | Grid | Dry depth | Arrives at A (measured 100 s) | A to B, arrivals"
         " (measured 1,140 s) | A to B, to highest level | Agrees | A to C, arrivals"
@@ -91,7 +106,7 @@ def malpasset() -> None:
             f" | {run.get('dry_depth_m', 0.02):g} m | {_s(points['A']['arrival_s'], 0)} s"
             f" ({_pct(points['A']['arrival_s'], measured['A_s'])}) | " + " | ".join(cells) + " |"
         )
-    emit("\n### Malpasset: speed of the front from A to B, and the time from B to C\n")
+    section("speed", "Malpasset: speed of the front from A to B, and the time from B to C")
     emit("| Cells | Friction | Grid | A to B, 6,453 m in a straight line | B to C |")
     emit("|---|---|---|---|---|")
     emit("| measured | | | 5.7 m/s | 180 s |")
@@ -105,7 +120,7 @@ def malpasset() -> None:
             f" | {'turned 30°' if run['grid_turned_degrees'] else 'as the map'}"
             f" | {ab:.1f} m/s | {bc:.0f} s |"
         )
-    emit("\n### Malpasset: highest depth at the nine gauges of the 1:400 model, in metres\n")
+    section("gauges", "Malpasset: highest depth at the nine gauges of the 1:400 model, in metres")
     names = list(measured["highest_depth_m"])
     emit("| Cells | Friction | Grid | " + " | ".join(names) + " | Within 20 % or 1 m |")
     emit("|---|---|---|" + "---|" * (len(names) + 1))
@@ -129,7 +144,7 @@ def malpasset() -> None:
             + " | ".join(cells)
             + f" | {good} of {len(names)} |"
         )
-    emit("\n### Malpasset: the ground under each point, cell against mesh, in metres\n")
+    section("ground", "Malpasset: the ground under each point, cell against mesh, in metres")
     emit("| Cells | Grid | " + " | ".join(["A", "B", "C", *names]) + " |")
     emit("|---|---|" + "---|" * (len(names) + 3))
     seen = set()
@@ -154,7 +169,7 @@ def malpasset() -> None:
             )
             + " |"
         )
-    emit("\n### Malpasset: what each run cost\n")
+    section("cost", "Malpasset: what each run cost")
     emit(
         "| Cells | Friction | Grid | Cells in the valley | Steps | Seconds of computing | Mass error | Reservoir, million m³ |"
     )
@@ -176,7 +191,7 @@ def laboratory() -> None:
     record = _load("laboratory.json")
     measured = record["measured"]
     want = measured["front_speed_m_s"]
-    emit("\n### Laboratory dam break: front speed over four stretches of 1 m, in m/s\n")
+    section("front", "Laboratory dam break: front speed over four stretches of 1 m, in m/s")
     emit("| Run | Cells | Dry depth | 0 to 1 m | 1 to 2 m | 2 to 3 m | 3 to 4 m | Within 10 % |")
     emit("|---|---|---|---|---|---|---|---|")
     emit("| **measured** | | | " + " | ".join(f"**{v:g}**" for v in want) + " | |")
@@ -206,7 +221,7 @@ def laboratory() -> None:
     for run in record["not_in_the_plan_thinner_dry_depth"]:
         row("not in the plan: no friction, thinner dry depth", run)
 
-    emit("\n### Laboratory dam break: water level at 20 places and 15 times (300 values)\n")
+    section("levels", "Laboratory dam break: water level at 20 places and 15 times (300 values)")
     emit(
         "| Run | Cells | Within 5 mm or 10 %, all times | The same up to 2 s | Root mean square difference | Largest difference |"
     )
@@ -265,8 +280,9 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
     rule = record.get("measured_arrival_used", "arrival_s")
     errors = flume_errors(measured, rule)
     title = "Flume" if not brief else "Flume, fitted and judged by the rule of the plan"
+    tag = "_plan_rule" if brief else ""
     if not brief:
-        emit("\n### Flume: what was measured\n")
+        section("flume_measured", "Flume: what was measured")
         emit(
             "| Day | Volume | Gate open after | "
             + " | ".join(f"Arrival at {p:g} m" for p in STATIONS)
@@ -291,7 +307,10 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
                 + " | ".join("none" if e is None else f"± {e:.2f} s" for e in errors[volume])
                 + " | | | | | |"
             )
-        emit("\n### Flume: the arrival by the rule of the plan (above 2 cm for 0.05 s)\n")
+        section(
+            "flume_measured_plan_rule",
+            "Flume: the arrival by the rule of the plan (above 2 cm for 0.05 s)",
+        )
         other = flume_errors(measured, "arrival_by_the_rule_of_the_plan_s")
         emit("| Day | " + " | ".join(f"{p:g} m" for p in STATIONS) + " |")
         emit("|---|---|---|---|---|---|")
@@ -308,7 +327,7 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
                 + " |"
             )
 
-    emit(f"\n### {title}: the fit\n")
+    section("flume_fit" + tag, f"{title}: the fit")
     emit("| Reading | mu | xi | Left over at 31.7 and 65.4 m | Runs of the search |")
     emit("|---|---|---|---|---|")
     for reading, fit in record["fits"].items():
@@ -329,7 +348,7 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
         ]
     )
     if not brief:
-        emit("\n### Flume: model arrivals, and model less measured on each day\n")
+        section("flume_arrivals", "Flume: model arrivals, and model less measured on each day")
         emit(
             "| Friction | Reading | Cells | Volume | Day | "
             + " | ".join(f"{p:g} m" for p in STATIONS)
@@ -384,7 +403,10 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
                     + " | ".join(cells)
                     + f" | {good} of {judged} |"
                 )
-    emit(f"\n### {title}: judged arrivals that agree, all days of the run's volumes together\n")
+    section(
+        "flume_counts" + tag,
+        f"{title}: judged arrivals that agree, all days of the run's volumes together",
+    )
     emit(
         "| Friction | Reading | Cells | "
         + " | ".join(f"{p:g} m" for p in STATIONS[1:])
@@ -400,7 +422,9 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
     if brief:
         return
 
-    emit("\n### Flume: highest thickness at right angles to the bed, in centimetres\n")
+    section(
+        "flume_thickness", "Flume: highest thickness at right angles to the bed, in centimetres"
+    )
     emit(
         "| Friction | Reading | Cells | Volume | "
         + " | ".join(f"{p:g} m" for p in STATIONS)
@@ -435,13 +459,105 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
             )
 
 
-def main() -> int:
+def tradeoff() -> None:
+    name = "flume_tradeoff_not_in_the_plan.json"
+    if not (OUT / name).exists():
+        return
+    record = _load(name)
+    want = record["measured_2016_06_14_arrival_s"]
+    section("tradeoff", "Flume, not in the plan: mu held, xi fitted to the arrival at 65.4 m")
+    emit(
+        "| Reading | mu | xi | Arrival at 31.7 m (measured "
+        f"{want[1]:.2f} s) | at 65.4 m (fitted, {want[2]:.2f} s) | at 80 m | at 89.8 m, 8 m³"
+        " | at 89.8 m, 10 m³ | Deposit reaches, 8 m³ | 10 m³ | Left by the outlet, 8 m³ | 10 m³ |"
+    )
+    emit("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    runs = record["runs"]
+    for small in runs:
+        if small.get("xi") is None:
+            emit(f"| {small['reading']} | {small['mu']:g} | none fits | | | | | | | | | |")
+            continue
+        if small["volume_m3"] != 8.0:
+            continue
+        large = next(
+            r
+            for r in runs
+            if r.get("xi") == small["xi"]
+            and r["reading"] == small["reading"]
+            and r["mu"] == small["mu"]
+            and r["volume_m3"] == 10.0
+        )
+        a, b = small["arrival_s"], large["arrival_s"]
+        emit(
+            f"| {small['reading']} | {small['mu']:g} | {small['xi']:,.0f} | {a[1]:.2f} s"
+            f" | {a[2]:.2f} s | {a[3]:.2f} s | {_s(a[4], 2)} s | {_s(b[4], 2)} s"
+            f" | {small['deposit_reaches_bed_distance_m']:.1f} m"
+            f" | {large['deposit_reaches_bed_distance_m']:.1f} m"
+            f" | {small['left_by_the_outlet_m3']:.1f} m³ | {large['left_by_the_outlet_m3']:.1f} m³ |"
+        )
+
+
+OPEN, CLOSE = "<!-- table:{} -->", "<!-- /table -->"
+
+
+def build() -> None:
+    SECTIONS.clear()
     malpasset()
     laboratory()
     flume()
+    tradeoff()
     flume("flume_by_the_rule_of_the_plan.json", brief=True)
+
+
+def whole() -> str:
+    """Every table under its heading: `MEASURED_FLOWS_TABLES.md`."""
+    build()
+    out = [
+        "# Solver 0.7.0 against three measured flows: every table",
+        "",
+        "Written by `scripts/measured_flows_tables.py` from the records in `measured_flows/`; do"
+        " not edit it by hand. What the tables mean is in `MEASURED_FLOWS.md`. Values in italics"
+        " are outside the plan's bound of agreement. Written by an AI agent; no person has"
+        " reviewed it. **Nothing here shows that the solver is validated.**",
+    ]
+    for title, lines in SECTIONS.values():
+        out += ["", f"## {title}", "", *lines]
+    return "\n".join(out) + "\n"
+
+
+def filled(page: str) -> str:
+    """`page` with each block between `<!-- table:key -->` and `<!-- /table -->` written anew."""
+    build()
+    out: list[str] = []
+    skipping = False
+    for line in page.split("\n"):
+        if skipping:
+            if line.strip() == CLOSE:
+                skipping = False
+                out.append(line)
+            continue
+        out.append(line)
+        for key, (_, lines) in SECTIONS.items():
+            if line.strip() == OPEN.format(key):
+                out += lines
+                skipping = True
+    return "\n".join(out)
+
+
+def main(argv: list[str]) -> int:
+    report = OUT.parent / "MEASURED_FLOWS.md"
+    tables = OUT.parent / "MEASURED_FLOWS_TABLES.md"
+    wanted = {tables: whole(), report: filled(report.read_text(encoding="utf-8"))}
+    for path, text in wanted.items():
+        if "--check" in argv:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                sys.stderr.write(f"{path.name} is not what the records give\n")
+                return 1
+        else:
+            path.write_text(text, encoding="utf-8")
+            sys.stdout.write(f"wrote {path.name}\n")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

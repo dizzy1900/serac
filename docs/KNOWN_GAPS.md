@@ -30,10 +30,11 @@ That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly c
 Then elevation data finer than 30 m were looked for, to test the river beds: none could be read without an account, 290 to 293 are new, and none is closed.
 Later the stages got a supervisor and the chain a trial: 285 is closed, 300 to 302 are new.
 Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
+Then the solver was compared with three measured flows for the first time (`reports/runout/MEASURED_FLOWS.md`): 312 to 314 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 256 gaps, 38 are closed, 33 partly closed, 175 still true, and 10 cannot be checked from the repository.** Of the 218 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 59 later, and 25 by nobody.
+**Of 259 gaps, 38 are closed, 33 partly closed, 178 still true, and 10 cannot be checked from the repository.** Of the 221 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+31 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 61 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -320,3 +321,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
 | 301 | A restarted stage reads back a limited window; a doubled record fires twice; trained one none | still true | life safety | agent, later |
 | 302 | The trial at real servers: server order, no restart of its own program, not all disturbances | still true | running it | agent, later |
+| 312 | The solver met three measured flows; none is like serac's flow, and none validates it | still true | result | agent, later |
+| 313 | On flattening ground the solver stops a debris flow too late; arrivals do not fix its friction | still true | life safety | outside person |
+| 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |

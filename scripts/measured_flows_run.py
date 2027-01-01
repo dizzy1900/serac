@@ -2,6 +2,8 @@
 
     nice -n 19 python scripts/measured_flows_run.py laboratory
     nice -n 19 python scripts/measured_flows_run.py flume
+    nice -n 19 python scripts/measured_flows_run.py flume plan      # by the plan's rule of arrival
+    nice -n 19 python scripts/measured_flows_run.py flume tradeoff  # not in the plan
     nice -n 19 python scripts/measured_flows_run.py malpasset 60 30     # cell sizes in metres
 
 Plan, committed before this file existed: `reports/runout/MEASURED_FLOWS_PLAN.md`. Each case writes
@@ -490,6 +492,43 @@ def flume(rule: str = "arrival_s") -> None:
     write(name, record)
 
 
+def flume_tradeoff() -> None:
+    """Not in the plan. For several `mu`, the `xi` that gives the arrival of 14 June at 65.4 m.
+
+    Two arrivals on the steep part were fitted with two numbers. This shows how well those
+    arrivals tell `mu` from `xi`, and what the choice does on the pad, where nothing was fitted."""
+    from scipy.optimize import brentq
+
+    measured = flume_measured()
+    want = measured["2016_06_14"]["arrival_s"]
+    record: dict[str, Any] = {
+        "case": "D1, USGS flume, June 2016: the trade of mu against xi. NOT IN THE PLAN",
+        "stations_m_from_the_gate": list(STATIONS_M),
+        "fitted_to": "the arrival at 65.4 m on 2016_06_14 alone, with mu held",
+        "measured_2016_06_14_arrival_s": want,
+        "runs": [],
+    }
+    for reading in ("map", "slope"):
+        for mu in (0.01, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35):
+
+            def miss(log_xi: float, mu: float = mu, reading: str = reading) -> float:
+                got = flume_run(0.25, reading, 8.0, mu, math.exp(log_xi), seconds=20.0)
+                at = got["arrival_s"][2]
+                return (99.0 if at is None else at) - float(want[2])
+
+            low, high = math.log(20.0), math.log(1.0e6)
+            if miss(low) * miss(high) > 0.0:
+                record["runs"].append(
+                    {"reading": reading, "mu": mu, "xi": None,
+                     "why": "no xi between 20 and 1,000,000 gives the arrival at 65.4 m"}
+                )  # fmt: skip
+                continue
+            xi = math.exp(brentq(miss, low, high, xtol=0.01))
+            for volume in (8.0, 10.0):
+                record["runs"].append(flume_run(0.25, reading, volume, mu, round(xi, 1)))
+        write("flume_tradeoff_not_in_the_plan", record)
+
+
 # -- W1: Malpasset --------------------------------------------------------------------------------
 
 DAM = ((4701.18, 4143.10), (4655.50, 4392.10))
@@ -705,6 +744,8 @@ def main(argv: list[str]) -> int:
         raise SystemExit(__doc__)
     if argv[0] == "laboratory":
         laboratory()
+    elif argv[0] == "flume" and "tradeoff" in argv[1:]:
+        flume_tradeoff()
     elif argv[0] == "flume":
         flume("arrival_by_the_rule_of_the_plan_s" if "plan" in argv[1:] else "arrival_s")
     elif argv[0] == "malpasset":
