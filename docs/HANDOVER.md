@@ -94,7 +94,7 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work since 1 January 2027, 12:00 PST:** four branches, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one.
+**At work since 1 January 2027, 11:43 PST:** four branches, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one.
 
 - `claude/bed-evidence`: finer elevation data of the corridor that need no account, compared with the beds by a plan written first, and one command for what an Earthdata account would open (gaps 290 to 293, ADR-0046). It is the evidence that Q3 waits for;
 - `claude/first-steps`: whether the solver's slow start on steep slopes (gap 218) can be mended, and what it does to arrivals far down a valley (gaps 294 to 296, ADR-0047). It adopts nothing;
