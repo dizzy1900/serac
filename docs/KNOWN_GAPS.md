@@ -19,10 +19,11 @@ Then a model along the valley line was tried and not taken up: 204 to 208 are ne
 A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
 On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
+Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 213 gaps, 25 are closed, 33 partly closed, 144 still true, and 11 cannot be checked from the repository.** Of the 188 not closed, 84 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 23 by nobody.
+**Of 218 gaps, 25 are closed, 33 partly closed, 149 still true, and 11 cannot be checked from the repository.** Of the 193 not closed, 87 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 24 by nobody.
 
 ## The ten that matter most
 
@@ -263,6 +264,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 259 | Many named sources on past flows did not open | still true | documents | outside person |
 | 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
 | 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
+| 262 | The solver has no thin tip; over a pass its error grows with finer cells | still true | result | owner, no question yet |
+| 263 | `cos(theta)` puts more flow over a steep pass than the reference; nobody knows which is right | still true | result | outside person |
+| 264 | Pools and drops are early on coarse cells; no rule of the step removes it | still true | life safety | owner Q4 |
+| 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
+| 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |

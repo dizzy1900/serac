@@ -94,16 +94,20 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027:** three agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 1 January 2027:** five agents. If a branch is on GitHub, go on from there and do not start a second one.
 
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
 - `claude/river-levels`: whether free, independent river levels exist that can tell the two candidate river beds apart (Q3, rule R3a, gap 98; new gaps 244 to 248).
-- `claude/solver-mend`: whether the faults of solver v0.7.0 that no evidence can excuse can be mended, and at what cost (option C of Q5; gaps 84, 212, 252, 253; new gaps 262 to 266; ADR-0040).
+- `claude/cell-size`: what smaller cells would cure, what they would cost, and how the cost could come down (Q4; new gaps 267 to 270; ADR-0041).
+- `claude/side-slope-gravity`: whether steep valley sides should weaken the drive along the valley, as they do in the solver today (gaps 109, 206, 263; new gaps 271 to 273; ADR-0042; draft pull request [84](https://github.com/dizzy1900/serac/pull/84)).
+- `claude/feed-unattended`: a live feed that starts itself again and never goes quiet unnoticed (gaps 199, 200, 221; new gaps 274 to 277; ADR-0043 if needed; draft pull request [85](https://github.com/dizzy1900/serac/pull/85)).
 
 None of them may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed in the night to 1 January 2027:**
 
+- the attempt to mend the solver ([82](https://github.com/dizzy1900/serac/pull/82), `reports/runout/SOLVER_MEND.md`, ADR-0040, proposed; gaps 262 to 266). **Nothing that was tried mends any of its four faults at 60 or 30 m cells.** Pools and drops come from the size of the cells. No solver version came of it;
+- a test of these pages by readers who knew nothing, and a gate on the retired v0 commands ([83](https://github.com/dizzy1900/serac/pull/83), gap 256 closed; gaps 278 to 280);
 - a lock: alerts and avoided loss refuse the new forecast until the owner has decided how to speak of a chance ([78](https://github.com/dizzy1900/serac/pull/78), gaps 234 to 236 and 249 to 251);
 - a fast model along the valley line, which misses its own plan's exact test and is not taken up ([80](https://github.com/dizzy1900/serac/pull/80), ADR-0037, proposed; gaps 204 to 208);
 - the evidence for Q5 ([81](https://github.com/dizzy1900/serac/pull/81), `reports/runout/L2_EVIDENCE.md`, ADR-0038, proposed; gaps 252 to 254). **The solver crosses a pass higher than the flow can just climb up to 77 % early, at every cell size.** Two of the three written arguments that option B of Q5 asks for cannot be given.
@@ -202,7 +206,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 267 and ADR-0041. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, and 262 to 266 with ADR-0040 for `claude/solver-mend`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 281 and ADR-0044. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, and 274 to 277 with ADR-0043 for `claude/feed-unattended`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
