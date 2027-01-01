@@ -300,3 +300,72 @@ deepest cuts row by row; whether strips in the gorge have enough open ground to 
 
 **Not checked by anybody after these corrections:** Amendment 2 and the mended code were tested by
 the agent that wrote them, on made-up ground. No second agent has tried to refute them.
+
+## 11. The reading part, tried on made-up valleys
+
+Written on 1 January 2027, after the sections above, by an AI agent; no person has reviewed it. **No
+height in this section is real** (`provenance: synthetic`); no finer height is held. The code is
+`scripts/bed_evidence_windows.py` and `bed_evidence_points.py`, its rules are Amendment 3 of
+[`PLAN.md`](PLAN.md), and the table comes from `scripts/bed_evidence_trial.py` ([`trial.json`](trial.json)).
+
+Each case is a winding gorge with walls of about 39 degrees, a river that falls 3 %, a made-up
+GLO-30, SRTM and AW3D30 that close part of the gorge, and three dated strips with noise, a vertical
+shift and gaps. Every case goes the whole way, from a file to a verdict, in 2 valleys.
+
+**Of 80 valleys 30 got the right verdict, 0 a wrong one, and 50 ended as `null` or `unknown`
+(62 %).** The share says little about the real river: the cases were chosen to be awkward.
+
+| Made up | Truth | Right | Wrong | Null or unknown | Strips refused | Reason most often given |
+|---|---|---|---|---|---|---|
+| true floor | right | 2 | 0 | 0 |  |  |
+| bed 30 m too high | too high | 2 | 0 | 0 |  |  |
+| bed 50 m too deep | too deep | 2 | 0 | 0 |  |  |
+| bed 30 m too deep | too deep | 2 | 0 | 0 |  |  |
+| bed 12 m too high (inside the limit) | right | 2 | 0 | 0 |  |  |
+| slot with walls of 63 degrees | right | 2 | 0 | 0 |  |  |
+| real wall 45 m high, seen | real | 2 | 0 | 0 |  |  |
+| real wall 30 m high, seen | real | 1 | 0 | 1 |  | a rise in one year only |
+| false wall, seen through | false | 2 | 0 | 0 |  |  |
+| gap 24 m wide at the floor | right | 0 | 0 | 2 |  | too few witnesses saw the floor |
+| gap 24 m wide, bed 60 m too high | too high | 2 | 0 | 0 |  |  |
+| a hole 40 m deep by a wrong match | right | 2 | 0 | 0 |  |  |
+| a hole 40 m deep by a wrong match, barrier | false | 0 | 0 | 2 |  | the rise starts from a hole in the model, not from the river's floor |
+| strips that lean by 10 m | right | 2 | 0 | 0 |  |  |
+| gap 24 m wide at the floor, barrier | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, 24 m wide | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, cubic, 24 m wide | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, nearest, 24 m wide | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, moved up 3 m | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from SRTM, bilinear, 24 m wide | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, laid 4 m off | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, cubic, laid 4 m off | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, whole belt | false | 0 | 0 | 2 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, 24 m wide, bed | right | 0 | 0 | 2 |  | too few witnesses saw the floor |
+| gap filled from GLO-30, cubic, 24 m wide, bed | right | 0 | 0 | 2 |  | too few witnesses saw the floor |
+| gap filled from GLO-30, nearest, 24 m wide, bed | right | 0 | 0 | 2 |  | too few witnesses saw the floor |
+| shifted sideways 10 m | right | 2 | 0 | 0 |  |  |
+| shifted sideways 20 m | right | 0 | 0 | 2 | 6 | no unit has a reading here |
+| shifted sideways 30 m | right | 0 | 0 | 2 | 6 | no unit has a reading here |
+| shifted sideways 10 m, barrier | false | 1 | 0 | 1 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| shifted sideways 20 m, barrier | false | 0 | 0 | 2 | 6 | no strip saw the floor here |
+| shifted sideways 30 m, barrier | false | 0 | 0 | 2 | 6 | no strip saw the floor here |
+| avalanche snow, three winter days | false | 0 | 0 | 2 |  | a rise between 5 and 15 m, or gaps at the river |
+| avalanche snow, winter days and May | false | 0 | 0 | 2 |  | a rise between 5 and 15 m, or gaps at the river |
+| avalanche snow, winter days, bed | right | 2 | 0 | 0 |  |  |
+| lake behind a real dam | real | 0 | 0 | 2 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| lake behind a real dam, bed cut through it | too deep | 2 | 0 | 0 |  |  |
+| bridge 12 m wide | false | 0 | 0 | 2 |  | the floor falls through on one day only |
+| covered 124 m, mapped as a bridge | false | 0 | 0 | 2 |  | a rise between 5 and 15 m, or gaps at the river |
+| covered 124 m, not mapped | false | 0 | 0 | 2 |  | a rise between 5 and 15 m, or gaps at the river |
+
+**Wrong verdicts on the way.** The table is the state after these were mended:
+
+- by the plan as it stood, a hole made by a wrong match on every day turned a false wall into a
+  "real" one, in all 4 valleys tried (A3.5);
+- by the plan as it stood, no false wall could be called false, because ordinary noise looked like
+  level water (A3.5);
+- the copy test as it stood missed most of a fill at the floor (A3.4).
+
+**What the table does not show.** 2 valleys a case is few: a fault that strikes one valley in ten
+can be missed. The noise, the gaps and the fills are the writer's idea of them. The same agent wrote
+the valleys and the code.
