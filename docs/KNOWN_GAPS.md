@@ -26,8 +26,8 @@ The cost and gain of smaller cells were then measured on made-up ground: 267 to 
 Then it was asked whether steep valley sides should weaken the drive along a valley: 271 to 273 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 232 gaps, 30 are closed, 33 partly closed, 158 still true, and 11 cannot be checked from the repository.** Of the 202 not closed, 90 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-29 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 46 later, and 24 by nobody.
+**Of 237 gaps, 30 are closed, 34 partly closed, 162 still true, and 11 cannot be checked from the repository.** Of the 207 not closed, 93 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 47 later, and 24 by nobody.
 
 ## The ten that matter most
 
@@ -154,7 +154,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 95 | Six river beds exist; none passes its own rules | still true | life safety | owner Q3 |
 | 96 | Old releases touched a false basin; the new beds lack it | partly closed | result | owner Q3 |
 | 97 | Five of six beds bring flow early where a barrier is real | still true | life safety | owner Q3 |
-| 98 | No bed was checked against measured river levels | still true | result | outside person |
+| 98 | Beds are checked against satellite levels; none passes R3a at both grids; no surveyed level | partly closed | result | owner Q3 |
 | 99 | A run could not use a conditioned bed | closed | result | done: `src/serac/models/runout/terrain.py` |
 | 100 | M2 config 0.4.0 mends the kernels and failed 5 of 13 rules | still true | result | owner Q14 |
 | 101 | M2 can give the direction backwards; new runs now say so | partly closed | result | owner Q14 |
@@ -255,6 +255,11 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
 | 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
 | 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
+| 244 | Measured levels are silent at most suspected barriers and barely test deep cuts | still true | life safety | outside person |
+| 245 | R3a's outcome turns on a cloud and on radar heights far above the gorge | still true | result | owner Q3 |
+| 246 | Levels came through convenience services; the original files and GEDI need an account | still true | result | owner, no question yet |
+| 247 | The reading of a level from photons is checked on six points and sits 2 m low | still true | result | agent, later |
+| 248 | Printed levels of the river works are nearly absent and state no height system | still true | result | outside person |
 | 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | closed | documents | done: `reports/runout_v2/ERRATA.md` |
 | 250 | Test A's first part sees only gross faults in a volume class | still true | result | nobody: too few check runs |
 | 251 | The alert lock knows a v2 forecast by marks; a file without any passes | still true | life safety | agent, later |
