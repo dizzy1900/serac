@@ -94,9 +94,12 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work since 1 January 2027, 11:43 PST**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one.
+**At work on 1 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first started at 11:43 PST, the others at 13:51 PST.
 
-- `claude/first-steps`: whether the solver's slow start on steep slopes (gap 218) can be mended, and what it does to arrivals far down a valley (gaps 294 to 296, ADR-0047). It adopts nothing;
+- `claude/first-steps`: whether the solver's slow start on steep slopes (gap 218) can be mended, and what it does to arrivals far down a valley (gaps 294 to 296, ADR-0047). It adopts nothing (draft pull request [95](https://github.com/dizzy1900/serac/pull/95));
+- `claude/window-reading`: the part that lays NASA's 8 m elevation windows and the original laser data on the river beds, written and tested on made-up valleys before anybody has seen a real height (gaps 303 to 305, ADR-0046; gap 291);
+- `claude/valley-reference`: an independent reference for flow in valleys with sides, where the solver was only ever compared with itself (gaps 306 to 308, ADR-0050; gap 208);
+- `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
@@ -132,7 +135,7 @@ Nobody may run the solver on the Langtang corridor, accept a bed, move a limit o
 
 The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
-**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`, merged in pull request [66](https://github.com/dizzy1900/serac/pull/66); new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. It stopped once, on 1 January from 09:18 to 09:53 UTC, because the disk was nearly full, and was started again as its plan says; that time counts as ours. The owner has the place of its log and
+**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`, merged in pull request [66](https://github.com/dizzy1900/serac/pull/66); new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. It stopped itself four times on 1 January because the disk was nearly full: from 09:18 to 09:53 UTC, from 20:37 to 21:26, and twice for 2 to 4 minutes before 21:45. Each time it was started again as its plan says; that time counts as ours. Its log has every stop. Look at it each time you pass by. The owner has the place of its log and
 the commands to look, to go on after a crash and to stop. **While it runs, open no other connection to EarthScope's, GEOFON's or RESIF's live servers.** When it is over: (1) `scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week` makes the figures in a few minutes; (2) check `counts_as_a_week` and whose the breaks were; (3) write them into
 `docs/LIVE_RECEPTION.md` by the plan's rules, with what they do to the 15 s and to the "live" stations (gaps 193, 196, 197); (4) try the feed's restart once at a real server (gap 221); (5) look at the servers again for the 43 stations that were not measured. The figures change no budget and no gate: that is for whoever plans a detector, with the owner (Q18).
 
@@ -216,7 +219,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 303 and ADR-0050. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 294 to 296 and ADR-0047 are held by the branch under "At work". ADR-0046 was not needed and is free. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 312, ADR-0052 and Q25. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 294 to 296 and 303 to 311 with ADR-0046, 0047, 0050 and 0051 are held by the branches under "At work". ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
