@@ -153,6 +153,16 @@ class MessageBus(ABC):
         taking them from any group. Empty for a topic that does not exist."""
 
     @abstractmethod
+    def last_delivered(self, topic: str, group: str) -> str | None:
+        """The id of the newest message that `group` was ever handed, acknowledged or not. None if
+        there is no such group or it was never handed one."""
+
+    @abstractmethod
+    def read_tail(self, topic: str, *, count: int, until: str | None = None) -> list[Stored]:
+        """Up to `count` of the newest messages, or of the newest up to and with `until`, oldest
+        first, without taking them from any group. Empty for a topic that does not exist."""
+
+    @abstractmethod
     def unfinished(self, topic: str, group: str) -> int | None:
         """How many messages `group` has not finished: those not handed out yet and those not
         acknowledged. 0 is exact; anything else may be too low. None if there is no such group."""

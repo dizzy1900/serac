@@ -153,6 +153,20 @@ class InMemoryBus(MessageBus):
             if int(i.partition("-")[0]) > after
         ][:count]
 
+    def last_delivered(self, topic: str, group: str) -> str | None:
+        self._check_open()
+        state = self._groups.get((topic, group))
+        if state is None or not state.cursor:
+            return None
+        return self._logs[topic][state.cursor - 1][0]
+
+    def read_tail(self, topic: str, *, count: int, until: str | None = None) -> list[Stored]:
+        self._check_open()
+        log = self._logs.get(topic, [])
+        if until is not None:
+            log = log[: int(until.partition("-")[0])]
+        return [Stored(i, codec.decode(raw)) for i, raw in log[-count:]]
+
     def unfinished(self, topic: str, group: str) -> int | None:
         self._check_open()
         state = self._groups.get((topic, group))
