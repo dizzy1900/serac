@@ -15,7 +15,7 @@ import pytest
 from tests.unit.models.test_runout_solver_channels import march
 
 from serac.models.runout import solver
-from serac.models.runout.solver_mend import SWITCHES, switched
+from serac.models.runout.solver_mend import SWITCHES, bed_slopes, flow_cosine, switched
 
 PATCHED = (
     "_bed_cos_theta", "_reconstructed_depths", "_climb_toll", "_slope_part", "_pressure_left_out",
@@ -36,14 +36,23 @@ def run(dx: float = 30.0) -> np.ndarray:
 def functions() -> dict[str, object]:
     kept: dict[str, object] = {name: getattr(solver, name) for name in PATCHED}
     kept["__init__"] = solver.VoellmySolver.__init__
-    kept["_surface_gradient"] = solver.VoellmySolver._surface_gradient
+    for name in ("_surface_gradient", "_ground", "_stage", "_friction", "entrainment_depth"):
+        kept[name] = getattr(solver.VoellmySolver, name)
+    kept["_celerity"] = solver.VoellmySolver._celerity
     return kept
+
+
+def asked(name: str) -> tuple[str, ...]:
+    """A switch as it can be asked for by itself: two of them need a word more."""
+    if name == "dry":
+        return ("dry 0.001",)
+    return ("surface cosine", name) if name == "side friction" else (name,)
 
 
 def test_the_default_solver_is_the_same_before_and_after_every_switch() -> None:
     before, kept = run(), functions()
     for name in SWITCHES:
-        with switched("dry 0.001" if name == "dry" else name):
+        with switched(*asked(name)):
             run(60.0)
         assert functions() == kept, name
     assert run().tobytes() == before.tobytes()
@@ -70,6 +79,79 @@ def test_a_switch_changes_the_run_it_is_on_for() -> None:
 
 def test_an_unknown_switch_is_refused() -> None:
     with pytest.raises(KeyError), switched("fitted constant"):
+        pass
+
+
+# --- the cosines of reports/runout/SIDE_SLOPE_PLAN.md -------------------------------------------
+
+
+def _valley(sides: float = 1.0, fall: float = 0.05, dx: float = 5.0) -> tuple[Any, ...]:
+    """A V along the columns that falls with them, its lowest line between two rows."""
+    y, x = np.meshgrid((np.arange(24) - 11.5) * dx, np.arange(30) * dx, indexing="ij")
+    bed = sides * np.abs(y) - fall * x
+    return bed, np.ones(bed.shape, dtype=bool), bed_slopes(bed, np.ones(bed.shape, dtype=bool), dx)
+
+
+def test_the_signed_slopes_square_to_the_cosine_of_the_solver() -> None:
+    bed, mask, (rows, columns) = _valley()
+    own = solver._bed_cos_theta(bed, mask, 5.0)
+    assert np.array_equal(1.0 / np.sqrt(1.0 + rows * rows + columns * columns), own)
+    assert own[5, 5] == pytest.approx(1.0 / np.sqrt(1.0 + 1.0 + 0.05**2))
+    # beside the lowest line one of the two slopes across is level, so the side does not count
+    assert own[11, 5] == pytest.approx(1.0 / np.sqrt(1.0 + 0.05**2))
+
+
+def test_the_surface_cosine_under_a_sheet_and_under_a_level_surface() -> None:
+    """The ground's `cos(theta)` under a sheet, the valley's under a surface level across it."""
+    bed, mask, along = _valley()
+    still = np.zeros_like(bed)
+    own = solver._bed_cos_theta(bed, mask, 5.0)
+    sheet = np.full(bed.shape, 2.0)
+    k = flow_cosine("surface cosine", sheet, still, still, bed, sheet > 0.0, along, 5.0)
+    assert np.allclose(k[1:-1, 1:-1], own[1:-1, 1:-1])
+    # filled to a surface that is level across and falls with the valley: the sides are gone
+    x = np.arange(30) * 5.0
+    filled = np.maximum(40.0 - 0.05 * x - bed, 0.0)
+    wet = filled > 0.02
+    k = flow_cosine("surface cosine", filled, still, still, bed, wet, along, 5.0)
+    inside = wet.copy()
+    inside[:, [0, -1]] = False
+    assert np.allclose(k[inside], 1.0 / np.sqrt(1.0 + 0.05**2))
+    # a lake: no cosine at all
+    lake = np.maximum(bed.min() + 30.0 - bed, 0.0)
+    k = flow_cosine("surface cosine", lake, still, still, bed, lake > 0.02, along, 5.0)
+    assert np.allclose(k[lake > 0.02], 1.0)
+
+
+def test_the_path_cosine_is_the_grounds_along_the_velocity() -> None:
+    bed, mask, along = _valley()
+    h = np.full(bed.shape, 2.0)
+    still, fast = np.zeros_like(bed), np.full(bed.shape, 5.0)
+    down_valley = flow_cosine("path cosine", h, fast, still, bed, h > 0.0, along, 5.0)
+    assert np.allclose(down_valley[:, 1:-1], 1.0 / np.sqrt(1.0 + 0.05**2))
+    at_rest = flow_cosine("path cosine", h, still, still, bed, h > 0.0, along, 5.0)
+    assert np.array_equal(at_rest, solver._bed_cos_theta(bed, mask, 5.0))
+
+
+def test_a_sheet_on_an_open_plane_runs_the_same_with_the_surface_cosine_and_side_friction() -> None:
+    """On a plane under an even sheet `k` is the ground's `cos(theta)`, so nothing may change but
+    the time step, which the switches take with `k = 1`: the speeds agree to 0.1 %."""
+    x = (np.arange(60) + 0.5) * 30.0
+    bed = (1800.0 - x) * 0.3 * np.ones((3, 1))
+    h = np.full(bed.shape, 3.0)
+    runs = []
+    for names in (("plain",), ("surface cosine",), ("surface cosine", "side friction")):
+        with switched(*names):
+            _, u, _, _ = march(bed, h, t_end=5.0, dx=30.0, mu=0.1)
+        runs.append(u[1, 25:35])
+    assert np.allclose(runs[0], runs[1], rtol=1e-3) and np.allclose(runs[0], runs[2], rtol=1e-3)
+    assert runs[0].min() > 5.0
+
+
+def test_side_friction_needs_a_cosine_and_two_cosines_are_refused() -> None:
+    with pytest.raises(ValueError, match="needs"), switched("side friction"):
+        pass
+    with pytest.raises(ValueError, match="one of"), switched("surface cosine", "path cosine"):
         pass
 
 
