@@ -1,0 +1,14 @@
+{
+ "what": "raw GLO-30 minus ATL08 ground height converted to EGM2008, on open gentle ground",
+ "points": 6,
+ "median_m": -0.87,
+ "spread_m": 0.72,
+ "within_2_m_of_zero": true,
+ "conditions": "FLM is TanDEM-X, height error at most 2 m, slope under 10 degrees, canopy under 2 m",
+ "outside_the_plan_for_information": {
+  "conditions": "FLM is TanDEM-X, slope under 10 degrees; any canopy, any height error",
+  "points": 4819,
+  "median_m": 0.21,
+  "spread_m": 2.03
+ }
+}

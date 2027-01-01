@@ -184,35 +184,43 @@ def stage_check(args: argparse.Namespace) -> None:
     glo, flm, hem = z["glo_nearest"].astype(np.float64), z["flm"], z["hem"].astype(np.float64)
     gy, gx = np.gradient(glo, 30.0)
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
-    diffs = []
+    diffs: list[float] = []
+    wider: list[float] = []
     for _, _, _, _, pts in atl08_points(repo):
         if not len(pts):
             continue
-        ok = (pts[:, 2] < 9000.0) & (pts[:, 3] < 2.0)
-        lat, lon, h = pts[ok, 0], pts[ok, 1], pts[ok, 2]
+        ok = pts[:, 2] < 9000.0
+        lat, lon, h, canopy = pts[ok, 0], pts[ok, 1], pts[ok, 2], pts[ok, 3]
         x, y = to_utm.transform(lon, lat)
         col = np.floor((np.asarray(x) - grid.x_min) / 30.0).astype(int)
         row = np.floor((grid.y_max - np.asarray(y)) / 30.0).astype(int)
         inside = (row >= 1) & (row < glo.shape[0] - 1) & (col >= 1) & (col < glo.shape[1] - 1)
-        row, col, lat, lon, h = row[inside], col[inside], lat[inside], lon[inside], h[inside]
-        good = (
-            (flm[row, col] == bedlib.FLM_TANDEMX)
-            & (hem[row, col] <= 2.0)
-            & (slope[row, col] < 10.0)
-        )
-        level = h[good] - geoid.height("egm2008", lat[good], lon[good])
-        diffs.extend((glo[row[good], col[good]] - level).tolist())
-    d = np.asarray(diffs)
+        row, col, lat, lon = row[inside], col[inside], lat[inside], lon[inside]
+        h, canopy = h[inside], canopy[inside]
+        gentle = (flm[row, col] == bedlib.FLM_TANDEMX) & (slope[row, col] < 10.0)
+        good = gentle & (hem[row, col] <= 2.0) & (canopy < 2.0)
+        diff = glo[row, col] - (h - geoid.height("egm2008", lat, lon))
+        diffs.extend(diff[good].tolist())
+        wider.extend(diff[gentle].tolist())
+    d, w = np.asarray(diffs), np.asarray(wider)
+
+    def spread(v: np.ndarray) -> float:
+        return round(float(1.4826 * np.median(np.abs(v - np.median(v)))), 2)
+
     out = {
         "what": "raw GLO-30 minus ATL08 ground height converted to EGM2008, on open gentle ground",
         "points": int(d.size),
         "median_m": round(float(np.median(d)), 2) if d.size else None,
-        "spread_m": round(float(1.4826 * np.median(np.abs(d - np.median(d)))), 2)
-        if d.size
-        else None,
+        "spread_m": spread(d) if d.size else None,
         "within_2_m_of_zero": bool(d.size and abs(np.median(d)) <= 2.0),
         "conditions": "FLM is TanDEM-X, height error at most 2 m, slope under 10 degrees, "
         "canopy under 2 m",
+        "outside_the_plan_for_information": {
+            "conditions": "FLM is TanDEM-X, slope under 10 degrees; any canopy, any height error",
+            "points": int(w.size),
+            "median_m": round(float(np.median(w)), 2) if w.size else None,
+            "spread_m": spread(w) if w.size else None,
+        },
     }
     (repo / OUT / "conversion_check.json").write_text(json.dumps(out, indent=1) + "\n")
     say(out)

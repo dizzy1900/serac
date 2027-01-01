@@ -57,7 +57,7 @@ OUT = "reports/river_levels"
 USER_AGENT = "research-client/1.0"
 ADAPTER = "scripts/river_levels_fetch.py"
 ADAPTER_VERSION = "0.1.0"
-ATL03_LIMIT_BYTES = 150_000_000
+ATL03_LIMIT_BYTES = 200_000_000
 """Below the plan's 250 MB, to leave room for the printed papers within 300 MB in all."""
 MIN_FREE_BYTES = 7_000_000_000
 """The machine is shared: nothing is written when less than this is free."""
@@ -439,7 +439,7 @@ def stage_atl03(repo: Path) -> None:
 
 def stage_swot(repo: Path) -> None:
     fetch = Fetcher(repo)
-    reaches: dict[str, dict[str, Any]] = {}
+    found: dict[str, dict[str, Any]] = {}
     for name in ("Trishuli", "Trisuli"):
         body = fetch.get(
             f"{FTS}/rivers/{name}?page_size=1000",
@@ -451,27 +451,16 @@ def stage_swot(repo: Path) -> None:
             params={"river_name": name},
             notes=SWORD_NOTE,
         )
-        for r in json.loads(body)["results"]:
+        answer = json.loads(body)
+        assert answer["hits"] == len(answer["results"]), "the list of nodes is cut short"
+        for r in answer["results"]:
             if BOX[0] <= r["x"] <= BOX[2] and BOX[1] <= r["y"] <= BOX[3]:
-                reaches[r["reach_id"]] = r
-    nodes: list[dict[str, Any]] = []
-    for reach_id in sorted(reaches):
-        body = fetch.get(
-            f"{FTS}/rivers/node/{reach_id}?page_size=1000",
-            f"{RAW}/swot/fts_nodes_{reach_id}.json.gz",
-            product_id=f"river_levels/swot/fts_nodes_{reach_id}",
-            level="SWORD version 16 nodes of one reach, PO.DAAC feature translation service",
-            licence=LICENCE_SWOT,
-            licence_url=None,
-            params={"reach_id": reach_id},
-            notes=SWORD_NOTE,
-        )
-        found = json.loads(body).get("results", [])
-        say("reach", reach_id, len(found), "nodes")
-        nodes.extend(
-            {"node_id": str(n["node_id"]), "reach_id": reach_id, "lon": n["x"], "lat": n["y"]}
-            for n in found
-        )
+                found[str(r["node_id"])] = r
+    nodes = [
+        {"node_id": k, "reach_id": str(r["reach_id"]), "lon": r["x"], "lat": r["y"]}
+        for k, r in sorted(found.items())
+    ]
+    say(len(nodes), "nodes in", len({n["reach_id"] for n in nodes}), "reaches")
     (repo / OUT / "swot_nodes.json").write_text(json.dumps(nodes, indent=1) + "\n")
     for i, node in enumerate(nodes):
         url = (
