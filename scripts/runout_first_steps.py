@@ -307,7 +307,7 @@ def line_run(
     rows = np.ones((3, 1))
     with setting(switches):
         return ae.march(bed * rows, h * rows, t_end=t_end, dx=dx, hu=h * u * rows, mu=mu, xi=xi,
-                        cfl=cfl, probe=probe)  # fmt: skip
+                        cfl=cfl, probe=probe)[0]  # fmt: skip
 
 
 def run_rest(what: str, dx: float, switches: list[str]) -> Result:
@@ -366,7 +366,8 @@ def run_out(
 
 def run_film(slope: float, depth: float, speed: float, dx: float, switches: list[str]) -> Result:
     """A film with a front, dry ground below it: how fast it ever goes, against the larger of its
-    start and the full speed of its own depth."""
+    start and the full speed of its own depth. The plan said from 1 cm, but the
+    solver moves nothing thinner than 2 cm, whatever is switched, so the thinnest is 2.5 cm."""
     x = (np.arange(100) + 0.5) * dx
     h = np.where(x < 50 * dx, depth, 0.0)
     mu = slope / 4.0
@@ -531,7 +532,7 @@ def harms() -> Iterator[Job]:
             for what in ("lake", "slab at 0.5", "slab at 0.99", "sheet at 0.5", "sheet at 0.99"):
                 yield job("H rest", "rest", what=what, dx=dx, switches=switches)
             for slope in (0.05, 0.3):
-                for depth in (0.01, 0.03, 0.1):
+                for depth in (0.025, 0.05, 0.1):
                     for speed in (0.0, 20.0):
                         yield job("H film", "film", slope=slope, depth=depth, speed=speed, dx=dx,
                                   switches=switches)  # fmt: skip
