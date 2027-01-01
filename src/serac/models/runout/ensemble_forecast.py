@@ -21,7 +21,8 @@ With no volume known, the same is done once more for each of four volume classes
 beside the whole range as `volume_classes`. A class is a convention. None is called likely.
 
 Nothing reads these forecasts yet, and nothing in alerting or avoided loss may: both take a listed
-transect for one the flow will reach, and neither reads `transect_reach` or `volume_classes`.
+transect for one the flow will reach. Both refuse a forecast of this module
+(`serac.domain.chance_only`).
 
 ADR-0019 and ADR-0035 (decisions 1 to 3, 6 and 7); `reports/runout_v2/PREREGISTRATION.md`, sections
 2, 3 and 11, and amendments 18 and 19.
@@ -40,6 +41,7 @@ from typing import Any, Protocol
 import numpy as np
 from numpy.typing import NDArray
 
+from serac.domain.chance_only import ENSEMBLE_FORECASTER_NAME, ENSEMBLE_SOURCE_REF
 from serac.domain.common import Range
 from serac.domain.forecast import (
     CascadeForecast,
@@ -97,11 +99,12 @@ from serac.models.runout.verification import (
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
 
-FORECASTER_NAME = "serac-swe-voellmy-ensemble"
+FORECASTER_NAME = ENSEMBLE_FORECASTER_NAME
 FORECASTER_VERSION = "2.1.0"
 """2.1.0 publishes `transect_reach` and `volume_classes`. No version has ever made a forecast from
 real simulations: there are none."""
-MODEL_SOURCE_REF = "serac-swe-voellmy-ensemble-v2"
+MODEL_SOURCE_REF = ENSEMBLE_SOURCE_REF
+"""By these two names alerting and avoided loss know a forecast of this module, and refuse it."""
 
 MIN_WINDOW_MEMBERS = 128
 """A volume window is widened until it holds this many members."""

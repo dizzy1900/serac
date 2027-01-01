@@ -147,16 +147,18 @@ ACCEPTANCE = 0.99
 """Share of repetitions a correct library passes a check against fresh members with."""
 
 
-def _region(probability: list[float], first: int) -> tuple[int, int]:
+def _region(probability: list[float], first: int, acceptance: float) -> tuple[int, int]:
     """The equal-tailed region of a discrete law listed from `first` upwards."""
-    tail = 0.5 * (1.0 - ACCEPTANCE)
+    tail = 0.5 * (1.0 - acceptance)
     total = np.cumsum(probability)
     low = int(np.argmax(total > tail))
     high = int(np.argmax(total >= 1.0 - tail)) if total[-1] >= 1.0 - tail else len(total) - 1
     return first + low, first + high
 
 
-def miss_region(known: int, rank: int, fresh: int) -> tuple[int, int]:
+def miss_region(
+    known: int, rank: int, fresh: int, *, acceptance: float = ACCEPTANCE
+) -> tuple[int, int]:
     """How many of `fresh` new outcomes may miss a rank-`rank` bound taken from `known` others.
 
     The miss probability is Beta(k, r + 1 - k), so the count is Beta-binomial.
@@ -178,10 +180,12 @@ def miss_region(known: int, rank: int, fresh: int) -> tuple[int, int]:
         )
         for x in range(fresh + 1)
     ]
-    return _region(law, 0)
+    return _region(law, 0, acceptance)
 
 
-def arrival_region(arrived: int, of: int, fresh_arrived: int, fresh: int) -> tuple[int, int]:
+def arrival_region(
+    arrived: int, of: int, fresh_arrived: int, fresh: int, *, acceptance: float = ACCEPTANCE
+) -> tuple[int, int]:
     """How many of `fresh` new members may arrive, given how many arrive in both sets together."""
     together, everyone = arrived + fresh_arrived, of + fresh
     first, last = max(0, together - of), min(fresh, together)
@@ -189,4 +193,4 @@ def arrival_region(arrived: int, of: int, fresh_arrived: int, fresh: int) -> tup
         math.comb(fresh, x) * math.comb(of, together - x) / math.comb(everyone, together)
         for x in range(first, last + 1)
     ]
-    return _region(law, first)
+    return _region(law, first, acceptance)

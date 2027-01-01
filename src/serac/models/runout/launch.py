@@ -125,6 +125,7 @@ STATISTICS_FILES = (
     "models/runout/ensemble_forecast.py",
     "models/runout/calibration_v2.py",
     "models/runout/calibration_page.py",
+    "models/runout/class_trial.py",
     "models/runout/verification.py",
     "models/runout/preregistration.py",
     "validation/runout_v2.py",

@@ -46,6 +46,9 @@ told what it was told:
   withdraw it (`build_cancel`, `Cancel`). Both take the earlier document itself and go through
   `read_own_alert`, because either one takes a warning away: serac withdraws only what it wrote.
   Nothing in the streaming lane does either by itself.
+* A forecast that gives only shares of simulations (the v2 runout forecast) is refused as a whole:
+  `ChanceOnlyForecastError`. It lists places that perhaps one simulation in hundreds reached, and
+  the rules above would announce them as places the flow reaches (ADR-0019, decision 10).
 * Every transect arrival becomes `parameter` blocks: ETA, peak stage, and the lead time
   the alert actually delivers (arrival minus `sent`), each as its own low/best/high triple.
 
@@ -89,6 +92,7 @@ from serac.domain.cap import (
     CAPStatus,
     CAPUrgency,
 )
+from serac.domain.chance_only import why_chance_only
 from serac.domain.common import Range
 from serac.domain.forecast import (
     CascadeForecast,
@@ -220,6 +224,25 @@ class CapGenerationError(SeracError):
 
 class ClockDisagreementError(CapGenerationError):
     """`sent` precedes the event or the forecast. Unlike the other refusals, waiting can cure it."""
+
+
+class ChanceOnlyForecastError(CapGenerationError):
+    """The forecast gives shares of simulations, and no rule says yet how an alert words a chance.
+
+    `build_alert` refuses the whole forecast. It leaves out no place and sends nothing.
+    """
+
+
+def refuse_chance_only(forecast: CascadeForecast) -> None:
+    """ADR-0019, decision 10. First of all checks, so that no other refusal hides this one."""
+    if marks := why_chance_only(forecast):
+        raise ChanceOnlyForecastError(
+            "REFUSED, no alert was made: this forecast lists every place that at least one "
+            "simulation reached. An alert would announce each as a place the flow reaches, and no "
+            "rule says yet how to word a chance (ADR-0019, decision 10). This is not an all-clear. "
+            "An earlier alert is neither confirmed nor withdrawn by this: see to it yourself "
+            f"(`serac alerting cancel`). Recognised because {'; '.join(marks)}"
+        )
 
 
 def identifier_stamp(when: datetime) -> str:
@@ -707,7 +730,8 @@ def build_alert(
 
     `sent` is when the message goes out, not when the forecast was issued: urgency, onset,
     expiry and lead time are all measured from it. A forecast with nothing left in force is
-    refused as an `Actual` alert and marked out of date in any other.
+    refused as an `Actual` alert and marked out of date in any other. One that gives only shares of
+    simulations is refused whatever its status would be (`ChanceOnlyForecastError`).
 
     `supersedes` holds the CAP XML of earlier messages this one replaces; it becomes an `Update`
     that references them. `public_key` and `allow_unsigned` are as in `build_cancel`.
@@ -719,6 +743,7 @@ def build_alert(
     message says: the same arguments give the same message, and different content never shares an
     identifier. A signature does not count as content.
     """
+    refuse_chance_only(forecast)
     if sent.tzinfo is None:
         raise CapGenerationError("sent must be a timezone-aware datetime")
     sent = sent.astimezone(UTC)

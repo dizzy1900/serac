@@ -181,7 +181,7 @@ There is no override, and there must not be one.
 - `bed`: may this bed carry the ensemble (section 3)? The hash must be `BED_SHA256` in `bed_choice.py`, that of the 60 m bed in force, so an answer about another bed does not count.
 
 Then: `launch-v2` for each block, commit the library's table **before** the verification block runs, and `assemble-v2`.
-Then count **test A** of amendment 18, once: do the bounds of the four volume classes hold, and are the classes needed? No code counts it yet (gap 234).
+Then count **test A** of amendment 18, once: do the bounds of the four volume classes hold, and are the classes needed? The code is `judge` in `src/serac/models/runout/class_trial.py`; nothing calls it, and it runs once, after the calibration report (gap 234).
 **Done when** the library passes its verification. A library that fails twice is refused for good. Then take the three `*_solver_version_matches`
 names off CI's list, as far as they are met.
 

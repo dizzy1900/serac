@@ -18,7 +18,7 @@ from typing import Annotated
 
 import typer
 
-from serac.cascade.compute import compute_avoided_loss
+from serac.cascade.compute import ChanceOnlyLossError, compute_avoided_loss
 from serac.cascade.damage import ReplacementValueRule
 from serac.cascade.exposure import load_exposure
 from serac.cascade.table import print_loss_table
@@ -90,7 +90,17 @@ def avoided_loss(
         json.loads(request_path.read_text(encoding="utf-8"))
     )
     capacities = load_exposure(repo, aoi).capacities if aoi else {}
-    result = compute_avoided_loss(request, capacities=capacities, rule=ReplacementValueRule())
+    try:
+        result = compute_avoided_loss(request, capacities=capacities, rule=ReplacementValueRule())
+    except ChanceOnlyLossError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        if out is not None and out.exists():
+            typer.secho(
+                f"NOT WRITTEN: {out} is from an earlier run and is not about this forecast",
+                fg=typer.colors.RED,
+                err=True,
+            )
+        raise typer.Exit(2) from exc
     payload = result.response.model_dump(mode="json")
     payload["by_asset"] = [a.model_dump(mode="json") for a in result.by_asset]
     text = json.dumps(payload, indent=2, sort_keys=True) + "\n"

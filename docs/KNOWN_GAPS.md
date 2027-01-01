@@ -13,10 +13,12 @@ After that 211 was closed and 212 partly closed: the figures for flow over drops
 Arrival times of past events were collected that day, too: 229 to 233 are new.
 Then the chance of arrival and four volume classes were built into the forecast: 150 is partly closed, 234 to 237 are new.
 Then a sixth river bed was built and judged: 239 to 241 are new.
+Then alerts were locked against the new forecast: 235 and 236 are closed, 234 is partly closed, 249 to 251 are new.
+Then the launcher was made ready for either candidate bed: 255 to 258 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 196 gaps, 22 are closed, 30 partly closed, 133 still true, and 11 cannot be checked from the repository.** Of the 174 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 36 later, and 22 by nobody.
+**Of 199 gaps, 24 are closed, 31 partly closed, 133 still true, and 11 cannot be checked from the repository.** Of the 175 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 36 later, and 23 by nobody.
 
 ## The ten that matter most
 
@@ -232,14 +234,17 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 231 | The search for arrival times stopped at its download limit; known sources are unread | still true | documents | agent, later |
 | 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
 | 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |
-| 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is not coded | still true | result | agent, later |
-| 235 | `validate-runout` does not recompute the two new forecast fields | still true | result | agent, later |
-| 236 | `serac alerting` takes a v2 forecast file and announces every place one run reached | still true | life safety | agent, later |
+| 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is coded, not judged | partly closed | result | agent, later |
+| 235 | `validate-runout` recomputes the two new forecast fields; no forecast is stored yet | closed | result | done: `src/serac/validation/runout_v2.py` |
+| 236 | Alerts and avoided loss refuse a v2 forecast, whose places perhaps one run reached | closed | life safety | done: `src/serac/domain/chance_only.py` |
 | 237 | `avoided-loss.v0.json` holds the new forecast fields and kept its version | still true | contract | agent, later |
 | 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
 | 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
 | 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
+| 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | still true | documents | agent, later |
+| 250 | Test A's first part sees only gross faults in a volume class | still true | result | nobody: too few check runs |
+| 251 | The alert lock knows a v2 forecast by marks; a file without any passes | still true | life safety | agent, later |
 | 255 | The gate on a river bed cannot tell who wrote the owner's answer | still true | result | nobody: git cannot show it |
 | 256 | The older v0 commands run on today's bed without any gate | still true | result | agent, later |
-| 257 | The hashes of the two candidate beds were made on one Mac only | still true | running it | agent, later |
+| 257 | The hashes of the two candidate beds were only ever made on Macs | still true | running it | agent, later |
 | 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
