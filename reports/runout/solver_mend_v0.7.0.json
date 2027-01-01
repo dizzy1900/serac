@@ -1,6 +1,6 @@
 {
  "provenance": "simulated",
- "generated_at": "2027-01-01T09:40:55+00:00",
+ "generated_at": "2027-01-01T09:47:30+00:00",
  "generated_by": "scripts/runout_solver_mend.py and scripts/runout_solver_mend_report.py",
  "plan": "reports/runout/SOLVER_MEND_PLAN.md",
  "solver": "serac-swe-voellmy v0.7.0",
@@ -14677,6 +14677,596 @@
     "ms_per_step": 3.991,
     "time_per_step_against_v0.7.0": 0.98,
     "whole_run_against_v0.7.0": 0.97
+   }
+  }
+ },
+ "beds held back": {
+  "other_setting": [
+   "no fall gain",
+   "dry 0.001"
+  ],
+  "status_of_the_other_setting": "not a frozen candidate: both switches are refused by the plan's rule; run to see whether the causes hold on unseen beds",
+  "decided_at_commit": "4993659",
+  "cells_m": [
+   60.0,
+   30.0
+  ],
+  "beds": {
+   "pass at 1.1, 8 m at 25 m/s": {
+    "family": "P",
+    "kind": "arrival",
+    "note": "8 m at 25 m/s, 700 m long, climbs 15 % to a pass at 1.1 of its head and runs level: catches a pass above the head that is crossed too early.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 57.92495617695108,
+      "7.5": 59.79456367144086
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 68.03732106855911
+     },
+     "30": {
+      "arrival_s": 62.20943604533471
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 67.51189834058584
+     },
+     "30": {
+      "arrival_s": 61.44454833730077
+     }
+    },
+    "processor_s": 1.7
+   },
+   "pass at 0.95 under friction": {
+    "family": "P",
+    "kind": "arrival",
+    "note": "6 m at 30 m/s, 900 m long, climbs 18 % under mu 0.01 to a pass at 0.95 of the head it would have without friction, read 300 m beyond: catches an early crossing of a pass that friction puts about level with the head.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 31.425346868153163,
+      "7.5": 32.23130775067141
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 35.651750825517055
+     },
+     "30": {
+      "arrival_s": 33.98822476228712
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 35.51490909822882
+     },
+     "30": {
+      "arrival_s": 33.7371789670007
+     }
+    },
+    "processor_s": 0.7
+   },
+   "pass at 1.25, deep and slow": {
+    "family": "P",
+    "kind": "arrival",
+    "note": "12 m at 18 m/s, 1,200 m long, climbs 7 % to a pass at 1.25 of its head: catches an early crossing where only the thin tip of the run-up should pass.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 68.21753837107751,
+      "7.5": 69.94636901875458
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 81.01895738341204
+     },
+     "30": {
+      "arrival_s": 74.83064386313809
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 80.4916077638216
+     },
+     "30": {
+      "arrival_s": 73.86845020213374
+     }
+    },
+    "processor_s": 1.4
+   },
+   "pass at 1.3, short release": {
+    "family": "P",
+    "kind": "arrival",
+    "note": "4 m at 30 m/s, only 240 m long, climbs 25 % to a pass at 1.3 of its head: catches an arrival beyond a pass that should let almost nothing through; no arrival in the reference within 900 s.",
+    "reference": {
+     "arrival_s": {
+      "3.75": null,
+      "7.5": null
+     },
+     "arrives": false,
+     "note": "no arrival in the reference"
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": null
+     },
+     "30": {
+      "arrival_s": null
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": null
+     },
+     "30": {
+      "arrival_s": null
+     }
+    },
+    "processor_s": 6.6
+   },
+   "rounded pass at the head": {
+    "family": "P",
+    "kind": "arrival",
+    "note": "6 m at 32 m/s under mu 0.005 crosses a rounded pass 900 m through, as high as its head, and runs down its far side: catches an early crossing of a crest without a level top.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 64.48712475194377,
+      "7.5": 65.8654039856309
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 68.77386922633875
+     },
+     "30": {
+      "arrival_s": 65.39572457264127
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 71.62241899971744
+     },
+     "30": {
+      "arrival_s": 66.10970964329923
+     }
+    },
+    "processor_s": 1.6
+   },
+   "pass at 1.05 in a diagonal channel": {
+    "family": "P",
+    "kind": "arrival",
+    "note": "Two dimensions: 6 m at 28 m/s in a channel one cell wide at 45 degrees climbs 15 % to a pass at 1.05 of its head: catches an early crossing where the flow is not along the grid.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 65.36732617997036,
+      "7.5": 68.03969049705904
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 67.33385439801563
+     },
+     "30": {
+      "arrival_s": 64.26598210732791
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 66.8830687315508
+     },
+     "30": {
+      "arrival_s": 63.7158797531755
+     }
+    },
+    "processor_s": 2.9
+   },
+   "level basins behind sills, diagonal": {
+    "family": "W",
+    "kind": "arrival",
+    "note": "Two dimensions: 12 m released at rest in a channel two cells wide at 45 degrees runs down chutes into level basins 300 m long behind sills of 2.5 m, mu 0.01: catches basins that are crossed before they have filled.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 351.59170598685506,
+      "7.5": 350.9460609444977
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 165.66025871814045
+     },
+     "30": {
+      "arrival_s": 232.33003697729603
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 190.89901749633268
+     },
+     "30": {
+      "arrival_s": 251.4632328072913
+     }
+    },
+    "processor_s": 4.4
+   },
+   "saw-tooth pools": {
+    "family": "W",
+    "kind": "arrival",
+    "note": "6 m released at rest over 900 m on a floor of 6 % that rises 3 m within 50 m every 320 m, mu 0.04: catches short deep pools with a steep far side crossed too early.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 631.282944576674,
+      "7.5": 627.5776656006353
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 341.9266245186635
+     },
+     "30": {
+      "arrival_s": 598.8579952332025
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 471.99168650100694
+     },
+     "30": {
+      "arrival_s": 609.3766886306067
+     }
+    },
+    "processor_s": 5.2
+   },
+   "rounded sills on a gentle slope": {
+    "family": "W",
+    "kind": "arrival",
+    "note": "9 m released at rest over 700 m on a floor of 2.5 % with a rounded sill of 4 m every 380 m, mu 0.01 and xi 300: catches long wedge-shaped pools crossed too early.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 658.8933818327853,
+      "7.5": 659.9259186972389
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 431.30685518329403
+     },
+     "30": {
+      "arrival_s": 602.4916836108615
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 435.898284953108
+     },
+     "30": {
+      "arrival_s": 610.8616234475004
+     }
+    },
+    "processor_s": 4.8
+   },
+   "8 m every 400 m": {
+    "family": "D",
+    "kind": "arrival",
+    "note": "12 m released at rest over 600 m on level floors that fall 8 m over 40 m every 400 m, mu 0.006 and xi 400: catches flow over drops that arrives early.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 1074.1452749224952,
+      "7.5": 1059.663447390982
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 777.7292119416495
+     },
+     "30": {
+      "arrival_s": 924.0117327906536
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 804.0153405637107
+     },
+     "30": {
+      "arrival_s": 943.0622744448166
+     }
+    },
+    "processor_s": 8.0
+   },
+   "20 m every 450 m, long ramps": {
+    "family": "D",
+    "kind": "arrival",
+    "note": "6 m released at rest over 500 m on level floors that fall 20 m over 90 m every 450 m, mu 0.005: catches a small release over high drops with ramps longer than a cell.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 1211.2349816563926,
+      "7.5": 1186.1229369344774
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 735.1084564780476
+     },
+     "30": {
+      "arrival_s": 1008.0428400171631
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 842.8562586721865
+     },
+     "30": {
+      "arrival_s": 1050.78101201469
+     }
+    },
+    "processor_s": 6.0
+   },
+   "30 m every 150 m, mu 0.1": {
+    "family": "D",
+    "kind": "arrival",
+    "note": "15 m released at rest over 600 m on floors 105 m long that fall 30 m over 45 m, mu 0.1: catches drops a cell or two apart under friction that stops slow flow.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 108.80504851831306,
+      "7.5": 111.35304777961878
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 103.4594758618693
+     },
+     "30": {
+      "arrival_s": 128.64278482935774
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 376.3187247545378
+     },
+     "30": {
+      "arrival_s": 535.1012851782646
+     }
+    },
+    "processor_s": 3.0
+   },
+   "uneven drops": {
+    "family": "D",
+    "kind": "arrival",
+    "note": "14 m released at rest over 600 m on level floors of 225, 450 and 295 m with drops of 5, 14 and 9 m between, mu 0.003: catches drops that no cell size fits evenly.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 557.4058575667242,
+      "7.5": 552.1338924864538
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 425.20034909609024
+     },
+     "30": {
+      "arrival_s": 489.9533047836672
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 459.35718000388204
+     },
+     "30": {
+      "arrival_s": 515.3985797571963
+     }
+    },
+    "processor_s": 5.8
+   },
+   "drops onto floors behind sills": {
+    "family": "DW",
+    "kind": "arrival",
+    "note": "10 m released at rest over 600 m on level floors 260 m long, each with a sill of 1.5 m at its end and a drop of 10 m behind it, mu 0.01: catches drops and pools one after the other.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 875.0275489871899,
+      "7.5": 890.0843348023872
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 294.37893026032793
+     },
+     "30": {
+      "arrival_s": 589.1376803849794
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 317.04807661128416
+     },
+     "30": {
+      "arrival_s": 572.6134200548856
+     }
+    },
+    "processor_s": 4.3
+   },
+   "a pass at the head, then drops": {
+    "family": "PD",
+    "kind": "arrival",
+    "note": "7 m at 30 m/s under mu 0.001 climbs 12 % to a pass as high as its head, then runs over three drops of 10 m every 350 m: catches an early crossing that the drops beyond make earlier.",
+    "reference": {
+     "arrival_s": {
+      "3.75": 93.23508607455643,
+      "7.5": 94.52938775867803
+     },
+     "arrives": true
+    },
+    "v0.7.0": {
+     "60": {
+      "arrival_s": 104.79197094991721
+     },
+     "30": {
+      "arrival_s": 99.79012769609722
+     }
+    },
+    "other setting": {
+     "60": {
+      "arrival_s": 110.05438863963296
+     },
+     "30": {
+      "arrival_s": 103.96749533184762
+     }
+    },
+    "processor_s": 2.4
+   },
+   "8 m on a level floor": {
+    "family": "S",
+    "kind": "rest",
+    "note": "A slab 8 m high at rest on a level floor under mu 0.2 ends 45 m before a drop of 30 m: catches a slab that slumps over a drop which its own slump should not reach.",
+    "v0.7.0": {
+     "60": {
+      "in_the_trough_m2": 186.64910065026092
+     },
+     "30": {
+      "in_the_trough_m2": 103.74109922707318
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.024618827842865638
+     }
+    },
+    "other setting": {
+     "60": {
+      "in_the_trough_m2": 186.64909757306796
+     },
+     "30": {
+      "in_the_trough_m2": 103.74109403786953
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.05549216326143492
+     }
+    },
+    "processor_s": 39.0
+   },
+   "3 m close to a high drop": {
+    "family": "S",
+    "kind": "rest",
+    "note": "A slab 3 m high at rest on a slope of 10 % under mu 0.25 ends 28 m above a drop of 80 m: catches a thin slab and a brink that share a coarse cell.",
+    "v0.7.0": {
+     "60": {
+      "in_the_trough_m2": 103.97742047730728
+     },
+     "30": {
+      "in_the_trough_m2": 29.994548457086434
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.2001085432588137
+     }
+    },
+    "other setting": {
+     "60": {
+      "in_the_trough_m2": 103.97741066644306
+     },
+     "30": {
+      "in_the_trough_m2": 29.994511275127582
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.16302360560916682
+     }
+    },
+    "processor_s": 22.9
+   },
+   "4 m under mu 0.1": {
+    "family": "S",
+    "kind": "rest",
+    "note": "A slab 4 m high at rest on a slope of 3 % under mu 0.1 ends 60 m above a drop of 20 m: catches the slump over a low drop under weak friction.",
+    "v0.7.0": {
+     "60": {
+      "in_the_trough_m2": 119.94585985436375
+     },
+     "30": {
+      "in_the_trough_m2": 17.14327985717735
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.0
+     }
+    },
+    "other setting": {
+     "60": {
+      "in_the_trough_m2": 119.94581944490551
+     },
+     "30": {
+      "in_the_trough_m2": 17.143273095047018
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.0
+     }
+    },
+    "processor_s": 33.2
+   },
+   "2.5 m on a slope that friction barely holds": {
+    "family": "S",
+    "kind": "rest",
+    "note": "A slab 2.5 m high at rest on a slope of 22 % under mu 0.28 ends 45 m above a drop of 45 m: catches the slump over a drop on a slope close to what friction holds.",
+    "v0.7.0": {
+     "60": {
+      "in_the_trough_m2": 58.31791884664994
+     },
+     "30": {
+      "in_the_trough_m2": 54.89683868274401
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.0
+     }
+    },
+    "other setting": {
+     "60": {
+      "in_the_trough_m2": 58.31791225202454
+     },
+     "30": {
+      "in_the_trough_m2": 54.83870187367414
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.0
+     }
+    },
+    "processor_s": 18.2
+   },
+   "6 m beside a drop at 45 degrees": {
+    "family": "S",
+    "kind": "rest",
+    "note": "Two dimensions: a slab 6 m high at rest on a level floor under mu 0.3, its edge at 45 degrees to the grid and 30 m from a drop of 40 m: catches the slump over a brink that the cells draw as a staircase.",
+    "v0.7.0": {
+     "60": {
+      "in_the_trough_m2": 25.836755392899967
+     },
+     "30": {
+      "in_the_trough_m2": 0.0
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.5240851131712241
+     }
+    },
+    "other setting": {
+     "60": {
+      "in_the_trough_m2": 25.836755392899967
+     },
+     "30": {
+      "in_the_trough_m2": 0.0
+     },
+     "7.5": {
+      "in_the_trough_m2": 0.5141723969982277
+     }
+    },
+    "processor_s": 162.2
    }
   }
  }

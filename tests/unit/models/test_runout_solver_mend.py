@@ -6,6 +6,10 @@ Every bed is made up. These tests say nothing about whether a switch mends anyth
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import Any
+
 import numpy as np
 import pytest
 from tests.unit.models.test_runout_solver_channels import march
@@ -67,3 +71,48 @@ def test_a_switch_changes_the_run_it_is_on_for() -> None:
 def test_an_unknown_switch_is_refused() -> None:
     with pytest.raises(KeyError), switched("fitted constant"):
         pass
+
+
+# --- the record and the page of the experiments -------------------------------------------------
+
+_REPO = Path(__file__).resolve().parents[3]
+_RECORD = _REPO / "reports" / "runout" / "solver_mend_v0.7.0.json"
+_PAGES = (
+    _REPO / "reports" / "runout" / "SOLVER_MEND.md",
+    _REPO / "reports" / "runout" / "SOLVER_MEND_PLAN.md",
+    _REPO / "docs" / "adr" / "ADR-0040-whether-the-solver-can-be-mended.md",
+)
+
+
+def _record() -> dict[str, Any]:
+    found: dict[str, Any] = json.loads(_RECORD.read_text(encoding="utf-8"))
+    return found
+
+
+def test_the_record_is_simulated_whole_and_names_no_machine() -> None:
+    record = _record()
+    assert record["provenance"] == "simulated"
+    assert record["runs_that_failed"] == 0
+    assert record["solver"].endswith("v0.7.0")
+    text = _RECORD.read_text(encoding="utf-8")
+    assert "/Users/" not in text and "/home/" not in text and "hostname" not in text
+
+
+def test_both_measured_switches_miss_a_test_that_v0_7_0_meets_so_none_is_a_candidate() -> None:
+    """The plan refuses a candidate that makes a met test missed. The record has to show that
+    for each switch that was measured, and that nothing was frozen."""
+    record = _record()
+    tests = record["the solver's tests"]
+    assert tests["v070 compiled"]["met_in_v0.7.0_and_missed_here"] == []
+    for switch in ("no fall gain", "dry 0.001"):
+        assert tests[switch]["met_in_v0.7.0_and_missed_here"], switch
+    assert record["beds held back"]["status_of_the_other_setting"].startswith("not a frozen")
+
+
+def test_the_pages_say_what_they_are_and_never_the_forbidden_word() -> None:
+    for page in _PAGES:
+        text = page.read_text(encoding="utf-8")
+        assert "validated" not in text.lower(), page.name
+        assert "No person has reviewed" in text or "no person has reviewed" in text, page.name
+    assert "NOT r.avaflow" in _PAGES[0].read_text(encoding="utf-8")
+    assert "Proposed" in _PAGES[2].read_text(encoding="utf-8")
