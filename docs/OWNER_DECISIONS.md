@@ -1,4 +1,4 @@
-# Decisions for the owner, 31 December 2026
+# Decisions for the owner, 1 January 2027
 
 > **If you will draw the source outlines, stop here.** This page says how the model errs, and your lines
 > must not be influenced by that. Read `docs/SOURCE_OUTLINES.md` and nothing else.
@@ -29,7 +29,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
-| **Q14 to Q19, Q21** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
+| **Q14 to Q19, Q21, Q23** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 
 **Words used.** *Ensemble*: 884 registered simulations of the Langtang corridor. A forecast is read from the 640 main ones, and the rest check them. None has been run.
 *Launch condition* (L1 to L11): a rule that must hold before the first one runs. There is no override. *Benchmark*: a test on six past
@@ -410,6 +410,7 @@ Two sources for one place differ by about five minutes. While they do, no model 
 | **Q18** | Plan a third landslide detector? | The second found at most 2 of 6 landslide groups within its false-alarm limits; 3 were needed. It takes 14 to 18 minutes to decide | Not now, and only with a design that decides within 180 s. A study in [46](https://github.com/dizzy1900/serac/pull/46) says that open live stations in the Himalaya are too far apart for any design. It advises asking for live data from three stations near one valley first, with a draft letter you could send, or testing the idea where such stations exist, as in the Tien Shan. Keep the unopened test set closed | whether closed or national networks would share live data |
 | **Q19** | Build part 1 of the slope inventory? [ADR-0023](adr/ADR-0023-slope-inventory.md) (proposed) | Under 400 MB and a few hours; no money. Its own test will probably end "not settled" | Accept the design, build later | whether relief says anything about Himalayan slopes |
 | **Q21** | Correct item 2 of "never claim" in `CLAUDE.md`? It says that the placeholder detector fires on background noise in both recordings | On Langtang it first fires 45 s after the origin. Correcting costs one sentence; leaving it keeps a known error | Correct it. It is still not a detector | |
+| **Q23** | May the comparison with r.avaflow be given a wider rim and run again? serac's runout solver has never been checked against another program. The comparison was registered, and most runs of r.avaflow then broke its limit on volume. [The cause](../reports/ravaflow_comparison/VOLUME_RESULT.md) is the rim of serac's own grids: it lies where r.avaflow computes nothing | (a) Yes: make the drafted amendment (section 7 there) and run r.avaflow again. No money. The first round took about 20 hours on the Mac mini, and this one would take longer, since its grids are three to ten times as large. (b) No: the comparison ends as "not done". (c) Write a new plan with another program, Kestrel first. Against (a): it is a change made after failures were seen, which the plan forbids for settings; only volumes had been seen, no speeds | (a), after one case of the plan at full size, outside the record, has shown that the volume holds | how wide a rim is enough at full size. Some cases may fail all the same, since water also creeps up walls in r.avaflow |
 
 ## Left out because they are settled
 
@@ -444,6 +445,7 @@ Q17  Satellite data:                   not yet / Langtang / Langtang and Chamoli
 Q18  Third detector:                   only if it decides within 180 s / plan one anyway / no
 Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
+Q23  Wider rim for r.avaflow:          yes, after one full-size trial / no / another program
 ```
 
 **Not in the form, because they wait:** Q3 (open: answer it in words, under Q3, when you want to decide), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).
