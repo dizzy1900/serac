@@ -131,7 +131,7 @@ the commands to look, to go on after a crash and to stop. **While it runs, open 
 
 **Also done that day:** every known gap in one line, with six small mends ([58](https://github.com/dizzy1900/serac/pull/58)). Then nine small gaps were taken: six closed, two partly, one left open ([60](https://github.com/dizzy1900/serac/pull/60), new gaps 192 and 193). One of them was a real fault: serac's client for live seismic data could not connect to any server.
 
-**The comparison with r.avaflow was made ready to start, with nothing run.** Draft pull request [64](https://github.com/dizzy1900/serac/pull/64) has registered its plan and started it since: do not start a second one. Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered. They were never tried with r.avaflow itself, so expect the first steps to stop.
+**The comparison with r.avaflow was made ready to start.** Pull request [64](https://github.com/dizzy1900/serac/pull/64) has registered its plan and run it since, and it gave no verdict (gap 216). Its grids and reader are in ([59](https://github.com/dizzy1900/serac/pull/59), gaps 182 to 186), and so are the programs that start both solvers ([61](https://github.com/dizzy1900/serac/pull/61), gaps 187 to 191), which refuse until the plan is registered.
 
 **Two more pieces from the ranked list are done.** What a warning should say (`docs/WARNING_MESSAGE.md`, pull request [56](https://github.com/dizzy1900/serac/pull/56), gaps 172 to 175), with a slot for texts that people write and check: ADR-0036 is proposed, the option is off unless a file is given, and it works in `Test` messages only. Whether to keep it is the owner's choice. And the rules for a comparison with r.avaflow (`reports/ravaflow_comparison/PREREGISTRATION.md`, pull request [57](https://github.com/dizzy1900/serac/pull/57), gaps 177 to 181): proposed, not registered, nothing run.
 
@@ -157,7 +157,7 @@ For the owner:
 For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: keep 43 free of conflicts until the owner decides.
-2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) is at work in draft pull request 64: do not start a second one. `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
+2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) was run in pull request 64 and gave no verdict; another try needs the owner (gap 216). `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
 3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).

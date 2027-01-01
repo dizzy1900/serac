@@ -41,7 +41,7 @@ spec:
       argv: ["python", "scripts/runout_comparison_run.py", "ravaflow", "--all", "--container", "${ravaflow_image}"]
       argv_basis: >-
         r.avaflow's own options are printed by `python scripts/runout_comparison_run.py show`.
-        Revision 7 takes them, after two were changed (amendment 1 of the plan).
+        Revision 7 takes them, after one was renamed and a flag was added (amendment 1 of the plan).
   steps:
     - "Everything in order, with what to do when a step fails: reports/ravaflow_comparison/HOWTO.md."
     - "Register the plan. Make the grids: python scripts/runout_comparison_grids.py write."
