@@ -240,7 +240,7 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
         """No bytes mean that the server hung up. ObsPy waits for more, up to two minutes.
 
         Once records flow, a broken connection is raised from here. ObsPy would wait a quarter of a
-        second by the computer's clock, and if that was set back meanwhile, until it has caught up.
+        second by the computer's clock, and if that is set back just then, until it has caught up.
         """
         try:
             data: bytes = super().receive_data(maxbytes, code)

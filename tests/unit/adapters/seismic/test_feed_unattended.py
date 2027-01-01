@@ -351,11 +351,11 @@ def test_what_obspy_stumbles_over_is_the_servers_failure_and_not_the_end() -> No
     assert feed.server == "b:1" and len(got[KKN.key]) > 90
 
 
-def test_a_connection_that_breaks_while_the_clock_is_set_back_ends_at_once(
+def test_a_clock_set_back_just_after_a_break_does_not_hold_the_feed(
     fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """ObsPy counts a quarter of a second by the computer's clock. Set back by an hour, it would
-    wait for an hour, and the feed with it."""
+    """After a break ObsPy waits a quarter of a second by the computer's clock. Set back by an hour
+    just then, it would wait for an hour. The feed does not let it wait at all."""
     from obspy.clients.seedlink.client import seedlinkconnection
 
     traces = _records(fixtures_dir)[3:5]
@@ -366,19 +366,18 @@ def test_a_connection_that_breaks_while_the_clock_is_set_back_ends_at_once(
     back = [0.0]
 
     class Clock:
-        sleep = staticmethod(time.sleep)
-
         @staticmethod
         def time() -> float:
             return time.time() - back[0]
 
+        @staticmethod
+        def sleep(seconds: float) -> None:
+            back[0] += 3600
+            time.sleep(seconds)
+
     monkeypatch.setattr(seedlinkconnection, "time", Clock)
-
-    def set_back(_chunk: SeismicTrace) -> None:
-        back[0] += 3600
-
     began = time.monotonic()
-    assert feed.run(set_back, max_chunks=2) == 2
+    assert feed.run(lambda _c: None, max_chunks=2) == 2
     assert time.monotonic() - began < 15
 
 
