@@ -434,6 +434,10 @@ def options(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str
             spent[cell].append(r["processor_s"])
     if members:
         out["members"] = few_and_many(members)
+        out["members"]["for_the_same_money"] = {
+            f"{a} m and {b} m": same_money(members, a, b, dearer)
+            for a, b, dearer in (("60", "30", 7.0), ("30", "15", 7.0), ("60", "15", 49.0))
+        }
         out["members"]["processor_s_of_a_member"] = {
             c: statistics.mean(v) for c, v in spent.items()
         }
@@ -482,6 +486,60 @@ def few_and_many(members: dict[str, dict[int, Any]]) -> dict[str, Any]:
             here[f"{c} m against {finest} m"] = row
         out["stations"][str(j + 1)] = here
     return out
+
+
+DRAWS = 1000
+BUDGET = 40
+"""Fine members that the money would buy."""
+
+
+def same_money(members: dict[str, dict[int, Any]], coarse: str, fine: str, dearer: float) -> Any:
+    """Root mean square error over `DRAWS` draws of (1) `BUDGET` fine members alone and (2) fewer
+    fine ones, each with its coarse twin, and more coarse ones, for the same money. Right is what
+    all members of the fine grid say. The correction is of the share that has arrived by a time."""
+    indices = sorted(set(members[coarse]) & set(members[fine]))
+    last = {
+        c: np.array([m[i][-1] if m[i][-1] is not None else np.inf for i in indices], dtype=float)
+        for c, m in members.items()
+        if c in (coarse, fine)
+    }
+    f, c = last[fine], last[coarse]
+    grid = np.unique(np.concatenate([f, c]))
+    grid = grid[np.isfinite(grid)]
+    levels = (0.05, 0.5, 0.95)
+
+    def told(share: Any) -> list[float]:
+        share = np.maximum.accumulate(np.clip(share, 0.0, 1.0))
+        arrived = float(share[-1])
+        where = [min(int(np.searchsorted(share, q * arrived)), len(grid) - 1) for q in levels]
+        return [arrived, *(math.log(grid[k]) for k in where)]
+
+    def by(times: Any) -> Any:
+        return (times[:, None] <= grid).mean(axis=0)
+
+    right = np.array(told(by(f)))
+    rng = np.random.default_rng(20270101)
+    pairs = int(0.6 * BUDGET)
+    more = int(BUDGET * dearer - pairs * (dearer + 1.0))
+    off: dict[str, list[Any]] = {"fine alone": [], "coarse alone": [], "fine and coarse": []}
+    for _ in range(DRAWS):
+        k = rng.integers(0, len(indices), BUDGET)
+        off["fine alone"].append(np.array(told(by(f[k]))) - right)
+        k, j = rng.integers(0, len(indices), pairs), rng.integers(0, len(indices), more)
+        every = np.concatenate([c[k], c[j]])
+        off["coarse alone"].append(np.array(told(by(every))) - right)
+        off["fine and coarse"].append(np.array(told(by(every) + by(f[k]) - by(c[k]))) - right)
+    return {
+        "fine_members_alone": BUDGET,
+        "pairs": pairs,
+        "further_coarse_members": more,
+        "a_fine_member_costs_coarse_ones": dearer,
+        "error_of": ["chance of arrival, points", *(f"{100 * q:g} % arrival, %" for q in levels)],
+        **{
+            name: [round(100 * float(x), 1) for x in np.sqrt(np.mean(np.square(v), axis=0))]
+            for name, v in off.items()
+        },
+    }
 
 
 def main() -> None:
