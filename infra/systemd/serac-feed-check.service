@@ -1,0 +1,13 @@
+# Asks once how the feed is. Any answer but "alive, and every stream brings records" is a failure of
+# this unit and calls the alarm. Never installed or started anywhere.
+
+[Unit]
+Description=Ask whether serac's live feed is alive and hears every station
+OnFailure=serac-feed-alarm@%n.service
+
+[Service]
+Type=oneshot
+User=serac
+EnvironmentFile=/etc/serac/feed.env
+ExecStart=/opt/serac/.venv/bin/serac stream feed-status $SERAC_FEED_STATUS_OPTIONS /var/lib/serac/feed.sqlite
+TimeoutStartSec=50

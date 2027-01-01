@@ -14,27 +14,27 @@ The plan, `reports/runout/SOLVER_MEND_PLAN.md`, was committed and pushed before 
 
 ## What was found
 
-**1. Three of the four faults are not in the scheme.**
+**1. For pools and drops the cause is the cells and no rule of the step that was switched. For the slab it is the ground of a coarse cell; the step's part was not tested.**
 
 | Fault | Where it is | At 60 and 30 m cells |
 |---|---|---|
-| Pools | The cells. No rule of the step moves it by 5 points. It is gone at 7.5 m. How the cells do it was not found. | Not mended |
-| Drops | Mostly the cells: gone at 7.5 m, and the place of the grid moves it by up to 14 points. On high drops the speed given to falling water is a part of about half; on low drops the mean of the ground over a cell is. | Not mended |
-| Slab beside a drop | The mean of the ground over a cell that holds the brink. Not the step. | Not mended in the solver. A rule for making a bed might do it. |
+| Pools | The cells. No rule taken away makes it better by 5 points; first order makes it 5 to 9 worse. It is gone at 7.5 m. How the cells do it was not found. | Not mended |
+| Drops | Mostly the cells: gone at 7.5 m, and the place of the grid moves it by up to 14 points. On high drops the speed given to falling water is a part: about two fifths over eight places of the grid, nothing at one; on low drops the mean of the ground over a cell is. | Not mended |
+| Slab beside a drop | The mean of the ground over a cell that holds the brink. No rule of the step was switched on a slab. | Not tried in the solver. A rule for making a bed might do it. |
 | Pass | Three things. What grows with finer cells is that a film below 2 cm has no speed, so no thin tip runs ahead. `cos(theta)` puts 10 to 22 % more flow over a 20 % slope than the reference's equations. At 60 and 30 m: the cells. | Not mended |
 
 **2. What can be mended, and how far.**
 
-- **The growth of the pass error with finer cells**, by a dry depth of 5 mm or less. From 15 m cells down the error then turns back and is within the spread of the reference at 7.5 m on ten of the eleven beds where the reference arrives. At 60 and 30 m it changes nothing. One test that v0.7.0 meets is missed, so by the rule of the plan it is refused as a candidate. It needs no new code. The frozen design of the ensemble fixes 2 cm and holds a paired block of eight members at 5 mm.
-- **The slab on the five beds of the evidence page at 60 m**, by taking the highest ground of each cell in place of the mean. It is not a mend as it stands: it fails at one of four places of the grid, it is partial at 30 m, and it would fill in every channel narrower than a cell. It was not tried on a river bed.
+- **The growth of the pass error on the finest cells**, by a dry depth of 5 mm or less, for an arrival read at 0.5 m. Below 15 m cells the error then turns back and is within the spread of the reference at 7.5 m on ten of the eleven beds where the reference arrives. At 15 m it is earlier than v0.7.0 on five of the eleven, and by the plan's arithmetic its limit on growth is still missed on three beds. At 60 and 30 m it changes nothing. Read at 1 m of depth, one bed stays 65 to 72 % early with it (the checking agent's run). One test that v0.7.0 meets is missed, so by the rule of the plan it is refused as a candidate. It needs no new code. The frozen design of the ensemble fixes 2 cm and holds a paired block of eight members at 5 mm.
+- **The slab on the five beds of the evidence page at 60 m**, by taking the highest ground of each cell in place of the mean. It is not a mend as it stands: it fails at one of four places of the grid, it is partial at 30 m, with the brink close to the slab it sends too little at some places and too much at one, and it would fill in every channel narrower than a cell. It was not tried on a river bed.
 
-**3. What cannot be mended by anything that was tried.** The pools, and the drops, at 60 and 30 m. Taking the fall's speed away halves the error on high drops and makes seven tests missed that are met today; on one held-back bed it arrives 246 to 392 % late. It is refused.
+**3. What cannot be mended by anything that was tried.** The pools, and the drops, at 60 and 30 m. Taking the fall's speed away takes about two fifths of the error on high drops and makes seven tests missed that are met today; on one held-back bed it arrives 246 to 392 % late. It is refused.
 
 **4. What was not tried.** Four mends that the plan named were not built: interface depths by subcell reconstruction, two stages a step, a fall's speed by its energy with a loss where it lands, and a rule for rest at a face. The experiments give a reason to try only the third. So "cannot be mended" is shown for the switches that were tried and for nothing more.
 
-**5. Two things the evidence page said need a qualifier.** It said `cos(theta)` is not the cause of the pass error and that only a change of the solver removes it. The cosine is a part on the 20 % bed. And on five held-back passes of other shapes v0.7.0 was not early at all at 60 and 30 m but 2 % early to 19 % late. The early crossing was found only for fast thin flow with little or no friction near the top of its climb.
+**5. Two things the evidence page said need a qualifier.** It said `cos(theta)` is not the cause of the pass error and that only a change of the solver removes it. The cosine is a part on the 20 % bed. On five held-back passes of other shapes v0.7.0 was 2 % early to 19 % late at 60 and 30 m; on finer cells the checking agent found the same drift to early on four of them, down to 1 to 5 % early at 3.75 m. Whether friction takes the early crossing away was not shown either way.
 
-**6. Fault D has no settled size at 30 m.** The reference must make a ramp of a wall. With its ramp half or twice as long its own arrival moves by 6 to 28 %, which is more than v0.7.0 errs at 30 m.
+**6. The size of fault D at 30 m is uncertain by about as much as it is.** The reference must make a ramp of a wall. With its ramp half or twice as long its own arrival moves by 6 to 28 %. At one place of the grid v0.7.0 errs by less than that at 30 m; over eight places on the 60 m drops it is 11 to 23 % early, and at six of them more than the ramp moves the reference.
 
 ## Cost
 
@@ -45,9 +45,9 @@ The plan, `reports/runout/SOLVER_MEND_PLAN.md`, was committed and pushed before 
 
 ## Recommendation
 
-**Do not start a general mend of the solver for these four faults, and take no new solver version from this work.** For three of them there is nothing in the step to mend at 60 and 30 m cells: they shrink with the cells and with where the ground of a cell is taken from. That moves them from "the scheme" to the choice of cell size and to the making of a bed, which are questions Q4 and Q3.
+**Do not start a general mend of the solver for these four faults, and take no new solver version from this work.** For pools and drops no rule of the step that was tried mends them at 60 and 30 m cells, and for the slab what helped is where the ground of a cell is taken from: all three shrink with the cells. That moves them from "the scheme" to the choice of cell size and to the making of a bed, which are questions Q4 and Q3.
 
-If solver work is wanted all the same, one bounded piece has evidence behind it: a fall's speed by its energy with a loss where it lands (candidate d of the plan), judged by the limits of the plan as they stand. It could at most remove about half of the error on high drops at 60 m.
+If solver work is wanted all the same, one bounded piece has evidence behind it: a fall's speed by its energy with a loss where it lands (candidate d of the plan), judged by the limits of the plan as they stand. It could at most remove about two fifths of the error on high drops at 60 m.
 
 This is a recommendation about solver work. It is not an answer to Q5.
 

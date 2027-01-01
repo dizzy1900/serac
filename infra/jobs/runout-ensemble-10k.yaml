@@ -97,6 +97,7 @@ spec:
     - "The solver passes test_narrow_channel_reaches_the_terminal_velocity (Known gap 74). v0.7.0 does; v0.2.0 did not."
     - "reports/runout/ENSEMBLE_FROZEN.md exists and its design hash is unchanged."
     - "That new design holds the 10,000 members. `serac runout run` runs the members of the frozen design and takes no count, and the committed design has 230."
+    - "`serac runout run` refuses without `--run-retired-ensemble-on-refused-bed` (gap 256), and the command above does not pass it: it is the retired ensemble, and no forecast. Do not add the flag to a paid job."
     - "SOLVER_VERSION matches the frozen design; a bump invalidates the ensemble by design."
     - "The corridor GLO-30 crop is in the ledger with status fetched."
 

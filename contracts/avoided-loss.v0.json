@@ -77,7 +77,7 @@
           "$ref": "#/$defs/ConfidenceTier"
         },
         "contract_version": {
-          "default": "0.4.0",
+          "default": "0.5.0",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
           "title": "Contract Version",
           "type": "string"
@@ -160,6 +160,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "km"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -186,6 +207,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m3"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -273,6 +315,27 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "min"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
                 "low": {
                   "minimum": 0
                 },
@@ -285,7 +348,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Null when the breach is not dated, which never means that the dam holds. It has no upper limit: nothing serac runs says when a dam breaks, and a dam can stand for months. Where the forecast also lists a surge at a transect and an arrival, serac's alert about the surge can stay in force as long as this says."
         },
         "dam_height_m": {
           "anyOf": [
@@ -296,6 +360,30 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "m"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
                 "unit": {
                   "const": "m"
                 }
@@ -327,6 +415,30 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "m3"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
                 "unit": {
                   "const": "m3"
                 }
@@ -345,10 +457,33 @@
             }
           ],
           "properties": {
+            "best": {
+              "maximum": 1,
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "probability"
+                  }
+                }
+              }
+            },
             "high": {
-              "maximum": 1
+              "maximum": 1,
+              "minimum": 0
             },
             "low": {
+              "maximum": 1,
               "minimum": 0
             },
             "unit": {
@@ -391,6 +526,27 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "persons"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
                 "low": {
                   "minimum": 0
                 },
@@ -804,8 +960,35 @@
               "$ref": "#/$defs/Range"
             }
           ],
+          "description": "At most six hours: serac forecasts nothing further out",
           "properties": {
+            "best": {
+              "maximum": 360.0,
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "min"
+                  }
+                }
+              }
+            },
+            "high": {
+              "maximum": 360.0,
+              "minimum": 0
+            },
             "low": {
+              "maximum": 360.0,
               "minimum": 0
             },
             "unit": {
@@ -833,6 +1016,30 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "m3s"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
                 "unit": {
                   "const": "m3s"
                 }
@@ -869,8 +1076,35 @@
               "$ref": "#/$defs/Range"
             }
           ],
+          "description": "Not later than the simulations run: six hours, or `horizon_min`",
           "properties": {
+            "best": {
+              "maximum": 360.0,
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 360.0,
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "min"
+                  }
+                }
+              }
+            },
+            "high": {
+              "maximum": 360.0,
+              "minimum": 0
+            },
             "low": {
+              "maximum": 360.0,
               "minimum": 0
             },
             "unit": {
@@ -887,6 +1121,30 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "maximum": 360.0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "maximum": 360.0
+                      },
+                      "low": {
+                        "maximum": 360.0
+                      },
+                      "unit": {
+                        "const": "min"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "maximum": 360.0
+                },
+                "low": {
+                  "maximum": 360.0
+                },
                 "unit": {
                   "const": "min"
                 }
@@ -897,7 +1155,7 @@
             }
           ],
           "default": null,
-          "description": "Minutes between the first alert and arrival"
+          "description": "Minutes between the first alert and arrival. Negative where the flow is there before the alert. Never longer than the arrival, since no alert is before the origin"
         },
         "peak_discharge_m3s": {
           "anyOf": [
@@ -908,6 +1166,30 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "m3s"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
                 "unit": {
                   "const": "m3s"
                 }
@@ -928,6 +1210,30 @@
                 }
               ],
               "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "high": {
+                        "minimum": 0
+                      },
+                      "low": {
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "const": "m"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
                 "unit": {
                   "const": "m"
                 }
@@ -959,6 +1265,7 @@
         "horizon_min": {
           "description": "Length of the simulations, in minutes after `origin_time_utc`. Nothing is said about an arrival after it.",
           "exclusiveMinimum": 0,
+          "maximum": 360.0,
           "title": "Horizon Min",
           "type": "number"
         },
@@ -970,10 +1277,33 @@
           ],
           "description": "A share of the simulations, not a proven probability. `best` is runs_arrived / runs_used. A failed run is not known to have arrived, so with failed runs `best` can only be too low, and `high` counts every one of them as an arrival. `low` and `high` are not limits on what a real flow can do.",
           "properties": {
+            "best": {
+              "maximum": 1,
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "probability"
+                  }
+                }
+              }
+            },
             "high": {
-              "maximum": 1
+              "maximum": 1,
+              "minimum": 0
             },
             "low": {
+              "maximum": 1,
               "minimum": 0
             },
             "unit": {
@@ -1097,6 +1427,27 @@
           ],
           "description": "The volumes its runs were taken from. Wider than `volume_m3` if `widened`",
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m3"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -1113,6 +1464,27 @@
           ],
           "description": "The edges of the class: a convention, no estimate and no supplied volume",
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m3"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -1169,6 +1541,15 @@
                 }
               ],
               "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "min"
+                      }
+                    }
+                  }
+                },
                 "unit": {
                   "const": "min"
                 }
@@ -1202,10 +1583,11 @@
   "description": "Hazard footprint + arrival lead time per transect + exposure -> request for expected loss.",
   "properties": {
     "contract_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "enum": [
         "0.1.0",
-        "0.2.0"
+        "0.2.0",
+        "0.3.0"
       ],
       "title": "Contract Version",
       "type": "string"

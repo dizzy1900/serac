@@ -15,6 +15,7 @@ from serac.cli_runout import app
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
 from serac.models.runout import driver, terrain
 from serac.models.runout.ensemble import EnsembleDesign
+from serac.models.runout.retired import FLAG
 from serac.models.runout.terrain import DEFAULT_AOI, corridor_terrain, find_corridor_dem
 
 NARROW = b"narrow"
@@ -190,7 +191,7 @@ def test_study_and_run_pass_the_choice_on(
 
     monkeypatch.setattr("serac.models.runout.study.run_study", record)
     monkeypatch.setattr(driver, "run_ensemble", record)
-    choice = ["--dem", "x.tif", "--dem-sha256", "ab"]
+    choice = ["--dem", "x.tif", "--dem-sha256", "ab", FLAG]
     for command in ("study", "run"):
         result = CliRunner().invoke(app, [command, "--repo", str(repo_root), *choice])
         assert result.exit_code == 0, result.output

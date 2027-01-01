@@ -8,6 +8,7 @@ drift between the registered models and the committed files.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import pkgutil
@@ -86,6 +87,42 @@ def write_contracts(out_dir: Path) -> list[Path]:
         path.write_text(render_schema(export_schema(name, model)), encoding="utf-8")
         written.append(path)
     return written
+
+
+_WORDS_FOR_PEOPLE = frozenset({"title", "description", "$id"})
+_NAMED_MAPS = frozenset({"properties", "$defs"})
+"""Under these keys the keys are names of fields and models, not words of the schema."""
+
+
+def _without_words(node: Any, *, names: bool = False) -> Any:
+    if isinstance(node, Mapping):
+        return {
+            key: _without_words(value, names=not names and key in _NAMED_MAPS)
+            for key, value in node.items()
+            if names or key not in _WORDS_FOR_PEOPLE
+        }
+    if isinstance(node, list):
+        return [_without_words(item) for item in node]
+    return node
+
+
+def schema_shape(schema: Mapping[str, Any]) -> str:
+    """SHA-256 of what a schema accepts: the schema without `title`, `description` and `$id`.
+
+    Nested contracts are under `$defs`, so a change in one of them changes the outer digest.
+    """
+    text = json.dumps(_without_words(schema), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def schema_version(schema: Mapping[str, Any]) -> str | None:
+    """The version a message of this contract writes into itself, if it writes one."""
+    properties = schema.get("properties", {})
+    for key in ("contract_version", "schema_version"):
+        if key in properties:
+            default = properties[key].get("default", properties[key].get("const"))
+            return str(default) if default is not None else None
+    return None
 
 
 def check_contracts(out_dir: Path) -> list[str]:

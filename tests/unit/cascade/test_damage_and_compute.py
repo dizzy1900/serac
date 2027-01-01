@@ -453,3 +453,39 @@ def test_the_baseline_scenario_is_required_by_the_contract() -> None:
                 ],
             }
         )
+
+
+def test_a_total_computed_by_hand_and_what_it_says_it_is() -> None:
+    """Gap 54. At 100 m and more both curves give a damage of 1, so each loss is the asset's value:
+    10 to 30 and 1 to 2 million. Their total without a warning is 11 to 32 million."""
+    request = check_request()
+    forecast = request.forecast
+    deep = Range(low=100.0, high=200.0, unit="m", source_refs=["fictional"])
+    forecast = forecast.model_copy(
+        update={
+            "transect_arrivals": [
+                arrival.model_copy(update={"peak_stage_m": deep})
+                for arrival in forecast.transect_arrivals
+            ]
+        }
+    )
+    plant, bridge = request.exposure[0], request.exposure[1]
+    small = MoneyRange(
+        low=1.0e6, high=2.0e6, currency="USD", price_year=2000, basis="fictional test value"
+    )
+    request = request.model_copy(
+        update={
+            "forecast": forecast,
+            "exposure": [
+                plant.model_copy(update={"asset_type": AssetType.settlement}),
+                bridge.model_copy(update={"replacement_value": small}),
+            ],
+        }
+    )
+    response = compute_avoided_loss(request).response
+    baseline = next(loss for loss in response.losses if loss.scenario_id == "no-warning")
+    assert (baseline.expected_loss.low, baseline.expected_loss.high) == (11.0e6, 32.0e6)
+    assert baseline.expected_loss.best is None
+    assert "not a range with a known chance" in baseline.expected_loss.basis
+    assert any("not a range with a known chance" in said for said in response.assumptions)
+    assert not any("comonotonic" in said for said in response.assumptions)

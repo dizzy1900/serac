@@ -2,9 +2,12 @@
 
 NOT r.avaflow. Everything here is `serac-swe-voellmy`, run through `runout_range_kernel.py`.
 
-    uv run --with numba python scripts/runout_range_study.py verify   # kernel vs production
-    uv run python scripts/runout_range_study.py freeze                # write the design
-    uv run --with numba python scripts/runout_range_study.py run      # resume-safe
+    uv run --with numba python scripts/runout_range_study.py verify FLAG   # kernel vs production
+    uv run python scripts/runout_range_study.py freeze                     # write the design
+    uv run --with numba python scripts/runout_range_study.py run FLAG      # resume-safe
+
+`verify` and `run` refuse without FLAG, `--run-retired-ensemble-on-refused-bed` (gap 256): this is
+part of the retired v0 work, on a bed that is refused, and no forecast.
 
 Writes only under `reports/runout_range/`. It never touches `reports/runout/`, writes nothing
 under `data/` and appends nothing to the ledger: member rasters are not kept, only the scalars in
@@ -35,6 +38,7 @@ from serac.models.runout.params import (
     stable_hash,
 )
 from serac.models.runout.release import emplace_release
+from serac.models.runout.retired import FLAG, NOTICE, RetiredRunRefusedError, require_retired_run
 from serac.models.runout.solver import VoellmySolver, terminal_velocity
 from serac.models.runout.terrain import CorridorTerrain, corridor_terrain
 
@@ -396,6 +400,7 @@ def verify() -> None:
         }
     cases = ((60, 60.0), (120, 60.0), (120, 30.0), (300, 60.0), (300, 30.0), (600, 60.0))
     payload = {
+        "notice": NOTICE,
         "disclaimer": NOT_RAVAFLOW,
         "kernel_sha256": hashlib.sha256(KERNEL.read_bytes()).hexdigest(),
         "columns": "[kernel, committed frozen member]",
@@ -434,7 +439,7 @@ def run(workers: int) -> None:
     with ProcessPoolExecutor(workers) as pool, path.open("a", encoding="utf-8") as out:
         futures = [pool.submit(simulate, m) for m in pending]
         for i, future in enumerate(as_completed(futures), 1):
-            row = future.result()
+            row = {**future.result(), "notice": NOTICE}
             out.write(json.dumps(row, sort_keys=True) + "\n")
             out.flush()
             if i % 10 == 0 or i == len(pending):
@@ -442,12 +447,26 @@ def run(workers: int) -> None:
                 print(f"{i}/{len(pending)} {minutes:.1f} min", flush=True)  # noqa: T201
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("verify", "freeze", "run"))
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
-    args = parser.parse_args()
+    parser.add_argument(
+        FLAG, dest="retired", action="store_true", help="Required by `verify` and `run`."
+    )
+    args = parser.parse_args(argv)
+    if args.command == "freeze":  # writes the design and runs no flow
+        freeze()
+        return
+    try:
+        require_retired_run(args.retired)
+    except RetiredRunRefusedError as exc:
+        raise SystemExit(str(exc)) from exc
     if args.command == "run":
         run(args.workers)
     else:
-        {"verify": verify, "freeze": freeze}[args.command]()
+        verify()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,58 @@
+# The live feed and its bus as containers.
+#
+# NEVER STARTED. Written on 1 January 2027 by an AI agent and checked for form only
+# (tests/unit/test_feed_service_files.py). See docs/UNATTENDED_FEED.md.
+#
+# Docker starts a container again when it ends, but NOT when it is "unhealthy": that only shows in
+# `docker ps`, and somebody has to watch it. After the supervisor gave up, the container is started
+# again and tries again: each time about three hours. systemd (infra/systemd/) does both better.
+
+name: serac-feed
+
+services:
+  feed:
+    image: ${SERAC_IMAGE:?build infra/docker/Dockerfile and name the image here}
+    command:
+      - stream
+      - supervise
+      - --state
+      - /state/feed.sqlite
+      - --stream
+      - NK.KKN..BHZ
+      - --stream
+      - IO.EVN..HHZ
+    environment:
+      SERAC_REDIS_URL: redis://redis:6379/0
+      SERAC_SEEDLINK_SERVER: ${SERAC_SEEDLINK_SERVER:?name one or more servers, host:port with commas}
+    volumes:
+      - serac-feed-state:/state
+    healthcheck:
+      test: ["CMD", "serac", "stream", "feed-status", "/state/feed.sqlite"]
+      interval: 60s
+      timeout: 30s
+      retries: 2
+      start_period: 120s
+    restart: unless-stopped
+    stop_grace_period: 60s
+    logging: &little
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - serac-feed-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    logging: *little
+
+volumes:
+  serac-feed-state:
+  serac-feed-redis:

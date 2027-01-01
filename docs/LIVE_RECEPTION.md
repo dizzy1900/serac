@@ -157,6 +157,8 @@ was in its hands when it died, and counts what no server has any more. Without `
 - An AI agent wrote it, and a second one tried to break it: 102 random runs with restarts lost nothing in silence and gave nothing twice but the record in hand. It found faults around wrong clocks and foreign files, which were corrected. No person has reviewed it.
 - **Tested against made-up servers only.** The week's measurement holds the one connection that serac allows itself at each server, so a restart was not tried live (gap 221).
 
+**Changed on 1 January 2027,** again on made-up servers only: there is a supervisor now, a file older than a day no longer stops the feed, and `feed-status` has more exit codes. What this section says about those three is history; `docs/UNATTENDED_FEED.md` holds the present rules.
+
 ## What this does to the 180 s
 
 The study's arithmetic is `(180 - 60 - 27 - feed) x 3.0 km/s`, with 60 s of signal and 27 s for polling, computing and sending. None of those three was measured.

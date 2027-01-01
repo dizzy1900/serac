@@ -93,7 +93,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Geo contracts | `src/serac/domain/geo.py` (`AOI`, `GridSpec`, `SlopeUnit`, `Transect`, `ExposedAsset`) | `present` |
 | Watch contract | `src/serac/domain/watch.py` (`SlopeWatchState`, `WatchTier`, `WatchInsufficientReason`) → `contracts/slope-watch-state.v0.json`; `src/serac/domain/watch_model.py` (`UnitWatchScore`) → `contracts/watch-anomaly-score.v0.json` | `present`; carries no failure date and `validate-watch` fails the build if one appears |
 | Force-history contract | `src/serac/domain/force_history.py` (`ForceHistory` 0.2.0, `MassEstimate` as a strict interval, `AEff`) → `contracts/force-history.v0.json` | `present` and populated by M2; `status` is one of `not_implemented`, `computed`, `failed`, and a refusal is a result (gap 24) |
-| Forecast contract | `src/serac/domain/forecast.py` (`CascadeForecast` 0.4.0, `TransectArrival`, `TransectReach`, `VolumeClass`, `SecondarySurge`, `DammingEstimate`, `ConfidenceTier`) | `present`; no forecast has yet been produced for a real event (gap 52). The chance of arrival and the volume classes were filled from made-up runs only (gap 234). Alerts and avoided loss refuse a forecast that has them |
+| Forecast contract | `src/serac/domain/forecast.py` (`CascadeForecast` 0.5.0, `TransectArrival`, `TransectReach`, `VolumeClass`, `SecondarySurge`, `DammingEstimate`, `ConfidenceTier`) | `present`; no forecast has yet been produced for a real event (gap 52). The chance of arrival and the volume classes were filled from made-up runs only (gap 234). Alerts and avoided loss refuse a forecast that has them |
 | Avoided-loss contract | `src/serac/domain/avoided_loss.py` (`AvoidedLossRequest`/`Response`, `AssetScenarioLoss`, `LossBlockedBy`) → `contracts/avoided-loss.v0.json` | `present` and populated by M5; every Lhende asset comes back `undetermined` for want of a depth or a value, never zero (gaps 50, 51) |
 | Detection contract | `src/serac/domain/detection.py` (`DetectionCandidate` 0.2.0, `DetectionLocation`, `ContributingStation`) | `present` |
 | Bus/codec contracts | `src/serac/domain/envelope.py`, `domain/codec.py` (schema name + version registry), `domain/topics.py` | `present` |
@@ -158,7 +158,8 @@ synthetic `s1_coherence_t/s1_los_velocity_t` (flagged, `contains_synthetic: true
 | Trace contracts | `src/serac/domain/seismic.py` (`Sncl`, `TraceProvenance`, `SeismicTrace`), `domain/cap.py`, `domain/replay.py` | `present` |
 | ObsPy codec | `src/serac/adapters/seismic/obspy_codec.py` (the only module importing obspy for MiniSEED encode/decode) | `present` |
 | FDSN archive | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; default EarthScope + GEOFON, ADR-0015; radius station search; `plan()` dry-run) | `present`; 1,710 real waveform and station rows across five data centres |
-| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; on 2026-12-31 it ran for four hours on three servers, one of which stopped (gaps 193 to 197, `docs/LIVE_RECEPTION.md`); since then it comes back after a break and can turn to a second server, and with a state file it goes on after a restart (gaps 199, 200, 221) |
+| SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; on 2026-12-31 it ran for four hours on three servers, one of which stopped (gaps 193 to 197, `docs/LIVE_RECEPTION.md`); since then it comes back after a break, turns to a second server and back to the first, and with a state file it goes on after a restart (gaps 200, 221) |
+| Feed supervisor | `src/serac/streaming/supervisor.py` (`serac stream supervise`), watched by `serac stream feed-status`; services in `infra/systemd/` and `infra/docker/compose.feed.yaml` | `unproven`: tried with made-up servers only, installed nowhere (ADR-0043 proposed, `docs/UNATTENDED_FEED.md`, gaps 274 to 277) |
 | USGS ComCat | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) | `present`; the catalogue is sparse and contributed nothing to M1 (gap 6) |
 | ESEC catalogue | `src/serac/adapters/seismic/esec.py` (`EsecSpudCatalog`, the M1 positive set) | `present` |
 | Green's-function library | `src/serac/ports/greens.py` (`GreensLibrary`, `EarthModel`, `GreensRequest.cache_key`), `src/serac/adapters/seismic/syngine.py` (IRIS Syngine; modelled physics, ledgered `provenance: derived`) | `present`; the endpoint proved intermittent and a local library is a deployment prerequisite (gap 29, `infra/jobs/m2-greens-library.yaml`) |
@@ -215,6 +216,9 @@ provider STAC / search  -->  data/raw/<source>/<aoi>/<product>/   (bytes + manif
 ### 4.2 Real-time seismic lane (L2 detect, L3 cascade)
 
 ```
+feed supervisor  -->  starts seedlink_ingestor again when it ends or hangs; a dead feed shows in
+                      `serac stream feed-status`, and not on the bus
+
 SeedLink server  -->  seedlink_ingestor  -->  bus topic serac.waveforms   (SeismicTrace, MiniSEED bytes)
                                           -->  detector stage             (DetectorStub, or DiscriminatorDetector)
                                           -->  bus topic serac.detections  (DetectionCandidate, no location)
