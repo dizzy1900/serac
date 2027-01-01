@@ -54,6 +54,9 @@ AHEAD_S = 60.0
 
 LOST_CHECK_S = 10.0
 """Between two questions to the consumer, the bus, whether it still holds what it took."""
+LOST_CALM_S = 3600.0
+"""So long without a loss, and the next one counts as the first. Until then each new loss doubles
+the pause: a bus that loses again and again may be short of memory, and more would not help."""
 LOST_CHECK_RECORDS = 5000
 """How many of the last records it is asked for after a start. More only if the oldest is gone."""
 
@@ -83,6 +86,8 @@ ENOUGH_DISK = 200_000_000
 """Bytes. The state file of 22 streams takes some 20 MB, and its log as much again."""
 CLOCK_WAIT_S = 3600.0
 """For a clock that is behind the state file to be put right. Then the feed listens anyway."""
+STOP_AGAIN_S = 3.0
+"""Until a feed that was told to stop, and did not begin to, is told again by itself."""
 STOP_S = 20.0
 """For the feed to end in order before it is killed."""
 SAY_AGAIN_S = 600.0

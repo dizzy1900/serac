@@ -40,6 +40,11 @@ class HeardStream(BaseModel):
         ge=0,
         description="For how long that has not moved on, by a clock that cannot be set.",
     )
+    unbroken_since_utc: AwareDatetime | None = Field(
+        description="For `detector`: it has taken every sample from here to the newest. Null if "
+        "the last record it took did not fit on, was flat or was dated in the future; always null "
+        "for `feed`."
+    )
 
 
 class SignOfLife(BaseModel):
@@ -62,6 +67,10 @@ class SignOfLife(BaseModel):
     )
     last_loss_at_utc: AwareDatetime | None = Field(
         description="When it last gave up a message, or found that some were gone."
+    )
+    last_output_id: str | None = Field(
+        description="The bus's number of the last message that this run of `detector` or `cap` "
+        "wrote. Who reads this can ask the bus whether it is still there."
     )
     streams: list[HeardStream] = Field(
         description="For `feed` each stream that it asks for, for `detector` each that it has "
@@ -126,6 +135,9 @@ class ChainState(BaseModel):
     heard_until_utc: AwareDatetime | None = Field(
         description="The detector has taken the signal of every expected stream at least up to "
         "here. Null if one is missing."
+    )
+    unbroken_since_utc: AwareDatetime | None = Field(
+        description="It has taken that signal without a hole since then. Null if one is missing."
     )
     caution: str = CAUTION
 

@@ -6,7 +6,7 @@ second. Each has its own clock, and each can be killed, made to hang or made to 
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from itertools import combinations
 from pathlib import Path
@@ -25,7 +25,13 @@ from serac.domain.codec import wrap
 from serac.domain.detection import DetectionCandidate
 from serac.domain.envelope import Envelope
 from serac.domain.life import ChainCondition, ChainState, SignOfLife
-from serac.domain.seismic import SeismicTrace, Sncl, TraceProvenance, TraceSource
+from serac.domain.seismic import (
+    SeismicTrace,
+    Sncl,
+    TraceProvenance,
+    TraceSource,
+    sha256_of_bytes,
+)
 from serac.ports.bus import BusError, Received
 from serac.ports.clock import VirtualClock
 from serac.streaming.cap_stage import CapStage
@@ -38,6 +44,8 @@ from serac.streaming.life_numbers import (
     LOSS_TOLD_S,
     SIGN_EVERY_S,
     SIGNAL_OLD_S,
+    STARTS_S,
+    UNBROKEN_S,
 )
 from serac.streaming.stage import Stage, StageRunner, UnusableMessageError, _Retry
 from serac.streaming.synthetic import synthetic_chunks
@@ -120,6 +128,7 @@ class World:
         self.dead: set[str] = set()
         self.silent: set[str] = set()
         """Streams that send nothing."""
+        self.behind = T0
         self.asked = [KKN, EVN]
         self.ear = Ear()
         xsd = repo_root / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
@@ -230,7 +239,7 @@ def world(repo_root: Path) -> World:
     return World(repo_root)
 
 
-def healthy(world: World, seconds: float = 30) -> World:
+def healthy(world: World, seconds: float = 90) -> World:
     assert world.run(seconds).condition is LISTENING, world.states[-1].why
     return world
 
@@ -245,7 +254,7 @@ def test_nobody_is_listening_until_each_link_was_seen_to_speak(world: World) -> 
     assert [link.alive for link in first.links] == [False] * 3
     assert {b.stream for b in first.blind_streams} == {KKN, EVN}
     assert [v.valley for v in first.blind_valleys] == ["upper", "lower"]
-    state = world.run(2 * SIGN_EVERY_S + 2)
+    state = world.run(UNBROKEN_S + 2 * SIGN_EVERY_S)
     assert state.condition is LISTENING and state.why == [] and state.blind_valleys == []
     assert "not safety" in state.caution
     assert state.heard_until_utc is not None
@@ -269,7 +278,7 @@ def test_kill_each_part_alone_and_in_pairs(world: World, parts: tuple[str, ...])
         named = {link.link for link in world.states[-1].links if not link.alive}
         assert named == set(parts)
     world.revive(*parts)
-    healthy(world, 60)
+    healthy(world)
 
 
 def test_a_program_that_says_that_it_stops_is_dead_at_once(world: World) -> None:
@@ -293,7 +302,7 @@ def test_a_silent_station_is_named_with_the_valleys_that_need_it(world: World) -
 def test_a_feed_that_asks_for_too_few_stations_does_not_look_whole(world: World) -> None:
     world.asked = [KKN]
     world.start("feed")
-    state = world.run(60)
+    state = world.run(90)
     assert state.condition is PARTLY and [b.stream for b in state.blind_streams] == [EVN]
 
 
@@ -375,7 +384,7 @@ def test_the_detector_counts_and_not_what_the_feed_says_it_sent(world: World) ->
 
 def test_a_second_detector_that_is_deaf_hides_nothing_and_spoils_nothing(world: World) -> None:
     other = world.teller("detector")
-    for _ in range(60):
+    for _ in range(90):
         other.tell_if_due()
         world.run(1)
     assert world.states[-1].condition is LISTENING
@@ -425,6 +434,170 @@ def test_an_alert_stage_that_speaks_but_does_not_work_is_late(world: World) -> N
     assert world.run(25).condition is NOBODY, "a new reader has not seen it finish either"
 
 
+# ---------------------------------------------------------------- what a fresh agent found
+
+
+def conditions(world: World, last: int) -> set[ChainCondition]:
+    return {state.condition for state in world.states[-last:]}
+
+
+@pytest.mark.parametrize("other_speaks", [True, False])
+def test_two_that_share_the_signal_hear_nothing_whole(world: World, other_speaks: bool) -> None:
+    """A second detector "for safety", or a replay on the same bus, which gives no sign at all."""
+    healthy(world)
+    other = world.teller("detector")
+    for n in range(300):
+        if n % 20 == 9:  # every second pair of records goes to the other one
+            world.send(KKN)
+            world.send(EVN)
+            for taken in world.bus.read(topics.WAVEFORMS, "detector", "other", count=2):
+                world.bus.ack(topics.WAVEFORMS, "detector", [taken.message_id])
+                if other_speaks:
+                    other.took(taken.envelope)
+            world.silent = {KKN, EVN}
+        else:
+            world.silent = set()
+        if other_speaks:
+            other.tell_if_due()
+        world.run(1)
+    assert conditions(world, 200) == {NOBODY}
+
+
+def test_signal_that_is_mostly_missing_is_not_heard(world: World) -> None:
+    healthy(world)
+    for n in range(1200):
+        world.silent = set() if n % 240 < 20 else {KKN, EVN}
+        world.run(1)
+    assert conditions(world, 900) == {NOBODY}
+
+
+def test_quiet_does_not_reach_back_over_a_hole_that_nobody_saw(world: World) -> None:
+    """It came and was over between two questions."""
+    healthy(world)
+    world.silent = {EVN}
+    world.run(20)
+    world.silent = set()
+    healthy(world)
+    world.reader._whole_since = T0  # as if it had seen nothing of this
+    answer = world.reader.ask()
+    assert answer.quiet_since == answer.chain.unbroken_since_utc
+    assert answer.quiet_since > T0 + timedelta(seconds=90)
+
+
+def test_a_record_that_waits_for_another_try_is_not_quiet(world: World) -> None:
+    """The alert comes from a record that later ones have overtaken."""
+    healthy(world)
+    tries = {"left": 4, "trace": ""}
+
+    def fails(chunk: SeismicTrace) -> bool:
+        if chunk.sncl.key == KKN and tries["trace"] in ("", chunk.trace_id) and tries["left"]:
+            tries.update(left=int(tries["left"]) - 1, trace=chunk.trace_id)
+            world.behind = chunk.end_time_utc
+            raise OSError("made up: for a while")
+        return False
+
+    world.ear.fails = fails
+    for _ in range(40):
+        world.run(1)
+        until = world.states[-1].heard_until_utc
+        if tries["trace"] and until is not None and until > world.behind:
+            raise AssertionError("it says that it has heard what still waits")
+    assert tries["left"] == 0
+    healthy(world)
+
+
+@pytest.mark.parametrize(
+    ("who", "lives", "worst"), [("cap", 1, NOBODY), ("cap", 12, PARTLY), ("detector", 12, NOBODY)]
+)
+def test_a_link_that_dies_again_and_again(
+    world: World, who: str, lives: int, worst: ChainCondition
+) -> None:
+    healthy(world)
+    for n in range(1200):
+        if n % 20 == 0:
+            world.start(who)
+        if n % 20 == lives:
+            world.dead.add(who)
+        world.run(1)
+    assert conditions(world, 900) == {worst}
+    world.start(who)
+    world.run(STARTS_S + 90)
+    assert world.states[-1].condition is LISTENING
+
+
+def test_the_feed_says_that_the_bus_lost_records() -> None:
+    bus = InMemoryBus()
+    with feed_speaks(Teller(bus, "feed"), lambda: {KKN: T0}, lambda: 3):
+        pass
+    for envelope in bus.log(topics.LIFE):
+        assert isinstance(envelope.payload, SignOfLife)
+        assert envelope.payload.last_loss_at_utc is not None
+
+
+def test_a_loss_is_told_at_once_because_the_link_may_not_live_for_another_sign(
+    world: World,
+) -> None:
+    healthy(world)
+    teller = world.teller("cap")
+    teller.tell_if_due()
+    teller.lost()
+    before = len(world.bus.log(topics.LIFE))
+    teller.tell_if_due()
+    assert len(world.bus.log(topics.LIFE)) == before + 1
+
+
+@pytest.mark.parametrize("topic", [topics.DETECTIONS, topics.ALERTS])
+def test_a_topic_that_was_emptied_takes_no_alert_with_it_unnoticed(
+    world: World, topic: str
+) -> None:
+    healthy(world)
+    world.ear.fires = "one"
+    if topic == topics.DETECTIONS:
+        world.dead.add("cap")
+    world.run(12, asks=False)
+    missing = world.bus.missing
+
+    def emptied(asked: str, numbers: Sequence[str]) -> list[str]:
+        return list(numbers) if asked == topic else missing(asked, numbers)
+
+    read_after = world.bus.read_after
+    world.bus.missing = emptied  # type: ignore[method-assign, assignment]
+    world.bus.read_after = lambda asked, *a, **k: (  # type: ignore[method-assign]
+        [] if asked == topic else read_after(asked, *a, **k)
+    )
+    world.bus.unfinished = lambda *_a: 0  # type: ignore[method-assign]
+    world.start("cap")
+    world.cap_runner._step = lambda *_a: 0  # type: ignore[method-assign]
+    state = world.run(60)
+    assert state.condition is PARTLY and any(topic in why for why in state.why)
+    with pytest.raises(NotQuietError, match="has lost a message"):
+        _ = world.answers[-1].quiet_since
+
+
+def test_a_sensor_that_sends_one_value_for_ever_is_not_heard(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    healthy(world)
+    real = record
+
+    def flat(key: str, start: datetime, source: TraceSource = TraceSource.seedlink) -> SeismicTrace:
+        chunk = real(key, start, source)
+        data = b"\x00\x00\x80\x3f" * chunk.npts
+        return chunk.model_copy(update={"data": data, "data_sha256": sha256_of_bytes(data)})
+
+    monkeypatch.setitem(globals(), "record", flat)
+    assert world.run(SIGN_EVERY_S * 2 + 1).condition is NOBODY
+
+
+def test_one_record_that_is_dated_far_ahead_does_not_blind_for_ever(world: World) -> None:
+    healthy(world)
+    world.off["station"] = 50 * 365 * 86_400
+    world.send(KKN)
+    world.off["station"] = 0
+    assert world.run(SIGN_EVERY_S + 1).condition is PARTLY
+    healthy(world, 120)
+
+
 # ---------------------------------------------------------------- clocks
 
 
@@ -435,7 +608,7 @@ def test_a_clock_that_jumps_is_not_hidden(world: World, who: str, jump: float) -
     world.off[who] = jump
     assert world.run(SIGN_EVERY_S + 1).condition is NOBODY
     world.off[who] = 0
-    healthy(world, 30)
+    healthy(world)
 
 
 @pytest.mark.parametrize("wrong", [-1000, 1000])
@@ -462,7 +635,7 @@ def test_a_clock_set_back_by_just_the_time_that_a_link_was_dead(world: World, pa
 
 
 def test_a_reader_that_slept_begins_anew(world: World) -> None:
-    healthy(world, 60)
+    healthy(world)
     before = world.answers[-1].quiet_since
     world.run(600, asks=False)
     world.steady_off -= 600  # the steady clock stands still while a computer sleeps
@@ -474,7 +647,7 @@ def test_a_reader_that_slept_begins_anew(world: World) -> None:
 
 
 def test_a_reader_that_looked_away_begins_anew(world: World) -> None:
-    healthy(world, 60)
+    healthy(world)
     before = world.answers[-1].quiet_since
     world.run(GONE_S + 1, asks=False)
     healthy(world)
@@ -485,9 +658,9 @@ def test_a_reader_that_looked_away_begins_anew(world: World) -> None:
 
 
 def test_quiet_is_said_only_since_the_chain_was_whole(world: World) -> None:
-    healthy(world, 100)
+    healthy(world, 130)
     since = world.answers[-1].quiet_since
-    assert T0 < since < T0 + timedelta(seconds=25)
+    assert T0 < since < T0 + timedelta(seconds=UNBROKEN_S + 25)
     world.silent = {EVN}
     world.run(SIGNAL_OLD_S + 20)
     world.silent = set()
@@ -521,7 +694,7 @@ def test_an_alert_is_handed_on_though_the_chain_is_dead(world: World) -> None:
 
 
 def test_a_bus_that_comes_back_empty_is_noticed(world: World) -> None:
-    healthy(world, 60)
+    healthy(world)
     world.ear.fires = "one"
     world.run(20)
     world.bus.reset()
@@ -537,7 +710,7 @@ def test_a_bus_that_comes_back_empty_is_noticed(world: World) -> None:
 
 
 def test_after_the_bus_was_away_each_link_has_to_speak_anew(world: World) -> None:
-    healthy(world, 60)
+    healthy(world)
     world.bus.away = True
     assert world.run(1).condition is NOBODY
     world.bus.away = False
@@ -644,7 +817,7 @@ def ask(world: World, monkeypatch: pytest.MonkeyPatch, *options: str) -> tuple[i
 
 def test_the_command_says_who_listens(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     both = ("--valley", f"lower={KKN},{EVN}", "--stream", KKN)
-    world.run(30, asks=False)
+    world.run(90, asks=False)
     code, said = ask(world, monkeypatch, *both)
     assert code == 0 and "SOMEBODY IS LISTENING" in said and "not safety" in said
     code, said = ask(world, monkeypatch, *both, "--stream", "NK.NEW..BHZ")

@@ -94,6 +94,7 @@ from serac.adapters.seismic.feed_numbers import (
     LONGEST_LOOK_S,
     LONGEST_PAUSE_S,
     LOOK_BACK_S,
+    LOST_CALM_S,
     LOST_CHECK_RECORDS,
     LOST_CHECK_S,
     MARGIN_S,
@@ -401,7 +402,8 @@ class FeedStatus:
     unusable: int = 0
     """Records left out because they could not be read."""
     lost_later: int = 0
-    """Records that the consumer took and then lost, in this run. They were asked for again."""
+    """Records that the consumer took and then lost, in this run. Each was asked for
+    again or is counted as a gap."""
     newest_sample: dict[str, datetime | None] = field(default_factory=dict)
     """For each stream the end of its newest record that was handed over."""
 
@@ -518,6 +520,7 @@ class SeedLinkFeed(WaveformFeed):
         self._unasked = LOST_CHECK_RECORDS  # so many of the last ones were never asked for
         self._since_asked = Waited(self._clock)
         self._losses = 0  # in a row
+        self._since_lost = Waited(self._clock)
         self.lost_later = 0
         self._handing_since: datetime | None = None  # when the consumer got what it still has
         self._turned: datetime | None = None  # when the loop last did anything
@@ -730,31 +733,38 @@ class SeedLinkFeed(WaveformFeed):
         self._unasked = 0
         if lost:
             self._take_back(lost)
-        elif self._lasted_s() >= STEADY_S:
+        elif self._since_lost.seconds() >= LOST_CALM_S:
             self._losses = 0
         return bool(lost)
 
     def _take_back(self, lost: list[tuple[str, bytes]]) -> None:
         self.lost_later += len(lost)
         self._losses += 1
+        self._since_lost.again()
+        asked_for = {sncl.key for sncl in self._sncls}
+        counted = 0
         marks: dict[str, list[bytes]] = {}
-        before_hole: dict[str, float] = {}
+        for_good: dict[str, float] = {}
         for key, mark in lost:
             receipt = self._receipts.pop((key, mark))
             marks.setdefault(key, []).append(mark)
-            if self._handed_over.get(key, {}).pop(mark, None) is None:
+            known = self._handed_over.get(key, {}).pop(mark, None) is not None  # else before a hole
+            if not (known and receipt.moved and key in asked_for):
                 seconds = (receipt.end - receipt.start).total_seconds()
-                before_hole[key] = before_hole.get(key, 0.0) + seconds
+                for_good[key] = for_good.get(key, 0.0) + seconds
+                counted += 1
             else:
                 self._due[key] = min(receipt.start, self._due.get(key, receipt.start))
-        for key, seconds in before_hole.items():  # nobody asks for these again
+        for key, seconds in for_good.items():  # nobody asks for these again
             self.gaps[key] += 1
             self.missing_s[key] = self.missing_s.get(key, 0.0) + seconds
         logger.error(
-            "THE BUS HAS LOST %d records that it had accepted, of %s; they are %s",
+            "THE BUS HAS LOST %d records that it had accepted, of %s; %d are asked for again, "
+            "%d are counted as gaps",
             len(lost),
             ", ".join(sorted(marks)),
-            "counted as gaps" if before_hole else "asked for again",
+            len(lost) - counted,
+            counted,
         )
         if self._memory is not None:
             with _memory_errors(self._memory):
@@ -795,7 +805,9 @@ class SeedLinkFeed(WaveformFeed):
         start = trace.stats.starttime.datetime.replace(tzinfo=UTC)
         sample = timedelta(seconds=float(trace.stats.delta))
         end = trace.stats.endtime.datetime.replace(tzinfo=UTC) + sample
+        long = end - start
         future = end > now + timedelta(seconds=AHEAD_S)
+        moved = not future and (key not in self._due or end > self._due[key])
         fresh = not future and end > now - timedelta(seconds=OLD_AFTER_S)
         if fresh and (key not in self._due or end > self._due[key]):
             self._without_news.again()
@@ -816,7 +828,7 @@ class SeedLinkFeed(WaveformFeed):
         marks[mark] = end
         receipt = None
         if self._lost is not None and isinstance(number, str):
-            receipt = self._receipts[key, mark] = Receipt(number, start, end)
+            receipt = self._receipts[key, mark] = Receipt(number, end - long, end, moved)
             self._unasked += 1
         dropped = None
         if len(marks) > REMEMBERED:

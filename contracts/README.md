@@ -26,7 +26,7 @@ Both are new contracts, and no old one has changed. They need not be read, but *
 
 - **`sign-of-life`** comes on the topic `serac.life` every ten seconds from the feed, the detector and the alert stage. It is not an alert. Do not judge by one sign: what counts is that new ones keep coming *while you watch*.
 - **`chain-state`** is what `serac stream chain-status --json` prints. Show it as `nobody_is_listening` once `good_until_utc` has passed, and also if the command fails or does not answer. `listening` is the only good value, and it does not mean that a valley is safe: show `caution` with it.
-- Name every station you rely on. A station that you do not name can be dead without a word.
+- Name every station you rely on. A station that you do not name can be dead without a word. Every hole in the signal of one that you do name makes the chain partly blind for a minute, because the detector begins anew.
 
 The rules for working it out yourself are in `docs/SILENCE.md`.
 

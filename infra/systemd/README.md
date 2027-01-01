@@ -12,7 +12,8 @@
 They expect serac in `/opt/serac` with its environment, a user `serac`, Redis, and systemd 244 or newer.
 
 - **Python has to lie outside every home folder,** because the service may not look into one. Before `uv sync --frozen --no-dev` set `UV_PYTHON_INSTALL_DIR=/opt/serac-python`. Otherwise the service fails at each start, and only the check says so.
-- **Redis has to write down each record** (`appendonly yes`, `appendfsync everysec`). What it accepts and then loses in a crash the feed asks for again, but only as far back as a server and its own file go.
+- **Redis has to write down each record** (`appendonly yes`, `appendfsync everysec`). What it accepts and then loses in a crash the feed asks for again, but only as far back as a server and its own file go. If memory can run out, set `maxmemory-policy noeviction`: otherwise Redis may throw a whole topic away, again and again.
+- **One bus, one detector.** A second detector, or a replay on the same Redis, takes records away from the first. `chain-status` then shows holes.
 
 ```bash
 sudo useradd --system --home-dir /var/lib/serac --shell /usr/sbin/nologin serac

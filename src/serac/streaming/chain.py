@@ -43,10 +43,16 @@ from serac.streaming.life_numbers import (
     GOOD_FOR_S,
     LATE_S,
     LOSS_TOLD_S,
+    SIGN_EVERY_S,
     SIGNAL_OLD_S,
+    STARTS,
+    STARTS_S,
+    UNBROKEN_S,
 )
 
 CAP_GROUP = "cap"
+WRITES: Mapping[Link, str] = {"detector": topics.DETECTIONS, "cap": topics.ALERTS}
+"""The feed asks for itself whether the bus still has what it wrote."""
 PAGE = 1000
 
 
@@ -85,6 +91,8 @@ class _Heard:
     sign: SignOfLife
     at: float | None
     """When it came, by the watcher's steady clock. None if it lay on the bus before."""
+    began: datetime
+    """About when the run started, by its own clock."""
 
 
 def looked_away(before: tuple[float, datetime], after: tuple[float, datetime]) -> bool:
@@ -111,6 +119,8 @@ class ChainWatch:
         self._plan = plan
         self._now = now
         self._steady = steady
+        self._gone: dict[str, float] = {}
+        """What a link wrote and the bus no longer has, and when that was found."""
         self._forget()
 
     def _forget(self) -> None:
@@ -129,6 +139,7 @@ class ChainWatch:
         try:
             self._read_signs()
             waiting = self._bus.unfinished(topics.DETECTIONS, CAP_GROUP)
+            self._ask_for_outputs(steady, now)
         except (BusError, CodecError) as exc:
             self._forget()
             return self._state([f"the bus does not answer: {exc}"], {})
@@ -151,6 +162,17 @@ class ChainWatch:
                 break
         self._begun = True
 
+    def _ask_for_outputs(self, steady: float, now: datetime) -> None:
+        """A topic that was emptied takes a detection or an alert with it, and tells nobody."""
+        for (link, _), heard in self._runs.items():
+            number, topic = heard.sign.last_output_id, WRITES.get(link)
+            old = (now - heard.sign.said_at_utc).total_seconds() > LOSS_TOLD_S
+            if number is None or topic is None or old:
+                continue
+            if f"{topic} {number}" not in self._gone and self._bus.missing(topic, [number]):
+                self._gone[f"{topic} {number}"] = steady
+        self._gone = {n: at for n, at in self._gone.items() if steady - at <= LOSS_TOLD_S}
+
     def _keep(self, stored: Stored, at: float | None) -> None:
         if stored.envelope is None or stored.envelope.replay_run_id is not None:
             return
@@ -162,7 +184,9 @@ class ChainWatch:
         if known is not None and sign.number <= known.sign.number:
             self._runs[key] = known  # said again, or an old one
             return
-        self._runs[key] = _Heard(sign, at)  # the newest comes last
+        before = timedelta(seconds=SIGN_EVERY_S * (sign.number - 1))
+        began = known.began if known is not None else sign.said_at_utc - before
+        self._runs[key] = _Heard(sign, at, began)  # the newest comes last
         if len(self._runs) > PAGE:
             self._runs.pop(next(iter(self._runs)))
 
@@ -176,6 +200,8 @@ class ChainWatch:
             return f"it stopped at {said}"
         if heard.at is None:
             return f"no new sign was seen yet; the last one is from {said}"
+        if sign.number < 2:
+            return f"it has only just started, at {said}"
         if steady - heard.at > GONE_S:
             return f"no sign of life since {said}"
         apart = (now - sign.said_at_utc).total_seconds()
@@ -206,6 +232,10 @@ class ChainWatch:
             why = "its newest sample is dated in the future: a clock is wrong"
         elif max(age, still) > SIGNAL_OLD_S:
             why = f"no fresh signal of it for {max(age, still):.0f} s"
+        elif taken.unbroken_since_utc is None:
+            why = "the last of it did not fit on, was flat or was dated in the future"
+        elif (whole := (newest - taken.unbroken_since_utc).total_seconds()) < UNBROKEN_S:
+            why = f"the detector has only {whole:.0f} s of it without a hole"
         else:
             return None
         return BlindStream(stream=stream, newest_sample_utc=newest, why=why)
@@ -240,9 +270,9 @@ class ChainWatch:
         if dead:
             return self._state(dead, links)
         # Of several detectors the one that hears most counts, alone: one cannot use what another
-        # one has.
+        # one has. If two share the signal, each has holes. Of equals the one that spoke last.
         blind, best = min(
-            ((self._deaf_to(heard, steady, now), heard) for heard in alive["detector"]),
+            ((self._deaf_to(heard, steady, now), heard) for heard in reversed(alive["detector"])),
             key=lambda found: len(found[0]),
         )
         losses = [
@@ -253,12 +283,20 @@ class ChainWatch:
             and (lost := heard.sign.last_loss_at_utc) is not None
             and (now - lost).total_seconds() <= LOSS_TOLD_S
         ]
-        newest = [
-            taken.newest_sample_utc
-            for taken in best.sign.streams
-            if taken.stream in self._plan.streams and taken.newest_sample_utc is not None
-        ]
-        return self._state(losses, links, blind, min(newest, default=None))
+        losses += [f"the bus has lost a message that it had: {number}" for number in self._gone]
+        for link in LINKS:
+            starts = sum(
+                owner == link and (now - heard.began).total_seconds() <= STARTS_S
+                for (owner, _), heard in self._runs.items()
+            )
+            if starts > STARTS:
+                losses.append(f"{link} started {starts} times within {STARTS_S / 60:.0f} minutes")
+        heard_of = [taken for taken in best.sign.streams if taken.stream in self._plan.streams]
+        newest = [t.newest_sample_utc for t in heard_of if t.newest_sample_utc is not None]
+        since = [t.unbroken_since_utc for t in heard_of if t.unbroken_since_utc is not None]
+        return self._state(
+            losses, links, blind, min(newest, default=None), max(since, default=None)
+        )
 
     def _late(self, steady: float, waiting: int | None) -> str:
         if waiting is None:
@@ -275,6 +313,7 @@ class ChainWatch:
         links: Mapping[Link, LinkState],
         blind: Sequence[BlindStream] | None = None,
         heard_until: datetime | None = None,
+        unbroken_since: datetime | None = None,
     ) -> ChainState:
         """`blind` is None if it was not even asked, because a link is dead."""
         missing = set(self._plan.streams) if blind is None else {b.stream for b in blind}
@@ -310,6 +349,7 @@ class ChainWatch:
                 if (lost := [key for key in keys if key in missing])
             ],
             heard_until_utc=None if missing else heard_until,
+            unbroken_since_utc=None if missing else unbroken_since,
         )
 
 
@@ -380,7 +420,9 @@ class AlertReader:
         why += [f"alert {name} is in force" for name in self._in_force]
         if chain.condition is not ChainCondition.listening or why:
             return Answer(tuple(alerts), chain, tuple(why) or ("the chain is not whole",), None)
-        return Answer(tuple(alerts), chain, (), self._whole_since)
+        # A hole may have come and gone between two looks.
+        since = max(filter(None, (self._whole_since, chain.unbroken_since_utc)), default=None)
+        return Answer(tuple(alerts), chain, (), since)
 
     def _new_alerts(self) -> list[Envelope[BaseModel]]:
         found: list[Envelope[BaseModel]] = []

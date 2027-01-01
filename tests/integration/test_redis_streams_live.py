@@ -91,7 +91,12 @@ def test_a_whole_chain_on_a_live_server_lives_and_dies(
 ) -> None:
     """The real detector stub and alert stage in threads, a made-up feed, and short times."""
     for module in (life, chain):
-        for name, seconds in (("SIGN_EVERY_S", 0.2), ("GONE_S", 2.0), ("LATE_S", 2.0)):
+        for name, seconds in (
+            ("SIGN_EVERY_S", 0.2),
+            ("GONE_S", 2.0),
+            ("LATE_S", 2.0),
+            ("UNBROKEN_S", 2.5),
+        ):
             if hasattr(module, name):
                 monkeypatch.setattr(module, name, seconds)
     key = "NK.KKN..BHZ"
@@ -108,15 +113,16 @@ def test_a_whole_chain_on_a_live_server_lives_and_dies(
     def feed() -> None:
         bus = RedisStreamsBus.from_url(url)
         teller = life.Teller(bus, "feed")
+        start = datetime.now(tz=UTC) - timedelta(seconds=1)
         while not dead & {"feed", "all"}:
-            start = datetime.now(tz=UTC) - timedelta(seconds=1)
             (made,) = synthetic_chunks(start_utc=start, n_chunks=1, chunk_seconds=1)
             told = TraceProvenance(source=TraceSource.seedlink, notes="made up for a test")
             chunk = made.model_copy(update={"sncl": Sncl.from_key(key), "provenance": told})
             bus.publish(wrap(chunk, topic=topics.WAVEFORMS, producer="t", stream_time_utc=start))
             teller.heard(key, chunk.end_time_utc)
             teller.tell_if_due()
-            time.sleep(0.2)
+            start += timedelta(seconds=1)
+            time.sleep(1)
         bus.close()
 
     threads = [

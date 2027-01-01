@@ -188,6 +188,19 @@
       "title": "Links",
       "type": "array"
     },
+    "unbroken_since_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "It has taken that signal without a hole since then. Null if one is missing.",
+      "title": "Unbroken Since Utc"
+    },
     "why": {
       "description": "Empty only if the condition is `listening`.",
       "items": {
@@ -210,7 +223,8 @@
     "links",
     "blind_streams",
     "blind_valleys",
-    "heard_until_utc"
+    "heard_until_utc",
+    "unbroken_since_utc"
   ],
   "title": "ChainState",
   "type": "object"

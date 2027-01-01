@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS hole (
 RECEIPTS = """
 CREATE TABLE IF NOT EXISTS receipt (
     stream TEXT, mark BLOB, number TEXT NOT NULL, start INTEGER NOT NULL,
+    moved INTEGER NOT NULL,
     PRIMARY KEY (stream, mark)
 ) WITHOUT ROWID
 """
@@ -138,6 +139,8 @@ class Receipt:
     """By which the consumer knows it."""
     start: datetime
     end: datetime
+    moved: bool
+    """It was newer than all before it. Else nobody can ask for it by time."""
 
 
 @dataclass
@@ -407,11 +410,11 @@ class FeedMemory:
         ).fetchone()
         receipts: dict[tuple[str, bytes], Receipt] = {}
         if known:
-            for name, mark, number, start, until in db.execute(
-                "SELECT stream, mark, number, start, until FROM receipt "
+            for name, mark, number, start, moved, until in db.execute(
+                "SELECT stream, mark, number, start, moved, until FROM receipt "
                 "JOIN record USING (stream, mark) ORDER BY place"
             ):
-                receipts[name, mark] = Receipt(number, _known(start), _known(until))
+                receipts[name, mark] = Receipt(number, _known(start), _known(until), bool(moved))
         numbers: dict[str, dict[tuple[str, str], int]] = {}
         for server, network, station, number in db.execute("SELECT * FROM number"):
             numbers.setdefault(server, {})[network, station] = number
@@ -485,8 +488,8 @@ class FeedMemory:
             )
             if receipt is not None:
                 db.execute(
-                    "INSERT OR REPLACE INTO receipt VALUES (?, ?, ?, ?)",
-                    (name, mark, receipt.number, _us(receipt.start)),
+                    "INSERT OR REPLACE INTO receipt VALUES (?, ?, ?, ?, ?)",
+                    (name, mark, receipt.number, _us(receipt.start), receipt.moved),
                 )
             if dropped is not None:
                 db.execute("DELETE FROM record WHERE stream = ? AND mark = ?", (name, dropped))

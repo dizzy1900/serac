@@ -120,7 +120,9 @@ class StageRunner:
     def _handle(self, received: Received) -> bool:
         outputs = self.stage.process(received)
         for envelope in outputs:
-            self.bus.publish(envelope)
+            number = self.bus.publish(envelope)
+            if self._teller is not None:
+                self._teller.wrote(number)
         self.published += len(outputs)
         self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
         self.processed += 1

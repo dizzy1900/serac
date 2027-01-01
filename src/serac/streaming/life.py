@@ -13,21 +13,53 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator, Mapping
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
+import numpy as np
 from pydantic import BaseModel
 
+from serac.adapters.seismic.obspy_codec import chunk_to_trace
 from serac.domain import topics
 from serac.domain.codec import wrap
 from serac.domain.envelope import Envelope
 from serac.domain.life import HeardStream, Link, SignOfLife
-from serac.domain.seismic import SeismicTrace, TraceSource
+from serac.domain.seismic import SeismicTrace, TraceEncoding, TraceSource
 from serac.ports.bus import BusError, MessageBus
-from serac.streaming.life_numbers import SIGN_EVERY_S
+from serac.streaming.life_numbers import CLOCKS_APART_S, SIGN_EVERY_S
 
 logger = logging.getLogger(__name__)
 
 MAX_TROUBLE_CHARS = 300
+
+
+GAP_SAMPLES = 1.5
+"""A record that begins further than this from the end of the last one leaves a hole, as for the
+detector stub."""
+
+
+@dataclass
+class _Taken:
+    """What a link has of one stream."""
+
+    newest: datetime | None
+    moved: float
+    """Since when `newest` has not moved on, by the steady clock."""
+    end: datetime | None = None
+    """Of the last record, which need not be the newest."""
+    since: datetime | None = None
+
+
+def _is_flat(chunk: SeismicTrace) -> bool:
+    """A sensor that is unplugged sends one value for ever. What cannot be read is no signal."""
+    try:
+        if chunk.encoding == TraceEncoding.float32le:
+            samples = np.frombuffer(chunk.data, dtype="<f4")
+        else:
+            samples = np.asarray(chunk_to_trace(chunk).data)
+        return not samples.size or not np.ptp(samples) > 0
+    except Exception:
+        return True
 
 
 class Teller:
@@ -53,8 +85,8 @@ class Teller:
         self._told: float | None = None
         self._last_input: datetime | None = None
         self._last_loss: datetime | None = None
-        self._streams: dict[str, tuple[datetime | None, float]] = {}
-        """For each stream its newest sample, and since when that has not moved on."""
+        self._last_output: str | None = None
+        self._streams: dict[str, _Taken] = {}
 
     def took(self, envelope: Envelope[BaseModel]) -> None:
         """The link has finished this message. Of a replay or of made-up signal nothing is noted:
@@ -64,16 +96,37 @@ class Teller:
         self._last_input = self._now()
         chunk = envelope.payload
         if isinstance(chunk, SeismicTrace) and chunk.provenance.source is TraceSource.seedlink:
-            self.heard(chunk.sncl.key, chunk.end_time_utc)
+            self._took_signal(chunk)
+
+    def _took_signal(self, chunk: SeismicTrace) -> None:
+        taken = self._streams.setdefault(chunk.sncl.key, _Taken(None, self._steady()))
+        start, end = chunk.start_time_utc, chunk.end_time_utc
+        sample = timedelta(seconds=1 / chunk.sampling_rate_hz)
+        if _is_flat(chunk) or end > self._now() + timedelta(seconds=CLOCKS_APART_S):
+            taken.end = taken.since = None
+            return
+        if taken.end is None or abs(start - taken.end - sample) > GAP_SAMPLES * sample:
+            taken.since = None
+        taken.end = end
+        if taken.newest is None or end > taken.newest:
+            taken.since = taken.since or start
+        self.heard(chunk.sncl.key, end)
 
     def heard(self, stream: str, newest: datetime | None) -> None:
         """`newest` is the end of the newest record taken, and None if there never was one."""
         known = self._streams.get(stream)
-        if known is None or (newest is not None and (known[0] is None or newest > known[0])):
-            self._streams[stream] = (newest, self._steady())
+        if known is None:
+            self._streams[stream] = _Taken(newest, self._steady())
+        elif newest is not None and (known.newest is None or newest > known.newest):
+            known.newest, known.moved = newest, self._steady()
+
+    def wrote(self, message_id: str) -> None:
+        self._last_output = message_id
 
     def lost(self) -> None:
+        """Said with the next sign, which is due at once: the link may not live for another."""
         self._last_loss = self._now()
+        self._told = None
 
     def tell(self, *, ending: bool = False) -> None:
         """One sign, now."""
@@ -93,11 +146,15 @@ class Teller:
             trouble=None if trouble is None else trouble[:MAX_TROUBLE_CHARS],
             last_input_at_utc=self._last_input,
             last_loss_at_utc=self._last_loss,
+            last_output_id=self._last_output,
             streams=[
                 HeardStream(
-                    stream=name, newest_sample_utc=newest, unchanged_s=max(0.0, steady - since)
+                    stream=name,
+                    newest_sample_utc=taken.newest,
+                    unchanged_s=max(0.0, steady - taken.moved),
+                    unbroken_since_utc=taken.since,
                 )
-                for name, (newest, since) in sorted(self._streams.items())
+                for name, taken in sorted(self._streams.items())
             ],
         )
         self._bus.publish(
@@ -122,13 +179,20 @@ class Teller:
 
 @contextlib.contextmanager
 def feed_speaks(
-    teller: Teller, newest: Callable[[], Mapping[str, datetime | None]]
+    teller: Teller,
+    newest: Callable[[], Mapping[str, datetime | None]],
+    lost: Callable[[], int] = lambda: 0,
 ) -> Iterator[None]:
     """While the feed runs, say so from a thread. `newest` gives each stream asked for with the end
-    of its newest record that was handed over."""
+    of its newest record that was handed over, `lost` how many the bus has lost in this run."""
     ended = threading.Event()
+    told = 0
 
     def tell() -> None:
+        nonlocal told
+        if (count := lost()) > told:
+            told = count
+            teller.lost()
         for stream, when in newest().items():
             teller.heard(stream, when)
         teller.tell()

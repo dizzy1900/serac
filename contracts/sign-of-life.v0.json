@@ -23,6 +23,19 @@
           "title": "Stream",
           "type": "string"
         },
+        "unbroken_since_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For `detector`: it has taken every sample from here to the newest. Null if the last record it took did not fit on, was flat or was dated in the future; always null for `feed`.",
+          "title": "Unbroken Since Utc"
+        },
         "unchanged_s": {
           "description": "For how long that has not moved on, by a clock that cannot be set.",
           "minimum": 0,
@@ -33,7 +46,8 @@
       "required": [
         "stream",
         "newest_sample_utc",
-        "unchanged_s"
+        "unchanged_s",
+        "unbroken_since_utc"
       ],
       "title": "HeardStream",
       "type": "object"
@@ -79,6 +93,18 @@
       ],
       "description": "When it last gave up a message, or found that some were gone.",
       "title": "Last Loss At Utc"
+    },
+    "last_output_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The bus's number of the last message that this run of `detector` or `cap` wrote. Who reads this can ask the bus whether it is still there.",
+      "title": "Last Output Id"
     },
     "link": {
       "enum": [
@@ -136,6 +162,7 @@
     "trouble",
     "last_input_at_utc",
     "last_loss_at_utc",
+    "last_output_id",
     "streams"
   ],
   "title": "SignOfLife",

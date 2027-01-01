@@ -11,7 +11,7 @@ The bus carried records and no signs of life, so whoever read it could not tell 
 
 1. **A sign of life is a contract of its own** (`sign-of-life.v0.json`) on a topic of its own. A new field in an old contract would have broken its readers (gap 151).
 2. **The state of the chain is worked out by whoever asks** (`chain-state.v0.json`, `serac stream chain-status`). It is not put on the bus, because the program that did that could die, too.
-3. **There is no good default.** What the asker has not seen itself counts as "nobody is listening".
+3. **There is no good default.** What the asker has not seen itself counts as "nobody is listening". What it cannot see at all is listed in `docs/SILENCE.md`.
 4. **A status is never an alert.** It is no CAP message, not even one with the status `System` or `Test`: a program that shows every CAP message would show it as a warning. In Japan's drill of 2009 some took a drill message for real.
 
 ## Part 2: whether and how people should be told

@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,7 @@ from tests.unit.adapters.seismic.test_seedlink import EVN, KKN, RingClient
 
 from serac.adapters.seismic import seedlink
 from serac.adapters.seismic.feed_memory import read_life
-from serac.adapters.seismic.feed_numbers import LOST_CHECK_S, TOO_OLD_S
+from serac.adapters.seismic.feed_numbers import LONGEST_PAUSE_S, LOST_CHECK_S, TOO_OLD_S
 from serac.adapters.seismic.seedlink import SeedLinkFeed
 from serac.domain.seismic import SeismicTrace
 from serac.ports.bus import BusError
@@ -55,6 +56,7 @@ class Life:
 
     def __init__(self, path: Path, clock: VirtualClock, ring: Any) -> None:
         self.path, self.clock, self.ring, self.bus = path, clock, ring, Bus()
+        self.wanted = [KKN, EVN]
         self.crashes: dict[float, int] = {}
         """At which second how many of the last records are lost."""
         self.feed: SeedLinkFeed
@@ -85,7 +87,7 @@ class Life:
             memory=memory,
             lost=self.bus.missing,
         )
-        self.feed.subscribe([KKN, EVN])
+        self.feed.subscribe(self.wanted)
         try:
             with pytest.raises(DiesError):
                 self.feed.run(take, max_chunks=None)
@@ -184,6 +186,39 @@ def test_a_loss_that_is_found_after_a_hole_is_counted_too(life: Life) -> None:
     assert found.lost_later == 20 and len(found.holes) == 1
     stream = found.streams[KKN.key]
     assert stream is not None and stream.gaps == 2, "the hole, and what was lost before it"
+
+
+@pytest.mark.parametrize("number", [-630, -145_000_000, 8640], ids=["old", "1980", "tomorrow"])
+def test_a_lost_record_with_a_wrong_date_spoils_nothing(life: Life, number: int) -> None:
+    ring, content = life.ring, life.ring.content
+    ring.content = lambda until: sorted([*content(until), (905.0, KKN.key, number)])
+    life.live(920)
+    before = dict(life.feed.missing_s)
+    life.bus.crash(6)
+    life.live(1500)
+    real = [n for n in life.bus.of(KKN.key) if 0 <= n < 2000]
+    assert sorted(real) == list(range(min(real), max(real) + 1))
+    assert life.feed.missing_s[KKN.key] - before.get(KKN.key, 0.0) == pytest.approx(10, abs=1)
+    due = life.feed._due[KKN.key]
+    assert abs((due - life.clock.now()).total_seconds()) < 60
+
+
+def test_what_was_lost_of_a_stream_that_is_no_longer_wanted_is_counted(life: Life) -> None:
+    life.live(1000)
+    life.bus.crash(20)
+    life.wanted = [KKN]
+    life.live(1500)
+    assert life.feed.lost_later == 20
+    assert life.feed.missing_s[EVN.key] == pytest.approx(100, abs=2)
+    assert life.feed.gaps[KKN.key] == 0
+
+
+def test_a_bus_that_empties_itself_now_and_then_is_not_filled_for_ever(life: Life) -> None:
+    life.crashes = {float(t): 10**9 for t in range(1000, 6000, 200)}
+    life.live(6000)
+    pauses = [b[0] - a[0] for a, b in pairwise(life.ring.asked)]
+    assert max(pauses[-5:]) > 0.7 * LONGEST_PAUSE_S
+    assert life.feed._losses > 5, "a few calm minutes do not make it forget"
 
 
 def test_a_bus_that_loses_all_the_time_does_not_burden_the_server(life: Life) -> None:
