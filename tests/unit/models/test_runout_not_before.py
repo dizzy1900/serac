@@ -354,6 +354,11 @@ def test_the_result_page_carries_the_numbers_of_the_records() -> None:
     runs = [one for bed in beds.values() for run in bed["runs"].values() for one in run]
     never = sum("forecast has no arrival" in one["counts"] for one in runs)
     assert f"{never} of {len(runs)} station runs" in page
-    for said in ("No person has reviewed", "not r.avaflow", "No statement about time held"):
+    for said in (
+        "No person has reviewed",
+        "NOT r.avaflow",
+        "v0.2.0",
+        "No statement about time held",
+    ):
         assert said in page
     assert "safe" not in page.lower()

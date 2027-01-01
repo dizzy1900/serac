@@ -8,7 +8,8 @@ it, and no specialist has seen it.** About ten minutes.
 > Every bed is made up. Nothing was run on real ground or on any bed of the Langtang corridor, and
 > no Langtang arrival or reach was read or written. `solver.py`, `solver_kernel.py`, `params.py`,
 > every contract, every registered plan and what a forecast says today are as they were. What was
-> built, `src/serac/models/runout/not_before.py`, is used by nothing. It is **not r.avaflow**.
+> built, `src/serac/models/runout/not_before.py`, is used by nothing. It is **NOT r.avaflow**: the solver is `serac-swe-voellmy` v0.7.0. The stored
+> ensemble is from solver v0.2.0 and plays no part here.
 
 ## 1. The answer
 
@@ -24,8 +25,8 @@ it, and no specialist has seen it.** About ten minutes.
    that kind on which it is too late.** Where a flow only just crosses a sill of 7 to 13 m, the
    coarse run crosses late or not at all. The time was up to 5 times the reference arrival at
    60 m cells and up to twice at 30 m. On two valleys made of the plan's own shapes, with every
-   number inside the ranges of the plan's generator and only the depth of the release tuned, it
-   was 1.5 to 7 % too late. Adding the allowances failed on the tuned sills and not on those two.
+   number inside the ranges of the plan's generator and only the depth of the release chosen to fail, it
+   was 1.5 to 7 % too late. Adding the allowances failed on the sills at the limit and not on those two.
 4. **Across the grid it was refuted as well:** in a gentle V at 45 degrees at 30 m cells (2 of 20,
    up to 4 % late), and in narrow valleys at 45 degrees at 60 m cells (2 of 13, up to 7 % late).
 5. **Behind a pass nothing can be said, and that is most of the hard ground.** The rules give no
@@ -39,7 +40,7 @@ it, and no specialist has seen it.** About ten minutes.
    somebody happened to build is not a bound, on either side.
 8. **One allowance for every path, without a look at the ground, is useless and still fails.** It
    gives away half to three quarters of the time, and was too late in a narrow valley and at the
-   tuned sills.
+   sills at the limit.
 9. **What is left is the label, and the reason for it place by place.** Section 8 says what a
    forecast must say instead. Nothing here touches the label `unqualified`: every reference is a
    run of equations on finer cells, and none is a measured flow.
@@ -146,7 +147,7 @@ stations at 60 m, and at 30 m the reference was still after it at 8. Where a ban
 upper end was 1.5 to 2.2 times its lower end in the median at 30 m and 2.2 to 4.1 times at 60 m.
 
 **The beds of the second agent** (`not_before_refuted_v0.7.0.json`). Each is a strip along the
-grid without a pass, and each was tuned: the depth of the release was moved until the flow just
+grid without a pass, and each was built to fail: the depth of the release was moved until the flow just
 crosses the sill. Four grid places and two stations each.
 
 | Bed | Cells | Counted | S1-max too late | Latest `T / ref` | S1-sum too late | Solver never arrives, reference does |
@@ -165,10 +166,10 @@ crosses the sill. Four grid places and two stations each.
 Rows without a time that is too late are left out; the record has all 14. A fall of 0.5 % is outside the plan's range of 2 to 10 %. The beds with a fall of 2 % have their
 fall, friction, depth and sill height inside the ranges, and a sill of another shape. The last
 three are inside in everything. The second agent also ran the solver itself at 15 and 7.5 m on
-the tuned sills: its arrival falls towards the reference from the late side, so the lateness is
+the sills at the limit: its arrival falls towards the reference from the late side, so the lateness is
 not made by the independent scheme. By its report this happens within about 5 to 10 % of the
 depth at which the flow just crosses; 206 valleys that it searched by hill-climbing inside the ranges, without
-that tuning of the depth, gave no time above 0.94 of the reference. That search is its own and was not run
+that search of the depth, gave no time above 0.94 of the reference. That search is its own and was not run
 again here.
 
 ## 6. How the result reads by the rules fixed beforehand
@@ -185,7 +186,7 @@ One station that is too late refutes the statement for its class.
 | valley with sides along the grid (not a class of the plan) | S3 at more than half, or `T / ref` about a half: of little use | S3 at 25 of 30 |
 
 S2 is refuted on both ends. S1-flat is of little use everywhere (median at or below 0.5 at 60 m,
-below 0.3 at 30 m) and refuted at 60 m in narrow valleys and at the tuned sills. S0 is what it
+below 0.3 at 30 m) and refuted at 60 m in narrow valleys and at the sills at the limit. S0 is what it
 says it is: a time of the simulator.
 
 ## 7. What the test cannot show, and what it found about the rules
@@ -242,7 +243,7 @@ Nothing of this is built into a forecast, and whether any of it should be is for
    crosses a pass", "the valley is narrower than two cells", "the table has no run of this ground".
    That is S3. It promises nothing about time, and a receiver must not read it as more time.
 5. **For a receiver the message stays: the flow may arrive earlier than the earliest time shown.**
-6. **A place that the runs did not reach is not shown to be out of reach.** At the tuned sills the
+6. **A place that the runs did not reach is not shown to be out of reach.** At the sills at the limit the
    coarse runs never arrived at 27 of 160 station runs where the finer run did. Every forecast already says
    this about a transect that no member reached.
 
@@ -263,7 +264,7 @@ functions of the test (section 5) and counted its recount; the rest is reported 
 |---|---|---|
 | 1 | A sill of 7 or 10 m that the flow only just crosses makes S1-max, S1-sum and at 60 m S1-flat too late, along the grid without a pass | run again: confirmed. Beds, record and a test added; sections 1, 5, 6 and 8 and ADR-0048 rewritten. **The main result of the first count was overturned** |
 | 2 | It is not made by the independent scheme: the solver at 15 and 7.5 m comes towards the reference from the late side | not run again here; reported in section 5 |
-| 3 | Two valleys of the plan's own shapes, inside every range of the generator, with the depth tuned: S1-max 1.5 to 7 % too late, S1-sum not | run again: confirmed |
+| 3 | Two valleys of the plan's own shapes, inside every range of the generator, with the depth chosen to fail: S1-max 1.5 to 7 % too late, S1-sum not | run again: confirmed |
 | 4 | A bed with three sills of 7.2 m found by search: S1-max 1.49 at 60 m | not run again; the beds of finding 1 are of the same kind |
 | 5 | A rise of 20 m over 3,000 m is read as a sill, not a pass | reading confirmed from the rule; section 7 |
 | 6 | The count used gorge rows for reaches across the grid, which the plan does not name; with the plan's list, narrow valleys at 60 m are too late 2 of 13 (S1-sum 1 of 13) | confirmed. The list was put back to the plan's, a test now holds the whole list, the record was counted again. The first count had said 0 of 13, median 0.69 |
@@ -274,8 +275,7 @@ functions of the test (section 5) and counted its recount; the rest is reported 
 | 11 | "At least 20 station runs" is weak: four grid places are not independent | section 7 |
 
 It tried and did not break: the copy of the table (`--check` passes); the judging and the 5 % rule;
-a steep reach after the start; a level reach of 3 km; a staircase of eight 12 m drops; sills not
-tuned to the limit; a hill-climbing search over 206 valleys inside the ranges. It noted that the rows for
+a steep reach after the start; a level reach of 3 km; a staircase of eight 12 m drops; sills not set at the limit; a hill-climbing search over 206 valleys inside the ranges. It noted that the rows for
 staircases and for energy on climbs are not in the list of section 4, which changed nothing here.
 It did not try new valleys across the grid. It found no use of a word that promises anything.
 

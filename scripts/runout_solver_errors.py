@@ -527,7 +527,8 @@ def page(record: dict[str, Any]) -> str:
         "> **Every bed is made up, and the beds were chosen by the agents that measured them, many "
         "to show a fault. A row is not a sample of valleys, and its spread is not the spread of "
         "errors in nature.** No Langtang arrival or reach was read. AI agents wrote the records "
-        "and this page; no person has reviewed them. It is **not r.avaflow**.",
+        "and this page; no person has reviewed them. It is **NOT r.avaflow**. The stored ensemble "
+        "is from solver v0.2.0 and plays no part here.",
         "",
         'Minus is early. "Never" counts runs in which the solver did not arrive though its '
         'reference did; "only solver" the reverse. Neither has a per cent.',
