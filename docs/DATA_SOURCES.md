@@ -497,6 +497,48 @@ or fails; it never synthesises discharges.
 | Ledger state | 12 rows, all `listed`, 2026-12-30 |
 | Known gaps | half of the assets have no usable value and none is at today's prices (`docs/ASSET_VALUES.md`, `RELEASE_STATUS.md` known gaps 120 to 123) |
 
+## Published arrival times of past flows
+
+| | |
+|---|---|
+| URL | one per document, in `reports/arrival_times/arrivals.json` (`sources`): papers, theses, reports of agencies, and the Himalayan Club's journal |
+| Licence | as each states it, from CC BY 4.0 and works of the US government to none stated. Only facts are taken over and no copy is kept |
+| Cadence | none: past events |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | none: fetched by hand (adapter name `arrival_time_search`); `scripts/arrival_times.py` checks the table |
+| Ledger source | `source_document` |
+| Ledger state | 45 rows, all `listed`, 2026-12-31 (6 of them from the second search). Two more documents were already in the ledger from the Chamoli record |
+| Known gaps | neither search is complete and many named sources did not open; most sources do not say whether a distance follows the river; no person has checked a row (`docs/ARRIVAL_TIMES.md`, `RELEASE_STATUS.md` known gaps 229 to 233 and 259 to 261) |
+
+## Measured river and ground levels from satellites (ICESat-2, SWOT), and the geoid grids
+
+| | |
+|---|---|
+| URL | ICESat-2 heights of passes, by box and date: `https://openaltimetry.earthdatacloud.nasa.gov/data/api/icesat2/{atl03,atl08,atl13}`. The list of passes: `https://cmr.earthdata.nasa.gov/search/granules.json`. SWOT river reaches and nodes: `https://soto.podaac.earthdatacloud.nasa.gov/hydrocron/v1/timeseries`; a search by river name at `https://fts.podaac.earthdata.nasa.gov/v1/rivers/`. Geoid grids: `https://cdn.proj.org/us_nga_egm96_15.tif` and `us_nga_egm08_25.tif` |
+| Licence | ICESat-2: as the catalogue records of ATL03, ATL08 and ATL13 state it; the ledger rows carry the wording. SWOT river product: **not stated** in its catalogue record, and the ledger says so. Geoid grids: public domain, as the server's own README states |
+| Cadence | ICESat-2 repeats a track every 91 days and draws six thin lines; SWOT returns about every 21 days |
+| Latency | weeks to months; only data from before 26 August 2026 were asked for |
+| Credentials | none for these services. The original ICESat-2 and GEDI files and SlideRule need an Earthdata account, and none was made |
+| Adapter | `scripts/river_levels_fetch.py` (stages `passes`, `atl08`, `windows`, `atl03`, `swot`, `geoid`); `scripts/river_levels_report.py` turns the answers into levels |
+| Ledger source | `source_document` |
+| Ledger state | 1,458 rows on 2027-01-01: 1,080 `fetched` (about 95 MB, kept under `data/raw/river_levels/`, which is not in git) and 378 `failed`. The failed ones are requests that got no usable answer: 364 to Hydrocron, nearly all with node numbers of another version of the river database, 13 to OpenAltimetry during an outage (asked again and answered) and 1 to the feature service |
+| Known gaps | OpenAltimetry is a convenience service and does not name the data version in its answers; 360 river crossings were not fetched; SWOT heights in the gorge scatter upward by hundreds of metres; no person has reviewed the levels (`docs/RIVER_LEVELS.md`, `RELEASE_STATUS.md` known gaps 244 to 247) |
+
+## Printed levels of the river works
+
+| | |
+|---|---|
+| URL | one per document, in `reports/river_levels/printed_levels.json`: environmental papers of the Upper Trishuli-1 project held at `ewsdata.rightsindevelopment.org`, the station list of Nepal's Department of Hydrology and Meteorology at `dhm.gov.np`, and a page of `tjvcl.com` |
+| Licence | none stated. Figures are cited with page and own wording; the copies under `data/raw/river_levels/documents/` are not in git and are not passed on |
+| Cadence | none: documents |
+| Latency | n/a |
+| Credentials | none |
+| Adapter | none: fetched by hand (adapter name `river_levels_documents_manual`) |
+| Ledger source | `source_document` |
+| Ledger state | 6 rows, all `fetched`, 2026-12-31 |
+| Known gaps | no document states its height system or survey; four levels can be placed on the river and none is at a deciding place; several documents could not be obtained (`RELEASE_STATUS.md` known gap 248) |
+
 ## r.avaflow 4.0G (a program, not data)
 
 | | |

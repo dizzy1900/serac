@@ -9,6 +9,10 @@ The beds are level floors joined by drops, one row of flow, with exact cell aver
 error of the numbers only. The elevation model of the corridor has 30 m cells, so finer cells there
 would not add a single feature of the valley. **No Langtang arrival or reach is read or used.**
 
+The independent scheme has a wall at both ends of its grid since 31 December 2026 (gap 211). The
+records of v0.6.0 and older were made without one; such a solver now writes a file with `walled` in
+its name. `reports/runout/DROP_REFERENCE.md` compares the two.
+
     python scripts/runout_grid_convergence.py [--workers 4]
 """
 
@@ -23,7 +27,7 @@ from datetime import UTC, datetime
 from multiprocessing import Pool
 from pathlib import Path
 
-from runout_independent_1d import BEDS, flight_of_flats, independent_arrival
+from runout_independent_1d import BEDS, flight_of_flats, independent_arrival, record_path
 
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 
@@ -111,6 +115,7 @@ def main() -> None:
         "what_it_is": " ".join((__doc__ or "").split("\n\n")[1].split()),
         "limits": " ".join((__doc__ or "").split("\n\n")[2].split()),
         "reference": f"the independent scheme at {REFERENCE_M:g} m cells",
+        "reference_has_a_wall_at_both_ends": True,
         "grid_moved_by_m": list(OFFSETS_M),
         "grid_moved_only_for_cells_of_at_least_m": MOVED_DOWN_TO_M,
         "bound": BOUND,
@@ -126,7 +131,7 @@ def main() -> None:
         },
         "coarsest_cell_within_10_percent_everywhere_m": coarsest_within(every, BOUND),
     }
-    path = options.out / f"grid_convergence_v{SOLVER_VERSION}.json"
+    path = record_path(options.out, "grid_convergence")
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(json.dumps(report["all_beds"], indent=1) + f"\nwrote {path}\n")
 

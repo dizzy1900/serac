@@ -51,6 +51,7 @@ for folder in (HERE, SETUPS):  # one of the two files imports the other as `test
 
 import test_runout_solver_acceptance as acceptance  # noqa: E402
 import test_runout_solver_channels as channels  # noqa: E402
+from tests.unit.models import test_runout_solver_pools as pools  # noqa: E402
 
 from serac.adapters.eo.cog_window import GridWindow, read_grid  # noqa: E402
 from serac.benchmark import twin as twin_module  # noqa: E402
@@ -87,6 +88,7 @@ from serac.benchmark.simulate import (  # noqa: E402
     predict,
     simulate,
 )
+from serac.models.runout.launch import SOLVER_TESTS  # noqa: E402
 from serac.models.runout.params import GRAVITY, SOLVER_VERSION  # noqa: E402
 from serac.models.runout.solver import draining_corners  # noqa: E402
 
@@ -136,6 +138,9 @@ BELONGS: dict[str, str] = {
     "test_a_channel_has_the_same_speed_at_any_angle_to_the_grid": "G5",
     "test_a_front_follows_a_wider_staircase": "G5",
     "test_the_error_does_not_grow_under_refinement": "G5",
+    # G5 is about channels like this one. Its number is a least speed, and here the water is too
+    # early. It counts all the same: where the reading is in doubt, it goes against the solver
+    "test_water_crosses_pools_in_a_diagonal_channel_on_time": "G5",
     "test_v16_in_subcritical_flow_down_a_stepped_bed": "G7",
     "test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed": "G7",
     "test_total_energy_never_rises_at_a_cliff_in_a_diagonal_channel": "G8",
@@ -166,7 +171,7 @@ BELONGS: dict[str, str] = {
     "test_flow_on_a_step_has_paid_for_the_climb": NOT_BEHIND_ANY,
 }
 """Which condition each test that may be an expected failure is behind, or why it is behind none.
-A reading of C5, made by an AI agent on 26 December 2026."""
+A reading of C5, made by an AI agent on 26 December 2026; the pools were added on 31 December."""
 
 Numbers = dict[str, Any]
 
@@ -247,9 +252,14 @@ def registered_conditions(root: Path) -> dict[str, str]:
     return dict(rows)
 
 
+TEST_MODULES = {Path(m.__file__ or "").name: m for m in (acceptance, channels, pools)}
+
+
 def missed_cases() -> dict[str, str]:
-    """Every strict expected failure of the solver's tests, with the number it gives instead."""
-    return {**channels.UNMET, **acceptance.UNMET}
+    """Every strict expected failure of the solver's tests, with the number it gives instead. The
+    files are those that launch condition L2 reads. One that is not imported here is a KeyError."""
+    modules = [TEST_MODULES[Path(name).name] for name in SOLVER_TESTS]
+    return {case: value for module in modules for case, value in module.UNMET.items()}
 
 
 def sort_missed(missed: Mapping[str, str]) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
@@ -1131,7 +1141,7 @@ def assemble(
 
 def measure(root: Path, work: Path, names: Sequence[str]) -> dict[str, Numbers]:
     """Each condition once. One already measured with all of this the same is read back."""
-    setups = [Path(channels.__file__), Path(acceptance.__file__)]
+    setups = [HERE / name for name in SOLVER_TESTS]
     code = [PACKAGE / part for part in HARNESS_CODE]
     harness = sorted(f for part in code for f in (part.rglob("*.py") if part.is_dir() else [part]))
     key = digest(

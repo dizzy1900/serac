@@ -25,11 +25,13 @@ import os
 import re
 from collections.abc import Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
+from serac.domain.manifest import ManifestEntry
 from serac.models.runout.ensemble import EnsembleDesign
 from serac.models.runout.errors import SolverVersionMismatchError
 from serac.models.runout.params import (
@@ -70,6 +72,33 @@ class MemberTask:
     parameters: VoellmyParameters
     settings: SolverSettings
     design_hash: str = ""
+    notice: str | None = None
+
+
+class _NoticedRunner(RunoutRunner):
+    """A runner whose members and ledger rows say `notice` first (gap 256).
+
+    It is here and not in `runner.py`, whose source decides whether a stored member may be used
+    again.
+    """
+
+    def __init__(self, repo: Path, terrain: CorridorTerrain, *, aoi_id: str, notice: str) -> None:
+        ledger = _NoticedLedger(repo / "data" / "manifest.jsonl", notice)
+        super().__init__(repo, terrain, aoi_id=aoi_id, ledger=ledger)
+        self.notice = notice
+
+    def assumptions(self, parameters: VoellmyParameters) -> list[str]:
+        return [self.notice, *super().assumptions(parameters)]
+
+
+class _NoticedLedger(JsonlManifestLedger):
+    def __init__(self, path: Path, notice: str) -> None:
+        super().__init__(path)
+        self.notice = notice
+
+    def append(self, entry: ManifestEntry) -> ManifestEntry:
+        notes = f"{self.notice} {entry.notes or ''}".strip()
+        return super().append(entry.model_copy(update={"notes": notes}))
 
 
 def _run_member(
@@ -78,7 +107,11 @@ def _run_member(
     """Worker entry point. Returns the index and a compact summary of the outcome."""
     repo = Path(repo_str)
     terrain = cached_terrain(repo, aoi_id, task.resolution_m, Path(dem_str), dem_sha256)
-    runner = RunoutRunner(repo, terrain, aoi_id=aoi_id)
+    runner = (
+        RunoutRunner(repo, terrain, aoi_id=aoi_id)
+        if task.notice is None
+        else _NoticedRunner(repo, terrain, aoi_id=aoi_id, notice=task.notice)
+    )
     outcome = runner.run(task.run_id, task.parameters, task.settings)
     return task.index, summarise(task, outcome)
 
@@ -95,6 +128,7 @@ def summarise(task: MemberTask, outcome: MemberOutcome) -> dict[str, Any]:
     run_json = outcome.run_json
     results = run_json["results"]
     return {
+        **({} if task.notice is None else {"notice": task.notice}),
         "index": task.index,
         "run_id": outcome.run_id,
         "input_hash": outcome.input_hash,
@@ -175,6 +209,7 @@ def run_ensemble(
     progress: bool = True,
     dem: Path | None = None,
     dem_sha256: str | None = None,
+    notice: str | None = None,
 ) -> Path:
     """Run every member not already in the index; return the index path.
 
@@ -200,7 +235,7 @@ def run_ensemble(
             f"v{SOLVER_VERSION}; run into a new --reports-dir"
         )
 
-    pending = [t for t in tasks_for(design) if t.index not in done]
+    pending = [replace(t, notice=notice) for t in tasks_for(design) if t.index not in done]
     if limit is not None:
         pending = pending[:limit]
     if not pending:
@@ -233,6 +268,7 @@ def run_ensemble(
                 _, row = future.result()
             except Exception as exc:  # a member that crashes is recorded, not silently dropped
                 row = {
+                    **({} if notice is None else {"notice": notice}),
                     "index": task.index,
                     "run_id": task.run_id,
                     "solver_version": SOLVER_VERSION,

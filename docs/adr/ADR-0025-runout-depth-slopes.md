@@ -148,3 +148,13 @@ the last two entries; those of the two-stage form can only be had by building it
 - Run-up is lower on coarse cells because gravity now acts on water in the step it arrives: with v0.4.0's column it
   is as before. Sill discharge is lower because of the depth slope next to the lip. The review found neither to be
   a coding error, and new and old run-up agree at 7.5 m cells.
+
+## Note, 31 December 2026: the reference was late
+
+The independent scheme had no wall at the end of its grid, and arrived late on six of the seven beds (gap 211 of `RELEASE_STATUS.md`). The text above is left as it was written. Against the same scheme with a wall, v0.5.0 is:
+
+- at one place of the grid, against 7.5 m cells: 14 to 42% early at 60 m cells and 7 to 13% at 30 m, where this page has 14 to 47% and 9 to 22%;
+- over four places, against 3.75 m cells: 12 to 49% early at 60 m and 8 to 26% at 30 m, where the table has 12 to 54% and 9 to 33%. At 15 m all seven beds are within 10% at every place, not six.
+- The seventh bed, drops of 100 m, is 3% early at 5 m cells and not 13%. The cause that was "not known" was in the reference.
+
+Old and new side by side: `reports/runout/DROP_REFERENCE.md`.

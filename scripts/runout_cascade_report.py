@@ -1,5 +1,8 @@
 """Cascade rules v0 across the ensemble: damming index, breach hydrograph, secondary surge.
 
+It refuses without `--run-retired-ensemble-on-refused-bed` (gap 256). It runs no flow itself, and
+it builds the refused corridor bed and reads members of the retired ensemble.
+
 Writes `reports/runout/cascade_v0.json` and `reports/runout/CASCADE_V0.md`. Every number
 carries its assumption string, and the 30 m resolution limitation is stated **where the damming
 numbers are**, not only in the model card.
@@ -41,6 +44,7 @@ from serac.models.runout.params import (
     not_ravaflow,
     superseded_notice,
 )
+from serac.models.runout.retired import FLAG, NOTICE, RetiredRunRefusedError, require_retired_run
 from serac.models.runout.terrain import corridor_terrain
 from serac.models.runout.valley import (
     BANK_HALF_WIDTH_M,
@@ -387,9 +391,10 @@ def render(payload: dict[str, Any], old: dict[str, Any]) -> str:
     )
     superseded = payload["superseded"]
     banner = f"\n> **{superseded}**\n" if superseded else ""
+    notice = f"> **{payload['notice']}**\n\n" if "notice" in payload else ""
     return f"""# Cascade rules v0 — damming, breach, secondary surge
 
-> {payload["disclaimer"]}
+{notice}> {payload["disclaimer"]}
 {banner}
 {solver_warning}**Read this before using any number below.** {payload["resolution_limitation"]}
 
@@ -466,15 +471,20 @@ height, so a taller dam gives an earlier arrival. "At least" applies to the peak
 {comparison(payload, old)}"""
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", nargs="?", type=Path, default=Path("."))
     parser.add_argument("--dem", type=Path, default=None)
-    args = parser.parse_args()
+    parser.add_argument(FLAG, dest="retired", action="store_true", help="Required.")
+    args = parser.parse_args(argv)
+    try:
+        require_retired_run(args.retired)
+    except RetiredRunRefusedError as exc:
+        raise SystemExit(str(exc)) from exc
     reports: Path = args.repo / "reports" / "runout"
 
     old = json.loads((reports / SUPERSEDED).read_text(encoding="utf-8"))
-    payload = build_payload(args.repo, args.dem, old)
+    payload = {"notice": NOTICE, **build_payload(args.repo, args.dem, old)}
     (reports / "cascade_v0.json").write_text(
         json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

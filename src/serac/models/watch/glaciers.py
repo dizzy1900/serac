@@ -29,6 +29,7 @@ import httpx
 
 from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
 from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+from serac.models.watch.ledger import record_written_file
 
 RGI7_BASE: Final[str] = (
     "https://cluster.klima.uni-bremen.de/~fmaussion/misc/rgi7_data/rgi70_official"
@@ -265,13 +266,20 @@ def fetch_rgi7(
         + "\n",
         encoding="utf-8",
     )
+    record_written_file(
+        data_dir,
+        clipped_path.with_suffix(".json"),
+        product_id=f"rgi7_clip_{aoi_id}/note",
+        aoi_id=aoi_id,
+        licence=RGI7_LICENCE,
+    )
     ledger.append(
         _entry(
             product_id=f"rgi7_clip_{aoi_id}",
             url=RGI7_GLOBAL_G,
             aoi_id=aoi_id,
             status=ManifestStatus.fetched,
-            path=clipped_path.as_posix(),
+            path=(Path(data_dir.resolve().name) / clipped_path.relative_to(data_dir)).as_posix(),
             sha256=sha256_of_file(clipped_path),
             size_bytes=clipped_path.stat().st_size,
             provenance=Provenance.derived,

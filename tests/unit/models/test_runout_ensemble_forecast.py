@@ -8,6 +8,7 @@ that the library never saw.
 from __future__ import annotations
 
 import dataclasses
+import json
 import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -29,8 +30,9 @@ from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, TransectArrival
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.ensemble_forecast import (
+    BIAS_DIRECTIONS,
     MODEL_ERROR_PREFIX,
     MODEL_SOURCE_REF,
     NO_MODEL_ERROR_PREFIX,
@@ -47,7 +49,7 @@ from serac.models.runout.terrain import CONDITIONING_ASSUMPTION, OPEN_CONDITIONI
 from serac.models.runout.verification import NOT_VERIFIED
 
 ORIGIN = datetime(2026, 8, 26, 2, 52, 10, tzinfo=UTC)
-WHOLE = (1.0e7, 1.6e8)
+WHOLE = (1.0e7, 2.0e8)
 
 
 def _forecast(lib: Library, *, allow_superseded: bool = False, **known: object) -> EnsembleForecast:
@@ -77,7 +79,21 @@ def fresh() -> MemberTable:
 def test_what_a_forecast_says_of_solver_and_bed_was_written_for_the_ones_in_the_tree() -> None:
     """If this fails, read `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` again, correct what the new
     solver or bed has made untrue, and only then change `STATED_FOR`."""
-    assert (SOLVER_VERSION, BED_SHA256) == STATED_FOR
+    solver, beds = STATED_FOR
+    assert solver == SOLVER_VERSION and BED_SHA256 in beds
+
+
+def test_the_early_arrivals_a_forecast_states_are_those_on_record(repo_root: Path) -> None:
+    """It said 7 to 51 % and 6 to 30 % while the reference of the record was late (gap 211)."""
+    path = repo_root / "reports" / "runout" / f"grid_convergence_v{SOLVER_VERSION}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["reference_has_a_wall_at_both_ends"] is True
+    (at_60, at_30) = (
+        f"{-100 * found['latest']:.0f} to {-100 * found['earliest']:.0f} %"
+        for found in (record["all_beds"]["60 m"], record["all_beds"]["30 m"])
+    )
+    said = f"flow arrives {at_60} too soon at 60 m cells and {at_30} at 30 m, on seven test beds"
+    assert said in BIAS_DIRECTIONS
 
 
 def test_a_forecast_from_an_open_bed_says_what_left_sideways(lib: Library) -> None:
@@ -188,7 +204,7 @@ def test_an_unlikely_transect_is_stated_and_not_dropped(lib: Library) -> None:
     last = forecast.reach[-1]
     assert last.probability.best is not None and 0.0 < last.probability.best < 0.5
     joined = " ".join(forecast.cascade.assumptions)
-    assert f"galchhi: probability of arrival within 6 h is {last.probability.best:.2f}" in joined
+    assert f"galchhi: share of members arriving within 6 h is {last.probability.best:.2f}" in joined
     assert _arrival(forecast, "galchhi").arrival_time_min.low > 0.0
 
 
@@ -357,12 +373,13 @@ def test_a_narrow_volume_window_is_widened_and_says_so(lib: Library) -> None:
     selection = forecast.selection
     assert selection.members.sum() >= 128
     low, high = selection.volume_m3
+    # 128 of 640 members are a fifth of the range's logarithm: a factor 20**0.2, about 1.8
     assert low < 4.0e7 < high and (high / low) / 1.05**2 < 2.0
     assert "widened" in (forecast.cascade.source_volume_m3.notes or "")
 
 
 def test_a_volume_outside_the_design_is_refused(lib: Library) -> None:
-    for volume in ((1.0e6, 9.0e6), (2.0e8, 3.0e8)):
+    for volume in ((1.0e6, 9.0e6), (3.0e8, 4.0e8)):
         with pytest.raises(OutsideDesignError, match="outside the ensemble"):
             _forecast(lib, volume_m3=volume)
     with pytest.raises(ValueError, match="not a volume"):
@@ -371,7 +388,7 @@ def test_a_volume_outside_the_design_is_refused(lib: Library) -> None:
 
 def test_a_volume_partly_outside_is_answered_on_the_overlap_unqualified(lib: Library) -> None:
     forecast = _forecast(_derived(lib), volume_m3=(1.0e8, 4.0e8))
-    assert forecast.selection.volume_m3[1] == 1.6e8
+    assert forecast.selection.volume_m3[1] == 2.0e8
     assert forecast.cascade.confidence_tier == ConfidenceTier.unqualified
     assert any("Only the overlap is used" in a for a in forecast.cascade.assumptions)
 

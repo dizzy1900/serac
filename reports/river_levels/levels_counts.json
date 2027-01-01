@@ -1,0 +1,18 @@
+{
+ "windows": 215,
+ "windows_not_fetched": 0,
+ "icesat2_crossings_with_a_level": 384,
+ "icesat2_crossings_without_ground": 23,
+ "icesat2_two_sided": 234,
+ "icesat2_crossings_whose_lowest_piece_stands_alone": 40,
+ "icesat2_crossings_with_a_supported_level": 360,
+ "icesat2_atl13_water_levels": 147,
+ "swot": {
+  "nodes": 471,
+  "node_passes": 47469,
+  "with_a_height": 22330,
+  "quality_ok": 17163,
+  "uncertainty_ok": 16968,
+  "kept": 16066
+ }
+}

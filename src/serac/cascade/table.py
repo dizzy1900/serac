@@ -14,7 +14,7 @@ as an asset with no loss.
 
 from __future__ import annotations
 
-from serac.cascade.compute import AssetLoss, BlockReason, CascadeLossResult
+from serac.cascade.compute import TOTALS_ARE, AssetLoss, BlockReason, CascadeLossResult
 from serac.cascade.exposure import ExposureBundle
 from serac.domain.avoided_loss import AvoidedLossStatus
 from serac.domain.common import Range
@@ -162,9 +162,9 @@ def render_loss_table(result: CascadeLossResult, exposure: ExposureBundle) -> st
             )
         lines.append("")
         lines.append(
-            "> Totals are comonotonic sums over the costed assets only, one line per currency and "
-            "price year; lines must not be added together. The undetermined "
-            "assets are a gap in coverage, not a zero contribution."
+            "> Totals are sums over the costed assets only, one line per currency and price year; "
+            "lines must not be added together. The undetermined assets are a gap in coverage, "
+            f"not a zero contribution. {TOTALS_ARE}"
         )
         lines.append("")
     lines += ["### Assumptions", ""]

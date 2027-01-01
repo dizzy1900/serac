@@ -114,7 +114,7 @@ def _request(make_range: RangeFactory, **overrides: Any) -> AvoidedLossRequest:
 
 def test_request_valid_and_pinned_version(make_range: RangeFactory) -> None:
     req = _request(make_range)
-    assert req.contract_version == "0.2.0"
+    assert req.contract_version == "0.3.0"
     # 0.2.0 only made the stated units enforceable, so a 0.1.0 caller is still served.
     assert _request(make_range, contract_version="0.1.0").contract_version == "0.1.0"
     with pytest.raises(ValidationError, match="contract_version"):

@@ -35,7 +35,6 @@ from typing import Any
 import numpy as np
 
 from serac.models.runout.bed_check import (
-    BED_SHA256,
     EDGE_FILL_MAX_M3,
     RIVER_FILL_MAX_M,
     BedMeasurement,
@@ -44,6 +43,12 @@ from serac.models.runout.bed_check import (
     mapped_corridor,
     measure,
     opening_problems,
+)
+from serac.models.runout.bed_choice import (
+    BED_SHA256,
+    DECISIONS_FILENAME,
+    plan_problems,
+    require_accepted_bed,
     tree_bed,
 )
 from serac.models.runout.calibration_v2 import write as write_calibration
@@ -84,13 +89,13 @@ from serac.models.runout.preregistration import (
     PREREGISTRATION_SHA256,
     git,
     history_problems,
+    is_committed,
     launch_record,
     recorded,
     text_problems,
 )
 
 EVIDENCE_FILENAME = "launch_evidence.json"
-DECISIONS_FILENAME = "owner_decisions.json"
 EVENT_RECORD = Path("data/events/langtang-lhende-2026.json")
 ARRIVAL_EFFECTS = f"reports/runout/arrival_effects_v{SOLVER_VERSION}.json"
 """What each missed verification case does to an arrival, measured (`scripts/`
@@ -107,6 +112,8 @@ GRID30_BYTES = 4.0
 
 STATISTICS_FILES = (
     "models/runout/bed_check.py",
+    "models/runout/bed_choice.py",
+    "models/runout/bed_layers.py",
     "models/runout/corridor.py",
     "models/runout/params.py",
     "models/runout/runner.py",
@@ -118,6 +125,7 @@ STATISTICS_FILES = (
     "models/runout/ensemble_forecast.py",
     "models/runout/calibration_v2.py",
     "models/runout/calibration_page.py",
+    "models/runout/class_trial.py",
     "models/runout/verification.py",
     "models/runout/preregistration.py",
     "validation/runout_v2.py",
@@ -229,14 +237,6 @@ def _number(value: Any) -> float:
     return float(value)
 
 
-def _is_committed(repo: Path, path: Path) -> bool:
-    relative = path.relative_to(repo).as_posix()
-    return (
-        git(repo, "ls-files", "--error-unmatch", relative) is not None
-        and git(repo, "diff", "--quiet", "HEAD", "--", relative) is not None
-    )
-
-
 def _preregistration(at: _Situation) -> Condition:
     problems = text_problems(at.text)
     history = history_problems(at.repo, DESIGN_V2_DIR, at.text)
@@ -252,7 +252,7 @@ def _preregistration(at: _Situation) -> Condition:
         and bool(at.record.get("Corridor elevation model sha256"))
         and bool(at.record.get("Launch date (UTC)"))
     )
-    committed = _is_committed(at.repo, at.directory / PREREGISTRATION_FILENAME)
+    committed = is_committed(at.repo, at.directory / PREREGISTRATION_FILENAME)
     return Condition(
         "record",
         not problems and design and named and hashes and committed,
@@ -289,8 +289,12 @@ NOT_EXCUSABLE = ("creep_cells_in_six_hours",)
 SOLVER_TESTS = (
     "tests/unit/models/test_runout_solver_acceptance.py",
     "tests/unit/models/test_runout_solver_channels.py",
+    "tests/unit/models/test_runout_solver_pools.py",
 )
-"""The solver's verification cases. Each file names those it misses in a literal `UNMET`."""
+"""The solver's verification cases. Each file names those it misses in a literal `UNMET`.
+
+This is the only list of these files. The scripts that measure the effects on arrival and the solver
+conditions of the benchmark read it, and a test fails if a file with such a list is not on it."""
 
 
 def verification_misses(repo: Path) -> list[str] | None:
@@ -302,7 +306,7 @@ def verification_misses(repo: Path) -> list[str] | None:
     names: list[str] = []
     for relative in SOLVER_TESTS:
         path = repo / relative
-        if not _is_committed(repo, path):
+        if not is_committed(repo, path):
             return None
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -347,7 +351,7 @@ def _arrival_effects(repo: Path, resolution_m: float) -> _Effects:
     return _Effects(
         known={name: value for name, value in values.items() if math.isfinite(value)},
         usable=path.exists()
-        and _is_committed(repo, path)
+        and is_committed(repo, path)
         and report.get("solver_source_sha256") == solver_source_sha256(),
     )
 
@@ -667,12 +671,14 @@ def _l11(at: _Situation) -> Condition:
         return Condition("L11", False, f"the bed cannot be measured: {type(exc).__name__}: {exc}")
     named = recorded(at.text, "Corridor elevation model sha256")
     same = beds[0].fingerprint == BED_SHA256 == named
+    unnamed = plan_problems(at.text)
     found = "; ".join(map(_bed_found, (LIBRARY_RESOLUTION_M, 30.0), beds))
     return Condition(
         "L11",
-        same and all(bed.acceptable for bed in beds),
+        same and not unnamed and all(bed.acceptable for bed in beds),
         f"{found}; at most {EDGE_FILL_MAX_M3:.3g} m3 and {RIVER_FILL_MAX_M:g} m; the 60 m bed, the "
-        f"code and the launch record name the same one: {same}",
+        f"code and the launch record name the same one: {same}"
+        + "".join(f"; {problem}" for problem in unnamed),
     )
 
 
@@ -735,7 +741,7 @@ def _library_is_committed(repo: Path) -> Condition:
             text = manifest_path.read_text(encoding="utf-8")
             table = directory / LibraryManifest.model_validate_json(text).blocks[MAIN_BLOCK].file
             found = hashlib.sha256(table.read_bytes()).hexdigest()
-            committed = _is_committed(repo, table) and _is_committed(repo, manifest_path)
+            committed = is_committed(repo, table) and is_committed(repo, manifest_path)
     except (OSError, ValueError, KeyError) as exc:
         return Condition(name, False, f"the library cannot be read: {_brief(exc)}")
     return Condition(
@@ -758,7 +764,7 @@ def _first_test_failed(repo: Path, judge: Judge | None) -> Condition:
         return Condition(name, False, "nothing was given to judge the first block with")
     directory = repo / DESIGN_V2_DIR
     table = directory / f"{VERIFICATION_BLOCK}.parquet"
-    committed = table.exists() and _is_committed(repo, table)
+    committed = table.exists() and is_committed(repo, table)
     try:
         failures = judge(directory) if committed else []
     except (OSError, ValueError, KeyError) as exc:
@@ -819,6 +825,8 @@ def _store_at(repo: Path, resolution: float, other_bed: bool) -> Any:
     from serac.models.runout.member_run import MemberStore
     from serac.models.runout.terrain import DEFAULT_AOI
 
+    # The scripts that time members or compare the two steps come here without `require_launch`.
+    require_accepted_bed(repo)
     terrain = tree_bed(repo, resolution)
     if other_bed:
         terrain = alternative(terrain)
@@ -898,7 +906,26 @@ def _core_s(path: Path) -> float:
     return spent
 
 
+def _refuse_members_of_another_bed(store: Any, which: Block) -> None:
+    """Raise if members of this block were run on other ground than the store has.
+
+    `MemberStore` would delete them one by one and run them again. Members of another bed mean that
+    outcomes existed before the plan named this one, and that is for a person to look at.
+    """
+    strange = [
+        path.parent.name
+        for path in sorted((store.root / which.name).glob("*/run.json"))
+        if _json(path).content.get("terrain_hash") != store.terrain_hash
+    ]
+    if strange:
+        raise LaunchRefusedError(
+            f"{len(strange)} stored members of {which.name!r} were run on another bed than "
+            f"{store.terrain_hash[:12]} (first {strange[0]}). They are not deleted and not mixed in"
+        )
+
+
 def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = None) -> Progress:
+    _refuse_members_of_another_bed(store, which)
     spent = math.fsum(_core_s(path) for path in store.root.glob("*/*/run.json"))
     done = started = size = 0
     for index in wanted:

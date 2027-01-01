@@ -1,0 +1,1758 @@
+{
+ "warning": "NOT FOR PLANNING. No person has checked this. No forecast for any valley.",
+ "plan": "reports/arrival_times/PLAN.md",
+ "counts": {
+  "valleys": 28,
+  "events": 38,
+  "rows": 136,
+  "rows_in_a_band": 34,
+  "rows_beyond_25_km_in_a_band": 23,
+  "rows_read_only_once": 0,
+  "rows_corrected_on_reading_again": 68
+ },
+ "bands": {
+  "rock_ice": {
+   "5-25 km": {
+    "valleys": 4,
+    "events": 4,
+    "places": 4,
+    "middles_m_s": {
+     "cengalo-bondasca": 20.61,
+     "ronti-rishiganga-dhauliganga-alaknanda": 34.68,
+     "meager-capricorn-lillooet": 50.01,
+     "huascaran-santa": 84.48
+    },
+    "range_seen_m_s": [
+     3.4,
+     139.0
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     8.7,
+     199.0
+    ],
+    "band_ratio": 22.9,
+    "left_out": [
+     {
+      "valley": "ronti-rishiganga-dhauliganga-alaknanda",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huascaran-santa",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "cengalo-bondasca",
+      "miss": null,
+      "strict": false
+     },
+     {
+      "valley": "meager-capricorn-lillooet",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 0,
+    "strict_misses": 1,
+    "verdict": "no band: too few valleys"
+   },
+   "25-60 km": {
+    "valleys": 3,
+    "events": 3,
+    "places": 5,
+    "middles_m_s": {
+     "parraguirre-colorado-maipo": 8.35,
+     "annapurna-iv-seti": 14.83,
+     "ronti-rishiganga-dhauliganga-alaknanda": 19.85
+    },
+    "range_seen_m_s": [
+     5.4,
+     34.0
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     3.1,
+     59.6
+    ],
+    "band_ratio": 19.5,
+    "left_out": [
+     {
+      "valley": "ronti-rishiganga-dhauliganga-alaknanda",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "parraguirre-colorado-maipo",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "annapurna-iv-seti",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 0,
+    "strict_misses": 0,
+    "verdict": "no band: too few valleys"
+   },
+   "60-100 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "huascaran-santa": 12.06
+    },
+    "range_seen_m_s": [
+     7.4,
+     19.7
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "100-150 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 2,
+    "middles_m_s": {
+     "huascaran-santa": 12.07
+    },
+    "range_seen_m_s": [
+     8.3,
+     17.6
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   }
+  },
+  "lake_moraine": {
+   "5-25 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "south-lhonak-teesta": 9.62
+    },
+    "range_seen_m_s": [
+     3.6,
+     25.6
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "25-60 km": {
+    "valleys": 0,
+    "events": 0,
+    "places": 0,
+    "middles_m_s": {},
+    "range_seen_m_s": null,
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no place"
+   },
+   "60-100 km": {
+    "valleys": 2,
+    "events": 2,
+    "places": 2,
+    "middles_m_s": {
+     "lunana-pho-chhu": 4.94,
+     "south-lhonak-teesta": 7.9
+    },
+    "range_seen_m_s": [
+     3.6,
+     8.9
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     0.5,
+     80.8
+    ],
+    "band_ratio": 167.5,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "100-150 km": {
+    "valleys": 0,
+    "events": 0,
+    "places": 0,
+    "middles_m_s": {},
+    "range_seen_m_s": null,
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no place"
+   }
+  },
+  "lake_ice": {
+   "5-25 km": {
+    "valleys": 2,
+    "events": 2,
+    "places": 3,
+    "middles_m_s": {
+     "katla-myrdalssandur": 3.17,
+     "gietro-dranse": 9.35
+    },
+    "range_seen_m_s": [
+     1.6,
+     29.7
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     0.0,
+     2011.0
+    ],
+    "band_ratio": 136446.6,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "25-60 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "gietro-dranse": 6.69
+    },
+    "range_seen_m_s": [
+     3.2,
+     14.1
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "60-100 km": {
+    "valleys": 0,
+    "events": 0,
+    "places": 0,
+    "middles_m_s": {},
+    "range_seen_m_s": null,
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no place"
+   },
+   "100-150 km": {
+    "valleys": 0,
+    "events": 0,
+    "places": 0,
+    "middles_m_s": {},
+    "range_seen_m_s": null,
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no place"
+   }
+  },
+  "landslide_dam": {
+   "5-25 km": {
+    "valleys": 0,
+    "events": 0,
+    "places": 0,
+    "middles_m_s": {},
+    "range_seen_m_s": null,
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no place"
+   },
+   "25-60 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "jinsha-baige": 1.51
+    },
+    "range_seen_m_s": [
+     0.4,
+     5.9
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "60-100 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "meager-capricorn-lillooet": 2.94
+    },
+    "range_seen_m_s": [
+     2.3,
+     3.7
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   },
+   "100-150 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "jinsha-baige": 2.26
+    },
+    "range_seen_m_s": [
+     0.9,
+     5.8
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   }
+  },
+  "debris_flow_lahar": {
+   "5-25 km": {
+    "valleys": 3,
+    "events": 3,
+    "places": 3,
+    "middles_m_s": {
+     "ruapehu-whangaehu": 8.56,
+     "st-helens-toutle": 15.07,
+     "redoubt-drift": 16.68
+    },
+    "range_seen_m_s": [
+     3.6,
+     52.6
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     3.8,
+     43.4
+    ],
+    "band_ratio": 11.3,
+    "left_out": [
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": "slow",
+      "strict": false
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "redoubt-drift",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 1,
+    "strict_misses": 1,
+    "verdict": "no band: too few valleys"
+   },
+   "25-60 km": {
+    "valleys": 4,
+    "events": 4,
+    "places": 5,
+    "middles_m_s": {
+     "ruapehu-whangaehu": 5.43,
+     "redoubt-drift": 6.32,
+     "st-helens-toutle": 8.12,
+     "huila-paez": 20.38
+    },
+    "range_seen_m_s": [
+     2.6,
+     29.0
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     1.8,
+     41.3
+    ],
+    "band_ratio": 22.6,
+    "left_out": [
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "redoubt-drift",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huila-paez",
+      "miss": "fast",
+      "strict": false
+     }
+    ],
+    "misses": 1,
+    "strict_misses": 1,
+    "verdict": "no band: too few valleys"
+   },
+   "60-100 km": {
+    "valleys": 3,
+    "events": 3,
+    "places": 3,
+    "middles_m_s": {
+     "ruapehu-whangaehu": 4.26,
+     "st-helens-toutle": 5.14,
+     "ruiz-lagunillas": 8.59
+    },
+    "range_seen_m_s": [
+     3.2,
+     11.6
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     1.7,
+     19.5
+    ],
+    "band_ratio": 11.6,
+    "left_out": [
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "ruiz-lagunillas",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 0,
+    "strict_misses": 0,
+    "verdict": "no band: too few valleys"
+   },
+   "100-150 km": {
+    "valleys": 1,
+    "events": 1,
+    "places": 1,
+    "middles_m_s": {
+     "st-helens-toutle": 3.72
+    },
+    "range_seen_m_s": [
+     3.4,
+     4.1
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": null,
+    "band_ratio": null,
+    "left_out": [],
+    "misses": null,
+    "strict_misses": null,
+    "verdict": "no band: too few valleys"
+   }
+  },
+  "all_kinds": {
+   "5-25 km": {
+    "valleys": 10,
+    "events": 10,
+    "places": 11,
+    "middles_m_s": {
+     "katla-myrdalssandur": 3.17,
+     "ruapehu-whangaehu": 8.56,
+     "gietro-dranse": 9.35,
+     "south-lhonak-teesta": 9.62,
+     "st-helens-toutle": 15.07,
+     "redoubt-drift": 16.68,
+     "cengalo-bondasca": 20.61,
+     "ronti-rishiganga-dhauliganga-alaknanda": 34.68,
+     "meager-capricorn-lillooet": 50.01,
+     "huascaran-santa": 84.48
+    },
+    "range_seen_m_s": [
+     1.6,
+     139.0
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     2.7,
+     106.0
+    ],
+    "band_ratio": 39.8,
+    "left_out": [
+     {
+      "valley": "ronti-rishiganga-dhauliganga-alaknanda",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "south-lhonak-teesta",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huascaran-santa",
+      "miss": "fast",
+      "strict": false
+     },
+     {
+      "valley": "gietro-dranse",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "cengalo-bondasca",
+      "miss": null,
+      "strict": false
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "meager-capricorn-lillooet",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "katla-myrdalssandur",
+      "miss": "slow",
+      "strict": false
+     },
+     {
+      "valley": "redoubt-drift",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 2,
+    "strict_misses": 3,
+    "verdict": "no band: misses valleys left out"
+   },
+   "25-60 km": {
+    "valleys": 9,
+    "events": 9,
+    "places": 12,
+    "middles_m_s": {
+     "jinsha-baige": 1.51,
+     "ruapehu-whangaehu": 5.43,
+     "redoubt-drift": 6.32,
+     "gietro-dranse": 6.69,
+     "st-helens-toutle": 8.12,
+     "parraguirre-colorado-maipo": 8.35,
+     "annapurna-iv-seti": 14.83,
+     "ronti-rishiganga-dhauliganga-alaknanda": 19.85,
+     "huila-paez": 20.38
+    },
+    "range_seen_m_s": [
+     0.4,
+     34.0
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     1.7,
+     38.4
+    ],
+    "band_ratio": 22.8,
+    "left_out": [
+     {
+      "valley": "ronti-rishiganga-dhauliganga-alaknanda",
+      "miss": null,
+      "strict": false
+     },
+     {
+      "valley": "jinsha-baige",
+      "miss": "slow",
+      "strict": false
+     },
+     {
+      "valley": "parraguirre-colorado-maipo",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "gietro-dranse",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "redoubt-drift",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "annapurna-iv-seti",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huila-paez",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 1,
+    "strict_misses": 2,
+    "verdict": "no band: too wide to be of use"
+   },
+   "60-100 km": {
+    "valleys": 7,
+    "events": 7,
+    "places": 7,
+    "middles_m_s": {
+     "meager-capricorn-lillooet": 2.94,
+     "ruapehu-whangaehu": 4.26,
+     "lunana-pho-chhu": 4.94,
+     "st-helens-toutle": 5.14,
+     "south-lhonak-teesta": 7.9,
+     "ruiz-lagunillas": 8.59,
+     "huascaran-santa": 12.06
+    },
+    "range_seen_m_s": [
+     2.3,
+     19.7
+    ],
+    "band_m_s": [
+     2.2,
+     16.1
+    ],
+    "interval_tried_m_s": [
+     2.2,
+     16.1
+    ],
+    "band_ratio": 7.3,
+    "left_out": [
+     {
+      "valley": "south-lhonak-teesta",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "lunana-pho-chhu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huascaran-santa",
+      "miss": null,
+      "strict": false
+     },
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "meager-capricorn-lillooet",
+      "miss": null,
+      "strict": false
+     },
+     {
+      "valley": "ruiz-lagunillas",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 0,
+    "strict_misses": 2,
+    "verdict": "wide",
+    "minutes_at_km": {
+     "60": [
+      62,
+      455
+     ],
+     "100": [
+      104,
+      758
+     ]
+    }
+   },
+   "100-150 km": {
+    "valleys": 3,
+    "events": 3,
+    "places": 4,
+    "middles_m_s": {
+     "jinsha-baige": 2.26,
+     "st-helens-toutle": 3.72,
+     "huascaran-santa": 12.07
+    },
+    "range_seen_m_s": [
+     0.9,
+     17.6
+    ],
+    "band_m_s": null,
+    "interval_tried_m_s": [
+     0.3,
+     85.0
+    ],
+    "band_ratio": 332.4,
+    "left_out": [
+     {
+      "valley": "jinsha-baige",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "huascaran-santa",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 0,
+    "strict_misses": 0,
+    "verdict": "no band: too few valleys"
+   }
+  }
+ },
+ "kinds_differ": {
+  "5-25 km": {
+   "medians_m_s": {
+    "rock_ice": 42.34
+   },
+   "factor": null,
+   "mixing_justified": null
+  },
+  "25-60 km": {
+   "medians_m_s": {
+    "debris_flow_lahar": 7.22
+   },
+   "factor": null,
+   "mixing_justified": null
+  },
+  "60-100 km": {
+   "medians_m_s": {},
+   "factor": null,
+   "mixing_justified": null
+  },
+  "100-150 km": {
+   "medians_m_s": {},
+   "factor": null,
+   "mixing_justified": null
+  }
+ },
+ "repeated": {
+  "a_without_witnesses": {
+   "rock_ice": {
+    "5-25 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 20.2,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 19.5,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "lake_moraine": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "lake_ice": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "landslide_dam": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "debris_flow_lahar": {
+    "5-25 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 1473.3,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 81.5,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 7.8,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "all_kinds": {
+    "5-25 km": {
+     "valleys": 5,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 24.0,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 6,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 51.4,
+     "verdict": "no band: too wide to be of use"
+    },
+    "60-100 km": {
+     "valleys": 4,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 8.7,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 92221473.5,
+     "verdict": "no band: too few valleys"
+    }
+   }
+  },
+  "b_without_unspecified_distances": {
+   "rock_ice": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "lake_moraine": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "lake_ice": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "landslide_dam": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "debris_flow_lahar": {
+    "5-25 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 15.4,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "all_kinds": {
+    "5-25 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 3,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 451.6,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 108.5,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 236.0,
+     "verdict": "no band: too few valleys"
+    }
+   }
+  },
+  "c_without_second_hand": {
+   "rock_ice": {
+    "5-25 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 20.4,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 24.2,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "lake_moraine": {
+    "5-25 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 167.5,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "lake_ice": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "landslide_dam": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "debris_flow_lahar": {
+    "5-25 km": {
+     "valleys": 3,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 11.3,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 3.9,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 12.0,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "all_kinds": {
+    "5-25 km": {
+     "valleys": 7,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 36.3,
+     "verdict": "no band: too wide to be of use"
+    },
+    "25-60 km": {
+     "valleys": 6,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 44.8,
+     "verdict": "no band: too wide to be of use"
+    },
+    "60-100 km": {
+     "valleys": 7,
+     "misses": 0,
+     "band_m_s": [
+      2.2,
+      16.1
+     ],
+     "band_ratio": 7.4,
+     "verdict": "wide"
+    },
+    "100-150 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 264.6,
+     "verdict": "no band: too few valleys"
+    }
+   }
+  },
+  "d_with_unclear_arrivals": {
+   "rock_ice": {
+    "5-25 km": {
+     "valleys": 4,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 22.9,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 31.4,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "lake_moraine": {
+    "5-25 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "60-100 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 167.5,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "lake_ice": {
+    "5-25 km": {
+     "valleys": 2,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": 136446.6,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "100-150 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    }
+   },
+   "landslide_dam": {
+    "5-25 km": {
+     "valleys": 0,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no place"
+    },
+    "25-60 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "debris_flow_lahar": {
+    "5-25 km": {
+     "valleys": 4,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 6.2,
+     "verdict": "no band: too few valleys"
+    },
+    "25-60 km": {
+     "valleys": 4,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 20.2,
+     "verdict": "no band: too few valleys"
+    },
+    "60-100 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 11.6,
+     "verdict": "no band: too few valleys"
+    },
+    "100-150 km": {
+     "valleys": 1,
+     "misses": null,
+     "band_m_s": null,
+     "band_ratio": null,
+     "verdict": "no band: too few valleys"
+    }
+   },
+   "all_kinds": {
+    "5-25 km": {
+     "valleys": 11,
+     "misses": 2,
+     "band_m_s": null,
+     "band_ratio": 31.3,
+     "verdict": "no band: too wide to be of use"
+    },
+    "25-60 km": {
+     "valleys": 9,
+     "misses": 1,
+     "band_m_s": null,
+     "band_ratio": 22.5,
+     "verdict": "no band: too wide to be of use"
+    },
+    "60-100 km": {
+     "valleys": 7,
+     "misses": 0,
+     "band_m_s": [
+      2.2,
+      16.1
+     ],
+     "band_ratio": 7.3,
+     "verdict": "wide"
+    },
+    "100-150 km": {
+     "valleys": 3,
+     "misses": 0,
+     "band_m_s": null,
+     "band_ratio": 332.4,
+     "verdict": "no band: too few valleys"
+    }
+   }
+  }
+ },
+ "slowing": {
+  "valleys": 9,
+  "slower_later": 8,
+  "faster_later": 1,
+  "median_ratio": 0.42,
+  "p_two_sided": 0.0391,
+  "said": "speed falls",
+  "cases": [
+   {
+    "event": "chamoli-2021",
+    "near": "Rishiganga power plant, Raini",
+    "far": "Joshimath (reach below the town)",
+    "ratio": 0.29,
+    "first_m_s": 32.2,
+    "later_m_s": 9.2
+   },
+   {
+    "event": "south-lhonak-2023",
+    "near": "Indo-Tibetan Border Police camp",
+    "far": "Chungthang, Teesta III dam",
+    "ratio": 0.95,
+    "first_m_s": 8.3,
+    "later_m_s": 7.8
+   },
+   {
+    "event": "baige-2018-11",
+    "near": "Yebatan dam site",
+    "far": "Shigu gauging station",
+    "ratio": 6.31,
+    "first_m_s": 0.8,
+    "later_m_s": 4.8
+   },
+   {
+    "event": "parraguirre-1987",
+    "near": "La Paloma construction camp",
+    "far": "Cabimbao gauge, Río Maipo (first rise)",
+    "ratio": 0.35,
+    "first_m_s": 9.8,
+    "later_m_s": 3.4
+   },
+   {
+    "event": "huascaran-1970",
+    "near": "Yungay (cemetery)",
+    "far": "Tablones",
+    "ratio": 0.13,
+    "first_m_s": 80.6,
+    "later_m_s": 10.2
+   },
+   {
+    "event": "carri-lauquen-1914",
+    "near": "Colonia 25 de Mayo and Catriel",
+    "far": "Río Colorado (town)",
+    "ratio": 0.34,
+    "first_m_s": 3.8,
+    "later_m_s": 1.3
+   },
+   {
+    "event": "gietro-1818",
+    "near": "Champsec",
+    "far": "Martigny",
+    "ratio": 0.93,
+    "first_m_s": 6.2,
+    "later_m_s": 5.8
+   },
+   {
+    "event": "ruapehu-2007",
+    "near": "Round the Mountain Track (RTMT)",
+    "far": "Colliers Bridge (COLL)",
+    "ratio": 0.62,
+    "first_m_s": 6.9,
+    "later_m_s": 4.2
+   },
+   {
+    "event": "st-helens-south-fork-1980",
+    "near": "Upper South Fork, car of D. Crockett",
+    "far": "Longview Water Treatment Plant intake, Cowlitz River",
+    "ratio": 0.42,
+    "first_m_s": 8.3,
+    "later_m_s": 3.5
+   },
+   {
+    "event": "st-helens-north-fork-1980",
+    "near": "Weyerhaeuser Camp Baker",
+    "far": "Castle Rock Bridge gauge, Cowlitz River",
+    "ratio": null
+   }
+  ]
+ },
+ "slowing_with_journals": {
+  "valleys": 10,
+  "slower_later": 8,
+  "faster_later": 2,
+  "median_ratio": 0.52,
+  "p_two_sided": 0.1094,
+  "said": "not shown",
+  "cases": [
+   {
+    "event": "chamoli-2021",
+    "near": "Rishiganga power plant, Raini",
+    "far": "Joshimath (reach below the town)",
+    "ratio": 0.29,
+    "first_m_s": 32.2,
+    "later_m_s": 9.2
+   },
+   {
+    "event": "south-lhonak-2023",
+    "near": "Indo-Tibetan Border Police camp",
+    "far": "Chungthang, Teesta III dam",
+    "ratio": 0.95,
+    "first_m_s": 8.3,
+    "later_m_s": 7.8
+   },
+   {
+    "event": "baige-2018-11",
+    "near": "Yebatan dam site",
+    "far": "Shigu gauging station",
+    "ratio": 6.31,
+    "first_m_s": 0.8,
+    "later_m_s": 4.8
+   },
+   {
+    "event": "shyok-1929",
+    "near": "Saser Brangsa ford",
+    "far": "Attock bridge",
+    "ratio": 1.11,
+    "first_m_s": 4.5,
+    "later_m_s": 5.0
+   },
+   {
+    "event": "parraguirre-1987",
+    "near": "La Paloma construction camp",
+    "far": "Cabimbao gauge, Río Maipo (first rise)",
+    "ratio": 0.35,
+    "first_m_s": 9.8,
+    "later_m_s": 3.4
+   },
+   {
+    "event": "huascaran-1970",
+    "near": "Yungay (cemetery)",
+    "far": "Tablones",
+    "ratio": 0.13,
+    "first_m_s": 80.6,
+    "later_m_s": 10.2
+   },
+   {
+    "event": "carri-lauquen-1914",
+    "near": "Colonia 25 de Mayo and Catriel",
+    "far": "Río Colorado (town)",
+    "ratio": 0.34,
+    "first_m_s": 3.8,
+    "later_m_s": 1.3
+   },
+   {
+    "event": "gietro-1818",
+    "near": "Champsec",
+    "far": "Martigny",
+    "ratio": 0.93,
+    "first_m_s": 6.2,
+    "later_m_s": 5.8
+   },
+   {
+    "event": "ruapehu-2007",
+    "near": "Round the Mountain Track (RTMT)",
+    "far": "Colliers Bridge (COLL)",
+    "ratio": 0.62,
+    "first_m_s": 6.9,
+    "later_m_s": 4.2
+   },
+   {
+    "event": "st-helens-south-fork-1980",
+    "near": "Upper South Fork, car of D. Crockett",
+    "far": "Longview Water Treatment Plant intake, Cowlitz River",
+    "ratio": 0.42,
+    "first_m_s": 8.3,
+    "later_m_s": 3.5
+   },
+   {
+    "event": "st-helens-north-fork-1980",
+    "near": "Weyerhaeuser Camp Baker",
+    "far": "Castle Rock Bridge gauge, Cowlitz River",
+    "ratio": null
+   }
+  ]
+ },
+ "today_rule_m_s": [
+  13.7,
+  85.0
+ ],
+ "against_today_rule": {
+  "5-25 km": {
+   "inside": 2,
+   "partly inside": 7,
+   "slower": 2,
+   "faster": 0
+  },
+  "25-60 km": {
+   "inside": 2,
+   "partly inside": 4,
+   "slower": 6,
+   "faster": 0
+  },
+  "60-100 km": {
+   "inside": 0,
+   "partly inside": 1,
+   "slower": 6,
+   "faster": 0
+  },
+  "100-150 km": {
+   "inside": 0,
+   "partly inside": 2,
+   "slower": 2,
+   "faster": 0
+  }
+ }
+}

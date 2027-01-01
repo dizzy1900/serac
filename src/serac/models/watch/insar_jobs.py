@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 from serac.domain.manifest import DataSource
 from serac.models.watch import watch_reports_dir
 from serac.models.watch.crop import make_cropper
+from serac.models.watch.ledger import SENTINEL_LICENCE, is_recorded, record_written_file
 from serac.models.watch.plan import NetworkPlan, load_network_plan
 from serac.ports.ingest import IngestRequest, ProductRecord
 
@@ -135,6 +137,26 @@ def _grid_bbox_4326(plan: NetworkPlan) -> tuple[float, float, float, float]:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+@contextmanager
+def recording_jobs_file(data_dir: Path, aoi_id: str) -> Iterator[None]:
+    """After a run, also a broken one, give the jobs file a ledger row if its newest one is stale.
+
+    So the row that a killed run could not write is made up by the next run.
+    """
+    path = jobs_ledger_path(data_dir, aoi_id)
+    try:
+        yield
+    finally:
+        if path.exists() and not is_recorded(data_dir, path):
+            record_written_file(
+                data_dir,
+                path,
+                product_id=f"insar-jobs/{aoi_id}",
+                aoi_id=aoi_id,
+                licence=SENTINEL_LICENCE,
+            )
+
+
 def submit_network(
     *,
     data_dir: Path,
@@ -168,35 +190,36 @@ def submit_network(
     eo = adapter or Hyp3BurstInsarAdapter(repo_root=data_dir.resolve().parent)
     ledger = JsonlManifestLedger(data_dir / "manifest.jsonl")
     request = _request(plan)
-    for pair in todo:
-        product = _pair_product(plan, pair)
-        job_name = f"serac-{aoi_id}-{plan.path_number:03d}-{pair.pair_id}"[:100]
-        now = datetime.now(tz=UTC)
-        try:
-            job = eo.submit_pair(
-                pair_id=pair.pair_id,
-                reference=pair.reference_granules,
-                secondary=pair.secondary_granules,
-                looks=plan.looks,
-                job_name=job_name,
+    with recording_jobs_file(data_dir, aoi_id):
+        for pair in todo:
+            product = _pair_product(plan, pair)
+            job_name = f"serac-{aoi_id}-{plan.path_number:03d}-{pair.pair_id}"[:100]
+            now = datetime.now(tz=UTC)
+            try:
+                job = eo.submit_pair(
+                    pair_id=pair.pair_id,
+                    reference=pair.reference_granules,
+                    secondary=pair.secondary_granules,
+                    looks=plan.looks,
+                    job_name=job_name,
+                )
+            except Hyp3Error as exc:
+                summary["errors"].append({"pair_id": pair.pair_id, "error": str(exc)})
+                continue
+            entry = eo.record_submission(job=job, pair=product, request=request, ledger=ledger)
+            append_job(
+                jobs_path,
+                PairJob(
+                    pair_id=pair.pair_id,
+                    job_id=job.job_id,
+                    job_name=job_name,
+                    status=job.status,
+                    submitted_at=now,
+                    updated_at=now,
+                    manifest_entry_ids=[entry.entry_id],
+                ),
             )
-        except Hyp3Error as exc:
-            summary["errors"].append({"pair_id": pair.pair_id, "error": str(exc)})
-            continue
-        entry = eo.record_submission(job=job, pair=product, request=request, ledger=ledger)
-        append_job(
-            jobs_path,
-            PairJob(
-                pair_id=pair.pair_id,
-                job_id=job.job_id,
-                job_name=job_name,
-                status=job.status,
-                submitted_at=now,
-                updated_at=now,
-                manifest_entry_ids=[entry.entry_id],
-            ),
-        )
-        summary["submitted"] = int(summary["submitted"]) + 1
+            summary["submitted"] = int(summary["submitted"]) + 1
     return summary
 
 
@@ -229,95 +252,100 @@ def poll_and_harvest(
         "errors": [],
     }
 
-    while True:
-        known = _planned(latest_by_pair(jobs_path), plan)
-        pending = [j for j in known.values() if not j.harvested and j.failure is None]
-        summary["pending"] = len(pending)
-        progressed = False
-        for row in sorted(pending, key=lambda j: j.pair_id):
-            pair = by_pair.get(row.pair_id)
-            if pair is None:
-                continue
-            try:
-                job = eo.client.get_job(row.job_id)
-            except Hyp3Error as exc:
-                summary["errors"].append({"pair_id": row.pair_id, "error": str(exc)})
-                continue
-            now = datetime.now(tz=UTC)
-            if job.status == "FAILED":
-                append_job(
-                    jobs_path,
-                    row.model_copy(
-                        update={"status": job.status, "updated_at": now, "failure": "HyP3 FAILED"}
-                    ),
-                )
-                summary["failed"] = int(summary["failed"]) + 1
-                progressed = True
-                continue
-            if job.status != "SUCCEEDED":
-                continue
-            product = _pair_product(plan, pair)
-            try:
-                entries = eo.harvest(
-                    job=job,
-                    pair=product,
-                    request=request,
-                    ledger=ledger,
-                    dest_root=data_dir,
-                    crop=cropper,
-                )
-            except Exception as exc:
-                summary["errors"].append(
-                    {"pair_id": row.pair_id, "error": f"{type(exc).__name__}: {exc}"}
-                )
+    with recording_jobs_file(data_dir, aoi_id):
+        while True:
+            known = _planned(latest_by_pair(jobs_path), plan)
+            pending = [j for j in known.values() if not j.harvested and j.failure is None]
+            summary["pending"] = len(pending)
+            progressed = False
+            for row in sorted(pending, key=lambda j: j.pair_id):
+                pair = by_pair.get(row.pair_id)
+                if pair is None:
+                    continue
+                try:
+                    job = eo.client.get_job(row.job_id)
+                except Hyp3Error as exc:
+                    summary["errors"].append({"pair_id": row.pair_id, "error": str(exc)})
+                    continue
+                now = datetime.now(tz=UTC)
+                if job.status == "FAILED":
+                    append_job(
+                        jobs_path,
+                        row.model_copy(
+                            update={
+                                "status": job.status,
+                                "updated_at": now,
+                                "failure": "HyP3 FAILED",
+                            }
+                        ),
+                    )
+                    summary["failed"] = int(summary["failed"]) + 1
+                    progressed = True
+                    continue
+                if job.status != "SUCCEEDED":
+                    continue
+                product = _pair_product(plan, pair)
+                try:
+                    entries = eo.harvest(
+                        job=job,
+                        pair=product,
+                        request=request,
+                        ledger=ledger,
+                        dest_root=data_dir,
+                        crop=cropper,
+                    )
+                except Exception as exc:
+                    summary["errors"].append(
+                        {"pair_id": row.pair_id, "error": f"{type(exc).__name__}: {exc}"}
+                    )
+                    append_job(
+                        jobs_path,
+                        row.model_copy(
+                            update={
+                                "status": job.status,
+                                "updated_at": now,
+                                "failure": f"harvest failed: {type(exc).__name__}",
+                            }
+                        ),
+                    )
+                    summary["failed"] = int(summary["failed"]) + 1
+                    progressed = True
+                    continue
+                zip_entry = entries[0]
+                crops = [e for e in entries[1:]]
                 append_job(
                     jobs_path,
                     row.model_copy(
                         update={
                             "status": job.status,
                             "updated_at": now,
-                            "failure": f"harvest failed: {type(exc).__name__}",
+                            "harvested": True,
+                            "zip_bytes": zip_entry.size_bytes,
+                            "zip_sha256": zip_entry.sha256,
+                            "crop_paths": [e.path for e in crops if e.path],
+                            "manifest_entry_ids": [
+                                *row.manifest_entry_ids,
+                                *(e.entry_id for e in entries),
+                            ],
                         }
                     ),
                 )
-                summary["failed"] = int(summary["failed"]) + 1
+                summary["harvested"] = int(summary["harvested"]) + 1
+                summary["bytes_transient"] = int(summary["bytes_transient"]) + (
+                    zip_entry.size_bytes or 0
+                )
+                summary["bytes_retained"] = int(summary["bytes_retained"]) + sum(
+                    e.size_bytes or 0 for e in crops
+                )
                 progressed = True
-                continue
-            zip_entry = entries[0]
-            crops = [e for e in entries[1:]]
-            append_job(
-                jobs_path,
-                row.model_copy(
-                    update={
-                        "status": job.status,
-                        "updated_at": now,
-                        "harvested": True,
-                        "zip_bytes": zip_entry.size_bytes,
-                        "zip_sha256": zip_entry.sha256,
-                        "crop_paths": [e.path for e in crops if e.path],
-                        "manifest_entry_ids": [
-                            *row.manifest_entry_ids,
-                            *(e.entry_id for e in entries),
-                        ],
-                    }
-                ),
-            )
-            summary["harvested"] = int(summary["harvested"]) + 1
-            summary["bytes_transient"] = int(summary["bytes_transient"]) + (
-                zip_entry.size_bytes or 0
-            )
-            summary["bytes_retained"] = int(summary["bytes_retained"]) + sum(
-                e.size_bytes or 0 for e in crops
-            )
-            progressed = True
 
-        known = _planned(latest_by_pair(jobs_path), plan)
-        outstanding = [j for j in known.values() if not j.harvested and j.failure is None]
-        summary["pending"] = len(outstanding)
-        if once or not outstanding or time.monotonic() > deadline:
-            break
-        if not progressed:
-            time.sleep(poll_s)
+            known = _planned(latest_by_pair(jobs_path), plan)
+            outstanding = [j for j in known.values() if not j.harvested and j.failure is None]
+            summary["pending"] = len(outstanding)
+            if once or not outstanding or time.monotonic() > deadline:
+                break
+            if not progressed:
+                time.sleep(poll_s)
 
     summary["submitted_total"] = len(latest_by_pair(jobs_path))
     _write_status(reports_dir, aoi_id, plan, jobs_path, summary)

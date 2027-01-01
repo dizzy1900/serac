@@ -26,11 +26,11 @@ from serac.adapters.storage.manifest_ledger import sha256_of_file
 from serac.cli_runout import app
 from serac.models.runout import launch as launcher
 from serac.models.runout.bed_check import (
-    BED_SHA256,
     BedMeasurement,
     UnaccountedOpeningError,
     fingerprint,
 )
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.design_v2 import DESIGN_V2_DIR, LIBRARY_SEED, block, design_hash
 from serac.models.runout.launch import (
     CONDITIONS,
@@ -111,7 +111,7 @@ DECISIONS = {
     "decided_on": "2027-01-01",
     "contract_change_accepted": True,
     "iou_and_mae_stay_promotion_criteria": True,
-    "release_volume_m3": [1.0e7, 1.6e8],
+    "release_volume_m3": [1.0e7, 2.0e8],
     "bed": {"sha256": BED_SHA256, "may_carry_the_ensemble": True},
 }
 
@@ -296,7 +296,7 @@ def _decision_with(key: str, value: Any) -> Any:
 
 def _add_estimate(document: dict[str, Any]) -> None:
     document["field_notes"]["source_volume_m3"]["public_estimates"].append(
-        {"source_ref": "new", "low": 1.0e8, "high": 2.0e8}
+        {"source_ref": "new", "low": 1.0e8, "high": 2.5e8}
     )
 
 
@@ -327,7 +327,7 @@ def _more_ice(document: dict[str, Any]) -> None:
         _decision_with("decided_by", " "),
         _decision_with("contract_change_accepted", None),
         _decision_with("iou_and_mae_stay_promotion_criteria", "yes"),
-        _decision_with("release_volume_m3", [1.8e7, 1.2e8]),
+        _decision_with("release_volume_m3", [1.0e7, 1.6e8]),
         _decision_with("bed", None),
         _decision_with("bed", {"sha256": BED_SHA256, "may_carry_the_ensemble": False}),
         _decision_with("bed", {"sha256": BED_SHA256, "may_carry_the_ensemble": "yes"}),
@@ -441,12 +441,29 @@ def test_a_list_of_misses_that_cannot_be_read_stops_the_launch(ready: Path, text
 
 
 def test_the_launcher_reads_the_misses_of_the_solver_in_this_tree(repo_root: Path) -> None:
-    from tests.unit.models import test_runout_solver_acceptance, test_runout_solver_channels
+    from tests.unit.models import (
+        test_runout_solver_acceptance,
+        test_runout_solver_channels,
+        test_runout_solver_pools,
+    )
 
     misses = launcher.verification_misses(repo_root)
-    assert misses == [*test_runout_solver_acceptance.UNMET, *test_runout_solver_channels.UNMET]
+    assert misses == [
+        *test_runout_solver_acceptance.UNMET,
+        *test_runout_solver_channels.UNMET,
+        *test_runout_solver_pools.UNMET,
+    ]
     written = ", ".join(f"{name}=-0.1" for name in misses)
     assert re.fullmatch(RECORD_VALUES["v0.4 verification criteria missed"], written)
+    assert launcher._missed_criteria(written) == dict.fromkeys(misses, -0.1)
+
+
+def test_no_file_with_missed_cases_of_the_solver_is_left_out(repo_root: Path) -> None:
+    """The pools had a list of their own for a day, which no condition read (gap 212)."""
+    folder = repo_root / "tests" / "unit" / "models"
+    files = folder.glob("test_runout_solver*.py")
+    holding = {p for p in files if re.search(r"^UNMET\b", p.read_text("utf-8"), re.MULTILINE)}
+    assert {repo_root / name for name in launcher.SOLVER_TESTS} == holding
 
 
 def _rewrite(repo: Path, old: str, new: str) -> None:
@@ -616,7 +633,8 @@ def test_a_bed_that_cannot_be_measured_stops_it(
 
 
 def test_a_launch_record_naming_another_bed_stops_it(ready: Path) -> None:
-    _rewrite(ready, BED_SHA256, "0" * 64)
+    row = "| Corridor elevation model sha256 | `{}` |"
+    _rewrite(ready, row.format(BED_SHA256), row.format("0" * 64))
     assert _unmet(ready) == {"L11"}
 
 

@@ -1,0 +1,37 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-31T18:59:39+00:00",
+ "generator": "scripts/runout_solver_checks.py",
+ "plan": "reports/runout/SOLVER_CHECKS.md",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "solver_files_sha256": {
+  "solver.py": "9966b86e00ca943b02f28a476ee8d08da943252e670f44f934ad313b11e98ebd",
+  "solver_kernel.py": "280f1a3b475808c15c670b69f14b7898676445c9faddec35d33b1c12faf78680"
+ },
+ "note": "Asked for by the review of the first results. Friction 0.03, 800 m/s2. Null is nothing within 6000 s.",
+ "arrival_s_on_4 m, 560 m": {
+  "along the grid, 7.5 m": 4165.299498016394,
+  "independent, 7.5 m": null,
+  "along the grid, 15 m": 2673.974383373238,
+  "along the grid, 30 m": 1689.897884390412,
+  "along the grid, 60 m": 1010.8645770445759,
+  "diagonal, 15 m": 2111.9546894177683,
+  "diagonal, 30 m": 1678.776299775387,
+  "diagonal, 60 m": 1302.990214056139
+ },
+ "error_at_60_m_diagonal_at_four_places": {
+  "2 m, 250 m": [
+   -0.4484,
+   -0.4924,
+   -0.3472,
+   -0.3959
+  ],
+  "3 m, 400 m": [
+   -0.3583,
+   -0.397,
+   -0.3495,
+   -0.4236
+  ]
+ }
+}
