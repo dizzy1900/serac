@@ -48,12 +48,15 @@ RAW = "data/raw/river_levels"
 OUT = "reports/river_levels"
 BEFORE = "2026-08-26"
 BELT_M = 90.0
+BOX_LAT = (27.0, 29.0)
 PIECE_M = 10.0
 GROUP_M = 1.5
 MIN_GROUP = 3
 CHANCE = 1.0e-3
 MIN_NOISE = 50
 GAP_PIECES = 3
+SUPPORT_M = 30.0
+SANITY_M = 100.0
 INNER_M = 60.0
 WORKS_UP_M = 1000.0
 WORKS_DOWN_M = 300.0
@@ -243,6 +246,12 @@ def lowest_group(heights: np.ndarray, need: int) -> tuple[float, int] | None:
     return float(np.median(h[i : upto[i]])), int(count[i])
 
 
+def supported(ground: np.ndarray, i: int) -> bool:
+    """Amendment 2: ground within 20 m along the track lies within 30 m of height of piece `i`."""
+    near = [j for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < ground.size]
+    return any(np.isfinite(ground[j]) and abs(ground[j] - ground[i]) <= SUPPORT_M for j in near)
+
+
 def beam_crossings(
     block: dict[str, Any], frame: CorridorFrame, to_utm: Transformer
 ) -> list[dict[str, Any]]:
@@ -306,7 +315,6 @@ def beam_crossings(
         if not has.any():
             out.append({**row, "level": None})
             continue
-        low = int(run[has][np.argmin(ground[run][has])])
         inner = run[np.abs(n_mid[run]) <= INNER_M]
         gap = longest = 0
         for i in inner:
@@ -314,24 +322,33 @@ def beam_crossings(
             longest = max(longest, gap)
         sides = np.sign(n_mid[run][has])
         two_sided = bool((sides < 0).any() and (sides > 0).any() and longest <= GAP_PIECES)
-        members = kept & (piece == low) & (np.abs(h - ground[low]) <= GROUP_M)
-        out.append(
-            {
-                **row,
-                "level": float(ground[low]),
-                "two_sided": two_sided,
-                "longest_gap_m": longest * PIECE_M,
-                "lat": float(lat[members].mean()),
-                "lon": float(lon[members].mean()),
-                "photons_in_group": int(size[low]),
-                "next_pieces": [
-                    None
-                    if not (0 <= low + d < count) or not np.isfinite(ground[low + d])
-                    else round(float(ground[low + d] - ground[low]), 1)
-                    for d in (-2, -1, 1, 2)
-                ],
-            }
-        )
+        order = run[has][np.argsort(ground[run][has])]
+        low = int(order[0])
+        backed = [int(i) for i in order if supported(ground, int(i))]
+        picks = {low: "plan_only"}
+        if backed:
+            picks[backed[0]] = "both" if backed[0] == low else "supported_only"
+        for piece_index, rule in picks.items():
+            members = kept & (piece == piece_index) & (np.abs(h - ground[piece_index]) <= GROUP_M)
+            out.append(
+                {
+                    **row,
+                    "level": float(ground[piece_index]),
+                    "ground_rule": rule,
+                    "two_sided": two_sided,
+                    "longest_gap_m": longest * PIECE_M,
+                    "lat": float(lat[members].mean()),
+                    "lon": float(lon[members].mean()),
+                    "photons_in_group": int(size[piece_index]),
+                    "next_pieces": [
+                        None
+                        if not (0 <= piece_index + d < count)
+                        or not np.isfinite(ground[piece_index + d])
+                        else round(float(ground[piece_index + d] - ground[piece_index]), 1)
+                        for d in (-2, -1, 1, 2)
+                    ],
+                }
+            )
     return out
 
 
@@ -345,7 +362,7 @@ def stage_levels(args: argparse.Namespace) -> None:
         segments[(date, rgt, beam)] = pts
     windows = json.loads((repo / OUT / "crossing_windows.json").read_text())["windows"]
     rows: list[dict[str, Any]] = []
-    seen: set[tuple[str, int, str, int]] = set()
+    seen: set[tuple[str, int, str, int, str]] = set()
     missing = without = 0
     for w in windows:
         path = (
@@ -366,7 +383,7 @@ def stage_levels(args: argparse.Namespace) -> None:
                     continue
                 x, y = to_utm.transform(c["lon"], c["lat"])
                 s, n = frame.inverse(np.asarray([x]), np.asarray([y]))
-                key = (w["date"], w["rgt"], beam, round(float(s[0]) / 50.0))
+                key = (w["date"], w["rgt"], beam, round(float(s[0]) / 50.0), c["ground_rule"])
                 if key in seen:  # two windows of one pass can overlap
                     continue
                 seen.add(key)
@@ -396,6 +413,7 @@ def stage_levels(args: argparse.Namespace) -> None:
                         "height_above_ellipsoid_m": round(c["level"], 2),
                         "geoid_egm2008_m": round(undulation, 2),
                         "two_sided": c["two_sided"],
+                        "ground_rule": c["ground_rule"],
                         "longest_gap_m": c["longest_gap_m"],
                         "photons_in_group": c["photons_in_group"],
                         "photons_needed": c["photons_needed"],
@@ -411,14 +429,30 @@ def stage_levels(args: argparse.Namespace) -> None:
                 )
     swot, swot_counts = swot_levels(repo, frame, to_utm, works)
     rows.extend(swot)
+    water = atl13_levels(repo, frame, to_utm, works, geoid)
+    rows.extend(water)
     rows.sort(key=lambda r: (r["km"], r["date"], r["beam"]))
     write_csv(repo / OUT / "levels.csv", rows)
     counts = {
         "windows": len(windows),
         "windows_not_fetched": missing,
-        "icesat2_crossings_with_a_level": sum(r["source"] == "icesat2_atl03" for r in rows),
+        "icesat2_crossings_with_a_level": sum(
+            r["source"] == "icesat2_atl03" and r["ground_rule"] != "supported_only" for r in rows
+        ),
         "icesat2_crossings_without_ground": without,
-        "icesat2_two_sided": sum(r["source"] == "icesat2_atl03" and r["two_sided"] for r in rows),
+        "icesat2_two_sided": sum(
+            r["source"] == "icesat2_atl03"
+            and r["two_sided"]
+            and r["ground_rule"] != "supported_only"
+            for r in rows
+        ),
+        "icesat2_crossings_whose_lowest_piece_stands_alone": sum(
+            r["ground_rule"] == "plan_only" for r in rows
+        ),
+        "icesat2_crossings_with_a_supported_level": sum(
+            r["source"] == "icesat2_atl03" and r["ground_rule"] != "plan_only" for r in rows
+        ),
+        "icesat2_atl13_water_levels": len(water),
         "swot": swot_counts,
     }
     (repo / OUT / "levels_counts.json").write_text(json.dumps(counts, indent=1) + "\n")
@@ -454,7 +488,9 @@ def swot_levels(
             if not 0.0 <= float(r["wse_u"]) <= SWOT_MAX_U_M:
                 continue
             counts["uncertainty_ok"] += 1
-            x, y = to_utm.transform(float(r["p_lon"]), float(r["p_lat"]))
+            if not (BOX_LAT[0] < float(r["lat"]) < BOX_LAT[1]):
+                continue
+            x, y = to_utm.transform(float(r["lon"]), float(r["lat"]))
             s, n = frame.inverse(np.asarray([x]), np.asarray([y]))
             if abs(float(n[0])) > SWOT_MAX_OFF_M or not 0.0 < float(s[0]) < 100_000.0:
                 continue
@@ -471,12 +507,13 @@ def swot_levels(
                     "strong_beam": "",
                     "km": round(km, 3),
                     "offset_m": round(float(n[0]), 1),
-                    "lat": round(float(r["p_lat"]), 6),
-                    "lon": round(float(r["p_lon"]), 6),
+                    "lat": round(float(r["lat"]), 6),
+                    "lon": round(float(r["lon"]), 6),
                     "level_m": round(wse, 2),
                     "height_above_ellipsoid_m": None,
                     "geoid_egm2008_m": round(float(r["geoid_hght"]), 2),
                     "two_sided": True,
+                    "ground_rule": "both",
                     "longest_gap_m": None,
                     "photons_in_group": None,
                     "photons_needed": None,
@@ -492,6 +529,71 @@ def swot_levels(
                 }
             )
     return rows, counts
+
+
+def atl13_levels(
+    repo: Path,
+    frame: CorridorFrame,
+    to_utm: Transformer,
+    works: list[bedlib.Structure],
+    geoid: Geoid,
+) -> list[dict[str, Any]]:
+    """The inland-water product's own water heights inside the belt: one per beam, pass and km.
+
+    OpenAltimetry serves them above the EGM2008 geoid already. That was tested, not assumed: on
+    the same pass and beam they lie a median of 2 m above the photon level found here, and 50 m
+    off if the geoid is taken away a second time.
+    """
+    groups: dict[tuple[str, int, str, int], list[tuple[float, float, float, float, float]]] = (
+        defaultdict(list)
+    )
+    for p in json.loads((repo / OUT / "passes.json").read_text()):
+        path = repo / RAW / "icesat2_atl13" / f"atl13_{p['date']}_rgt{p['rgt']:04d}.json.gz"
+        if not path.exists():
+            continue
+        assert p["date"] < BEFORE
+        for series in read_gz(path).get("series", []):
+            pts = np.asarray(series.get("lat_lon_elev", []), dtype=np.float64).reshape(-1, 3)
+            if not len(pts):
+                continue
+            x, y = to_utm.transform(pts[:, 1], pts[:, 0])
+            s, n = frame.inverse(np.asarray(x), np.asarray(y))
+            for i in np.flatnonzero((np.abs(n) <= BELT_M) & (s > 0.0) & (s < 100_000.0)):
+                key = (p["date"], p["rgt"], series["beam"], int(s[i] // 1000.0))
+                groups[key].append((s[i], n[i], pts[i, 0], pts[i, 1], pts[i, 2]))
+    rows = []
+    for (date, rgt, beam, _), members in sorted(groups.items()):
+        a = np.asarray(members)
+        mid = a[np.argsort(a[:, 4])[len(a) // 2]]
+        km = float(mid[0]) / 1000.0
+        rows.append(
+            {
+                "source": "icesat2_atl13",
+                "date": date,
+                "pass": f"rgt{rgt:04d}",
+                "beam": beam,
+                "strong_beam": "",
+                "km": round(km, 3),
+                "offset_m": round(float(mid[1]), 1),
+                "lat": round(float(mid[2]), 6),
+                "lon": round(float(mid[3]), 6),
+                "level_m": round(float(mid[4]), 2),
+                "height_above_ellipsoid_m": None,
+                "geoid_egm2008_m": round(float(geoid.height("egm2008", mid[2], mid[3])[0]), 2),
+                "two_sided": True,
+                "ground_rule": "both",
+                "longest_gap_m": None,
+                "photons_in_group": None,
+                "photons_needed": None,
+                "noise_measured": None,
+                "pieces_with_ground": f"{len(a)} water heights; the middle one is given",
+                "next_pieces_m": "",
+                "atl08_ground_m": None,
+                "atl08_canopy_m": None,
+                "works": near_works(km, works),
+            }
+        )
+    return rows
 
 
 # --- floors ---------------------------------------------------------------------------------------
@@ -584,7 +686,8 @@ def witnesses(points: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
     groups: dict[tuple[str, str, str, int], list[dict[str, Any]]] = defaultdict(list)
     for p in points:
         if p.get(key) is not None:
-            groups[(p["source"], p["date"], p["pass"], int(p["km"]))].append(p)
+            family = "icesat2" if p["source"].startswith("icesat2") else p["source"]
+            groups[(family, p["date"], p["pass"], int(p["km"]))].append(p)
     out = []
     for (source, date, name, place), members in sorted(groups.items(), key=lambda kv: kv[0][3]):
         two = [m[key] for m in members if m["two_sided"]]
@@ -681,47 +784,14 @@ def r3a(found: list[dict[str, Any]], *, with_works: bool = True) -> dict[str, An
     return out
 
 
-def stage_compare(args: argparse.Namespace) -> None:
-    repo: Path = args.repo
-    frame, to_utm, _, _ = setting(repo)
-    floors = dict(np.load(args.work / "river_level_floors.npz"))
-    points: list[dict[str, Any]] = []
-    for r in read_csv(repo / OUT / "levels.csv"):
-        km, level = float(r["km"]), float(r["level_m"])
-        p: dict[str, Any] = {
-            "source": r["source"],
-            "date": r["date"],
-            "pass": r["pass"],
-            "beam": r["beam"],
-            "km": km,
-            "offset_m": float(r["offset_m"]),
-            "lat": r["lat"],
-            "lon": r["lon"],
-            "level_m": level,
-            "two_sided": r["two_sided"] == "True",
-            "works": r["works"],
-        }
-        length = SWOT_NODE_M if r["source"] == "swot_node" else 0.0
-        for name in surfaces():
-            at = floor_at(floors[name], km, length)
-            p[name] = None if at is None else round(at - level, 1)
-            span = floor_range(floors[name], km)
-            p[f"{name}_second"] = None if span is None else round(outside(level, *span), 1)
-        points.append(p)
-    points.sort(key=lambda p: (p["km"], p["date"]))
-    write_csv(
-        repo / OUT / "comparison.csv",
-        [{k: v for k, v in p.items() if not k.endswith("_second")} for p in points],
-    )
-
+def analyse(points: list[dict[str, Any]]) -> dict[str, Any]:
+    """Witnesses, deciding places, R3a and the recommendation test for one set of points."""
     result: dict[str, Any] = {
-        "what": "bed minus measured level, in metres; see reports/river_levels/PLAN.md",
-        "credit": "lower-of-two and the AW3D30 column: ALOS World 3D-30m (AW3D30) v3.2, "
-        "original data provided by JAXA",
         "points": len(points),
         "points_two_sided": sum(p["two_sided"] for p in points),
         "points_by_source": {
-            s: sum(p["source"] == s for p in points) for s in ("icesat2_atl03", "swot_node")
+            s: sum(p["source"] == s for p in points)
+            for s in ("icesat2_atl03", "icesat2_atl13", "swot_node")
         },
         "surfaces": {},
         "deciding_places": [],
@@ -737,7 +807,7 @@ def stage_compare(args: argparse.Namespace) -> None:
         result["surfaces"][name] = {
             "r3a": r3a(f),
             "not_r3a_without_places_at_works": r3a(f, with_works=False),
-            "not_r3a_icesat2_only": r3a([w for w in f if w["source"] == "icesat2_atl03"]),
+            "not_r3a_icesat2_only": r3a([w for w in f if w["source"] == "icesat2"]),
             "not_r3a_swot_only": r3a([w for w in f if w["source"] == "swot_node"]),
             "not_r3a_second_reading": r3a(second[name]),
             "witnesses_too_high_by_over_15_m": sum(
@@ -792,33 +862,84 @@ def stage_compare(args: argparse.Namespace) -> None:
         ]
         result["deciding_places"].append(place)
 
-    result["off_river_basin_km_14_8"] = (
-        "not judged; see levels_off_river.json if any track crossed it"
-    )
-    result["printed_levels"] = printed(repo, frame, to_utm, floors)
     both = [
         result["surfaces"][f"{bed}_{g}"]["r3a"]
         for bed in ("patch-breach", "lower-of-two")
         for g in GRIDS
     ]
     result["recommendation"] = recommendation(result, both)
-    (repo / OUT / "results.json").write_text(json.dumps(result, indent=1) + "\n")
-    say("points", len(points), "witnesses", result["witnesses"], "passes", result["passes"])
-    for name in surfaces():
-        r = result["surfaces"][name]["r3a"]
-        say(
-            name,
-            "places",
-            r["places"],
-            "median abs",
-            r["median_abs_m"],
-            "within 15 m",
-            r["share_within_15_m"],
-            "R3a",
-            r["r3a"],
-        )
-    for place in result["deciding_places"]:
-        say(place["place"], {k: v["says"] for k, v in place["beds"].items() if k.endswith("_60")})
+    return result
+
+
+def stage_compare(args: argparse.Namespace) -> None:
+    repo: Path = args.repo
+    frame, to_utm, _, _ = setting(repo)
+    floors = dict(np.load(args.work / "river_level_floors.npz"))
+    points: list[dict[str, Any]] = []
+    for r in read_csv(repo / OUT / "levels.csv"):
+        km, level = float(r["km"]), float(r["level_m"])
+        p: dict[str, Any] = {
+            "source": r["source"],
+            "date": r["date"],
+            "pass": r["pass"],
+            "beam": r["beam"],
+            "km": km,
+            "offset_m": float(r["offset_m"]),
+            "lat": r["lat"],
+            "lon": r["lon"],
+            "level_m": level,
+            "two_sided": r["two_sided"] == "True",
+            "ground_rule": r["ground_rule"],
+            "works": r["works"],
+        }
+        length = SWOT_NODE_M if r["source"] == "swot_node" else 0.0
+        for name in surfaces():
+            at = floor_at(floors[name], km, length)
+            p[name] = None if at is None else round(at - level, 1)
+            span = floor_range(floors[name], km)
+            p[f"{name}_second"] = None if span is None else round(outside(level, *span), 1)
+        raw = [p[f"{source}_30"] for source in SOURCES if p[f"{source}_30"] is not None]
+        p["sane"] = bool(raw) and min(abs(v) for v in raw) <= SANITY_M
+        points.append(p)
+    points.sort(key=lambda p: (p["km"], p["date"]))
+    write_csv(
+        repo / OUT / "comparison.csv",
+        [{k: v for k, v in p.items() if not k.endswith("_second")} for p in points],
+    )
+
+    variants = {
+        "as_planned": [p for p in points if p["ground_rule"] != "supported_only"],
+        "supported_ground": [p for p in points if p["ground_rule"] != "plan_only"],
+        "supported_and_sane": [p for p in points if p["ground_rule"] != "plan_only" and p["sane"]],
+    }
+    out: dict[str, Any] = {
+        "what": "bed minus measured level, in metres; see reports/river_levels/PLAN.md",
+        "credit": "lower-of-two and the AW3D30 column: ALOS World 3D-30m (AW3D30) v3.2, "
+        "original data provided by JAXA",
+        "variants_explained": {
+            "as_planned": "the plan and Amendment 1 to the letter",
+            "supported_ground": "Amendment 2, written after the first comparison: the lowest "
+            "piece that has ground within 20 m along the track and 30 m of height",
+            "supported_and_sane": "the same, without levels more than 100 m above or below "
+            "all three raw elevation sources",
+        },
+        "variants": {name: analyse(chosen) for name, chosen in variants.items()},
+        "printed_levels": printed(repo, frame, to_utm, floors),
+    }
+    (repo / OUT / "results.json").write_text(json.dumps(out, indent=1) + "\n")
+    for variant, result in out["variants"].items():
+        say("==", variant, "points", result["points"], "witnesses", result["witnesses"])
+        say("   passes", result["passes"], "recommendation", result["recommendation"])
+        for name in surfaces():
+            r = result["surfaces"][name]["r3a"]
+            say(
+                f"   {name}: places {r['places']} {r['places_per_reach']}",
+                f"median abs {r['median_abs_m']} within 15 m {r['share_within_15_m']}",
+                f"R3a {r['r3a']}",
+            )
+        for place in result["deciding_places"]:
+            says = {k: v["says"] for k, v in place["beds"].items() if "breach" in k or "two" in k}
+            say("  ", place["place"], says)
 
 
 def recommendation(result: dict[str, Any], both: list[dict[str, Any]]) -> dict[str, Any]:

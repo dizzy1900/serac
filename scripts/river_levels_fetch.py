@@ -4,7 +4,8 @@
 
 - ICESat-2 segment heights (ATL08), inland water (ATL13) and photons (ATL03), from OpenAltimetry;
 - which ICESat-2 passes exist, from NASA's granule search (CMR), which answers without a login;
-- SWOT river node heights from Hydrocron, with the node numbers from PO.DAAC's feature service;
+- SWOT river node heights from Hydrocron. Its reaches are found by walking upstream in its own
+  numbering (SWORD 17b); PO.DAAC's feature service lists another version and is not used for that;
 - the EGM96 and EGM2008 geoid grids of the PROJ project.
 
 Only passes **before 26 August 2026** are asked for. Stages, run in this order:
@@ -27,8 +28,10 @@ gzipped with no time stamp, so the same answer gives the same sha256. Raw files 
 from __future__ import annotations
 
 import argparse
+import csv
 import gzip
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -87,7 +90,7 @@ LICENCE_PROJ = "Public Domain, as us_nga_README.txt on cdn.proj.org states (read
 SWORD_NOTE = "The `wse` of these records is SWORD's own, read off MERIT Hydro. It is not used."
 SWOT_FIELDS = (
     "node_id,reach_id,time_str,wse,wse_u,wse_r_u,width,node_q,node_q_b,dark_frac,xtrk_dist,"
-    "n_good_pix,lat,lon,p_lat,p_lon,geoid_hght,cycle_id,pass_id,crid"
+    "n_good_pix,lat,lon,geoid_hght,cycle_id,pass_id,crid,sword_version"
 )
 
 
@@ -437,39 +440,79 @@ def stage_atl03(repo: Path) -> None:
 # --- SWOT -----------------------------------------------------------------------------------------
 
 
+SWOT_START_REACH = "45243601321"
+"""A reach west of the corridor in SWORD version 17b, which Hydrocron uses. The walk through
+neighbouring reaches, up and down, starts here and keeps those inside `SWOT_REGION`. The feature service lists version 16, whose numbers mean other reaches."""
+SWOT_REACH_FIELDS = (
+    "reach_id,time_str,p_lat,p_lon,p_n_nodes,rch_id_up,rch_id_dn,p_dist_out,wse,wse_u,reach_q"
+)
+SWOT_REGION = (84.25, 27.55, 85.55, 28.45)
+SWOT_MAX_REACHES = 150
+
+
+def hydrocron_csv(body: bytes) -> list[dict[str, str]]:
+    text = (json.loads(body).get("results") or {}).get("csv") or ""
+    return list(csv.DictReader(io.StringIO(text)))
+
+
 def stage_swot(repo: Path) -> None:
+    """Walk the river network reach by reach in Hydrocron's own numbering, then fetch every node."""
     fetch = Fetcher(repo)
-    found: dict[str, dict[str, Any]] = {}
-    for name in ("Trishuli", "Trisuli"):
-        body = fetch.get(
-            f"{FTS}/rivers/{name}?page_size=1000",
-            f"{RAW}/swot/fts_reaches_{name.lower()}.json.gz",
-            product_id=f"river_levels/swot/fts_reaches_{name.lower()}",
-            level="SWORD version 16 reaches by river name, PO.DAAC feature translation service",
-            licence=LICENCE_SWOT,
-            licence_url=None,
-            params={"river_name": name},
-            notes=SWORD_NOTE,
+    span = f"start_time=2023-01-01T00:00:00Z&end_time={BEFORE}&output=csv"
+    queue, seen, reaches = [SWOT_START_REACH], set(), []
+    while queue and len(seen) < SWOT_MAX_REACHES:
+        reach_id = queue.pop(0)
+        if reach_id in seen:
+            continue
+        seen.add(reach_id)
+        try:
+            body = fetch.get(
+                f"{HYDROCRON}?feature=Reach&feature_id={reach_id}&{span}&fields={SWOT_REACH_FIELDS}",
+                f"{RAW}/swot/hydrocron_reach_{reach_id}.json.gz",
+                product_id=f"river_levels/swot/hydrocron_reach_{reach_id}",
+                level="SWOT L2 HR RiverSP reach time series as served by Hydrocron",
+                licence=LICENCE_SWOT,
+                licence_url=f"{CMR}/collections.umm_json?short_name=SWOT_L2_HR_RiverSP_D",
+                params={"reach_id": reach_id, "before": BEFORE},
+            )
+        except NoAnswerError as error:
+            say(error)
+            continue
+        rows = hydrocron_csv(body)
+        if not rows:
+            continue
+        lat, lon = float(rows[0]["p_lat"]), float(rows[0]["p_lon"])
+        if not (
+            SWOT_REGION[0] <= lon <= SWOT_REGION[2] and SWOT_REGION[1] <= lat <= SWOT_REGION[3]
+        ):
+            continue
+        in_box = BOX[0] <= lon <= BOX[2] and BOX[1] <= lat <= BOX[3]
+        reaches.append(
+            {
+                "reach_id": reach_id,
+                "lat": lat,
+                "lon": lon,
+                "nodes": int(float(rows[0]["p_n_nodes"])),
+                "in_box": in_box,
+            }
         )
-        answer = json.loads(body)
-        assert answer["hits"] == len(answer["results"]), "the list of nodes is cut short"
-        for r in answer["results"]:
-            if BOX[0] <= r["x"] <= BOX[2] and BOX[1] <= r["y"] <= BOX[3]:
-                found[str(r["node_id"])] = r
+        say("reach", reach_id, lat, lon, rows[0]["p_n_nodes"], "nodes", "in box" if in_box else "")
+        for column in ("rch_id_up", "rch_id_dn"):
+            queue.extend(r.strip() for r in rows[0][column].split(",") if r.strip().isdigit())
     nodes = [
-        {"node_id": k, "reach_id": str(r["reach_id"]), "lon": r["x"], "lat": r["y"]}
-        for k, r in sorted(found.items())
+        {"node_id": f"{r['reach_id'][:10]}{i:03d}{r['reach_id'][10]}", "reach_id": r["reach_id"]}
+        for r in reaches
+        if r["in_box"]
+        for i in range(1, r["nodes"] + 1)
     ]
-    say(len(nodes), "nodes in", len({n["reach_id"] for n in nodes}), "reaches")
-    (repo / OUT / "swot_nodes.json").write_text(json.dumps(nodes, indent=1) + "\n")
+    (repo / OUT / "swot_nodes.json").write_text(
+        json.dumps({"sword_version": "17b", "reaches": reaches, "nodes": nodes}, indent=1) + "\n"
+    )
+    say(len(reaches), "reaches walked,", len(nodes), "nodes in the box")
     for i, node in enumerate(nodes):
-        url = (
-            f"{HYDROCRON}?feature=Node&feature_id={node['node_id']}"
-            f"&start_time=2023-01-01T00:00:00Z&end_time={BEFORE}&output=csv&fields={SWOT_FIELDS}"
-        )
         try:
             fetch.get(
-                url,
+                f"{HYDROCRON}?feature=Node&feature_id={node['node_id']}&{span}&fields={SWOT_FIELDS}",
                 f"{RAW}/swot/hydrocron_node_{node['node_id']}.json.gz",
                 product_id=f"river_levels/swot/hydrocron_node_{node['node_id']}",
                 level="SWOT L2 HR RiverSP node time series as served by Hydrocron",

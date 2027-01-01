@@ -254,3 +254,53 @@ raw GLO-30 where GLO-30 is its own radar data (not a patch), its stated height e
 the ground slopes less than 10 degrees and ATL08 reports less than 2 m of canopy. The median difference must lie within
 2 m of zero. If it does not, the conversion is wrong and the work stops until it is found. The figure
 is reported either way.
+
+---
+
+# Amendment 2 (1 January 2027, AFTER the first comparison was seen)
+
+Everything above is kept as written. **This amendment is not blind.** When it was written the first
+comparison of the ICESat-2 levels with every bed had been run and read: the R3a figures of each bed, the
+verdicts at the deciding places, and the single points that miss a bed by more than 15 m. So nothing
+here may be read as a rule fixed beforehand. The result by the plan's letter is reported first and
+unchanged, and everything below is reported beside it.
+
+**What was seen that the plan did not foresee.** A few "levels" are not ground. One two-sided crossing
+at km 3.6 has its lowest group 735 m above every bed and every elevation source, with no ground beside
+it: most likely cloud. Three one-sided crossings at km 37.9, 62.3 and 77.5 lie about 390 to 470 m below
+all of them, one at 8 m above sea level. The noise test of Amendment 1 asks whether 3 photons in one
+window of 1.5 m are unlikely. It does not allow for the hundreds of such windows in every piece, so a
+chance group somewhere in a piece is not rare. Section 5 says that every crossing is an upper bound on
+the river; that holds only if the group is ground.
+
+**B1. Supported ground.** A piece's ground counts only if another piece within 20 m along the track has
+ground within 30 m of height. The level of a crossing is the lowest piece that is supported. This asks
+nothing of any bed or elevation model. 30 m in 10 to 20 m allows walls steeper than 55 degrees.
+
+**B2. A sanity bound.** A level more than 100 m above or below **all three** raw elevation sources
+(GLO-30, SRTM, AW3D30) at its place is left out. This does use the sources, so it is reported as a
+third variant and never alone. No bed differs from all three sources by that much anywhere near a level.
+
+**B3. Three variants are reported, in this order:** the plan to the letter; with B1; with B1 and B2.
+**A bed is recommended only if the test of section 8 singles out the same bed in all three.** That is
+stricter than section 8, and it was chosen knowing the first outcome.
+
+**Other things that changed on the way, each before the comparison:**
+
+- **ATL13.** The inland-water product returned water heights inside the belt on 63 days. They enter as
+  levels, one per beam, pass and kilometre (the middle one), two-sided by nature. They are served above
+  the EGM2008 geoid already: on the same pass and beam they lie a median of 2 m above the photon level
+  found here, and 50 m off if the geoid is taken away again. A pass's photons and its ATL13 heights are
+  **one witness**, because they are the same photons.
+- That median of 2 m also says that the lowest group sits a little **below** the product's water
+  surface, not above it as section 5 expected. Against limits of 5 and 15 m it is small, and it makes
+  beds look slightly too high.
+- **SWOT.** The node numbers of PO.DAAC's feature service belong to version 16 of the river database;
+  Hydrocron uses version 17b, where the same numbers mean reaches on another river. The 363 requests
+  made with them are `failed` rows in the ledger and nothing of them is used. The corridor's reaches are
+  looked for by walking through neighbouring reaches in Hydrocron's own numbering, and a node's position
+  is the one SWOT measured on the day.
+- The geoid height along the corridor reaches minus 51 m; section 4 expected minus 50 to minus 20. The
+  check now allows minus 60 to minus 20.
+- Photons were fetched up to 200 MB, not 250: the printed papers took 33 MB.
+- OpenAltimetry's answers do not name the data version; the passes were listed from version 007.
