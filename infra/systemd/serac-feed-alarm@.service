@@ -1,4 +1,4 @@
-# Called when the feed needs somebody. AS IT IS, IT REACHES NOBODY: it writes one line of the highest
+# Called when the feed, a stage or the chain needs somebody. AS IT IS, IT REACHES NOBODY: it writes one line of the highest
 # sort into the system's log. Put a program of your own in ExecStart that reaches a person.
 # It may be called every minute while the trouble lasts. Never installed or started anywhere.
 
@@ -7,4 +7,4 @@ Description=Tell somebody that %i needs help
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/logger --priority daemon.crit --tag serac-feed "%i FAILED: serac may hear nothing. Ask: serac stream feed-status /var/lib/serac/feed.sqlite"
+ExecStart=/usr/bin/logger --priority daemon.crit --tag serac-feed "%i FAILED: serac may hear nothing. Ask: serac stream feed-status /var/lib/serac/feed.sqlite ; last answer for the chain: /var/lib/serac/chain-state.json"

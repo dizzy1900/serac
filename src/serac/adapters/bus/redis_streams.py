@@ -279,7 +279,7 @@ class RedisStreamsBus(MessageBus):
         if added is None or read is None:
             return None
         key = (topic, group)
-        if delivered == _id_key(stream["last-generated-id"]):
+        if delivered == _id_key(stream["last-generated-id"] or "0-0"):  # as in `unfinished`
             # Everything was read. Whatever the counters still differ by was reported on the way.
             self._gaps[key] = (delivered, max(0, int(added) - int(read)))
             return 0
@@ -299,6 +299,9 @@ class RedisStreamsBus(MessageBus):
             rows = _sync(self._client.xrange(topic, min=start, count=count))
         except redis.RedisError as exc:
             raise BusError(f"XRANGE {topic} failed: {exc}") from exc
+        return self._stored(topic, rows)
+
+    def _stored(self, topic: str, rows: Any) -> list[Stored]:
         out: list[Stored] = []
         for stored_id, fields in rows:
             name = _as_str(stored_id)
@@ -309,6 +312,25 @@ class RedisStreamsBus(MessageBus):
             else:
                 out.append(Stored(name, received.envelope))
         return out
+
+    def last_delivered(self, topic: str, group: str) -> str | None:
+        if self._tail(topic) is None:
+            return None
+        try:
+            groups = _sync(self._client.xinfo_groups(topic))
+        except redis.RedisError as exc:
+            raise BusError(f"XINFO {topic} failed: {exc}") from exc
+        info = next((g for g in groups if _as_str(g["name"]) == group), None)
+        if info is None or _id_key(info["last-delivered-id"]) == (0, 0):
+            return None
+        return _as_str(info["last-delivered-id"])
+
+    def read_tail(self, topic: str, *, count: int, until: str | None = None) -> list[Stored]:
+        try:
+            rows = _sync(self._client.xrevrange(topic, max=until or "+", count=count))
+        except redis.RedisError as exc:
+            raise BusError(f"XREVRANGE {topic} failed: {exc}") from exc
+        return self._stored(topic, list(reversed(rows)))
 
     def _tail(self, topic: str) -> Any | None:
         """XINFO of a topic, or None if it does not exist."""

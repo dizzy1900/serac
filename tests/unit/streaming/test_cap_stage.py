@@ -371,7 +371,7 @@ def test_the_banner_says_when_messages_go_out_unsigned(
     assert "UNSIGNED" in cap_lane_banner("xsd")
 
 
-def test_a_crash_between_publish_and_ack_does_not_look_like_two_alerts(xsd: Path) -> None:
+def test_a_crash_between_publish_and_ack_sends_one_alert(xsd: Path) -> None:
     class DiesBeforeAck(InMemoryBus):
         dead = False
 
@@ -391,5 +391,5 @@ def test_a_crash_between_publish_and_ack_does_not_look_like_two_alerts(xsd: Path
     clock.sleep(5)
     StageRunner(bus, stage).step()
     alerts = [e.payload for e in bus.log(topics.ALERTS)]
-    assert len(alerts) == 2
-    assert len({a.identifier for a in alerts if isinstance(a, CAPMessage)}) == 1
+    assert len(alerts) == 1 and isinstance(alerts[0], CAPMessage)
+    assert bus.pending(topics.DETECTIONS, "cap") == 0

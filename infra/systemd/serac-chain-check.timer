@@ -1,0 +1,14 @@
+# By the calendar, as for the feed's check: a check that fails does not stop the next one.
+# Never installed or started anywhere.
+
+[Unit]
+Description=Ask every 20 seconds whether serac's whole chain listens
+
+[Timer]
+# An answer holds for 30 s only. Asked once a minute, the file would be out of date half the time.
+OnCalendar=*:*:00/20
+AccuracySec=1s
+Unit=serac-chain-check.service
+
+[Install]
+WantedBy=timers.target

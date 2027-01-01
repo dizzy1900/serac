@@ -835,6 +835,31 @@ def test_the_command_says_who_listens(world: World, monkeypatch: pytest.MonkeyPa
     assert code == 4 and "the bus does not answer" in said
 
 
+def test_the_command_leaves_its_answer_in_a_file(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answer = tmp_path / "chain-state.json"
+    options = ("--stream", KKN, "--write", str(answer))
+    world.run(90, asks=False)
+    assert ask(world, monkeypatch, *options)[0] == 0
+    assert ChainState.model_validate_json(answer.read_text()).condition is LISTENING
+    assert answer.stat().st_mode & 0o044 == 0o044, "another user has to be able to read it"
+    world.kill("bus")  # bad news is written, too: an old good one must not stay
+    assert ask(world, monkeypatch, *options)[0] == 4
+    assert ChainState.model_validate_json(answer.read_text()).condition is NOBODY
+    assert list(tmp_path.iterdir()) == [answer]
+
+
+def test_an_answer_that_cannot_be_written_is_a_failure(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.run(90, asks=False)
+    code, said = ask(
+        world, monkeypatch, "--stream", KKN, "--write", str(tmp_path / "no" / "folder" / "f")
+    )
+    assert code == 1 and "cannot write" in said
+
+
 def test_the_command_does_not_guess_what_should_be_heard() -> None:
     for options in ([], ["--valley", "upper"], ["--stream", "KKN"]):
         assert CliRunner().invoke(app, ["chain-status", *options]).exit_code == 2

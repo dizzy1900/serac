@@ -77,6 +77,7 @@ LIVING_DOCS = (
     "docs/WARNING_MESSAGE.md",
     "docs/VALLEY_ALARM.md",
     "docs/KNOWN_GAPS.md",
+    "docs/CHAIN_TRIAL.md",
     "docs/UNATTENDED_FEED.md",
     "docs/SILENCE.md",
     "docs/LIVE_RECEPTION.md",

@@ -9,7 +9,9 @@ message can therefore be processed twice; a stage must tolerate that.
 Recovery has two sources. Deliveries pending for this runner's own consumer name are taken back
 at once: the runner is single-threaded, so anything still pending between steps is something it,
 or the process it replaced, failed to finish. That makes a consumer name the identity of **one**
-live process per group. Deliveries held by other consumers are taken over only after
+live process per group. A message that is delivered again may have been processed and its outputs
+published, so those that are already on the bus are not published a second time. What a stage held
+in memory it takes back with `recall`. Deliveries held by other consumers are taken over only after
 `claim_idle_ms`, when their owner has presumably died.
 
 A message delivered `max_deliveries` times and never acknowledged is dead-lettered: kept, with
@@ -45,7 +47,12 @@ logger = logging.getLogger(__name__)
 DEFAULT_MAX_DELIVERIES = 5
 DEFAULT_CLAIM_IDLE_MS = 60_000
 DEFAULT_CONSUMER = "c0"
+WRITE_PAUSE_S = 1.0
+"""Between two tries to write an output that the bus refuses."""
 MAX_REASON_CHARS = 500
+WRITTEN_LOOK = 1000
+"""Of the newest messages of a topic, those among which an output of a redelivery is looked for.
+Detections and alerts are rare: a thousand of them are days of a detector that cries wolf."""
 
 
 class UnusableMessageError(SeracError):
@@ -84,6 +91,14 @@ class Stage(ABC):
         every sign of life, because nothing else tells for a stage that waits for days."""
         return None
 
+    def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
+        """The number of a message on the bus that says what `envelope` would say again, or None."""
+        return None
+
+    def recall(self, bus: MessageBus, beat: Callable[[], None]) -> None:  # noqa: B027
+        """Take back from the bus what the stage held in memory before it was started anew. Called
+        once, before the first message. `beat` says that it still works, if this takes long."""
+
 
 class StageRunner:
     """Drives one stage against one bus."""
@@ -98,8 +113,10 @@ class StageRunner:
         max_deliveries: int = DEFAULT_MAX_DELIVERIES,
         claim_idle_ms: int = DEFAULT_CLAIM_IDLE_MS,
         teller: Teller | None = None,
+        beat: Callable[[], None] = lambda: None,
     ) -> None:
-        """`teller` puts signs of life on the bus while `run_forever` runs."""
+        """`teller` puts signs of life on the bus while `run_forever` runs. `beat` is called from
+        the loop that does the work, with each turn and each message: one that hangs is silent."""
         if max_deliveries < 1:
             raise ValueError("max_deliveries must be positive")
         self.bus = bus
@@ -113,27 +130,83 @@ class StageRunner:
         self.dead_lettered = 0
         self.lost_unread = 0
         self._teller = teller
+        self._beat = beat
+        self._patience: Clock | None = None
+        """Set while `run_forever` runs: then an output that is refused is tried again."""
         self._retry_at: dict[str, datetime] = {}
         self._last_error: dict[str, str] = {}
         bus.ensure_group(stage.input_topic, stage.group)
 
-    def _handle(self, received: Received) -> bool:
-        outputs = self.stage.process(received)
+    def recall(self) -> None:
+        """Once, before the first step of a program that may replace one that died."""
+        self.stage.recall(self.bus, self._beat)
+
+    def _not_yet_written(
+        self, received: Received, outputs: list[Envelope[BaseModel]]
+    ) -> list[Envelope[BaseModel]]:
+        """Of a message delivered again, the outputs that are not on the bus. The stage may have
+        died between writing one and saying that it was done."""
+        cause = received.envelope.message_id
+        written: dict[str, int] = {}
+        left = []
         for envelope in outputs:
-            number = self.bus.publish(envelope)
+            if envelope.topic not in written:
+                found = [
+                    s.message_id
+                    for s in self.bus.read_tail(envelope.topic, count=WRITTEN_LOOK)
+                    if s.envelope is not None and s.envelope.causation_id == cause
+                ]
+                written[envelope.topic] = len(found)
+                if found and self._teller is not None:
+                    self._teller.wrote(found[-1])
+            if written[envelope.topic]:
+                written[envelope.topic] -= 1
+            else:
+                left.append(envelope)
+        return left
+
+    def _handle(self, received: Received, *, again: bool = False) -> bool:
+        outputs = self.stage.process(received)
+        if again and outputs:
+            outputs = self._not_yet_written(received, outputs)
+        for envelope in outputs:
+            if (there := self.stage.sent_before(self.bus, envelope)) is not None:
+                number = there
+            else:
+                number = self._write(envelope)
+                self.published += 1
             if self._teller is not None:
                 self._teller.wrote(number)
-        self.published += len(outputs)
         self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
         self.processed += 1
         if self._teller is not None:
             self._teller.took(received.envelope)
         return True
 
+    def _write(self, envelope: Envelope[BaseModel]) -> str:
+        """Publish. A bus that takes signs of life and refuses this is waited for here: else each
+        new start would count as a delivery, and after five the message would be given up. A bus
+        that is gone refuses the sign, too, and that ends the program as before."""
+        while True:
+            try:
+                number = self.bus.publish(envelope)
+            except BusError as exc:
+                if self._patience is None or self._teller is None or not _is_bus_failure(exc):
+                    raise
+                self._teller.cannot_write(f"it cannot write on {envelope.topic}: {exc}")
+                self._beat()
+                self._teller.tell_if_due()
+                self._patience.sleep(WRITE_PAUSE_S)
+            else:
+                if self._teller is not None:
+                    self._teller.cannot_write(None)
+                return number
+
     def _attempt(
         self, message_id: str, deliveries: int, work: Callable[[], bool], retry: _Retry | None
     ) -> bool:
         """Run `work` for one message; return whether that settled it."""
+        self._beat()
         if self._teller is not None and retry is not None:
             self._teller.tell_if_due()  # a full batch may take longer than one sign may be late
         try:
@@ -190,7 +263,7 @@ class StageRunner:
         )
         if received is None:
             return False
-        self._handle(received)
+        self._handle(received, again=True)
         return True
 
     def _recover(self, retry: _Retry | None) -> int:
@@ -297,13 +370,18 @@ class StageRunner:
         """
         clock = clock or WallClock()
         retry = _Retry(clock, retry_sleep_s)
+        self._patience = clock
         try:
+            self._beat()
+            self.recall()
             while not (should_stop and should_stop()):
+                self._beat()
                 if self._teller is not None:
                     self._teller.tell_if_due()
                 if self._step(block_ms, retry) == 0:
                     clock.sleep(idle_sleep_s)
         finally:
+            self._patience = None
             if self._teller is not None:
                 self._teller.end()
         return self.processed
