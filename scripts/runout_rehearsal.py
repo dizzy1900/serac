@@ -47,6 +47,9 @@ KEPT = (
     "/docs/NEXT_WORKFLOWS.md",
     "/.gitignore",
     "/pyproject.toml",
+    "/data/aoi/made-up-valley-rehearsal/",
+    "/data/events/made-up-valley-rehearsal.json",
+    "/tests/fixtures/synthetic/made-up-valley-rehearsal/",
     *(f"/{name}" for name in SOLVER_TESTS),
 )
 """All that the scratch copy has of the working tree. Its git history is the whole one."""
@@ -265,8 +268,7 @@ def stage(target: Path) -> None:
     draft = (ROOT / FIXTURE / "amendment-made-up-valley.md").read_text(encoding="utf-8")
     draft = draft.replace("HASH_60", hashes["60"]).replace("HASH_30", hashes["30"])
     (target / "reports/runout_v2/drafts/amendment-made-up-valley.md").write_text(draft, "utf-8")
-    git(target, "add", "--sparse", "-A", "--", *[k.strip("/") for k in KEPT], "data/aoi", EVENT)
-    git(target, "add", "--sparse", str(made_up.WHERE))
+    git(target, "add", "-A", "--", *[k.strip("/") for k in KEPT])
     git(target, "commit", "-q", "-m", "MADE UP: a rehearsal on a valley that is no place")
     sys.stdout.write(
         f"made-up valley staged; 60 m bed {hashes['60'][:12]}, 30 m bed {hashes['30'][:12]}\n"
