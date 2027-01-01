@@ -425,6 +425,53 @@ def run_bowl(dx: float, switches: list[str]) -> Result:
     }
 
 
+# -- the tests that a mend lost, by v0.7.0 with shorter steps (added after the plan) ---------------
+
+LOST: dict[str, tuple[str, str, Result]] = {
+    "pools that should hold": (
+        "test_runout_solver_pools",
+        "test_pools_that_should_hold_water_back_do_not_let_it_through_sooner",
+        {},
+    ),
+    "steep smooth bed": (
+        "test_runout_solver_acceptance",
+        "test_a_smooth_bed_steeper_than_it_is_deep_arrives_on_time",
+        {"dx": 60.0},
+    ),
+    "stopped deposit": (
+        "test_runout_solver_channels",
+        "test_the_deposit_of_a_stopped_flow_does_not_creep",
+        {},
+    ),
+    "terminal speed": (
+        "test_runout_solver_channels",
+        "test_v04_terminal_speed_converges_at_fixed_channel_width",
+        {"kind": "open"},
+    ),
+    "a cell that empties": (
+        "test_runout_solver_acceptance",
+        "test_a_cell_that_empties_keeps_no_more_speed_than_the_fall_gives",
+        {"seed": 0, "relief": 20.0},
+    ),
+}
+
+
+def run_lost(test: str, cfl: float, switches: list[str]) -> Result:
+    """One test, with the CFL number that it does not name set to `cfl`. Its message if missed."""
+    import importlib
+
+    module, name, options = LOST[test]
+    function = getattr(importlib.import_module(module), name)
+    defaults = ae.march.__kwdefaults__
+    message = ""
+    with mock.patch.dict(defaults, {"cfl": cfl}), setting(switches):
+        try:
+            function(**options)
+        except AssertionError as error:
+            message = " ".join(str(error).split())[:200] or "missed"
+    return {"met": not message, "message": message}
+
+
 # -- cost ------------------------------------------------------------------------------------------
 
 
@@ -456,6 +503,7 @@ JOBS: dict[str, Any] = {
     "film": run_film,
     "bowl": run_bowl,
     "time": run_time,
+    "lost": run_lost,
     "pass": mend.run_pass,
     "pool": mend.run_pool,
     "flight": mend.run_flight,
@@ -589,8 +637,15 @@ def times() -> Iterator[Job]:
             yield job("T", "time", cells=cells, switches=switches)
 
 
+def lost() -> Iterator[Job]:
+    for test in LOST:
+        for cfl in (0.45, 0.3, 0.2, 0.1, 0.05):
+            yield job("L", "lost", test=test, cfl=cfl, switches=[])
+
+
 PARTS = {
     "E": columns, "V": valleys, "R": references, "H": harms, "F": faults, "S": traps, "T": times,
+    "L": lost,
 }  # fmt: skip
 
 
