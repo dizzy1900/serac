@@ -1,6 +1,7 @@
 """Makes `reports/runout/solver_mend_v<solver version>.json` of the runs of `runout_solver_mend.py`.
 
-    python scripts/runout_solver_mend_report.py --work DIR [--tests DIR] [--held-back FILE]
+    python scripts/runout_solver_mend_report.py --work DIR [--tests DIR] [--timing FILE] \
+        [--held-back FILE]
 
 `--tests` is a folder of junit files, one per setting, named `tests_<setting>.xml`, from runs of
 the solver's tests with `--runxfail` (see `scripts/runout_mend_pytest_plugin.py`). `--held-back` is
@@ -138,7 +139,9 @@ def tests_of(folder: Path | None) -> dict[str, Any]:
     return found
 
 
-def report(work: Path, tests: Path | None, held_back: Path | None) -> dict[str, Any]:
+def report(
+    work: Path, tests: Path | None, held_back: Path | None, timing: Path | None = None
+) -> dict[str, Any]:
     runs = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(work.glob("*.json"))]
     record: dict[str, Any] = {
         "provenance": "simulated",
@@ -168,6 +171,8 @@ def report(work: Path, tests: Path | None, held_back: Path | None) -> dict[str, 
         "the valley of the evidence page": others(runs, "valley"),
         "the solver's tests": tests_of(tests),
     }
+    if timing is not None and timing.exists():
+        record["time per step, rough"] = json.loads(timing.read_text(encoding="utf-8"))
     if held_back is not None and held_back.exists():
         record["beds held back"] = json.loads(held_back.read_text(encoding="utf-8"))
     return record
@@ -178,9 +183,10 @@ def main() -> None:
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--tests", type=Path)
     parser.add_argument("--held-back", type=Path)
+    parser.add_argument("--timing", type=Path)
     parser.add_argument("--out", type=Path, default=REPO / RECORD)
     options = parser.parse_args()
-    found = report(options.work, options.tests, options.held_back)
+    found = report(options.work, options.tests, options.held_back, options.timing)
     options.out.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     sys.stdout.write(f"wrote {options.out}\n")
 

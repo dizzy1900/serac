@@ -1,6 +1,11 @@
-"""Runs the beds that were held back, once, with v0.7.0 and with one frozen setting.
+"""Runs the beds that were held back, once, with v0.7.0 and with one other setting.
 
-    nice -n 19 python scripts/runout_mend_held_back_run.py --switches '["..."]' --out FILE
+    nice -n 19 python scripts/runout_mend_held_back_run.py --switches '["..."]' --status TEXT \
+        --decided-at COMMIT --out FILE
+
+The other setting is a frozen candidate if there is one. If it was decided that none is frozen,
+it is the switches that were measured and refused, run beside v0.7.0 to see whether the causes
+that were found hold on beds the measuring agent had not seen. `--status` says which.
 
 The beds are in `scripts/runout_mend_held_back.py`, which a separate AI agent designed and the
 measuring agent committed unread. This program was written without opening that file: it uses only
@@ -49,7 +54,7 @@ def measure(switches: list[str]) -> dict[str, Any]:
         entry: dict[str, Any] = {"family": bed.family, "kind": bed.kind, "note": bed.note}
         if bed.reference is not None:
             entry["reference"] = attempt(bed.reference)
-        for setting, names in (("v0.7.0", []), ("frozen", switches)):
+        for setting, names in (("v0.7.0", []), ("other setting", switches)):
             cells = (*CELLS_M, REST_REFERENCE_M) if bed.kind == "rest" else CELLS_M
             runs = {}
             for dx in cells:
@@ -69,15 +74,17 @@ def measure(switches: list[str]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--switches", required=True, help="JSON list of switch names")
-    parser.add_argument("--frozen-at", required=True, help="the commit the setting was frozen by")
+    parser.add_argument("--status", required=True, help="frozen candidate, or refused and why")
+    parser.add_argument("--decided-at", required=True, help="the commit that fixed the setting")
     parser.add_argument("--out", type=Path, required=True)
     options = parser.parse_args()
     if options.out.exists():
         raise SystemExit(f"{options.out} exists: the held-back beds are run once")
     switches = json.loads(options.switches)
     record = {
-        "frozen_setting": switches,
-        "frozen_at_commit": options.frozen_at,
+        "other_setting": switches,
+        "status_of_the_other_setting": options.status,
+        "decided_at_commit": options.decided_at,
         "cells_m": list(CELLS_M),
         "beds": measure(switches),
     }
