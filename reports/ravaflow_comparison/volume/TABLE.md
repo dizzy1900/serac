@@ -24,7 +24,7 @@ the highest level the water had at the start. *Steps*: r.avaflow's own count.
 | K2-0.5 | K0 with one step of 0.5 m down to the east, 6 cells from the block | 40x40 of 10 m | holds | -0.01 | -0.00 |  | 15 |
 | K2-2 | K0 with one step of 2 m down to the east, 6 cells from the block | 40x40 of 10 m | holds | -0.05 | -0.05 |  | 17 |
 | K2-4 | K0 with one step of 4 m down to the east, 6 cells from the block | 40x40 of 10 m | leaks | -0.10 | -0.10 |  | 18 |
-| K2-12 | K0 with one step of 12 m down to the east, 6 cells from the block | 40x40 of 10 m | leaks | -0.86 | -0.86 |  | 24 |
+| K2-12 | K0 with a step of 12 m down to the east, 6 cells from the block | 40x40 of 10 m | leaks | -0.86 | -0.86 | 0.0 | 24 |
 | K2-60 | K0 with one step of 60 m down to the east, 6 cells from the block | 40x40 of 10 m | leaks | -0.85 | -0.85 |  | 39 |
 | K2-12-north | K2-12 turned: the step is to the north | 40x40 of 10 m | leaks | -0.86 | -0.86 |  | 24 |
 | K2-12-west | K2-12 turned: the step is to the west | 40x40 of 10 m | leaks | -1.29 | -1.29 |  | 25 |
@@ -194,3 +194,185 @@ the highest level the water had at the start. *Steps*: r.avaflow's own count.
 | MG-long | MG for 150 s: the water reaches the lower edge | 30x80 of 30 m | breaks | -16.36 | -16.36 | 0.1 | 97 |
 | MG-far | MG with the pool 25 cells from the upper end, for 40 s | 30x80 of 30 m | holds | -0.00 | -0.00 | 0.1 | 27 |
 | MG-far+limiter3 | MG with the pool 25 cells from the upper end, for 40 s+limiter3 | 30x80 of 30 m | holds | +0.00 | +0.00 | 0.0 | 109 |
+| R-K4-against+csurface1 | K4-against with surface control 1 | 40x40 of 10 m | breaks | +4.11 | +4.11 | 0.0 | 11 |
+| R-K4-against+csurface2 | K4-against with surface control 2 | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+csurface3 | K4-against with surface control 3, which the source knows and the help does not | 40x40 of 10 m | breaks | +4.11 | +4.11 | 0.0 | 11 |
+| R-K4-against+cstopping1 | K4-against with stopping control 1 | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+cstopping2 | K4-against with stopping control 2 | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+cstopping3 | K4-against with stopping control 3 | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+clayers1 | K4-against with layer control 1 | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+cdispersion1 | K4-against with dispersion control 1 | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+deformation0 | K4-against with deformation 0 | 40x40 of 10 m | breaks | -4.81 | -4.81 | 0.0 | 584 |
+| R-K4-against+limiter2 | K4-against with limiter 2 | 40x40 of 10 m | breaks | +6.60 | +6.60 | 0.0 | 12 |
+| R-K4-against+limiter4 | K4-against with limiter 4 | 40x40 of 10 m | breaks | +6.52 | +6.52 | 0.0 | 11 |
+| R-K4-against+cfl0.5 | K4-against with CFL number 0.5 | 40x40 of 10 m | breaks | +8.01 | +8.01 | 0.0 | 10 |
+| R-K4-against+cfl0.1 | K4-against with CFL number 0.1 | 40x40 of 10 m | breaks | +2.80 | +2.80 | 0.0 | 26 |
+| R-K4-against+least1e-2 | K4-against with least depth 0.01 m | 40x40 of 10 m | breaks | +7.20 | +7.20 | 0.0 | 11 |
+| R-K4-against+defaults | K4-against with every optional switch left out | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+ctopo1 | K4-against with depths across the slope, ctopo 1 | 40x40 of 10 m | breaks | +169.02 | +169.02 | 0.0 | 16 |
+| R-K4-against+flag-k | K4-against with flag k | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+flag-t | K4-against with flag t | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+noflag-a | K4-against with without flag a | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+trelease-bed | K4-against with the bed as release time map (0 s on the ground) | 40x40 of 10 m | breaks | +115.05 | +115.05 | 0.0 | 14 |
+| R-K4-against+tslide-bed | K4-against with the bed as map of the time of sliding | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+tstop-bed | K4-against with the bed as map of the stopping time | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+zones-bed | K4-against with the bed as zones map | | **no output** | | | | |
+| R-K4-against+impactarea-depth | K4-against with the depth as observed impact area | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-K4-against+phases3 | K4-against with three phases, the water given as phase 1, all material values left out | 40x40 of 10 m | breaks | -100.00 | -100.00 | 0.0 | 37 |
+| R-K4-against+phases3-hrelease | K4-against with three phases, the water given as hrelease, all material values left out | | **no output** | | | | |
+| R-MF-rim2+csurface1 | MF-rim2 with surface control 1 | 12x44 of 30 m | breaks | +7.31 | +7.31 | 0.0 | 76 |
+| R-MF-rim2+csurface2 | MF-rim2 with surface control 2 | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+csurface3 | MF-rim2 with surface control 3, which the source knows and the help does not | 12x44 of 30 m | breaks | +7.31 | +7.31 | 0.0 | 76 |
+| R-MF-rim2+cstopping1 | MF-rim2 with stopping control 1 | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+cstopping2 | MF-rim2 with stopping control 2 | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+cstopping3 | MF-rim2 with stopping control 3 | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+clayers1 | MF-rim2 with layer control 1 | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+cdispersion1 | MF-rim2 with dispersion control 1 | 12x44 of 30 m | breaks | +16.12 | +14.01 | 0.0 | 101 |
+| R-MF-rim2+deformation0 | MF-rim2 with deformation 0 | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+limiter2 | MF-rim2 with limiter 2 | 12x44 of 30 m | breaks | +23.26 | +22.80 | 0.0 | 83 |
+| R-MF-rim2+limiter4 | MF-rim2 with limiter 4 | 12x44 of 30 m | breaks | +23.16 | +23.16 | 0.0 | 88 |
+| R-MF-rim2+cfl0.5 | MF-rim2 with CFL number 0.5 | 12x44 of 30 m | breaks | +23.40 | +23.11 | 0.0 | 67 |
+| R-MF-rim2+cfl0.1 | MF-rim2 with CFL number 0.1 | 12x44 of 30 m | breaks | +7.28 | +5.96 | 0.0 | 211 |
+| R-MF-rim2+least1e-2 | MF-rim2 with least depth 0.01 m | 12x44 of 30 m | breaks | +20.76 | +19.18 | 0.0 | 79 |
+| R-MF-rim2+defaults | MF-rim2 with every optional switch left out | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+ctopo1 | MF-rim2 with depths across the slope, ctopo 1 | 12x44 of 30 m | breaks | +90.40 | +89.91 | 0.0 | 98 |
+| R-MF-rim2+flag-k | MF-rim2 with flag k | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+flag-t | MF-rim2 with flag t | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+noflag-a | MF-rim2 with without flag a | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+aoi-same | MF-rim2 with aoicoords naming the raster's own bounds | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+trelease-bed | MF-rim2 with the bed as release time map (0 s on the ground) | 12x44 of 30 m | breaks | +122.73 | +122.73 | 0.0 | 107 |
+| R-MF-rim2+tslide-bed | MF-rim2 with the bed as map of the time of sliding | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+tstop-bed | MF-rim2 with the bed as map of the stopping time | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+zones-bed | MF-rim2 with the bed as zones map | | **no output** | | | | |
+| R-MF-rim2+impactarea-depth | MF-rim2 with the depth as observed impact area | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| R-MF-rim2+phases3 | MF-rim2 with three phases, the water given as phase 1, all material values left out | 12x44 of 30 m | breaks | -100.00 | -100.00 | 0.0 | 48 |
+| R-MF-rim2+phases3-hrelease | MF-rim2 with three phases, the water given as hrelease, all material values left out | | **no output** | | | | |
+| R-MA+csurface1 | MA with surface control 1 | 24x64 of 30 m | leaks | +1.06 | -0.02 | 0.0 | 165 |
+| R-MA+csurface2 | MA with surface control 2 | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+csurface3 | MA with surface control 3, which the source knows and the help does not | 24x64 of 30 m | leaks | +1.06 | -0.02 | 0.0 | 165 |
+| R-MA+cstopping1 | MA with stopping control 1 | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+cstopping2 | MA with stopping control 2 | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+cstopping3 | MA with stopping control 3 | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+clayers1 | MA with layer control 1 | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+cdispersion1 | MA with dispersion control 1 | 24x64 of 30 m | breaks | +24.31 | +24.31 | 0.0 | 52 |
+| R-MA+deformation0 | MA with deformation 0 | 24x64 of 30 m | breaks | +30.15 | +30.15 | 0.0 | 91 |
+| R-MA+limiter2 | MA with limiter 2 | 24x64 of 30 m | breaks | +24.51 | +24.51 | 0.0 | 55 |
+| R-MA+limiter4 | MA with limiter 4 | 24x64 of 30 m | breaks | +25.28 | +25.28 | 0.0 | 55 |
+| R-MA+cfl0.5 | MA with CFL number 0.5 | 24x64 of 30 m | breaks | +27.44 | +27.44 | 0.0 | 50 |
+| R-MA+cfl0.1 | MA with CFL number 0.1 | 24x64 of 30 m | breaks | +8.92 | +7.24 | 0.0 | 99 |
+| R-MA+least1e-2 | MA with least depth 0.01 m | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+defaults | MA with every optional switch left out | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+ctopo1 | MA with depths across the slope, ctopo 1 | 24x64 of 30 m | breaks | +143.56 | +143.56 | 0.0 | 40 |
+| R-MA+flag-k | MA with flag k | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+flag-t | MA with flag t | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+noflag-a | MA with without flag a | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MA+aoi-same | MA with aoicoords naming the raster's own bounds | 24x64 of 30 m | breaks | +24.28 | +24.28 | 0.0 | 52 |
+| R-MB+csurface1 | MB with surface control 1 | 12x64 of 30 m | breaks | -33.92 | -33.92 | 12.7 | 125 |
+| R-MB+csurface2 | MB with surface control 2 | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+csurface3 | MB with surface control 3, which the source knows and the help does not | 12x64 of 30 m | breaks | -33.92 | -33.92 | 12.7 | 125 |
+| R-MB+cstopping1 | MB with stopping control 1 | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+cstopping2 | MB with stopping control 2 | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+cstopping3 | MB with stopping control 3 | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+clayers1 | MB with layer control 1 | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+cdispersion1 | MB with dispersion control 1 | 12x64 of 30 m | breaks | -31.28 | -31.28 | 13.2 | 124 |
+| R-MB+deformation0 | MB with deformation 0 | 12x64 of 30 m | breaks | -25.69 | -25.69 | 13.7 | 124 |
+| R-MB+limiter2 | MB with limiter 2 | 12x64 of 30 m | breaks | -14.57 | -14.57 | 13.3 | 125 |
+| R-MB+limiter4 | MB with limiter 4 | 12x64 of 30 m | breaks | -41.32 | -41.32 | 14.0 | 197 |
+| R-MB+cfl0.5 | MB with CFL number 0.5 | 12x64 of 30 m | breaks | -12.22 | -12.10 | 13.5 | 99 |
+| R-MB+cfl0.1 | MB with CFL number 0.1 | 12x64 of 30 m | breaks | -88.82 | -88.82 | 2.6 | 506 |
+| R-MB+least1e-2 | MB with least depth 0.01 m | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+defaults | MB with every optional switch left out | 12x64 of 30 m | breaks | -31.23 | -31.23 | 13.2 | 124 |
+| R-MB+ctopo1 | MB with depths across the slope, ctopo 1 | 12x64 of 30 m | breaks | +23.05 | +23.05 | 14.9 | 80 |
+| R-MB+flag-k | MB with flag k | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+flag-t | MB with flag t | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+noflag-a | MB with without flag a | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+aoi-same | MB with aoicoords naming the raster's own bounds | 12x64 of 30 m | breaks | -31.24 | -31.24 | 13.2 | 124 |
+| R-MB+limiter3 | MB with limiter 3 | 12x64 of 30 m | breaks | +10.01 | +10.01 | 14.0 | 124 |
+| R-MD+csurface1 | MD with surface control 1 | 18x64 of 30 m | breaks | -58.15 | -58.15 | 0.9 | 240 |
+| R-MD+csurface2 | MD with surface control 2 | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+csurface3 | MD with surface control 3, which the source knows and the help does not | 18x64 of 30 m | breaks | -67.27 | -67.27 | 0.7 | 333 |
+| R-MD+cstopping1 | MD with stopping control 1 | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+cstopping2 | MD with stopping control 2 | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+cstopping3 | MD with stopping control 3 | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+clayers1 | MD with layer control 1 | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+cdispersion1 | MD with dispersion control 1 | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+deformation0 | MD with deformation 0 | 18x64 of 30 m | breaks | -39.66 | -39.66 | 0.7 | 239 |
+| R-MD+limiter2 | MD with limiter 2 | 18x64 of 30 m | breaks | -69.81 | -69.81 | 0.7 | 545 |
+| R-MD+limiter4 | MD with limiter 4 | 18x64 of 30 m | breaks | -50.97 | -50.97 | 0.6 | 298 |
+| R-MD+cfl0.5 | MD with CFL number 0.5 | 18x64 of 30 m | breaks | -55.23 | -55.23 | 0.8 | 204 |
+| R-MD+cfl0.1 | MD with CFL number 0.1 | 18x64 of 30 m | breaks | -89.91 | -89.91 | 0.5 | 715 |
+| R-MD+least1e-2 | MD with least depth 0.01 m | 18x64 of 30 m | breaks | -57.99 | -57.99 | 0.9 | 243 |
+| R-MD+defaults | MD with every optional switch left out | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+ctopo1 | MD with depths across the slope, ctopo 1 | 18x64 of 30 m | breaks | -47.65 | -47.65 | 0.6 | 262 |
+| R-MD+flag-k | MD with flag k | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+flag-t | MD with flag t | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+noflag-a | MD with without flag a | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-MD+aoi-same | MD with aoicoords naming the raster's own bounds | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
+| R-rings-30x50 | uneven water on all of a slope, 30 x 50 cells of 10 m | 30x50 of 10 m | breaks | -10.58 | -10.58 | 0.0 | 2 |
+| R-rings-50x30 | uneven water on all of a slope, 50 x 30 cells of 10 m | 50x30 of 10 m | breaks | -10.68 | -10.68 | 0.0 | 2 |
+| R-rings-fine | uneven water on all of a slope, 30 x 50 cells of 2.5 m | 30x50 of 2.5 m | breaks | -10.49 | -10.49 | 0.0 | 7 |
+| R-rings-coarse | uneven water on all of a slope, 30 x 50 cells of 60 m | 30x50 of 60 m | breaks | -10.49 | -10.49 | 0.0 | 2 |
+| R-rings-dry6 | R-rings-30x50 with the outer 6 cells dry | 30x50 of 10 m | breaks | -2.55 | -2.55 | 0.0 | 6 |
+| MB-wide-rim+csurface1 | MB-wide-rim with surface control 1 | 24x76 of 30 m | leaks | -0.67 | -0.67 | 7.1 | 98 |
+| R-K4-against+csurface1+cfl0.1 | K4-against with surface control 1 and CFL number 0.1 | 40x40 of 10 m | breaks | +2.04 | +2.04 | 0.0 | 26 |
+| R-K4-against+csurface1+cfl0.5 | K4-against with surface control 1 and CFL number 0.5 | 40x40 of 10 m | breaks | +4.84 | +4.84 | 0.0 | 10 |
+| R-K4-against+csurface1+limiter3 | K4-against with surface control 1 and limiter 3 | 40x40 of 10 m | breaks | +3.99 | +3.99 | 0.0 | 12 |
+| R-K4-against+csurface1+limiter2 | K4-against with surface control 1 and limiter 2 | 40x40 of 10 m | breaks | +4.40 | +4.40 | 0.0 | 12 |
+| R-MA+csurface1+cfl0.1 | MA with surface control 1 and CFL number 0.1 | 24x64 of 30 m | breaks | -3.68 | -3.68 | 0.0 | 205 |
+| R-MA+csurface1+cfl0.5 | MA with surface control 1 and CFL number 0.5 | 24x64 of 30 m | leaks | +1.12 | +0.82 | 0.0 | 164 |
+| R-MA+csurface1+limiter3 | MA with surface control 1 and limiter 3 | 24x64 of 30 m | leaks | +0.96 | -0.09 | 0.0 | 167 |
+| R-MA+csurface1+limiter2 | MA with surface control 1 and limiter 2 | 24x64 of 30 m | leaks | +1.05 | -0.11 | 0.0 | 155 |
+| R-MB+csurface1+cfl0.1 | MB with surface control 1 and CFL number 0.1 | 12x64 of 30 m | breaks | -88.88 | -88.88 | 2.6 | 508 |
+| R-MB+csurface1+cfl0.5 | MB with surface control 1 and CFL number 0.5 | 12x64 of 30 m | breaks | -14.78 | -14.78 | 13.1 | 99 |
+| R-MB+csurface1+limiter3 | MB with surface control 1 and limiter 3 | 12x64 of 30 m | breaks | +4.61 | +4.61 | 15.7 | 142 |
+| R-MB+csurface1+limiter2 | MB with surface control 1 and limiter 2 | 12x64 of 30 m | breaks | -16.51 | -16.51 | 13.0 | 125 |
+| R-MD+csurface1+cfl0.1 | MD with surface control 1 and CFL number 0.1 | 18x64 of 30 m | breaks | -89.97 | -89.97 | 0.5 | 714 |
+| R-MD+csurface1+cfl0.5 | MD with surface control 1 and CFL number 0.5 | 18x64 of 30 m | breaks | -55.41 | -55.41 | 0.8 | 199 |
+| R-MD+csurface1+limiter3 | MD with surface control 1 and limiter 3 | 18x64 of 30 m | breaks | -52.85 | -52.85 | 0.6 | 546 |
+| R-MD+csurface1+limiter2 | MD with surface control 1 and limiter 2 | 18x64 of 30 m | breaks | -65.93 | -65.93 | 0.7 | 452 |
+| R-MF-rim2+csurface1+cfl0.1 | MF-rim2 with surface control 1 and CFL number 0.1 | 12x44 of 30 m | breaks | +2.42 | +2.42 | 0.0 | 204 |
+| R-MF-rim2+csurface1+cfl0.5 | MF-rim2 with surface control 1 and CFL number 0.5 | 12x44 of 30 m | breaks | +8.82 | +8.82 | 0.0 | 64 |
+| R-MF-rim2+csurface1+limiter3 | MF-rim2 with surface control 1 and limiter 3 | 12x44 of 30 m | breaks | +8.58 | +8.58 | 0.0 | 86 |
+| R-MF-rim2+csurface1+limiter2 | MF-rim2 with surface control 1 and limiter 2 | 12x44 of 30 m | breaks | +8.17 | +8.17 | 0.0 | 75 |
+| R-MA-wide-rim+csurface1 | MA-wide-rim with surface control 1 | 36x76 of 30 m | leaks | -0.28 | -0.28 | 3.6 | 108 |
+| R-MB-wide-rim+csurface1 | MB-wide-rim with surface control 1 | 24x76 of 30 m | leaks | -0.67 | -0.67 | 7.1 | 98 |
+| R-K4-against-wide-rim+csurface1 | K4-against-wide-rim with surface control 1 | 52x52 of 10 m | holds | -0.07 | -0.07 | 3.6 | 29 |
+| R-MF-rim8+csurface1 | MF-rim8 with surface control 1 | 24x56 of 30 m | leaks | -0.15 | -0.15 | 2.8 | 212 |
+| R-step-long | S-down12-east for 24 s | 40x80 of 10 m | leaks | -0.61 | -0.61 | 0.0 | 29 |
+| R-step-stairs | twenty steps of 2 m down, one every 2 cells, east of the block, 12 s | 40x80 of 10 m | holds | -0.01 | -0.01 | 0.0 | 13 |
+| R-step-stairs-even | R-step-stairs with an even slope of the same fall in place of the steps | 40x80 of 10 m | holds | -0.00 | -0.00 | 0.0 | 13 |
+| R-step-thin | a block 0.5 m deep, a step of 12 m down one cell east of it, 12 s | 40x80 of 10 m | holds | -0.05 | -0.03 | 0.0 | 14 |
+| R-step-fine | cells of 2.5 m: a block 1 m deep, a step of 3 m down 6 cells east of it, 6 s | 40x80 of 2.5 m | holds | -0.02 | +0.00 | 0.0 | 12 |
+| R-step-along | a slope of 10 % to the east, its northern half 12 m higher; the block on the high side beside the step, 10 s | 40x80 of 10 m | leaks | -0.13 | -0.13 | 0.0 | 19 |
+| R-step-lake | a lake at rest in a bowl with sides of 10 %, a step of 4 m under water, 60 s | 80x80 of 10 m | holds | -0.00 | -0.00 | 0.0 | 53 |
+| R-bowl-lake | R-step-lake without the step | 80x80 of 10 m | leaks | +0.11 | +0.11 | 0.0 | 27 |
+| R-step-wide0 | 80 x 80 cells: a block 4 m deep, a step of 0 m down to the east 6 cells from it, 30 s | 80x80 of 10 m | holds | -0.01 | +0.01 | 0.0 | 19 |
+| R-step-wide12 | 80 x 80 cells: a block 4 m deep, a step of 12 m down to the east 6 cells from it, 30 s | 80x80 of 10 m | holds | -0.01 | -0.01 | 0.0 | 37 |
+| R-step-wide60 | 80 x 80 cells: a block 4 m deep, a step of 60 m down to the east 6 cells from it, 30 s | 80x80 of 10 m | holds | -0.01 | -0.00 | 0.0 | 66 |
+| R-step-wide12-thin | 80 x 80 cells: a block 1 m deep, a step of 12 m down to the east 6 cells from it, 30 s | 80x80 of 10 m | holds | +0.02 | -0.01 | 0.0 | 13 |
+| R-bowl-lake-300s | R-bowl-lake for 300 s | 80x80 of 10 m | leaks | +0.50 | +0.50 | 0.0 | 133 |
+| R-K4-against-rim20+csurface1 | K4-against-rim20 with surface control 1 | 76x76 of 10 m | holds | -0.02 | -0.01 | 4.1 | 160 |
+| R-K4-against-rim20+csurface2 | K4-against-rim20 with surface control 2 | 76x76 of 10 m | holds | -0.02 | -0.02 | 4.1 | 160 |
+| R-K4-against-rim20+csurface3 | K4-against-rim20 with surface control 3, which the source knows and the help does not | 76x76 of 10 m | holds | -0.02 | -0.01 | 3.1 | 161 |
+| R-K4-against-rim20+cstopping2 | K4-against-rim20 with stopping control 2 | 76x76 of 10 m | holds | -0.02 | -0.02 | 4.1 | 160 |
+| R-K4-against-rim20+cfl0.5 | K4-against-rim20 with CFL number 0.5 | 76x76 of 10 m | holds | -0.02 | -0.02 | 3.6 | 134 |
+| R-K4-against-rim20+least1e-2 | K4-against-rim20 with least depth 0.01 m | 76x76 of 10 m | leaks | -0.28 | -0.28 | 3.4 | 158 |
+| R-K4-against-rim20+limiter3 | K4-against-rim20 with limiter 3 | 76x76 of 10 m | holds | -0.01 | -0.01 | 1.0 | 590 |
+| R-MA-level-wide-rim+csurface1 | MA-level-wide-rim with surface control 1 | 36x76 of 30 m | leaks | -0.16 | -0.16 | 1.1 | 90 |
+| R-MA-level-wide-rim+csurface2 | MA-level-wide-rim with surface control 2 | 36x76 of 30 m | leaks | -0.16 | -0.16 | 1.1 | 90 |
+| R-MA-level-wide-rim+csurface3 | MA-level-wide-rim with surface control 3, which the source knows and the help does not | 36x76 of 30 m | leaks | -0.11 | -0.11 | 0.1 | 68 |
+| R-MA-level-wide-rim+cstopping2 | MA-level-wide-rim with stopping control 2 | 36x76 of 30 m | leaks | -0.16 | -0.16 | 1.1 | 90 |
+| R-MA-level-wide-rim+cfl0.5 | MA-level-wide-rim with CFL number 0.5 | 36x76 of 30 m | leaks | -0.11 | -0.11 | 0.8 | 75 |
+| R-MA-level-wide-rim+least1e-2 | MA-level-wide-rim with least depth 0.01 m | 36x76 of 30 m | leaks | -0.16 | -0.16 | 1.1 | 90 |
+| R-MA-level-wide-rim+limiter3 | MA-level-wide-rim with limiter 3 | 36x76 of 30 m | holds | -0.00 | -0.00 | 1.4 | 237 |
+| R-MD-wide-rim+csurface3 | MD-wide-rim with surface control 3, which the source knows and the help does not | 30x76 of 30 m | breaks | -31.63 | -31.63 | 8.9 | 422 |
+| R-MD-wide-rim+cfl0.5 | MD-wide-rim with CFL number 0.5 | 30x76 of 30 m | leaks | -1.19 | -1.19 | 5.2 | 308 |
+| R-MD-wide-rim+cfl0.5+limiter3 | MD-wide-rim with CFL number 0.5 and limiter 3 | 30x76 of 30 m | holds | -0.01 | -0.01 | 1.7 | 503 |
+| R-K4-against+aoi-same | K4-against with aoicoords naming the raster's own bounds | 40x40 of 10 m | breaks | +7.13 | +7.13 | 0.0 | 11 |
+| R-MA+cellsize-1/4 | MA with cellsize 1/4 of the raster's | | **no output** | | | | |
+| R-MB+cellsize-1/4 | MB with cellsize 1/4 of the raster's | | **no output** | | | | |
+| R-MD+cellsize-1/4 | MD with cellsize 1/4 of the raster's | | **no output** | | | | |
+| R-MF-rim2+cellsize-1/4 | MF-rim2 with cellsize 1/4 of the raster's | | **no output** | | | | |
+| R-MA-rim10 | MA with the rim 10 cells wide | 40x80 of 30 m | holds | -0.09 | -0.09 | 3.7 | 108 |
+| R-MB-rim10 | MB with the rim 10 cells wide | 28x80 of 30 m | leaks | -0.24 | -0.24 | 7.5 | 98 |
+| R-MD-rim10 | MD with the rim 10 cells wide | 34x80 of 30 m | leaks | -0.81 | -0.81 | 6.7 | 377 |

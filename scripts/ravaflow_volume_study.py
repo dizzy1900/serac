@@ -150,7 +150,11 @@ def k0(**given: Any) -> Case:
 
 
 def sloping(percent: float, quarter_turns: int = 0) -> F64:
-    """Falls to the east by `percent`; turned a quarter to the left each time."""
+    """Falls to the east by `percent`; each turn is a quarter to the right, seen from above.
+
+    Row 0 is the southern row, so one turn makes the ground fall to the south. The cases named
+    `-north` and `-south` carry each other's names: a fresh agent found it after they were run.
+    """
     x = (np.arange(40) + 0.5) * 10.0
     bed = np.tile((x[-1] - x) * percent / 100.0, (40, 1))
     return turned(bed, quarter_turns)
@@ -218,11 +222,11 @@ def _register() -> None:
                 bed=sloping(percent),
             )
         )
-    for turns, side in ((1, "north"), (2, "west"), (3, "south")):
+    for turns, side, truly in ((1, "north", "south"), (2, "west", "west"), (3, "south", "north")):
         add(
             k0(
                 name=f"K1-10-{side}",
-                differs=f"K1-10 turned: falls to the {side}",
+                differs=f"K1-10 turned: falls to the {truly}",
                 bed=sloping(10, turns),
             )
         )
@@ -235,11 +239,11 @@ def _register() -> None:
                 end_s=20.0,
             )
         )
-    for turns, side in ((1, "north"), (2, "west"), (3, "south")):
+    for turns, side, truly in ((1, "north", "south"), (2, "west", "west"), (3, "south", "north")):
         add(
             k0(
                 name=f"K2-12-{side}",
-                differs=f"K2-12 turned: the step is to the {side}",
+                differs=f"K2-12 turned: the step is to the {truly}",
                 bed=stepped(12, turns),
                 end_s=20.0,
             )
@@ -666,7 +670,9 @@ def _register_trials() -> None:
             add(one)
         for turns in (1, 2, 3, 4):
             one = base(name)
-            words = "mirrored north to south" if turns == 4 else f"turned by {90 * turns} degrees"
+            words = (
+                "mirrored north to south" if turns == 4 else f"turned right by {90 * turns} degrees"
+            )
             one.name, one.differs = f"{name}+turn{turns}", f"{name} {words}"
             change = (
                 (lambda a: np.ascontiguousarray(a[::-1]))
@@ -1048,6 +1054,337 @@ def _register_valley_far() -> None:
 
 
 _register_valley_far()
+
+
+def _register_refuter() -> None:
+    """Cases of the agent that tried to refute the verdict. Every name starts with `R-`."""
+
+    def trial(name: str, tag: str, words: str, options: dict[str, str | None]) -> None:
+        one = copy.deepcopy(CASES[name]())
+        one.name, one.differs = f"R-{name}+{tag}", f"{name} with {words}"
+        one.options = one.options | options
+        one.limit_s = 240
+        add(one)
+
+    # A. The plan's rim of two cells, and every option that could make its held cells harmless.
+    everywhere: dict[str, tuple[str, dict[str, str | None]]] = {
+        "csurface1": ("surface control 1", {"csurface": "1"}),
+        "csurface2": ("surface control 2", {"csurface": "2"}),
+        "csurface3": (
+            "surface control 3, which the source knows and the help does not",
+            {"csurface": "3"},
+        ),
+        "cstopping1": ("stopping control 1", {"cstopping": "1"}),
+        "cstopping2": ("stopping control 2", {"cstopping": "2"}),
+        "cstopping3": ("stopping control 3", {"cstopping": "3"}),
+        "clayers1": ("layer control 1", {"clayers": "1"}),
+        "cdispersion1": ("dispersion control 1", {"cdispersion": "1"}),
+        "deformation0": ("deformation 0", {"deformation": "0"}),
+        "limiter2": ("limiter 2", {"limiter": "2"}),
+        "limiter4": ("limiter 4", {"limiter": "4"}),
+        "cfl0.5": ("CFL number 0.5", {"cfl": "0.5,0.001"}),
+        "cfl0.1": ("CFL number 0.1", {"cfl": "0.1,0.001"}),
+        "least1e-2": ("least depth 0.01 m", {"thresholds": "0.1,10000,10000,0.02,0.01"}),
+        "defaults": OPTION_TRIALS["defaults"],
+        "ctopo1": ("depths across the slope, ctopo 1", {"ctopo": "1"}),
+        "flag-k": ("flag k", {"-k": ""}),
+        "flag-t": ("flag t", {"-t": ""}),
+        "noflag-a": ("without flag a", {"-a": None}),
+        "aoi-same": ("aoicoords naming the raster's own bounds", {}),
+    }
+    for name in ("K4-against", "MA", "MB", "MD", "MF-rim2"):
+        base = CASES[name]()
+        rows, columns = base.bed.shape
+        for tag, (words, options) in everywhere.items():
+            if tag == "aoi-same":
+                options = {"aoicoords": f"{rows * base.dx:g},0,0,{columns * base.dx:g}"}
+            trial(name, tag, words, options)
+    trial("MB", "limiter3", "limiter 3", {"limiter": "3"})
+    # Surface control 1 moved every one of the five; tried with the settings that moved them too.
+    for name in ("K4-against", "MA", "MB", "MD", "MF-rim2"):
+        for tag, words, options in (
+            ("cfl0.1", "CFL number 0.1", {"cfl": "0.1,0.001"}),
+            ("cfl0.5", "CFL number 0.5", {"cfl": "0.5,0.001"}),
+            ("limiter3", "limiter 3", {"limiter": "3"}),
+            ("limiter2", "limiter 2", {"limiter": "2"}),
+        ):
+            trial(
+                name,
+                f"csurface1+{tag}",
+                f"surface control 1 and {words}",
+                {"csurface": "1"} | options,
+            )
+    for name in ("MA-wide-rim", "MB-wide-rim", "K4-against-wide-rim", "MF-rim8"):
+        trial(name, "csurface1", "surface control 1", {"csurface": "1"})
+    # Maps that the program takes, given a grid that is already there.
+    for name in ("K4-against", "MF-rim2"):
+        trial(
+            name,
+            "trelease-bed",
+            "the bed as release time map (0 s on the ground)",
+            {"trelease": "bed"},
+        )
+        trial(name, "tslide-bed", "the bed as map of the time of sliding", {"tslide": "bed"})
+        trial(name, "tstop-bed", "the bed as map of the stopping time", {"tstop": "bed"})
+        trial(name, "zones-bed", "the bed as zones map", {"zones": "bed"})
+        trial(
+            name, "impactarea-depth", "the depth as observed impact area", {"impactarea": "depth"}
+        )
+        trial(name, "slomo10", "slomo 10,1,1", {"slomo": "10,1,1"})
+        trial(
+            name,
+            "phases3",
+            "three phases, the water given as phase 1, all material values left out",
+            {
+                "phases": "3",
+                "hrelease": None,
+                "hrelease1": "depth",
+                "friction": None,
+                "cohesion": None,
+                "deformation": None,
+                "ambient": None,
+                "shearing": None,
+                "fragmentation": None,
+            },
+        )
+        trial(
+            name,
+            "phases3-hrelease",
+            "three phases, the water given as hrelease, all material values left out",
+            {
+                "phases": "3",
+                "friction": None,
+                "cohesion": None,
+                "deformation": None,
+                "ambient": None,
+                "shearing": None,
+                "fragmentation": None,
+            },
+        )
+    # The wrapper takes aoicoords as north, south, west, east (its line 1942); its help says
+    # N,S,E,W. Given in the help's order the run ends with an error of g.region.
+    # Region and cell size other than the raster's: the program writes other grids than it was
+    # given, so the script's reader refuses them and no row is written; run with --keep.
+    for name in ("K4-against", "MA", "MB", "MD", "MF-rim2"):
+        base = CASES[name]()
+        rows, columns = base.bed.shape
+        for more in (1, 6):
+            north, east = (rows + more) * base.dx, (columns + more) * base.dx
+            trial(
+                name,
+                f"aoi-grown{more}",
+                f"aoicoords {more} cells wider than the raster on every side: empty cells outside",
+                {"aoicoords": f"{north:g},{-more * base.dx:g},{-more * base.dx:g},{east:g}"},
+            )
+        for part in (2, 4):
+            trial(
+                name,
+                f"cellsize-1/{part}",
+                f"cellsize 1/{part} of the raster's",
+                {"cellsize": f"{base.dx / part:g}"},
+            )
+
+    # B. Which cells are never computed: uneven water over all of a sloping ground, no rim.
+    def uneven(rows: int, columns: int, dx: float) -> tuple[F64, F64]:
+        y, x = np.mgrid[0:rows, 0:columns]
+        bed = 0.03 * dx * (columns - 1 - x) + 0.02 * dx * y
+        return bed, 4.0 + np.sin(1.3 * x + 0.4) * np.cos(0.9 * y + 0.2)
+
+    for tag, rows, columns, dx in (
+        ("30x50", 30, 50, 10.0),
+        ("50x30", 50, 30, 10.0),
+        ("fine", 30, 50, 2.5),
+        ("coarse", 30, 50, 60.0),
+    ):
+        bed, depth = uneven(rows, columns, dx)
+        add(
+            k0(
+                name=f"R-rings-{tag}",
+                differs=f"uneven water on all of a slope, {rows} x {columns} cells of {dx:g} m",
+                bed=bed,
+                depth=depth,
+                dx=dx,
+                end_s=2.0,
+                every_s=0.5,
+            )
+        )
+    bed, depth = uneven(30, 50, 10.0)
+    add(
+        k0(
+            name="R-rings-grown",
+            differs="R-rings-30x50 with aoicoords 2 cells wider than the raster: no row",
+            bed=bed,
+            depth=depth,
+            end_s=2.0,
+            every_s=0.5,
+            options={"aoicoords": "320,-20,-20,520"},
+        )
+    )
+    bed, depth = uneven(30, 50, 10.0)
+    depth[:6], depth[-6:], depth[:, :6], depth[:, -6:] = 0.0, 0.0, 0.0, 0.0
+    add(
+        k0(
+            name="R-rings-dry6",
+            differs="R-rings-30x50 with the outer 6 cells dry",
+            bed=bed,
+            depth=depth,
+            end_s=6.0,
+            every_s=0.5,
+        )
+    )
+
+    # C. Steps far from any edge.
+    wide = (40, 80)
+    depth = block(wide, slice(15, 25), slice(15, 25), 4.0)
+    bed = np.full(wide, 12.0)
+    bed[:, 31:] = 0.0
+    add(
+        k0(
+            name="R-step-long",
+            differs="S-down12-east for 24 s",
+            bed=bed,
+            depth=depth,
+            end_s=24.0,
+        )
+    )
+    column = np.arange(80)
+    stairs = 2.0 * (20 - np.clip((column - 25) // 2, 0, 20))
+    add(
+        k0(
+            name="R-step-stairs",
+            differs="twenty steps of 2 m down, one every 2 cells, east of the block, 12 s",
+            bed=np.tile(stairs.astype(float), (40, 1)),
+            depth=depth,
+            end_s=12.0,
+        )
+    )
+    add(
+        k0(
+            name="R-step-stairs-even",
+            differs="R-step-stairs with an even slope of the same fall in place of the steps",
+            bed=np.tile(np.clip(65 - column, 0, 40).astype(float), (40, 1)),
+            depth=depth,
+            end_s=12.0,
+        )
+    )
+    bed = np.full(wide, 12.0)
+    bed[:, 26:] = 0.0
+    add(
+        k0(
+            name="R-step-thin",
+            differs="a block 0.5 m deep, a step of 12 m down one cell east of it, 12 s",
+            bed=bed,
+            depth=block(wide, slice(15, 25), slice(15, 25), 0.5),
+            end_s=12.0,
+        )
+    )
+    bed = np.full(wide, 3.0)
+    bed[:, 31:] = 0.0
+    add(
+        k0(
+            name="R-step-fine",
+            differs="cells of 2.5 m: a block 1 m deep, a step of 3 m down 6 cells east of it, 6 s",
+            bed=bed,
+            depth=block(wide, slice(15, 25), slice(15, 25), 1.0),
+            dx=2.5,
+            end_s=6.0,
+            every_s=1.0,
+        )
+    )
+    bed = np.tile(0.1 * 10.0 * (79 - column).astype(float), (40, 1))
+    bed[20:] += 12.0
+    add(
+        k0(
+            name="R-step-along",
+            differs="a slope of 10 % to the east, its northern half 12 m higher; the block on the "
+            "high side beside the step, 10 s",
+            bed=bed,
+            depth=block(wide, slice(20, 30), slice(10, 20), 4.0),
+            end_s=10.0,
+        )
+    )
+    y, x = np.mgrid[0:80, 0:80]
+    cone = 0.1 * 10.0 * np.hypot(x - 39.5, y - 39.5)
+    cone[:, :40] -= 4.0
+    add(
+        k0(
+            name="R-step-lake",
+            differs="a lake at rest in a bowl with sides of 10 %, a step of 4 m under water, 60 s",
+            bed=cone - cone.min(),
+            depth=np.maximum(0.0, 10.0 - cone),
+            end_s=60.0,
+            every_s=5.0,
+        )
+    )
+    add(
+        k0(
+            name="R-bowl-lake",
+            differs="R-step-lake without the step",
+            bed=0.1 * 10.0 * np.hypot(x - 39.5, y - 39.5),
+            depth=np.maximum(0.0, 10.0 - 0.1 * 10.0 * np.hypot(x - 39.5, y - 39.5)),
+            end_s=60.0,
+            every_s=5.0,
+        )
+    )
+
+    # The steps above let little water over them, or let it reach the edge. Here 80 x 80 cells.
+    big = (80, 80)
+    for tag, height, deep, end in (
+        ("0", 0.0, 4.0, 30.0),
+        ("12", 12.0, 4.0, 30.0),
+        ("60", 60.0, 4.0, 30.0),
+        ("12-thin", 12.0, 1.0, 30.0),
+    ):
+        bed = np.full(big, height)
+        bed[:, 41:] = 0.0
+        add(
+            k0(
+                name=f"R-step-wide{tag}",
+                differs=f"80 x 80 cells: a block {deep:g} m deep, a step of {height:g} m down to "
+                f"the east 6 cells from it, {end:g} s",
+                bed=bed,
+                depth=block(big, slice(35, 45), slice(25, 35), deep),
+                end_s=end,
+                every_s=3.0,
+            )
+        )
+    plain = 0.1 * 10.0 * np.hypot(x - 39.5, y - 39.5)
+    add(
+        k0(
+            name="R-bowl-lake-300s",
+            differs="R-bowl-lake for 300 s",
+            bed=plain,
+            depth=np.maximum(0.0, 10.0 - plain),
+            end_s=300.0,
+            every_s=20.0,
+        )
+    )
+
+    # The draft amendment names 20 cells; of the small copies only K4 and MF were run that wide.
+    for name in ("MA", "MB", "MD"):
+        one = copy.deepcopy(CASES[name]())
+        one.bed, one.depth, one.speed_x = widened(one.bed, one.depth, one.speed_x, 10)
+        if one.speed_x is not None:
+            one.speed_y = np.zeros(one.speed_x.shape)
+        one.name, one.differs = f"R-{name}-rim10", f"{name} with the rim 10 cells wide"
+        add(one)
+
+    # D. Water on top of walls: does any option keep it down?
+    for name in ("K4-against-rim20", "MA-level-wide-rim"):
+        for tag in ("csurface1", "csurface2", "csurface3", "cstopping2", "cfl0.5", "least1e-2"):
+            trial(name, tag, *everywhere[tag])
+        trial(name, "limiter3", "limiter 3", {"limiter": "3"})
+    trial("MD-wide-rim", "csurface3", *everywhere["csurface3"])
+    trial("MD-wide-rim", "cfl0.5", *everywhere["cfl0.5"])
+    trial(
+        "MD-wide-rim",
+        "cfl0.5+limiter3",
+        "CFL number 0.5 and limiter 3",
+        {"cfl": "0.5,0.001", "limiter": "3"},
+    )
+
+
+_register_refuter()
 
 
 DEPTHS_KEPT = (
