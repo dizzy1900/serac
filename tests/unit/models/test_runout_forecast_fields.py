@@ -19,11 +19,10 @@ from numpy.typing import NDArray
 from scipy.stats import beta
 from tests.unit.models.runout_synthetic import CHAINAGE, IDS, friction_law, library, volume_law
 
-from serac.alerting.example import check_forecast, check_request
-from serac.alerting.generator import build_alert
-from serac.cascade.compute import compute_avoided_loss
-from serac.cli_alerting import _load_forecast
-from serac.domain.forecast import CascadeForecast, TransectReach, VolumeClass
+from serac.alerting.example import check_request
+from serac.alerting.generator import ChanceOnlyForecastError, build_alert
+from serac.cascade.compute import ChanceOnlyLossError, compute_avoided_loss
+from serac.domain.forecast import TransectReach, VolumeClass
 from serac.models.runout.design_v2 import PRIORS
 from serac.models.runout.ensemble_forecast import (
     ArrivalObservation,
@@ -485,42 +484,12 @@ def test_a_forecast_with_classes_is_still_quick(lib: Library) -> None:
 # -- everything that reads a forecast --------------------------------------------------------------
 
 
-def _with_both_fields(real: CascadeForecast) -> tuple[CascadeForecast, CascadeForecast]:
-    """The fictional check forecast without the new fields, and with those of a synthetic one."""
-    message = check_forecast(origin_time_utc=ORIGIN).model_dump(mode="json")
-    message |= {"transect_arrivals": [], "source_volume_m3": real.source_volume_m3}
-    message["transect_arrivals"] = real.transect_arrivals
-    fields = {"transect_reach": real.transect_reach, "volume_classes": real.volume_classes}
-    return CascadeForecast.model_validate(message), CascadeForecast.model_validate(message | fields)
-
-
-def test_alerts_and_losses_are_the_same_with_and_without_the_fields(
-    forecast: EnsembleForecast,
-) -> None:
-    """ADR-0019, decision 10: they must not break, and they must not start to use them."""
-    without, with_fields = _with_both_fields(forecast.cascade)
-    assert with_fields.volume_classes and not without.volume_classes
-    alerts = [build_alert(f, sent=ORIGIN).message for f in (without, with_fields)]
-    assert alerts[0] == alerts[1]
-    # and with the forecast itself, whose assumptions an alert copies
-    real = forecast.cascade
-    bare = real.model_copy(update={"transect_reach": None, "volume_classes": None})
-    alerts = [build_alert(f, sent=ORIGIN).message for f in (bare, real)]
-    assert alerts[0] == alerts[1] and alerts[0].status == "Test"
-    responses = [
-        compute_avoided_loss(check_request(f), computed_utc=ORIGIN).response
-        for f in (without, with_fields)
-    ]
-    assert responses[0] == responses[1]
-
-
-def test_a_forecast_file_with_the_fields_is_read(
-    forecast: EnsembleForecast, tmp_path: Path
-) -> None:
-    """`serac alerting` takes any valid file, this one too. Nothing there knows v2."""
-    path = tmp_path / "forecast.json"
-    path.write_text(forecast.cascade.model_dump_json(), encoding="utf-8")
-    assert _load_forecast(path, now=ORIGIN) == forecast.cascade
+def test_alerts_and_losses_refuse_a_forecast_of_the_ensemble(forecast: EnsembleForecast) -> None:
+    """ADR-0019, decision 10. `tests/unit/alerting/test_chance_only_lock.py` tries every road."""
+    with pytest.raises(ChanceOnlyForecastError):
+        build_alert(forecast.cascade, sent=ORIGIN)
+    with pytest.raises(ChanceOnlyLossError):
+        compute_avoided_loss(check_request(forecast.cascade), computed_utc=ORIGIN)
 
 
 def test_no_consumer_names_the_new_fields(repo_root: Path) -> None:

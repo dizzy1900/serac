@@ -105,6 +105,7 @@ Known gap 68).
 |---|---|
 | `docs/HANDOVER.md` | **start here**: where the project stands, what to do next, which decisions are the owner's |
 | `docs/NEXT_WORKFLOWS.md` | the next pieces of work, each ready to pick up |
+| `docs/FROM_ANSWER_TO_RUN.md` | the steps from the owner's choice of a river bed to the first run of the ensemble |
 | `docs/OWNER_DECISIONS.md` | every question that waits for the owner, with a form to answer it |
 | `docs/SPECIALIST_REVIEW.md`, `docs/SPECIALIST_INVITATION.md`, `docs/SOURCE_OUTLINES.md` | what to give an outside specialist, and the person who draws the source outlines |
 | `RELEASE_STATUS.md` | maturity ledger and numbered known gaps |
