@@ -1,13 +1,13 @@
 """Switches for experiments on `serac-swe-voellmy`, beside the solver and all of them off.
 
 **This is not a solver version and nothing here is the default.**
-`reports/runout/SOLVER_MEND_PLAN.md` asks whether four faults of v0.7.0 can be mended. To find
-the cause of each, one rule of the step is taken away or replaced at a time. `switched` does that for as long as its block is open, for the
-reference step only (`compiled=False`; there is no compiled form of any switch), and puts everything
-back when the block closes. Outside such a block the solver is v0.7.0, value for value:
-`solver.py`, `solver_kernel.py` and `params.py` are not edited, and
-`tests/unit/models/test_runout_solver_mend.py` shows that a run before and a run after a block are
-equal.
+`reports/runout/SOLVER_MEND_PLAN.md` asks whether four faults of v0.7.0 can be mended. To find the
+cause of each, one rule of the step is taken away or replaced at a time. `switched` does that for
+as long as its block is open, for the reference step only (`compiled=False`; there is no compiled
+form of any switch), and puts everything back when the block closes. Outside such a block the
+solver is v0.7.0, value for value: `solver.py`, `solver_kernel.py` and `params.py` are not edited,
+and `tests/unit/models/test_runout_solver_mend.py` shows that a run before and a run after a block
+are equal.
 
 An AI agent wrote this. No person has reviewed it. It is **not r.avaflow**, and no line of it is
 taken from r.avaflow or any other program.
