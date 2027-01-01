@@ -1,0 +1,362 @@
+[
+ {
+  "file": "HMA_DEM8m_MOS_20170716_tile-675.tif",
+  "pixel_m": 161.6,
+  "correlation_as_laid": 0.911,
+  "best_correlation": 0.911,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.169,
+  "share_of_pixels_that_are_1_to_3": 0.0113
+ },
+ {
+  "file": "HMA_DEM8m_AT_20090316_0514_1020010006DC7900_102001000607E100.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.516,
+  "best_correlation": 0.516,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.22,
+  "share_of_pixels_that_are_1_to_3": 0.0323
+ },
+ {
+  "file": "HMA_DEM8m_AT_20100607_0510_1030010005C59900_1030010005962E00.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.775,
+  "best_correlation": 0.775,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.093,
+  "share_of_pixels_that_are_1_to_3": 0.0214
+ },
+ {
+  "file": "HMA_DEM8m_AT_20141006_0458_1040010002389700_10400100022B5100.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.601,
+  "best_correlation": 0.601,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.37,
+  "share_of_pixels_that_are_1_to_3": 0.0369
+ },
+ {
+  "file": "HMA_DEM8m_AT_20141007_0508_10504100117A1800_10504100117A1900.tif",
+  "pixel_m": 53.2,
+  "correlation_as_laid": 0.492,
+  "best_correlation": 0.492,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.293,
+  "share_of_pixels_that_are_1_to_3": 0.0299
+ },
+ {
+  "file": "HMA_DEM8m_AT_20141015_0501_105041001184D300_105041001184D200.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.31,
+  "best_correlation": 0.311,
+  "best_shift_pixels_rows_cols": [
+   1,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.434,
+  "share_of_pixels_that_are_1_to_3": 0.0811
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150119_0512_105041001213FD00_105041001213FC00.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.665,
+  "best_correlation": 0.665,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.203,
+  "share_of_pixels_that_are_1_to_3": 0.0455
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150121_0453_10400100062AFA00_1040010006520200.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.486,
+  "best_correlation": 0.486,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.221,
+  "share_of_pixels_that_are_1_to_3": 0.0315
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150122_0508_1040010006841E00_10400100060FE200.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.672,
+  "best_correlation": 0.672,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.125,
+  "share_of_pixels_that_are_1_to_3": 0.0265
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150508_0455_104001000BA62E00_104001000B3B2300.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.482,
+  "best_correlation": 0.482,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.293,
+  "share_of_pixels_that_are_1_to_3": 0.0326
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150606_0631_102001003FDF9700_102001003E1CFF00.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.572,
+  "best_correlation": 0.572,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.329,
+  "share_of_pixels_that_are_1_to_3": 0.0268
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150926_0513_1050010001863200_1050010001863100.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.501,
+  "best_correlation": 0.501,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.21,
+  "share_of_pixels_that_are_1_to_3": 0.0192
+ },
+ {
+  "file": "HMA_DEM8m_AT_20150926_0507_1030010049B29700_103001004A7F1600.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.336,
+  "best_correlation": 0.336,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.308,
+  "share_of_pixels_that_are_1_to_3": 0.0155
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151007_0502_103001004A096F00_1030010049D05C00.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.568,
+  "best_correlation": 0.568,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.108,
+  "share_of_pixels_that_are_1_to_3": 0.0141
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151026_0502_103001004A55F900_103001004ACDC000.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.551,
+  "best_correlation": 0.551,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.105,
+  "share_of_pixels_that_are_1_to_3": 0.0286
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151103_0506_103001004B244B00_103001004B0DD500.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.496,
+  "best_correlation": 0.496,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.294,
+  "share_of_pixels_that_are_1_to_3": 0.0558
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151114_0501_103001004BC42B00_103001004B13AE00.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.597,
+  "best_correlation": 0.597,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.105,
+  "share_of_pixels_that_are_1_to_3": 0.034
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151117_0505_105001000221B000_105001000221AE00.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.602,
+  "best_correlation": 0.602,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.126,
+  "share_of_pixels_that_are_1_to_3": 0.042
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151208_0711_10200100468C1700_1020010047C12600.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.615,
+  "best_correlation": 0.615,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.342,
+  "share_of_pixels_that_are_1_to_3": 0.0131
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151212_0718_102001004472C800_1020010048AD7400.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.765,
+  "best_correlation": 0.765,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.183,
+  "share_of_pixels_that_are_1_to_3": 0.0172
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151221_0709_1020010049D9D300_1020010047944900.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.59,
+  "best_correlation": 0.59,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.198,
+  "share_of_pixels_that_are_1_to_3": 0.0385
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151227_0516_103001004F206A00_103001004D970700.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.867,
+  "best_correlation": 0.867,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.077,
+  "share_of_pixels_that_are_1_to_3": 0.0084
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151227_0516_103001004D6D6A00_1030010050A68F00.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.773,
+  "best_correlation": 0.773,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.072,
+  "share_of_pixels_that_are_1_to_3": 0.022
+ },
+ {
+  "file": "HMA_DEM8m_AT_20151229_0721_10200100496BE700_1020010046506C00.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.815,
+  "best_correlation": 0.815,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.291,
+  "share_of_pixels_that_are_1_to_3": 0.0001
+ },
+ {
+  "file": "HMA_DEM8m_AT_20160107_0711_1020010047E0A900_1020010048D2C700.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.892,
+  "best_correlation": 0.892,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.268,
+  "share_of_pixels_that_are_1_to_3": 0.0013
+ },
+ {
+  "file": "HMA_DEM8m_AT_20160111_0717_102001004A95C000_102001004A834300.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.619,
+  "best_correlation": 0.619,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.172,
+  "share_of_pixels_that_are_1_to_3": 0.0198
+ },
+ {
+  "file": "HMA_DEM8m_AT_20160428_0529_104001001C72BD00_104001001BA1A600.tif",
+  "pixel_m": 53.4,
+  "correlation_as_laid": 0.864,
+  "best_correlation": 0.864,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.104,
+  "share_of_pixels_that_are_1_to_3": 0.0093
+ },
+ {
+  "file": "HMA_DEM8m_AT_20161106_0456_103001005FAB7A00_103001005F7EBB00.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.472,
+  "best_correlation": 0.472,
+  "best_shift_pixels_rows_cols": [
+   0,
+   0
+  ],
+  "share_of_pixels_that_are_0": 0.157,
+  "share_of_pixels_that_are_1_to_3": 0.0469
+ },
+ {
+  "file": "HMA_DEM8m_CT_20150503_0544_1050410012A03500_102001003C304100.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.309,
+  "best_correlation": 0.314,
+  "best_shift_pixels_rows_cols": [
+   0,
+   1
+  ],
+  "share_of_pixels_that_are_0": 0.669,
+  "share_of_pixels_that_are_1_to_3": 0.0522
+ },
+ {
+  "file": "HMA_DEM8m_CT_20150524_1658_1030010041C15800_10300100428B2500.tif",
+  "pixel_m": 53.3,
+  "correlation_as_laid": 0.12,
+  "best_correlation": 0.13,
+  "best_shift_pixels_rows_cols": [
+   1,
+   1
+  ],
+  "share_of_pixels_that_are_0": 0.748,
+  "share_of_pixels_that_are_1_to_3": 0.0574
+ }
+]

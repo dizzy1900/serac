@@ -339,3 +339,26 @@ listed.
   `reports/runout_bed/l11.json`.
 - No run of the solver. No observation of the event of 26 August 2026 or of its deposits.
 - Nothing is interpolated between readings, and no reading is turned into a bed.
+
+---
+
+# Amendment 1 (1 January 2027, before any height of a finer model was read)
+
+The text above is kept as written. Where the two differ, this holds.
+
+**Seen since the plan:** the preview pictures were fetched and laid on the river, as section 10
+allows; they hold no height. The rules of section 6 were coded and tried on a made-up valley
+(`tests/unit/test_bed_evidence_report.py`, every height invented). **No height of any finer model
+had been fetched or read, and none is held.**
+
+**A1. A supported low needs 2 close neighbours, not 3.** Section 6 asked for 3 of a cell's 8
+neighbours within 3 m. On the made-up valley, with walls of 39 degrees, no cell passed: on a
+uniform slope steeper than about 20 degrees, and on the floor of a V-shaped gorge one cell wide,
+only the two neighbours along the contour, or up and down the river, lie within 3 m. The gorges
+here are steeper than that, so the rule as written would have given no reading where readings
+matter most. It is now: **at least 2 of 8 neighbours valid and within 3 m.** A lone wrong cell still
+has none. A wrong patch of several cells passed the old rule too, and passes this one; what guards
+against it is that a statement needs two days.
+
+This was found by the test and not by any data. It makes readings possible; which bed that favours
+is not known.
