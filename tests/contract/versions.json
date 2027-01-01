@@ -35,6 +35,12 @@
       "version": "0.5.0"
     }
   ],
+  "chain-state": [
+    {
+      "shape": "ad76a552d02a8602001e1f81b07b79927fef3e78e545b54aec51db28e1433977",
+      "version": "0.1.0"
+    }
+  ],
   "detection-candidate": [
     {
       "shape": "700e52db693c3a8feb932c12e4fb6a6e818dce48488a04858190a10079e4cc7d",
@@ -104,6 +110,12 @@
   "seismic-trace": [
     {
       "shape": "061b8a5001c4de2c0dafc3651cb6c37b78d10507827610c68e7a0651d84204eb",
+      "version": "0.1.0"
+    }
+  ],
+  "sign-of-life": [
+    {
+      "shape": "2c3bfb387e787ff31be7046a7f455cbb2574d8c6f6c94e0a2e369554d44bd6a5",
       "version": "0.1.0"
     }
   ],

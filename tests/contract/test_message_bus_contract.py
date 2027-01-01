@@ -6,6 +6,7 @@ code path is exercised for real offline (only the live-server test is skipped).
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
@@ -294,3 +295,71 @@ class TestRedisSpecifics:
         assert letters[0].raw is None
         assert "trimmed" in letters[0].reason
         assert bus.pending(topics.WAVEFORMS, "g") == 0
+
+
+# ---------------------------------------------------------------- for somebody who only looks
+
+
+def test_looking_takes_no_message_from_anybody(bus: MessageBus) -> None:
+    assert bus.read_after(topics.WAVEFORMS, None) == []
+    bus.ensure_group(topics.WAVEFORMS, "g")
+    sent = chunks(3)
+    ids = [bus.publish(envelope(c)) for c in sent]
+    found = bus.read_after(topics.WAVEFORMS, None, count=2)
+    assert [s.message_id for s in found] == ids[:2]
+    found = bus.read_after(topics.WAVEFORMS, ids[0])
+    assert [s.envelope.payload for s in found if s.envelope] == sent[1:]
+    assert bus.read_after(topics.WAVEFORMS, ids[-1]) == []
+    assert len(bus.read(topics.WAVEFORMS, "g", "c0")) == 3
+
+
+def test_unfinished_is_zero_only_when_all_is_acknowledged(bus: MessageBus) -> None:
+    assert bus.unfinished(topics.WAVEFORMS, "g") is None
+    bus.ensure_group(topics.WAVEFORMS, "g")
+    assert bus.unfinished(topics.WAVEFORMS, "g") == 0
+    assert bus.unfinished(topics.WAVEFORMS, "another") is None
+    for chunk in chunks(2):
+        bus.publish(envelope(chunk))
+    assert bus.unfinished(topics.WAVEFORMS, "g")
+    (first,) = bus.read(topics.WAVEFORMS, "g", "c0", count=1)
+    bus.ack(topics.WAVEFORMS, "g", [first.message_id])
+    assert bus.unfinished(topics.WAVEFORMS, "g"), "one was not handed out yet"
+    (second,) = bus.read(topics.WAVEFORMS, "g", "c0", count=1)
+    assert bus.unfinished(topics.WAVEFORMS, "g"), "one was not acknowledged yet"
+    bus.ack(topics.WAVEFORMS, "g", [second.message_id])
+    assert bus.unfinished(topics.WAVEFORMS, "g") == 0
+
+
+def test_missing_names_what_the_bus_does_not_have(bus: MessageBus) -> None:
+    assert bus.missing(topics.WAVEFORMS, []) == []
+    assert bus.missing(topics.WAVEFORMS, ["1-0"]) == ["1-0"]
+    ids = [bus.publish(envelope(c)) for c in chunks(2)]
+    gone = "99999999999999-0"
+    assert bus.missing(topics.WAVEFORMS, [*ids, gone]) == [gone]
+
+
+def test_redis_tells_what_was_trimmed_from_what_was_lost() -> None:
+    client = fakeredis.FakeRedis(server=fakeredis.FakeServer())
+    bus = RedisStreamsBus(client, maxlen=5)
+    ids = [bus.publish(envelope(c)) for c in chunks(8)]
+    client.xtrim(topics.WAVEFORMS, maxlen=5, approximate=False)
+    assert bus.missing(topics.WAVEFORMS, ids) == [], "a full topic forgets its oldest"
+    client.xdel(topics.WAVEFORMS, ids[-1])
+    assert bus.missing(topics.WAVEFORMS, ids)[-1] == ids[-1]
+    client.delete(topics.WAVEFORMS)
+    time.sleep(0.005)  # a number begins with the millisecond, and no server is back within one
+    new = bus.publish(envelope(chunks(1)[0]))
+    assert bus.missing(topics.WAVEFORMS, [*ids, new]) == ids, "it came back empty and is not full"
+
+
+def test_redis_that_fails_is_an_error_and_no_answer() -> None:
+    server = fakeredis.FakeServer()
+    bus = RedisStreamsBus(fakeredis.FakeRedis(server=server))
+    server.connected = False
+    for question in (
+        lambda: bus.missing(topics.WAVEFORMS, ["1-0"]),
+        lambda: bus.unfinished(topics.WAVEFORMS, "g"),
+        lambda: bus.read_after(topics.WAVEFORMS, None),
+    ):
+        with pytest.raises(BusError):
+            question()

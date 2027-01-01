@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from serac.domain import codec
 from serac.domain.envelope import Envelope
-from serac.ports.bus import BusError, DeadLetter, MessageBus, PendingEntry, Received
+from serac.ports.bus import BusError, DeadLetter, MessageBus, PendingEntry, Received, Stored
 
 
 @dataclass
@@ -143,6 +143,27 @@ class InMemoryBus(MessageBus):
         self._check_open()
         self._group(topic, group)
         return 0  # this log is never trimmed
+
+    def read_after(self, topic: str, message_id: str | None, *, count: int = 1000) -> list[Stored]:
+        self._check_open()
+        after = 0 if message_id is None else int(message_id.partition("-")[0])
+        return [
+            Stored(i, codec.decode(raw))
+            for i, raw in self._logs.get(topic, [])
+            if int(i.partition("-")[0]) > after
+        ][:count]
+
+    def unfinished(self, topic: str, group: str) -> int | None:
+        self._check_open()
+        state = self._groups.get((topic, group))
+        if state is None:
+            return None
+        return len(self._logs.get(topic, [])) - state.cursor + len(state.pending)
+
+    def missing(self, topic: str, message_ids: Sequence[str]) -> list[str]:
+        self._check_open()
+        held = {i for i, _ in self._logs.get(topic, [])}
+        return [i for i in message_ids if i not in held]  # this log is never trimmed
 
     def dead_letter(self, topic: str, group: str, message_id: str, *, reason: str) -> None:
         self._check_open()

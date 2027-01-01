@@ -37,6 +37,11 @@ would give some samples twice. What no server has any more is counted in `gaps`.
 notes every record handed over (`feed_memory.py`). Without one a new process starts at the newest
 record, and nothing counts what it missed.
 
+**What the consumer loses later.** If the code that takes the records returns a number for each and
+`lost` is given, the feed asks at each start, after each break and every `LOST_CHECK_S` whether
+these are still there. Those that are not are no longer known as handed over, and the server is
+asked for them again; what it has no more is counted in `gaps`.
+
 An error in the code that takes the records is not a lost connection and is raised. A record that
 cannot be read is left out, said and counted: raised, it would end the program at every new start,
 because the server would send it again. The numbers and what they rest on are in `feed_numbers.py`.
@@ -71,7 +76,12 @@ from obspy.clients.seedlink.easyseedlink import (
 from obspy.clients.seedlink.seedlinkexception import SeedLinkException
 
 from serac.adapters.seismic.better_server import Look, Waited
-from serac.adapters.seismic.feed_memory import FeedFileBlockedError, FeedMemory, StreamMemory
+from serac.adapters.seismic.feed_memory import (
+    FeedFileBlockedError,
+    FeedMemory,
+    Receipt,
+    StreamMemory,
+)
 from serac.adapters.seismic.feed_numbers import (
     AHEAD_S,
     ANSWER_S,
@@ -84,6 +94,9 @@ from serac.adapters.seismic.feed_numbers import (
     LONGEST_LOOK_S,
     LONGEST_PAUSE_S,
     LOOK_BACK_S,
+    LOST_CALM_S,
+    LOST_CHECK_RECORDS,
+    LOST_CHECK_S,
     MARGIN_S,
     NOTHING_NEW_S,
     OLD_AFTER_S,
@@ -340,6 +353,10 @@ class _BetterServerError(Exception):
     """Raised between two records: a server before this one has proved itself."""
 
 
+class _LostLaterError(Exception):
+    """Raised between two records: the consumer has lost some that it had taken."""
+
+
 class _RecordError(Exception):
     """Wraps what went wrong with a record, so that it is not taken for a lost connection."""
 
@@ -384,6 +401,11 @@ class FeedStatus:
     last_error: str | None
     unusable: int = 0
     """Records left out because they could not be read."""
+    lost_later: int = 0
+    """Records that the consumer took and then lost, in this run. Each was asked for
+    again or is counted as a gap."""
+    newest_sample: dict[str, datetime | None] = field(default_factory=dict)
+    """For each stream the end of its newest record that was handed over."""
 
     def line(self, now: datetime) -> str:
         """One line for an operator."""
@@ -404,7 +426,7 @@ class FeedStatus:
             f"{self.failures_in_a_row} failures in a row, {self.reconnects} new tries, "
             f"{self.switches} changes of server, {sum(self.gaps.values())} gaps "
             f"({sum(self.missing_s.values()):.0f} s), {self.repeated} repeated records left out, "
-            f"{self.unusable} unreadable; "
+            f"{self.unusable} unreadable, {self.lost_later} lost by the bus later; "
             f"last record of each stream: {', '.join(f'{k} {ago(v)}' for k, v in quiet)}"
         )
 
@@ -444,11 +466,12 @@ class SeedLinkFeed(WaveformFeed):
         chance: Callable[[], float] = random.random,
         memory: FeedMemory | None = None,
         beside: Callable[[Callable[[], None]], None] = _in_a_thread,
+        lost: Callable[[Sequence[str]], list[str]] | None = None,
     ) -> None:
         """`max_reconnects=None` never gives up. With a number, that many failures in a row are
         forgiven, over all servers together, and a server that ends the stream ends the run. With
         fewer than `TRIES_PER_SERVER` the second server is never asked. Whoever opened `memory`
-        closes it."""
+        closes it. `lost` says which of some numbers, which the consumer gave, it has no more."""
         self.servers = server_list(server or get_settings().serac_seedlink_server)
         self.server = self.servers[0]
         """The one in use."""
@@ -492,6 +515,13 @@ class SeedLinkFeed(WaveformFeed):
         self._handed_over: dict[str, dict[bytes, datetime]] = {}
         self._forgotten: datetime | None = None  # no record that ended later was forgotten
         self._numbers: dict[Station, int] = {}  # of the server in use
+        self._lost = lost
+        self._receipts: dict[tuple[str, bytes], Receipt] = {}  # in the order of handing over
+        self._unasked = LOST_CHECK_RECORDS  # so many of the last ones were never asked for
+        self._since_asked = Waited(self._clock)
+        self._losses = 0  # in a row
+        self._since_lost = Waited(self._clock)
+        self.lost_later = 0
         self._handing_since: datetime | None = None  # when the consumer got what it still has
         self._turned: datetime | None = None  # when the loop last did anything
         self._without_news = Waited(self._clock)  # since fresh signal last went further
@@ -522,6 +552,7 @@ class SeedLinkFeed(WaveformFeed):
             if stream.gaps:
                 self.gaps[key] = stream.gaps
                 self.missing_s[key] = stream.missing_s
+        self._receipts = dict(old.receipts)
         self._streaming_since = old.streaming_since
         if old.server in self.servers:
             self.server = old.server  # else each restart would try a dead first server again
@@ -569,6 +600,8 @@ class SeedLinkFeed(WaveformFeed):
             repeated=sum(dict(self.repeated).values()),
             last_error=self._last_error,
             unusable=sum(dict(self.unusable).values()),
+            lost_later=self.lost_later,
+            newest_sample={sncl.key: self._due.get(sncl.key) for sncl in self._sncls},
         )
 
     def _provenance(self) -> TraceProvenance:
@@ -680,13 +713,101 @@ class SeedLinkFeed(WaveformFeed):
         self._numbers.clear()  # they belong to one server
         self._listened_s = 0.0
 
-    def _note(self, trace: Trace, mark: bytes) -> None:
-        """Remember a record that was handed over."""
+    # ------------------------------------------------------------ what the consumer lost later
+
+    def _look_for_losses(self) -> bool:
+        """Ask the consumer for its last records, and take back what it has lost."""
+        if self._lost is None:
+            return False
+        known = list(self._receipts)
+        lost: list[tuple[str, bytes]] = []
+        end, size = len(known), self._unasked + 1
+        while end > 0:
+            block = known[max(0, end - size) : end]
+            gone = set(self._lost([self._receipts[name].number for name in block]))
+            lost += [name for name in block if self._receipts[name].number in gone]
+            if block[0] not in lost:
+                break  # a crash takes the last ones, so what came before is there, too
+            end, size = end - size, 2 * size
+        self._since_asked.again()
+        self._unasked = 0
+        if lost:
+            self._take_back(lost)
+        elif self._since_lost.seconds() >= LOST_CALM_S:
+            self._losses = 0
+        return bool(lost)
+
+    def _take_back(self, lost: list[tuple[str, bytes]]) -> None:
+        self.lost_later += len(lost)
+        self._losses += 1
+        self._since_lost.again()
+        asked_for = {sncl.key for sncl in self._sncls}
+        counted = 0
+        marks: dict[str, list[bytes]] = {}
+        for_good: dict[str, float] = {}
+        for key, mark in lost:
+            receipt = self._receipts.pop((key, mark))
+            marks.setdefault(key, []).append(mark)
+            known = self._handed_over.get(key, {}).pop(mark, None) is not None  # else before a hole
+            if not (known and receipt.moved and key in asked_for):
+                seconds = (receipt.end - receipt.start).total_seconds()
+                for_good[key] = for_good.get(key, 0.0) + seconds
+                counted += 1
+            else:
+                self._due[key] = min(receipt.start, self._due.get(key, receipt.start))
+        for key, seconds in for_good.items():  # nobody asks for these again
+            self.gaps[key] += 1
+            self.missing_s[key] = self.missing_s.get(key, 0.0) + seconds
+        logger.error(
+            "THE BUS HAS LOST %d records that it had accepted, of %s; %d are asked for again, "
+            "%d are counted as gaps",
+            len(lost),
+            ", ".join(sorted(marks)),
+            len(lost) - counted,
+            counted,
+        )
+        if self._memory is not None:
+            with _memory_errors(self._memory):
+                self._memory.take_back({k: (self._stream(k), gone) for k, gone in marks.items()})
+
+    def _stream(self, key: str) -> StreamMemory:
+        return StreamMemory(
+            arrived=self._arrived.get(key) or self._began(),
+            first=self._first.get(key),
+            due=self._due.get(key),
+            records=self._sequence[key],
+            gaps=self.gaps[key],
+            missing_s=self.missing_s.get(key, 0.0),
+        )
+
+    def _go_past(self, trace: Trace) -> None:
+        """A record that is known, but lies behind one that was taken back. In any other case
+        `_due` is later than its end."""
+        key = sncl_of(trace).key
+        start = trace.stats.starttime.datetime.replace(tzinfo=UTC)
+        sample = timedelta(seconds=float(trace.stats.delta))
+        end = trace.stats.endtime.datetime.replace(tzinfo=UTC) + sample
+        due = self._due.get(key)
+        if due is None or end <= due or end > self._clock.now() + timedelta(seconds=AHEAD_S):
+            return
+        self._count_gap(key, due, start, sample)
+        self._due[key] = end
+
+    def _count_gap(self, key: str, due: datetime, start: datetime, sample: timedelta) -> None:
+        if start - due > sample:
+            self.gaps[key] += 1
+            self.missing_s[key] = self.missing_s.get(key, 0) + (start - due).total_seconds()
+            logger.info("%s: nothing between %s and %s", key, due, start)
+
+    def _note(self, trace: Trace, mark: bytes, number: object = None) -> None:
+        """Remember a record that was handed over. `number` is what the consumer returned."""
         key, now = sncl_of(trace).key, self._clock.now()
         start = trace.stats.starttime.datetime.replace(tzinfo=UTC)
         sample = timedelta(seconds=float(trace.stats.delta))
         end = trace.stats.endtime.datetime.replace(tzinfo=UTC) + sample
+        long = end - start
         future = end > now + timedelta(seconds=AHEAD_S)
+        moved = not future and (key not in self._due or end > self._due[key])
         fresh = not future and end > now - timedelta(seconds=OLD_AFTER_S)
         if fresh and (key not in self._due or end > self._due[key]):
             self._without_news.again()
@@ -698,20 +819,22 @@ class SeedLinkFeed(WaveformFeed):
             # A stream first heard after a break may have lost records in it.
             began = self._began() if self._came_back else None
             due = self._due.get(key, began or start)
-            if start - due > sample:
-                self.gaps[key] += 1
-                self.missing_s[key] = self.missing_s.get(key, 0) + (start - due).total_seconds()
-                logger.info("%s: nothing between %s and %s", key, due, start)
+            self._count_gap(key, due, start, sample)
             self._due[key] = max(end, due)
             self._first.setdefault(key, start)
             if self._listened_s + self._lasted_s() >= SETTLED_S:
                 self._reached[self.server] = max(end, self._reached.get(self.server, end))
         marks = self._handed_over.setdefault(key, {})
         marks[mark] = end
+        receipt = None
+        if self._lost is not None and isinstance(number, str):
+            receipt = self._receipts[key, mark] = Receipt(number, end - long, end, moved)
+            self._unasked += 1
         dropped = None
         if len(marks) > REMEMBERED:
             dropped = next(iter(marks))
             gone = marks.pop(dropped)
+            self._receipts.pop((key, dropped), None)
             self._forgotten = max(gone, self._forgotten or gone)
         if not future:  # its clock is wrong, or ours: no news that an operator can rely on
             self._arrived[key] = now
@@ -722,7 +845,7 @@ class SeedLinkFeed(WaveformFeed):
         if self._lasted_s() >= STEADY_S:
             self._failures = 0
         if self._memory is not None:
-            self._write_down(self._memory, trace, key, mark, dropped)
+            self._write_down(self._memory, trace, key, mark, dropped, receipt)
 
     def _warn_of_the_future(self, key: str, end: datetime) -> None:
         waited = self._warned.get(key)
@@ -750,7 +873,13 @@ class SeedLinkFeed(WaveformFeed):
         return [k for k, lost in log[-1][1].items() if lost - before.get(k, 0.0) > SPARSE_S]
 
     def _write_down(
-        self, memory: FeedMemory, trace: Trace, key: str, mark: bytes, dropped: bytes | None
+        self,
+        memory: FeedMemory,
+        trace: Trace,
+        key: str,
+        mark: bytes,
+        dropped: bytes | None,
+        receipt: Receipt | None,
     ) -> None:
         station = (str(trace.stats.network), str(trace.stats.station))
         number = None
@@ -760,20 +889,14 @@ class SeedLinkFeed(WaveformFeed):
         with _memory_errors(memory):
             memory.note(
                 key,
-                StreamMemory(
-                    arrived=self._arrived.get(key) or self._began(),
-                    first=self._first.get(key),
-                    due=self._due.get(key),
-                    records=self._sequence[key],
-                    gaps=self.gaps[key],
-                    missing_s=self.missing_s.get(key, 0.0),
-                ),
+                self._stream(key),
                 mark,
                 self._handed_over[key][mark],
                 dropped=dropped,
                 forgotten=self._forgotten if dropped is not None else None,
                 reached=None if reached is None else (self.server, reached),
                 number=None if number is None else (self.server, *station, number),
+                receipt=receipt,
             )
 
     def _beat(self) -> None:
@@ -819,11 +942,11 @@ class SeedLinkFeed(WaveformFeed):
         """How long the connection in use has been streaming."""
         return (self._clock.now() - self._opened).total_seconds() if self._opened else 0.0
 
-    def run(self, on_chunk: Callable[[SeismicTrace], None], *, max_chunks: int | None) -> int:
+    def run(self, on_chunk: Callable[[SeismicTrace], object], *, max_chunks: int | None) -> int:
         with self._signs_of_life():
             return self._run(on_chunk, max_chunks)
 
-    def _run(self, on_chunk: Callable[[SeismicTrace], None], max_chunks: int | None) -> int:
+    def _run(self, on_chunk: Callable[[SeismicTrace], object], max_chunks: int | None) -> int:
         if not self._sncls:
             raise SeedLinkFeedError("call subscribe() before run()")
         if max_chunks is not None and max_chunks < 1:
@@ -839,6 +962,13 @@ class SeedLinkFeed(WaveformFeed):
                 raise _StopStreamingError
             self._turn()
             self._look_at_a_better_server()
+            if self._since_asked.seconds() >= LOST_CHECK_S:
+                try:
+                    lost = self._look_for_losses()
+                except Exception as exc:  # the bus or the disk, but never the server
+                    raise _RecordError from exc
+                if lost:
+                    raise _LostLaterError
             try:
                 key, mark, chunk = sncl_of(trace).key, _mark(trace), self._chunk(trace)
             except Exception:
@@ -854,16 +984,17 @@ class SeedLinkFeed(WaveformFeed):
                 return
             if mark in self._handed_over.get(key, {}):
                 self.repeated[key] += 1
+                self._go_past(trace)
                 return
             self._handing_since = self._clock.now()
             try:
-                on_chunk(chunk)
+                number = on_chunk(chunk)
             except Exception as exc:
                 raise _RecordError from exc
             finally:
                 self._handing_since = None
             try:
-                self._note(trace, mark)
+                self._note(trace, mark, number)
             except Exception as exc:  # the disk, or serac itself, but never the server
                 raise _RecordError from exc
             self._delivered += 1
@@ -873,6 +1004,7 @@ class SeedLinkFeed(WaveformFeed):
         while True:
             streams = False
             self._turned = self._clock.now()
+            self._look_for_losses()
             try:
                 client = self._open()
                 client.on_data = handle
@@ -892,6 +1024,15 @@ class SeedLinkFeed(WaveformFeed):
                 self._drop()
                 logger.warning("SeedLink: back from %s to %s", self.server, better)
                 self._use(str(better))
+            except _LostLaterError:
+                self._drop()
+                # A bus that loses all the time must not burden the server.
+                self._clock.sleep(
+                    min(
+                        self.longest_delay_s,
+                        self.reconnect_delay_s * 2.0 ** min(self._losses - 1, 30),
+                    )
+                )
             except _RecordError as failed:
                 self._drop()
                 self._numbers.clear()  # they count the record that was not taken

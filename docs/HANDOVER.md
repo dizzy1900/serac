@@ -1,7 +1,7 @@
 # Handover, 1 January 2027
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
-One draft pull request waits for the owner, and one branch is finished but for a person's yes: see "What is still open".
+One draft pull request waits for the owner: see "What is still open".
 Everything needed to continue is in this repository and its pull requests. **Start with
 ["What to do next"](#what-to-do-next-in-order).**
 
@@ -94,14 +94,13 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027:** one branch. Go on from it and do not start a second one.
-
-- `claude/silence-is-not-safety`: signs of life along the whole chain, so that nobody takes a dead feed for a quiet valley (draft pull request [89](https://github.com/dizzy1900/serac/pull/89); gaps 276, 277; new gaps 284 to 286; ADR-0044, proposed). It is finished and reviewed by an AI agent. Its checks fail on one thing only: a person has to approve its new field names.
+**At work:** no branch and no agent.
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 1 January 2027:**
 
+- **signs of life along the whole chain**, so that nobody takes a dead feed for a quiet valley ([89](https://github.com/dizzy1900/serac/pull/89), `docs/SILENCE.md`, ADR-0044, proposed; gap 277 closed, 276 partly; gaps 284 to 286). `serac stream chain-status` says whether the chain listens. Two new contracts, `sign-of-life` and `chain-state`; the owner approved their field names. Tried with made-up links and clocks only, and nobody is told of a dead chain unless somebody asks;
 - **the comparison with r.avaflow was run by its registered plan and ended as "comparison not done"** ([64](https://github.com/dizzy1900/serac/pull/64), `reports/ravaflow_comparison/README.md`; 160, 178, 179, 182, 183 and 187 closed; gaps 216 to 218). r.avaflow broke the plan's limit on volume in 80 of 86 runs, for the reason that 90 found. It recommends nothing about serac's solver. Its one verdict is a fault of serac: on a steep slope at 60 m cells flow starts about 7 % too slowly, because the first time steps are long (gap 218);
 - **why r.avaflow lost or gained most of its water** ([90](https://github.com/dizzy1900/serac/pull/90), `reports/ravaflow_comparison/VOLUME_RESULT.md`, gaps 281 to 283). r.avaflow never computes the three outermost rings of cells of its grid, and the plan's rim is two cells wide. So its runs say very little yet about its physics. Whether the rim may be widened is the owner's Q23. The pull request also brought in the registered plan, the container recipe and the first rows of 64;
 - **steep valley sides** ([84](https://github.com/dizzy1900/serac/pull/84), `reports/runout/SIDE_SLOPE.md`, ADR-0042, proposed; gaps 271 to 273). In a valley that the flow fills, steep sides should not weaken the drive along it, and solver 0.7.0 lets them. Arrivals on made-up valleys move by 0 to 12 % at 60 and 30 m cells. The advice is to change nothing yet, because the friction on a steep side is not settled and weighs as much the other way;
@@ -212,7 +211,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 284 to 286 with ADR-0044 for `claude/silence-is-not-safety`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

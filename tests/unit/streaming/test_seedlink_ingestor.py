@@ -65,7 +65,9 @@ def test_the_command_says_on_stderr_since_when_nobody_listens(
     """An operator who looks at the terminal must see a silence (gap 194)."""
 
     class Dead:
-        def __init__(self, server: str | None, *, max_reconnects: int | None) -> None:
+        def __init__(
+            self, server: str | None, *, max_reconnects: int | None, **_options: object
+        ) -> None:
             clock = VirtualClock()
 
             def no_answer(_server: str) -> SeedLinkClientLike:

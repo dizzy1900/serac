@@ -26,10 +26,11 @@ The cost and gain of smaller cells were then measured on made-up ground: 267 to 
 Then it was asked whether steep valley sides should weaken the drive along a valley: 271 to 273 are new, and none is closed.
 Then the comparison with r.avaflow was run: 160, 178, 179, 182, 183 and 187 are closed, 216 to 218 are new, 39 stays.
 Then it was searched why r.avaflow gains or loses most of its water in the comparison: 281 to 283 are new, and 39 is not closed by it.
+That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly closed, 284 to 286 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 243 gaps, 36 are closed, 31 partly closed, 166 still true, and 10 cannot be checked from the repository.** Of the 207 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 52 later, and 25 by nobody.
+**Of 246 gaps, 37 are closed, 33 partly closed, 166 still true, and 10 cannot be checked from the repository.** Of the 209 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 53 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -118,7 +119,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
 | 58 | The SeedLink client could not connect to any server; mended, live records received | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
-| 59 | The Redis bus never met a real server | still true | running it | agent, later |
+| 59 | The Redis bus met a real server only in a few short tests on one Mac | partly closed | running it | agent, later |
 | 60 | Docker Compose was never started | still true | running it | agent, later |
 | 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
 | 62 | Two source records had rules of their own; they share one set now | closed | contract | done: `src/serac/domain/common.py` |
@@ -292,14 +293,17 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 273 | Friction on a steep valley side is not settled; whether 271 makes flow late depends on it | still true | life safety | outside person |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
-| 276 | Nobody is told that the feed is dead unless somebody asks; the bus does not show it | still true | life safety | agent, later |
-| 277 | Records that the bus accepts and then loses are neither asked for again nor counted | still true | running it | agent, later |
+| 276 | The bus shows now who is alive, but nobody is told unless somebody asks | partly closed | life safety | agent, later |
+| 277 | Records that the bus accepted and lost were not asked for again; they are now, or counted | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
 | 281 | The comparison's rim lies where r.avaflow computes nothing, so its r.avaflow runs say little yet | still true | result | owner Q23 |
 | 282 | r.avaflow has no closed edge, and water creeps up any wall in it | still true | result | nobody: that is how it works |
 | 283 | The search for r.avaflow's water ran nothing at the plan's size; hydrograph and revision 6 untried | still true | result | agent, later |
+| 284 | Signs of life were tried with made-up links only, and every waiting time is a guess | still true | life safety | agent, later |
+| 285 | Nothing starts the detector or the alert stage again, and no service asks for the chain | still true | running it | agent, later |
+| 286 | Nobody has decided whether and how people are told that the system is blind | still true | life safety | owner, no question yet |
 | 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |

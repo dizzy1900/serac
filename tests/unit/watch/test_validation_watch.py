@@ -524,6 +524,17 @@ def test_the_reviewed_list_of_a_watch_file_holds_no_prediction() -> None:
         assert undeclared_time_names(listed, is_json=True) == [], pattern
 
 
+def test_a_time_name_approved_for_one_page_is_refused_on_every_other(tmp_path: Path) -> None:
+    """How long an answer about the chain may be shown says nothing on a page about slopes."""
+    text = "Show it until `good_until_utc`.\n"
+    _write(tmp_path, "contracts/README.md", text)
+    ok, details = _scan(tmp_path)
+    assert ok, details
+    _write(tmp_path, "reports/watch/outlook.md", text)
+    ok, details = _scan(tmp_path)
+    assert not ok and "reports/watch/outlook.md: good_until_utc" in details
+
+
 @pytest.mark.parametrize("name", [n for n in HARMLESS_LOOKING if n not in ("it_goes_at", "pof")])
 def test_the_word_rules_for_prose_know_the_names_that_went_through(
     tmp_path: Path, name: str

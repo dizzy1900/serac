@@ -44,7 +44,7 @@ gated; where a row here is qualified, it names the RELEASE_STATUS entry that exp
   `status: not_fetched` and the code fails loudly rather than substituting values.
 - Consumers see only the JSON Schemas in `contracts/` (`avoided-loss.v0.json`,
   `cap-message.v0.json`, `cascade-forecast.v0.json`, `force-history.v0.json`,
-  `slope-watch-state.v0.json`, `replay-report.v0.json`, …; `present` (23 contracts), each
+  `slope-watch-state.v0.json`, `replay-report.v0.json`, …; `present` (25 contracts), each
   exported from its pydantic model by `serac schema export`). They never import `serac`.
 - serac owns no satellites and no seismic network. **The constellation is bought, not
   built.** Observation cadence is whatever the providers deliver (section 5).
@@ -57,7 +57,7 @@ gated; where a row here is qualified, it names the RELEASE_STATUS entry that exp
 | Batch EO lane | STAC search → `data/raw` → `data/interim` → Zarr feature cube per AOI → STAC catalog | `make`/DVC stages locally; `infra/jobs/*.yaml` at scale | `present`; ERA5, GACOS and NISAR data are still `not_fetched` (gaps 1, 3) |
 | Real-time seismic lane | SeedLink → bus → detector → inversion → cascade forecast → CAP | long-running processes reading the bus | `present`; `serac replay` and `serac stream run detector` both default to `DetectorStub` and can run the trained model with `--detector discriminator` (gap 56) |
 | Model components M1–M5 | `src/serac/models/` and `src/serac/cascade/`: discriminator, force-history inversion, slope watch, runout solver and ensemble forecast, avoided loss | `serac models`, `serac lfh`, `serac runout`, `serac cascade`; `src/serac/cli_watch.py` for M3 | `present`; **none is validated against events and none has been promoted** (Gate status in `RELEASE_STATUS.md`) |
-| Message bus | Redis Streams behind a synchronous `MessageBus` port; in-memory adapter for tests | `infra/docker/compose.yaml` (`redis:7-alpine`) | `unproven`; fakeredis only, no live server and Compose has never been brought up (gaps 59, 60) |
+| Message bus | Redis Streams behind a synchronous `MessageBus` port; in-memory adapter for tests | `infra/docker/compose.yaml` (`redis:7-alpine`) | `unproven`; fakeredis, and a few short tests on a live Redis; Compose has never been brought up (gaps 59, 60) |
 | Storage | Zarr v3 cubes, GeoParquet vectors, pystac catalogs under `data/`; DVC remote from env | filesystem + DVC | `present`; no DVC remote configured and no `dvc.lock` (gap 10) |
 | Provenance ledger | `data/manifest.jsonl`, append-only JSON Lines | file | `present` |
 | Validation harness | `validate-*` suites writing `reports/validation/<suite>.json`; `promote`; `underwriting-check` | `make` | `present` (11 suites); `make validate-serac` is RED on sixteen unmet criteria, nine in `validate-discriminator`, two in `validate-lfh` and five in `validate-runout` (gaps 14, 26, 74, 86 to 88) |
@@ -97,7 +97,7 @@ Local development uses Docker Compose (`infra/docker/`); scaled runs are job man
 | Avoided-loss contract | `src/serac/domain/avoided_loss.py` (`AvoidedLossRequest`/`Response`, `AssetScenarioLoss`, `LossBlockedBy`) → `contracts/avoided-loss.v0.json` | `present` and populated by M5; every Lhende asset comes back `undetermined` for want of a depth or a value, never zero (gaps 50, 51) |
 | Detection contract | `src/serac/domain/detection.py` (`DetectionCandidate` 0.2.0, `DetectionLocation`, `ContributingStation`) | `present` |
 | Bus/codec contracts | `src/serac/domain/envelope.py`, `domain/codec.py` (schema name + version registry), `domain/topics.py` | `present` |
-| Schema export | `src/serac/domain/schema_export.py`, `serac schema export`, drift test in `tests/contract/` | `present` (23 contracts) |
+| Schema export | `src/serac/domain/schema_export.py`, `serac schema export`, drift test in `tests/contract/` | `present` (25 contracts) |
 | Run tracking | `src/serac/ports/tracker.py` (`Tracker`, `RunRecord`), `src/serac/adapters/tracking/local.py` (JSON on disk; nothing is sent anywhere) | `present`; no training command uses it (gap 144) |
 | Validation suites | `src/serac/validation/` (`result`, `events`, `aoi`, `ingest`, `cube`, `stream`, `cap`, `contracts`, `lfh`, `discriminator`, `runout`, `watch`, `e2e`, `promote`, `underwriting`) | `present` (11 suites) |
 | Documentation checks | `tests/unit/test_docs_consistency.py`, `tests/unit/test_architecture_doc.py`, `tests/unit/test_data_sources_doc.py` | `present`; this document's counts, paths, statuses and CLI list are asserted against the tree |
@@ -151,15 +151,16 @@ synthetic `s1_coherence_t/s1_los_velocity_t` (flagged, `contains_synthetic: true
 
 | Component | Path | Status |
 |---|---|---|
-| Bus port | `src/serac/ports/bus.py` (`MessageBus`: `publish`, `ensure_group`, `read`, `ack`, `pending`, `close`; `Envelope`) | `present` |
+| Bus port | `src/serac/ports/bus.py` (`MessageBus`: `publish`, `ensure_group`, `read`, `ack`, `pending`, `close`; for those who only look `read_after`, `unfinished`, `missing`; `Envelope`) | `present` |
 | In-memory bus | `src/serac/adapters/bus/in_memory.py` (`InMemoryBus`, deterministic `Pipeline.drain`) | `present` |
-| Redis Streams bus | `src/serac/adapters/bus/redis_streams.py` (`RedisStreamsBus`: XADD/XREADGROUP/XACK/XPENDING) | `unproven`; unit-tested with fakeredis, never against a live server (gap 59) |
+| Redis Streams bus | `src/serac/adapters/bus/redis_streams.py` (`RedisStreamsBus`: XADD/XREADGROUP/XACK/XPENDING) | `unproven`; unit-tested with fakeredis, and three short tests against a Redis 8 on one Mac on 2027-01-01 (gap 59) |
 | Clock port | `src/serac/ports/clock.py` (`WallClock`, `VirtualClock`) | `present` |
 | Trace contracts | `src/serac/domain/seismic.py` (`Sncl`, `TraceProvenance`, `SeismicTrace`), `domain/cap.py`, `domain/replay.py` | `present` |
 | ObsPy codec | `src/serac/adapters/seismic/obspy_codec.py` (the only module importing obspy for MiniSEED encode/decode) | `present` |
 | FDSN archive | `src/serac/adapters/seismic/fdsn.py` (`FdsnWaveformArchive`; default EarthScope + GEOFON, ADR-0015; radius station search; `plan()` dry-run) | `present`; 1,710 real waveform and station rows across five data centres |
 | SeedLink feed | `src/serac/adapters/seismic/seedlink.py` (`SeedLinkFeed` over `EasySeedLinkClient`) | `unproven`; on 2026-12-31 it ran for four hours on three servers, one of which stopped (gaps 193 to 197, `docs/LIVE_RECEPTION.md`); since then it comes back after a break, turns to a second server and back to the first, and with a state file it goes on after a restart (gaps 200, 221) |
 | Feed supervisor | `src/serac/streaming/supervisor.py` (`serac stream supervise`), watched by `serac stream feed-status`; services in `infra/systemd/` and `infra/docker/compose.feed.yaml` | `unproven`: tried with made-up servers only, installed nowhere (ADR-0043 proposed, `docs/UNATTENDED_FEED.md`, gaps 274 to 277) |
+| Signs of life and the chain's state | `src/serac/domain/life.py` (`SignOfLife`, `ChainState`), `src/serac/streaming/life.py` (who speaks), `chain.py` (`ChainWatch`, `AlertReader`), `life_numbers.py`; `serac stream chain-status` | `unproven`: made-up links and clocks, and one short run on a live Redis (ADR-0044 proposed, `docs/SILENCE.md`, gaps 284 to 286) |
 | USGS ComCat | `src/serac/adapters/seismic/usgs_comcat.py` (`ComCatCatalog`, `eventtype=landslide`) | `present`; the catalogue is sparse and contributed nothing to M1 (gap 6) |
 | ESEC catalogue | `src/serac/adapters/seismic/esec.py` (`EsecSpudCatalog`, the M1 positive set) | `present` |
 | Green's-function library | `src/serac/ports/greens.py` (`GreensLibrary`, `EarthModel`, `GreensRequest.cache_key`), `src/serac/adapters/seismic/syngine.py` (IRIS Syngine; modelled physics, ledgered `provenance: derived`) | `present`; the endpoint proved intermittent and a local library is a deployment prerequisite (gap 29, `infra/jobs/m2-greens-library.yaml`) |
@@ -217,7 +218,10 @@ provider STAC / search  -->  data/raw/<source>/<aoi>/<product>/   (bytes + manif
 
 ```
 feed supervisor  -->  starts seedlink_ingestor again when it ends or hangs; a dead feed shows in
-                      `serac stream feed-status`, and not on the bus
+                      `serac stream feed-status`, and on the bus by its silence on serac.life
+feed, detector stage, CAP stage  -->  bus topic serac.life   (SignOfLife every 10 s; never an alert)
+                                 -->  `serac stream chain-status` and `AlertReader`: listening,
+                                      partly blind, or nobody is listening
 
 SeedLink server  -->  seedlink_ingestor  -->  bus topic serac.waveforms   (SeismicTrace, MiniSEED bytes)
                                           -->  detector stage             (DetectorStub, or DiscriminatorDetector)

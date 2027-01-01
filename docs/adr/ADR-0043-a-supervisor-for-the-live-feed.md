@@ -22,7 +22,7 @@ The state file keeps its version: the table of holes is added to older files, an
 
 - One more process, of about the size of a Python program.
 - A hole can be made by a clock that is wrong by more than a day. Then up to what was missed in the restart is not asked for. The hole says so.
-- The bus still carries no signs of life, so its readers have to ask `serac stream feed-status` (gap 276).
+- The bus still carries no signs of life, so its readers have to ask `serac stream feed-status` (gap 276). Since later that day it does: ADR-0044.
 - The numbers are guesses (gap 275), and nothing was tried at a real server, on Linux, or as an installed service (gap 274).
 
 Design and trial: `docs/UNATTENDED_FEED.md`.

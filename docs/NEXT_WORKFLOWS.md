@@ -34,7 +34,9 @@ part 1 of L0 (ADR-0023).
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
 
-**After 7 January 2027:** try the unattended live feed at real servers, by the written trial in [`docs/UNATTENDED_FEED.md`](UNATTENDED_FEED.md) (gap 274). It takes four days on a Linux computer, which somebody has to provide, and it must wait until the week of measurement has ended. It needs nothing from the workflows above.
+**After 7 January 2027:** try the unattended live feed at real servers, by the written trial in [`docs/UNATTENDED_FEED.md`](UNATTENDED_FEED.md) (gap 274). It takes four days on a Linux computer, which somebody has to provide, and it must wait until the week of measurement has ended. It needs nothing from the workflows above. In the same four days run the detector stage and the alert stage beside it and ask `serac stream chain-status` every minute ([`docs/SILENCE.md`](SILENCE.md), gaps 284 and 285): kill each once, and see how long "listening" lasts.
+
+**Later, for an agent:** services that start the detector and the alert stage again and ask for the chain (gap 285). **The owner:** whether the operator and the public are told when the system is blind ([ADR-0044](adr/ADR-0044-who-is-told-that-the-system-is-blind.md), proposed).
 
 ## Before any of them
 
