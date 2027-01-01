@@ -43,6 +43,7 @@ from serac.alerting.generator import (
     ChanceOnlyForecastError,
     build_alert,
     build_cancel,
+    refuse_chance_only,
 )
 from serac.alerting.keys import (
     PUBLIC_KEY_ENV,
@@ -196,25 +197,26 @@ def cap(
     supplied = None if texts is None else _read_file(texts)
     sent = datetime.now(tz=UTC)
     forecast = _load_forecast(forecast_json, now=sent)
+    try:
+        refuse_chance_only(forecast)  # before a missing key or file can give another reason
+    except ChanceOnlyForecastError as exc:
+        _refused(exc, supersedes or [])
+        raise typer.Exit(2) from exc
     earlier = [_read_file(path) for path in supersedes or []]
     keys = _keys(earlier, sign=sign, signing_key=signing_key, public_key=public_key)
     # The real clock, never the forecast's own issue time: a forecast read back from a file may
     # be minutes or years old, and its urgency, expiry and lead time depend on how old.
     with _bad_input():
-        try:
-            build = build_alert(
-                forecast,
-                sent=sent,
-                validator=_validator(repo),
-                private_key=keys.signing,
-                public_key=keys.verifying,
-                allow_unsigned=sign is False,
-                supersedes=earlier,
-                texts=supplied,
-            )
-        except ChanceOnlyForecastError as exc:
-            _refused(exc, supersedes or [])
-            raise typer.Exit(2) from exc
+        build = build_alert(
+            forecast,
+            sent=sent,
+            validator=_validator(repo),
+            private_key=keys.signing,
+            public_key=keys.verifying,
+            allow_unsigned=sign is False,
+            supersedes=earlier,
+            texts=supplied,
+        )
     typer.echo(f"identifier : {build.message.identifier}")
     typer.echo(f"status     : {build.message.status}  ({build.status_rule})")
     if build.message.references:

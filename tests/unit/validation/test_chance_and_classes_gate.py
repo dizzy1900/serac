@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -223,6 +224,59 @@ def _no_allowance(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _horizon_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ensemble_forecast, "CUT_OFF_MAX", 1.0)
+
+
+def _words(change: Callable[[str], str]) -> Callable[[pytest.MonkeyPatch], None]:
+    """A forecaster whose numbers are right and whose notes are not."""
+
+    def patch(monkeypatch: pytest.MonkeyPatch) -> None:
+        right = ensemble_forecast._range
+
+        def wrong(*args: Any) -> Any:
+            *numbers, notes = args if len(args) == 5 else (*args, None)
+            return right(*numbers, notes and change(notes))
+
+        monkeypatch.setattr(ensemble_forecast, "_range", wrong)
+
+    return patch
+
+
+def _regimes_swapped(notes: str) -> str:
+    return re.sub(
+        r"(If regime A [^:]*: )(.*?\))(\. If regime B [^:]*: )(.*?\))", r"\1\4\3\2", notes
+    )
+
+
+def _constant(name: str, text: Any) -> Callable[[pytest.MonkeyPatch], None]:
+    return lambda monkeypatch: monkeypatch.setattr(ensemble_forecast, name, text)
+
+
+WRONG_WORDS = {
+    "the regimes swapped": _words(_regimes_swapped),
+    "a claim added": _words(lambda notes: f"{notes} This class is the most likely one."),
+    "another count held": _words(lambda notes: notes.replace("It held only 1", "It held only 2")),
+    "another range": _words(lambda notes: notes.replace("its edges to ", "its edges to 1")),
+    "the classes called likely": _constant("CLASSES_ARE_A_CONVENTION", "Class 4 is most likely."),
+    "the share called proven": _constant("REACH_IS_A_SHARE", "The chances are proven."),
+    "another source": _constant("MODEL_SOURCE_REF", "somebody-else"),
+    "what the limits mean": _constant("_what_limits_mean", lambda regimes: "They cover it all."),
+}
+
+
+@pytest.mark.parametrize("what", WRONG_WORDS)
+def test_a_forecaster_with_right_numbers_and_wrong_words_is_noticed(
+    what: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lib = _few_large(100)
+    WRONG_WORDS[what](monkeypatch)
+    assert _problems(tmp_path, lib)
+
+
+def test_a_library_of_one_regime_passes_and_has_to_say_so(tmp_path: Path) -> None:
+    lib = library(1200, with_grid=False, with_bed=False)
+    lib = Library(lib.manifest, lib.members.take(lib.members.parameters["mu"] < 0.02))
+    assert _problems(tmp_path, lib) == []
+    assert "Nothing is known about the other" in json.dumps(_stored(tmp_path)["transect_reach"])
 
 
 @pytest.mark.parametrize(

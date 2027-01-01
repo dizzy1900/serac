@@ -16,6 +16,7 @@ This module defines no contract and imports no model.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterator
 from typing import Any
 
@@ -31,8 +32,16 @@ _DESIGN_PRIOR_NAME = "serac-swe-voellmy-ensemble-prior"
 CHANCE_FIELDS = ("transect_reach", "volume_classes")
 
 SENTENCES = (
-    "no model-error term.",
-    "model-error term:",
+    "no model-error term. each arrival and depth interval is the spread of",
+    "there is no allowance for model error",
+    "the ensemble behind this forecast was generated to test the software",
+    "prior the members were drawn from:",
+    "members used: ",
+    "is the first depth above",
+    "no chance of arrival is given: the flow was seen at the last place",
+    "no second bed has been tried:",
+    "on the design's second bed, reach within the horizon",
+    "known directions of bias. late: the release starts at rest",
     "mobility regimes: a is mu below",
     "share of members arriving within",
     "the volumes of the members used: an input, not an estimate",
@@ -53,8 +62,8 @@ def why_chance_only(forecast: CascadeForecast) -> list[str]:
         # a field that is there and empty was written by something that knows it
         if getattr(forecast, name) is not None or name in forecast.model_fields_set
     ]
-    name = re.sub(r"[^a-z0-9]+", "-", forecast.model.name.casefold()).strip("-")
-    if name.startswith(ENSEMBLE_FORECASTER_NAME) and name != _DESIGN_PRIOR_NAME:
+    name = _letters(forecast.model.name)
+    if _letters(ENSEMBLE_FORECASTER_NAME) in name and name != _letters(_DESIGN_PRIOR_NAME):
         found.append(f"its model is {forecast.model.name}")
     texts = [
         " ".join(text.casefold().split())
@@ -65,6 +74,11 @@ def why_chance_only(forecast: CascadeForecast) -> list[str]:
     if any(sentence in text for sentence in (*SENTENCES, *CHANCE_FIELDS) for text in texts):
         found.append("it holds sentences that only the ensemble forecaster writes")
     return found
+
+
+def _letters(name: str) -> str:
+    """Letters and digits alone: case, width and hyphens do not count."""
+    return re.sub(r"[^a-z0-9]+", "", unicodedata.normalize("NFKC", name).casefold())
 
 
 def _texts(node: Any) -> Iterator[str]:

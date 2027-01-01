@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 import requests
 from pydantic import BaseModel
-from tests.unit.models.runout_synthetic import library
+from tests.unit.models.runout_synthetic import IDS, library
 from typer.testing import CliRunner
 
 from serac.adapters.bus.in_memory import InMemoryBus
@@ -25,10 +25,12 @@ from serac.cascade.compute import ChanceOnlyLossError, compute_avoided_loss
 from serac.cli_alerting import app as alerting_app
 from serac.cli_cascade import app as cascade_app
 from serac.domain import codec, topics
-from serac.domain.chance_only import why_chance_only
+from serac.domain.chance_only import SENTENCES, why_chance_only
 from serac.domain.envelope import Envelope
 from serac.domain.forecast import FORECAST_CONTRACT_VERSION, CascadeForecast, ConfidenceTier
+from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY, PHYSICS_ASSUMPTIONS
 from serac.models.runout.ensemble_forecast import ArrivalObservation, EnsembleForecaster
+from serac.models.runout.params import SOLVER_VERSION, not_ravaflow
 from serac.ports.bus import Received
 from serac.ports.clock import VirtualClock
 from serac.streaming.cap_stage import CapStage
@@ -169,6 +171,69 @@ def test_each_mark_is_enough_alone(v2: dict[str, Any]) -> None:
         assert len(why_chance_only(CascadeForecast.model_validate(bare | change))) == 1, change
 
 
+NAMES = [
+    "acme/serac-swe-voellmy-ensemble",
+    "seracSweVoellmyEnsemble",
+    "\uff33\uff45rac-swe-voellmy-ensemble",
+    "serac-swe-voellmy-ensemble-prior-v1",
+]
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_a_name_with_something_around_it_is_still_the_name(v2: dict[str, Any], name: str) -> None:
+    bare = json.loads(json.dumps(v2))
+    _bare(bare)
+    assert why_chance_only(
+        CascadeForecast.model_validate(bare | {"model": v2["model"] | {"name": name}})
+    )
+
+
+def _forecasts() -> list[dict[str, Any]]:
+    """Every kind of sentence the forecaster has."""
+
+    class Valley:
+        def bank_relief_at(self, chainage_m: Any) -> Any:
+            return 0.0 * chainage_m + 20.0
+
+    seen = [ArrivalObservation(IDS[-1], 600.0, 9000.0)]
+    return [
+        _v2(valley=Valley()),
+        _v2(observations=seen),
+        *(
+            json.loads(
+                EnsembleForecaster(lib)
+                .predict(forecast_id="synthetic-test", origin_time_utc=ORIGIN, issued_utc=ORIGIN)
+                .model_dump_json()
+            )
+            for lib in (
+                library(12),
+                library(40, failed=tuple(range(0, 40, 3))),
+                library(40, with_grid=False, with_bed=False),
+            )
+        ),
+    ]
+
+
+def test_each_sentence_on_the_list_is_one_that_the_forecaster_writes() -> None:
+    """And each that it writes is a mark alone, but for those it shares with older forecasts."""
+    forecasts = _forecasts()
+    texts = " ".join(
+        " ".join(json.dumps(m, ensure_ascii=False).casefold().split()) for m in forecasts
+    )
+    assert [s for s in SENTENCES if s not in texts] == []
+    bare = json.loads(json.dumps(forecasts[0]))
+    _bare(bare)
+    unknown = {
+        said
+        for m in forecasts
+        for said in m["assumptions"]
+        if not why_chance_only(CascadeForecast.model_validate(bare | {"assumptions": [said]}))
+    }
+    shared = (*PHYSICS_ASSUMPTIONS, DAMMING_NO_GEOMETRY, not_ravaflow(SOLVER_VERSION))
+    other = unknown - set(shared)
+    assert all(said.startswith(("No forecast is given for",)) for said in other), other
+
+
 def bare_reach(v2: dict[str, Any]) -> list[dict[str, Any]]:
     rows = json.loads(json.dumps(v2["transect_reach"]))
     _without(rows, names=True, notes=True)
@@ -282,6 +347,20 @@ def test_an_alert_it_was_to_replace_is_named_as_still_standing(
     assert result.exit_code == 2 and not out.exists()
     assert "NOT REPLACED" in result.stderr and "nothing here confirms it" in result.stderr
     assert earlier.read_text(encoding="utf-8") == xml
+
+
+def test_a_missing_key_does_not_hide_the_reason(
+    v2: dict[str, Any], tmp_path: Path, repo_root: Path
+) -> None:
+    path = tmp_path / "forecast.json"
+    path.write_text(json.dumps(v2), encoding="utf-8")
+    command = ["cap", "--repo", str(repo_root), "--forecast", str(path), "--sign"]
+    result = runner.invoke(
+        alerting_app,
+        [*command, "--out-dir", str(tmp_path / "out"), "--supersedes", str(tmp_path / "gone.xml")],
+    )
+    assert result.exit_code == 2 and "no alert was made" in result.stderr
+    assert "gone.xml stands as it was sent" in result.stderr
 
 
 def _envelope(payload: BaseModel, run_id: str | None = None) -> Envelope[BaseModel]:

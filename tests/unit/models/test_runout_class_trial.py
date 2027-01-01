@@ -411,6 +411,7 @@ GOOD = [Count(1, IDS[0], "arrivals", 3, (1, 5))]
 BAD = [*GOOD, Count(2, IDS[0], "arrivals", 9, (1, 5))]
 NEEDED, NOT_NEEDED = Need(IDS[0], 160, 18, 18), Need(IDS[1], 160, 17, 18)
 NO_ANSWER = Need(IDS[2], 40, None, None)
+UNCOUNTED = Need(IDS[2], 160, None, None)
 
 
 @pytest.mark.parametrize(
@@ -419,6 +420,8 @@ NO_ANSWER = Need(IDS[2], 40, None, None)
         (GOOD, None, [NOT_NEEDED, NEEDED, NO_ANSWER], "the classes stay"),
         (GOOD, None, [NOT_NEEDED, NO_ANSWER], "only the whole range is published from now on"),
         (GOOD, None, [NO_ANSWER], "A2 has no answer: the classes stay"),
+        (GOOD, None, [NOT_NEEDED, UNCOUNTED], "A2 has no answer: the classes stay"),
+        (GOOD, None, [NEEDED, UNCOUNTED], "the classes stay"),
         (BAD, GOOD, [NEEDED], "the classes stay"),
         (BAD, None, [NEEDED], "no classes are published"),
         (BAD, BAD, [NEEDED], "no classes are published"),
@@ -429,6 +432,11 @@ def test_what_follows(
     first: list[Count], second: list[Count] | None, needs: list[Need], follows: str
 ) -> None:
     assert verdict(first, second, needs)["what_follows"].startswith(follows)
+
+
+def test_nothing_counted_is_no_pass() -> None:
+    with pytest.raises(TrialRefusedError, match="nothing to judge"):
+        verdict([], None, [NEEDED])
 
 
 # -- once, and not before the calibration report ---------------------------------------------------

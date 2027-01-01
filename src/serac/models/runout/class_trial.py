@@ -18,6 +18,9 @@ Where the amendment leaves a reading open, this is the one taken, before any ens
   borrowed ones, in A1 (as the amendment says) and in A2.
 * In A2, a place where failed members leave one of the eight bounds open gives no answer. Nothing
   can come before a bound that is not there, and counting that as "not early" would hide a need.
+  If no other place shows a need, A2 as a whole then has no answer and the classes stay: they are
+  taken away only if every place with 100 arrivals was counted.
+* If no class gives numbers there is nothing to judge, and `judge` refuses.
 * While the first block has failed a check and the second has not been run, the outcome could still
   change. `judge` then refuses, unless it is told that the second block will not be run.
 """
@@ -219,9 +222,13 @@ def a2(members: MemberTable, largest: BOOL, ids: Sequence[str]) -> list[Need]:
 
 def verdict(first: list[Count], second: list[Count] | None, needs: list[Need]) -> dict[str, Any]:
     """What follows, in the words of amendment 18. `second` counts only if the first failed."""
+    if not first:
+        raise TrialRefusedError("no class gives numbers, so there is nothing to judge")
     works = all(c.inside for c in first) or (second is not None and all(c.inside for c in second))
-    answers = [need.shown for need in needs if need.shown is not None]
-    needed = any(answers) if answers else None
+    answers = [need.shown for need in needs if need.arrivals >= ENOUGH_ARRIVED]
+    needed: bool | None = any(answers)
+    if not needed and (not answers or None in answers):
+        needed = None
     if not works:
         follows = "no classes are published until a further amendment says why"
     elif needed is None:

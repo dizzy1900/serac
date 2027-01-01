@@ -233,7 +233,7 @@ class ChanceOnlyForecastError(CapGenerationError):
     """
 
 
-def _refuse_chance_only(forecast: CascadeForecast) -> None:
+def refuse_chance_only(forecast: CascadeForecast) -> None:
     """ADR-0019, decision 10. First of all checks, so that no other refusal hides this one."""
     if marks := why_chance_only(forecast):
         raise ChanceOnlyForecastError(
@@ -743,7 +743,7 @@ def build_alert(
     message says: the same arguments give the same message, and different content never shares an
     identifier. A signature does not count as content.
     """
-    _refuse_chance_only(forecast)
+    refuse_chance_only(forecast)
     if sent.tzinfo is None:
         raise CapGenerationError("sent must be a timezone-aware datetime")
     sent = sent.astimezone(UTC)

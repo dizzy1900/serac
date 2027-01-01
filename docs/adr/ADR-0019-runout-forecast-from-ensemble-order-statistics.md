@@ -84,6 +84,7 @@ alert about a forecast goes (command line, stream, replay and library call), and
   "no arrival" would read as "not reached".
 - **Any one mark is enough:** one of the two fields, even empty; the forecaster's name; the source that its numbers name; or
   a sentence that only it writes. So taking out the keys, renaming the model or an older contract version does not open the lock.
+  The price is a false alarm now and then: an older forecast that is given the key `transect_reach`, even as `null`, is refused too.
 - **Limit:** a file from which every mark was removed cannot be told from any other (gap 251). The lock stops mistakes and not intent.
 
 It decides nothing about how an alert should speak of a chance.

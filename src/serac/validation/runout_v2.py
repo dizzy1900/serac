@@ -124,6 +124,22 @@ WIDENING = 1.05
 TOO_FEW_FOR_TAIL = 19
 OPEN_END = "The upper end is the horizon: read it as 'at least'."
 """Said of the published bound itself. The notes also say "at least" of a single regime."""
+SAMPLING_LIMITS = re.compile(r"Sampling limits (\d\.\d\d) to (\d\.\d\d)\.")
+SOURCE = "serac-swe-voellmy-ensemble-v2"
+REGIME_MEANS = {"A": "mu below 0.02", "B": "mu from 0.02"}
+FIXED_SENTENCES = (
+    "The chance of arrival in transect_reach is a share of the simulations, not a proven "
+    "probability. A transect listed under transect_arrivals is one that at least one member "
+    "reached, however unlikely, and one that no member reached is not shown to be safe.",
+    "A class without numbers is not ruled out, and one with many members is not supported by "
+    "that. Each class is an equal part of the logarithm of the range that the simulations were "
+    "drawn from. No class is called likely: how many members fall in one is a convention of the "
+    "design, and no evidence about the size of the slide. Whether the classes are needed, and "
+    "whether their bounds hold, has not been tested (test A of the preregistration, amendment "
+    "18).",
+)
+"""What a forecast has to say of the chances, and of the classes. Written out here a second time, so
+that a change of the forecaster's words is noticed."""
 
 
 @dataclass(frozen=True)
@@ -1011,9 +1027,9 @@ class _Places:
     """For each place, `(members, arrived, failed)` of each regime: what the limits rest on."""
     arrivals: list[dict[str, Any]]
     shortfalls: list[str]
-    said: list[list[str]]
-    """For each arrival, what its notes have to say."""
-    said_of_depth: list[list[str]]
+    said: list[str]
+    """For each arrival, what its notes say after the chance of it."""
+    said_of_depth: list[str]
 
 
 def chance_and_class_problems(
@@ -1027,11 +1043,24 @@ def chance_and_class_problems(
     library = tables["library"]
     allowance = _present_allowance(tables, len(manifest.transects))
     everyone = np.ones(len(library.index), dtype=bool)
+    source_problems = [
+        f"{field}: a range names the sources {refs}, not {SOURCE}"
+        for field in ("transect_reach", "volume_classes", "transect_arrivals")
+        for refs in _sources(forecast.get(field))
+        if refs != [SOURCE]
+    ]
     whole = _places(manifest, library, everyone, allowance)
     problems = _reach_problems("transect_reach", forecast.get("transect_reach"), whole, manifest)
-    text = "\n".join(forecast["assumptions"])
+    problems += source_problems
+    if not problems:
+        problems += _arrival_words(
+            "the whole range", forecast["transect_arrivals"], forecast["transect_reach"], whole, ""
+        )
+    if FIXED_SENTENCES[0] not in text_of(forecast):
+        problems.append("assumptions: they do not say what the chances are, word for word")
+    text = text_of(forecast)
     for row in forecast.get("transect_reach") or []:
-        said = _reach_sentence(row, manifest)
+        said = _reach_sentence(row)
         if said not in text:
             problems.append(f"assumptions: {said!r} is not there")
 
@@ -1042,6 +1071,8 @@ def chance_and_class_problems(
         return problems
     if not isinstance(stored, list) or len(stored) != VOLUME_CLASSES:
         return [*problems, f"volume_classes: not a list of {VOLUME_CLASSES}"]
+    if FIXED_SENTENCES[1] not in text:
+        problems.append("assumptions: they do not say what the classes are, word for word")
     for number, group in enumerate(stored, start=1):
         problems += _class_problems(number, group, manifest, library, allowance)
         edges = _class_edges()[number - 1 : number + 1]
@@ -1052,6 +1083,20 @@ def chance_and_class_problems(
         if summary not in text:
             problems.append(f"assumptions: {summary!r} is not there")
     return problems
+
+
+def text_of(forecast: dict[str, Any]) -> str:
+    return "\n".join(forecast["assumptions"])
+
+
+def _sources(node: Any) -> list[Any]:
+    """What each range names as its source."""
+    if isinstance(node, dict):
+        own = [node["source_refs"]] if "source_refs" in node else []
+        return own + [refs for value in node.values() for refs in _sources(value)]
+    if isinstance(node, list):
+        return [refs for value in node for refs in _sources(value)]
+    return []
 
 
 def _class_edges() -> list[float]:
@@ -1091,6 +1136,11 @@ def _class_problems(
     where = f"volume_classes[{number}]"
     label = f"class {number} of {VOLUME_CLASSES}, volume not known"
     silent = window == (edges[0], edges[-1])
+    withheld = (
+        f"{label}: no chance and no arrival time is given, because it holds only {held} members, "
+        f"and widening it to {CLASS_MEMBERS} ends at the whole range. This does not rule the class "
+        "out"
+    )
     found: dict[str, Any] = {
         "class_number": number,
         "class_count": VOLUME_CLASSES,
@@ -1102,11 +1152,7 @@ def _class_problems(
         "widened": _yes(steps > 0 and not silent),
         "runs_used": 0 if silent else int(which.sum()),
         "transect_arrivals": [],
-        "shortfalls": [
-            f"{label}: no chance and no arrival time is given, because it holds only {held} "
-            f"members, and widening it to {CLASS_MEMBERS} ends at the whole range. This does not "
-            "rule the class out"
-        ],
+        "shortfalls": [withheld],
     }
     places = None
     if not silent:
@@ -1119,11 +1165,21 @@ def _class_problems(
         found["shortfalls"] = [*([widened] if steps else []), *places.shortfalls]
     rest = {k: v for k, v in stored.items() if k != "transect_reach"}
     problems = differences(_plain(rest), found, where)
-    for name in ("volume_m3", "used_volume_m3"):
-        if label not in (stored[name].get("notes") or ""):
-            problems.append(f"{where}.{name}: its notes do not say which class it is")
-    if _in_millions(low, high) not in (stored["used_volume_m3"].get("notes") or "") and not silent:
-        problems.append(f"{where}.used_volume_m3: its notes do not give the edges")
+    problems += _unlike(
+        f"{where}.volume_m3",
+        stored["volume_m3"],
+        f"{label}. The edges of the class: a convention, no estimate.",
+    )
+    used = f"{label}: members of {_in_millions(low, high)}, a class and not an estimate."
+    if steps and not silent:
+        used += (
+            f" It held only {held} members and was widened past its edges to "
+            f"{_in_millions(*window)}, to hold at least {CLASS_MEMBERS}. Its numbers also describe "
+            "volumes outside the class."
+        )
+    if silent:
+        used = f"{withheld}."
+    problems += _unlike(f"{where}.used_volume_m3", stored["used_volume_m3"], used)
     if places is None:
         if stored.get("transect_reach") is not None:
             problems.append(f"{where}: a chance is given, and the class can have none")
@@ -1133,28 +1189,38 @@ def _class_problems(
     )
     if problems:  # the rows may not be the ones the words belong to
         return problems
-    for row, arrival, said, of_depth in zip(
-        stored["transect_arrivals"],
-        places.arrivals,
-        places.said,
-        places.said_of_depth,
-        strict=True,
-    ):
-        tid = arrival["transect_id"]
-        reach = next(r for r in stored["transect_reach"] if r["transect_id"] == tid)
-        problems += _unsaid(
-            f"{where}: arrival at {tid}",
-            row["arrival_time_min"],
-            [label, _reach_sentence(reach, manifest), *said],
-        )
+    return _arrival_words(
+        where, stored["transect_arrivals"], stored["transect_reach"], places, f"{label}. "
+    )
+
+
+def _arrival_words(
+    where: str,
+    stored: list[dict[str, Any]],
+    reaches: list[dict[str, Any]],
+    places: _Places,
+    before: str,
+) -> list[str]:
+    """The notes of each arrival and depth, whole. `reaches` has been compared already."""
+    if [row["transect_id"] for row in stored] != [row["transect_id"] for row in places.arrivals]:
+        return [f"{where}: its arrivals are not at the places that a member reached"]
+    problems = []
+    for row, said, of_depth in zip(stored, places.said, places.said_of_depth, strict=True):
+        tid = row["transect_id"]
+        reach = next(r for r in reaches if r["transect_id"] == tid)
+        limits = SAMPLING_LIMITS.search(reach["probability"]["notes"])
+        assert limits is not None  # `_reach_problems` has found them
+        sentence = f"{_reach_sentence(reach)} sampling limits {limits[1]} to {limits[2]})"
+        words = f"{before}Minutes after the origin time, given arrival; {sentence}. {said}"
+        problems += _unlike(f"{where}: arrival at {tid}", row["arrival_time_min"], words)
         if row["peak_stage_m"] is not None:
-            problems += _unsaid(f"{where}: depth at {tid}", row["peak_stage_m"], [label, *of_depth])
+            problems += _unlike(f"{where}: depth at {tid}", row["peak_stage_m"], before + of_depth)
     return problems
 
 
-def _unsaid(where: str, value: dict[str, Any], wanted: list[str]) -> list[str]:
+def _unlike(where: str, value: dict[str, Any], wanted: str) -> list[str]:
     notes = value.get("notes") or ""
-    return [f"{where}: its notes do not say {text!r}" for text in wanted if text not in notes]
+    return [] if notes == wanted else [f"{where}: its notes are {notes!r}, not {wanted!r}"]
 
 
 def _yes(value: bool) -> str:
@@ -1193,10 +1259,10 @@ def _present_allowance(tables: dict[str, _Table], n_transects: int) -> list[Fact
     return [(t[0], t[1], t[2], t[3]) for t in totals]
 
 
-def _reach_sentence(row: dict[str, Any], manifest: LibraryManifest) -> str:
+def _reach_sentence(row: dict[str, Any]) -> str:
     p = row["probability"]
     return (
-        f"{row['transect_id']}: share of members arriving within {manifest.horizon_s / 3600:g} h "
+        f"{row['transect_id']}: share of members arriving within {row['horizon_min'] / 60:g} h "
         f"is {p['best']:.2f}, limits {p['low']:.2f} to {p['high']:.2f} ({row['runs_arrived']} of "
         f"{row['runs_used']} members arrived, {row['runs_stopped_short']} stopped short, "
         f"{row['runs_still_moving']} still moving, {row['runs_failed']} failed;"
@@ -1221,15 +1287,31 @@ def _reach_problems(
         place, p = f"{where}: {row['transect_id']}", row["probability"]
         problems += _regime_limit_drift(place, float(p["low"]), float(p["high"]), regimes)
         n, arrived, failed = row["runs_used"], row["runs_arrived"], row["runs_failed"]
-        notes = p.get("notes") or ""
-        wanted = [f"arrive within {manifest.horizon_s / 3600:g} h", label]
-        wanted += [f"{failed} failed: they count as not arrived"] if failed else []
-        problems += _unsaid(place, p, wanted)
-        limits = re.search(r"Sampling limits (\d\.\d\d) to (\d\.\d\d)\.", notes)
+        limits = SAMPLING_LIMITS.search(p.get("notes") or "")
         if limits is None or not _rounds_an_exact_interval(
             float(limits[1]), float(limits[2]), arrived, n
         ):
             problems.append(f"{place}: its sampling limits are not those of {arrived} of {n}")
+            continue
+        words = (
+            f"{label}. " if label else ""
+        ) + f"The share of the members that arrive within {manifest.horizon_s / 3600:g} h, not a "
+        words += "proven probability. "
+        if failed:
+            words += (
+                f"{failed} failed: they count as not arrived in the central value, which can only "
+                "be too low, and as arrived in the upper limit. "
+            )
+        words += f"{limits[0]} "
+        filled = [name for name, (size, _, _) in zip("AB", regimes, strict=True) if size]
+        words += (
+            "The limits are what the share could be if the flow were known to be in one mobility "
+            "regime or the other, each at 95%."
+            if len(filled) == 2
+            else f"Every member used is in mobility regime {filled[0]}, so the limits hold for "
+            "that regime only, at 95%. Nothing is known about the other."
+        )
+        problems += _unlike(place, p, words)
     return problems
 
 
@@ -1299,9 +1381,14 @@ def _places(
         for name, group in groups:
             times = library.arrival[group & library.arrived[:, j], j]
             if len(times) == 0:
-                here = "is known to arrive" if group.any() else "is left in the selection"
-                said.append(f"No member of regime {name} (")
-                said.append(here)
+                said.append(
+                    f"No member of regime {name} ({REGIME_MEANS[name]}) "
+                    + (
+                        "is known to arrive."
+                        if group.any()
+                        else "is left in the selection, so nothing is known about it."
+                    )
+                )
                 continue
             lost = int((group & library.failed).sum())
             low, high, rank = _bounds(times, lost)
@@ -1325,9 +1412,9 @@ def _places(
                 )
             if name != "all":
                 least = "at least " if cut > CUT_OFF_MAX else ""
-                said.append(f"If regime {name} (")
                 said.append(
-                    f": {first / 60:.1f} to {least}{last / 60:.1f} min ({len(times)} members)."
+                    f"If regime {name} ({REGIME_MEANS[name]}): {first / 60:.1f} to "
+                    f"{least}{last / 60:.1f} min ({len(times)} members)."
                 )
                 continue
             median = (
@@ -1337,9 +1424,14 @@ def _places(
             )
             ranked = _ranked(len(times), lost, rank, unbounded=math.isinf(low))
             said.append(ranked)
-            said.append(f"{cut:.0%} of the members that could arrive were still under way")
-            if cut > CUT_OFF_MAX:
-                said.append(OPEN_END)
+            hours = f"{manifest.horizon_s / 3600:g} h"
+            under_way = f"{cut:.0%} of the members that could arrive were still under way"
+            said.append(
+                f"{OPEN_END} {under_way} after {hours}."
+                if cut > CUT_OFF_MAX
+                else f"The upper end holds for a flow that arrives within {hours}. {under_way} "
+                "then."
+            )
             depths = library.peak_depth[group & library.arrived[:, j], j]
             least_depth, most_depth, _ = _bounds(depths, lost)
             stage = None
@@ -1362,13 +1454,11 @@ def _places(
                 }
             )
             out.said_of_depth.append(
-                [
-                    ranked,
-                    f"factors of {math.exp(-shallower):.2f} and {math.exp(deeper):.2f} for the "
-                    "grid and the bed",
-                ]
+                f"Largest depth within {SLAB_HALF_WIDTH_M:g} m of the transect, given arrival. "
+                f"{ranked} Then widened by factors of {math.exp(-shallower):.2f} and "
+                f"{math.exp(deeper):.2f} for the grid and the bed."
             )
-        out.said.append(said)
+        out.said.append(" ".join(said))
     out.shortfalls.extend(none_arrive)
     return out
 
@@ -1376,10 +1466,20 @@ def _places(
 def _ranked(known: int, failed: int, rank: int, *, unbounded: bool) -> str:
     who = f"{known} members" + (f" and {failed} failed" if failed else "")
     if unbounded:
-        return f"Not bounded by {who}:"
+        return (
+            f"Not bounded by {who}: the failed members could hold every rank up to the bound, so "
+            "the interval is the physical limits."
+        )
     if known < TOO_FEW_FOR_TAIL:
-        return f"Smallest and largest of {who}."
-    return f"Rank {rank} from each end of {who}."
+        return (
+            f"Smallest and largest of {who}. Too few for a 5 % bound: a new draw could miss each "
+            f"end with probability {(failed + 1) / (known + failed + 1):.2f}."
+        )
+    return (
+        f"Rank {rank} from each end of {who}. A new draw from the same volumes, and consistent "
+        "with the same observations if there are any, misses each end with probability at most "
+        "0.05."
+    )
 
 
 def _runout_km(library: _Table, corridor_m: float) -> list[float | None]:
