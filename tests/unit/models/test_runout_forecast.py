@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 import torch
 
+from serac.domain.chance_only import why_chance_only
 from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
@@ -99,6 +100,8 @@ def test_predict_returns_a_valid_cascade_forecast(surrogate: RunoutSurrogate) ->
     assert isinstance(forecast, CascadeForecast)
     assert forecast.model.provenance == ModelProvenance.surrogate
     assert forecast.confidence_tier == ConfidenceTier.unqualified
+    # the lock on alerts and losses is for the v2 forecaster, not for this one
+    assert why_chance_only(forecast) == []
     # a full round trip through the published contract
     CascadeForecast.model_validate_json(forecast.model_dump_json())
 

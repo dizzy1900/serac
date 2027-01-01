@@ -11,7 +11,9 @@ polygon, or severity is invented from a detection. That is the same no-geometry 
 `serac.alerting.generator.area_for`.
 
 A `CascadeForecast` payload is handed to `build_alert` so `STATUS_BY_TIER` applies. High/Actual
-remains unreachable from current models; this stage does not change that table.
+remains unreachable from current models; this stage does not change that table. A forecast that
+gives only shares of simulations is refused there (ADR-0019, decision 10). No retry can help, so the
+message is dead-lettered with the reason, and a strict replay stops.
 
 Delivery is at-least-once, so `sent` is normally the time the incoming message was produced, which
 a redelivery repeats, and the second copy is byte for byte the first. A detection's identifier
