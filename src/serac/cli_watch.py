@@ -212,7 +212,7 @@ def plan_network_cmd(
     ] = False,
 ) -> None:
     """Cost and (unless `--dry-run`) persist the SBAS network for the selected track."""
-    from serac.models.watch.plan import build_network_plan, network_plan_path
+    from serac.models.watch.plan import build_network_plan, write_network_plan
 
     data = _data_dir(data_dir)
     reports = _reports_dir(reports_dir)
@@ -258,7 +258,7 @@ def plan_network_cmd(
     if dry_run:
         console.print("[cyan]--dry-run: nothing written[/cyan]")
         return
-    out = _write_json(network_plan_path(data, aoi), plan.model_dump(mode="json"))
+    out = write_network_plan(data, plan)
     console.print(f"wrote {out}")
 
 

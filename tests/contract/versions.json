@@ -1,0 +1,152 @@
+{
+  "aoi": [
+    {
+      "shape": "372404c43543e8028cd5a5eaade46b4a141473f7118424e81ee2dfee45f5532f",
+      "version": "0.1.0"
+    }
+  ],
+  "asset-scenario-loss": [
+    {
+      "shape": "8705cf45326c9e86e7642be51caef87c93247a9fa70a7f721535565589240c05",
+      "version": "0.1.0"
+    }
+  ],
+  "avoided-loss": [
+    {
+      "shape": "84a970ae637e19affedd6b406c6a61e686a459f541e9826c85d5c520cd15ebb5",
+      "version": "0.3.0"
+    }
+  ],
+  "avoided-loss-response": [
+    {
+      "shape": "124420b0d1c8a0f9d94f6e724a722f5fcd1705771dd346fcb1373fdb2e1b6d3b",
+      "version": "0.3.0"
+    }
+  ],
+  "cap-message": [
+    {
+      "shape": "7de09d0c2cf2f53efb85775e984e90ed6bf112585f4b5161e61e42ae1f28db86",
+      "version": "0.1.0"
+    }
+  ],
+  "cascade-forecast": [
+    {
+      "shape": "ee9925f83e373a8dbe6d1974d4fc72fde091622e64a27a6ec0fe714df7b587ec",
+      "version": "0.5.0"
+    }
+  ],
+  "chain-state": [
+    {
+      "shape": "ad76a552d02a8602001e1f81b07b79927fef3e78e545b54aec51db28e1433977",
+      "version": "0.1.0"
+    }
+  ],
+  "detection-candidate": [
+    {
+      "shape": "700e52db693c3a8feb932c12e4fb6a6e818dce48488a04858190a10079e4cc7d",
+      "version": "0.2.0"
+    }
+  ],
+  "detection-location": [
+    {
+      "shape": "8089dbe565500dcb2234143ad965d21b701b13370022d47f71b469bfbdbfaf56",
+      "version": "0.1.0"
+    }
+  ],
+  "envelope": [
+    {
+      "shape": "5986de20fc23d1566cd591ee5ed24449c40e4581dcc95702c088207cc07e903b",
+      "version": "0.1.0"
+    }
+  ],
+  "exposed-asset": [
+    {
+      "shape": "89fe9f887e759ba147bb3e2d449b5f02af9bbdde69b389b272a37323d6dff68a",
+      "version": "0.3.0"
+    }
+  ],
+  "fixture-manifest": [
+    {
+      "shape": "6d432f501c2a273e76f987730f2b0bb3644aee1d169c4296ada76fd4d70bf7fc",
+      "version": "0.1.0"
+    }
+  ],
+  "force-history": [
+    {
+      "shape": "04ece8966d64e067bd6eb18dcb57189d8e86730ccd3e5b821d59378b74cbb360",
+      "version": "0.2.0"
+    }
+  ],
+  "grid-spec": [
+    {
+      "shape": "5cdfe4835a95c2e8cf59253f6a103a8ab65b67588ab3d2cc0a074ea0e4eba321",
+      "version": "0.1.0"
+    }
+  ],
+  "manifest-entry": [
+    {
+      "shape": "d3f527c30da26257485220d0dac2d15591aa82ae63eac8261e2be08980a45ef5",
+      "version": "0.3.0"
+    }
+  ],
+  "mass-estimate": [
+    {
+      "shape": "271f422cf2addcec865d8384a82e436519330a74b82c49d1709c403126da13c4",
+      "version": "0.1.0"
+    }
+  ],
+  "mass-movement-event": [
+    {
+      "shape": "f8a053564b92a548f078ae665856bad0b8dd2977517d994b6d61b11b886b8342",
+      "version": "0.3.0"
+    }
+  ],
+  "replay-report": [
+    {
+      "shape": "213ed51d0cdf2d4149ed06b22066a2910eecde5a730b670acb226403d5218510",
+      "version": "0.3.0"
+    }
+  ],
+  "seismic-trace": [
+    {
+      "shape": "061b8a5001c4de2c0dafc3651cb6c37b78d10507827610c68e7a0651d84204eb",
+      "version": "0.1.0"
+    }
+  ],
+  "sign-of-life": [
+    {
+      "shape": "2c3bfb387e787ff31be7046a7f455cbb2574d8c6f6c94e0a2e369554d44bd6a5",
+      "version": "0.1.0"
+    }
+  ],
+  "slope-unit": [
+    {
+      "shape": "b32c5f05e9bbd2e7eef99ba301ed185e320d097f466b1e233d11f4715234a69b",
+      "version": "0.1.0"
+    }
+  ],
+  "slope-watch-state": [
+    {
+      "shape": "4d747ffa51a384290a4738d97c3a444af919bb8d00789a662e7e116da29e551f",
+      "version": "0.2.0"
+    }
+  ],
+  "source-ref": [
+    {
+      "shape": "5249b9a3a8f0ea5b241103c4d7bcbf8a455f5a9002144f3555161c7338ee7a05",
+      "version": "0.1.0"
+    }
+  ],
+  "transect": [
+    {
+      "shape": "a7d398f247a15d5058d8a61b591fb586a0cfb1e8501fb091d38c30875075a476",
+      "version": "0.1.0"
+    }
+  ],
+  "watch-anomaly-score": [
+    {
+      "shape": "19168b85b2bc7a53c8ffdbdceb50df6f2e4b2262c4e6e385d8726ec3d5322527",
+      "version": "0.2.0"
+    }
+  ]
+}

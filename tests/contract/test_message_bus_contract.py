@@ -6,6 +6,7 @@ code path is exercised for real offline (only the live-server test is skipped).
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
@@ -346,6 +347,7 @@ def test_redis_tells_what_was_trimmed_from_what_was_lost() -> None:
     client.xdel(topics.WAVEFORMS, ids[-1])
     assert bus.missing(topics.WAVEFORMS, ids)[-1] == ids[-1]
     client.delete(topics.WAVEFORMS)
+    time.sleep(0.005)  # a number begins with the millisecond, and no server is back within one
     new = bus.publish(envelope(chunks(1)[0]))
     assert bus.missing(topics.WAVEFORMS, [*ids, new]) == ids, "it came back empty and is not full"
 

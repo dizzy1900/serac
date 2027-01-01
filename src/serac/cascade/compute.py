@@ -19,10 +19,20 @@ A forecast that gives only shares of simulations, as the v2 runout forecast does
 whole** (`ChanceOnlyLossError`). Weighing a place by its chance is not built, and the contract's
 reasons for an undetermined asset have none for this: `no_arrival` would read as "not reached".
 
-Aggregation across assets sums `low` with `low` and `high` with `high`. That is the
-comonotonic bound -- it assumes the parameter errors move together, which is true of them
-(they are the same stated assumptions applied to every asset) and gives the widest honest
-interval. It is not a convolution of independent uncertainties and does not pretend to be.
+**A total is the sum of the assets' low ends and the sum of their high ends** (gap 54).
+
+* What is certain. If each asset's loss lies inside its own range, `L_i <= X_i <= U_i`, then
+  `sum L <= sum X <= sum U`, whatever the assets have to do with each other.
+* What is not. The ranges are not certain limits: a forecast's depth is a 5 to 95 % interval. The
+  5th or 95th percentile of a sum is not the sum of the percentiles. Take two independent losses,
+  each 100 with a chance of 0.04 and else 0. Each has a 95th percentile of 0, and their sum is above
+  0 with a chance of `1 - 0.96 * 0.96 = 0.078`, so its 95th percentile is 100, above the sum of 0.
+  So a total is not the widest range, and it has no stated chance of holding the true total.
+  All that follows without more knowledge: if range `i` misses with a chance of at most `a_i`, the
+  total misses with a chance of at most `sum a_i`, which for a dozen assets and `a_i = 0.1` is above
+  1 and says nothing.
+* The means of losses would add, whatever their dependence. serac gives no mean: `expected_loss`
+  is an interval and not an expected value, and no total has a `best`.
 
 Only assets valued in the same currency and price year are summed. serac converts no currency and
 adjusts nothing for inflation, so a scenario has one row of totals for each. Until 2026-12-30 every
@@ -85,6 +95,13 @@ from serac.domain.common import Range
 from serac.domain.events import AssetType
 from serac.domain.forecast import CascadeForecast, TransectArrival
 from serac.errors import SeracError
+
+TOTALS_ARE = (
+    "A total is the sum of the costed assets' low ends and the sum of their high ends. It holds "
+    "their true total if each of their ranges holds that asset's loss. Assets that could not be "
+    "costed are not in it. It is not a range with a known chance, "
+    "and not an expected value: the ranges it adds are not certain limits."
+)
 
 INSUFFICIENT_INPUT_PREFIX = "INSUFFICIENT INPUT"
 """Written into `AvoidedLossResponse.notes` when the contract's only honest status is
@@ -396,7 +413,8 @@ def _aggregate(
                 price_year=price_year,
                 basis=(
                     f"sum over {scope}; {total - costed} of {total} asset(s) are undetermined and "
-                    "contribute nothing, which is a gap in coverage rather than a zero loss"
+                    "contribute nothing, which is a gap in coverage rather than a zero loss. "
+                    f"{TOTALS_ARE}"
                 ),
             )
         rows.append(
@@ -408,8 +426,8 @@ def _aggregate(
                     currency=currency,
                     price_year=price_year,
                     basis=(
-                        f"comonotonic sum over {scope}; {total - costed} of {total} asset(s) are "
-                        "undetermined (see by_asset[].blocked_by) and are NOT counted as zero"
+                        f"sum over {scope}; {total - costed} of {total} asset(s) are undetermined "
+                        f"(see by_asset[].blocked_by) and are NOT counted as zero. {TOTALS_ARE}"
                     ),
                 ),
                 expected_fatalities=None,
@@ -472,7 +490,10 @@ def compute_avoided_loss(
     if extra_assumptions:
         assumptions.extend(extra_assumptions)
     assumptions.append(
-        "Aggregation is comonotonic: interval endpoints are summed with endpoints, because "
+        TOTALS_ARE
+        if determined_ids
+        # No total is given, and stored records hold this sentence word for word.
+        else "Aggregation is comonotonic: interval endpoints are summed with endpoints, because "
         "every asset is costed with the same stated parameters and their errors move together."
     )
     if undetermined:
