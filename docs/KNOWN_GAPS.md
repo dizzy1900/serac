@@ -21,10 +21,11 @@ Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are n
 On 1 January 2027 the live feed got a supervisor: 199 is closed, 200 and 221 are partly closed, 274 to 277 are new.
 On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
 Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
+Then it was searched why r.avaflow gains or loses most of its water in the comparison: 281 to 283 are new, and 39 is not closed by it.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 222 gaps, 26 are closed, 34 partly closed, 151 still true, and 11 cannot be checked from the repository.** Of the 196 not closed, 87 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 44 later, and 24 by nobody.
+**Of 225 gaps, 26 are closed, 34 partly closed, 154 still true, and 11 cannot be checked from the repository.** Of the 199 not closed, 88 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 45 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -277,3 +278,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
+| 281 | The comparison's rim lies where r.avaflow computes nothing, so its r.avaflow runs say nothing yet | still true | result | owner: no question yet |
+| 282 | r.avaflow has no closed edge, and water creeps up any wall in it | still true | result | nobody: that is how it works |
+| 283 | The search for r.avaflow's water ran nothing at the plan's size; hydrograph and revision 6 untried | still true | result | agent, later |
