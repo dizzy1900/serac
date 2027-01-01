@@ -246,7 +246,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 216 | The comparison with r.avaflow is not done: it broke the volume limit in 80 of 86 runs | still true | result | owner Q23 |
 | 217 | The build of r.avaflow was never checked against a result of its author | still true | result | agent, later |
-| 218 | serac starts 8 % too slowly on a steep slope at 60 m cells | still true | result | agent, later |
+| 218 | serac starts 8 % too slowly on steep slopes at 60 m: its first time steps are long | still true | result | agent, later |
 | 221 | The live feed's restart was tried at no real server; after a day it goes on | partly closed | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
 | 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
