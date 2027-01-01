@@ -22,34 +22,44 @@ The plan is [`FIRST_STEPS_PLAN.md`](FIRST_STEPS_PLAN.md), committed and pushed b
 1. **The slow start is real, and for an arrival it hardly matters.** On five smooth valleys the long steps make the flow 1.2 to 2.4 s
    late (1.5 to 1.8 %) 2 km below the release at 60 m cells, and half of that at 30 m. From 5 km on they move the arrival by less
    than 0.5 %, and from 10 km on they make it early, not late, by at most 0.32 %.
-2. **Most of that is not the slow start.** With short steps for the first minute only, 1.2 to 1.9 s of it stay at 60 m. What is left
-   comes from long steps on the whole way, and it is not the reading of an arrival between two outputs either (under 0.06 s).
+2. **Most of that is not the slow start.** With short steps for the first minute only, 0.9 to 1.9 s of it stay at 60 m; the start is
+   worth 0.2 to 0.5 s. The rest is made within a few steps of the station, and it depends on the depth that counts as an
+   arrival: 1.2 to 2.4 s at the plan's 0.5 m, 0.6 to 0.9 s at 4 m. It looks like the thin toe of the front, and not like a delay of the flow.
 3. **The speed can be cured on paper and in the program.** Friction that is exact for one column takes the 6.9 % to nothing at any
    step, on every slope tried. With the drive centred on the step as well, the sheet is also where it should be: 0.5 m off in
    place of 26 m after 40 s.
-4. **No mend cures the arrival.** The best takes the lateness at 2 km from 1.2-2.4 s to 0.8-1.9 s. By the plan that is "not mended".
-5. **Every mend makes a solver test fail that v0.7.0 passes**, between one and five of them. By the plan that is harm.
-   One loss is shared by exact friction, centred drive, both, and all three together, and it is
-   real: water gets over pools that should hold it back sooner, while v0.7.0 with shorter steps holds it better.
+4. **No mend halves the step part of an arrival at the plan's 0.5 m**, which is the limit that binds: the best leaves 0.7 to 1.9 s. At 4 m exact
+   friction with the centred drive leaves 0.03 to 0.24 s of 0.6 to 0.9 s.
+5. **Every mend that was put through the solver's tests loses at least one that v0.7.0 passes.** By the plan that is harm. How much it means
+   differs. Exact friction lets water over pools 2 to 5 % sooner wherever the grid is laid. The one test that the
+   centred drive loses holds an arrival to 1 % of a number of v0.7.0, and v0.7.0 misses it too with the grid moved 15 m.
 6. **Recommendation: leave the solver as it is** (ADR-0047). The gain in an arrival is about a second. If a new version is made one
-   day for another reason, the centred drive is the piece to look at first.
+   day for another reason, the centred drive is the piece to take up first.
 
 **How much of the arrival error is the steps.** Against references on cells of 3.75 m the solver arrives up to 2.1 % late at 60 m cells
-and up to 1.3 % at 30 m. At 2 km the steps make it late and the coarse cells make it early at 60 m, so the two partly cancel.
-From 10 km on the steps are at most 0.33 points, towards early, and what stays, up to 1.7 points late at 60 m, comes from the cells.
-Curing the steps would not cure the arrival there: it would make it slightly later.
+and up to 1.3 % at 30 m. At 2 km the steps make it late and the coarse cells make it early at 60 m, so the two partly cancel, and on the steep
+valleys short steps alone bring the arrival no nearer to the reference.
+From 10 km on the steps are at most 0.33 points, towards early, and what stays is up to 1.7 points late at 60 m. That is the cells, or a difference between the solver and the scheme of the reference, which
+is up to 0.8 %. Curing the steps would not cure the arrival there: it would make it slightly later.
 
 ## 2. Where this page leaves the plan
 
 1. **Two things were added after the first results**, each marked so in the program: what it costs to read an arrival between two
-   outputs (`reading`), and the tests that a mend lost, run by v0.7.0 with shorter steps (`lost`).
+   outputs (`reading`), and the tests that a mend lost, run by v0.7.0 with shorter steps (`lost`). After the second agent's report three more:
+   arrival by the depth that counts as one (`depths`), the pools with the grid laid elsewhere (`moved pools`), and the known error of
+   section 3 (`known`), which had first been made by a program that was not kept.
 2. **The thinnest film is 2.5 cm and not 1 cm.** The solver moves nothing below 2 cm, whatever is switched.
 3. **The slab beside a drop was run with v0.7.0 and three mends**, not with all eight.
 4. **The rest test "slab at 0.99" was badly chosen**: the slab's own edge is steeper than friction holds, so it slumps in v0.7.0 too,
    by the same 2.5 m. An even sheet at 0.99 of its yield was run beside it and is the real test.
 5. **"Worse by more than one point" for tests that stay missed** was read from the number in each message, by hand.
 6. **The solver was not run on 3.75 m cells.** It would have taken several hours of processor time, and the references agreed without it.
-7. **The runs were stopped twice for 15 minutes and for a minute**, because less than 6 GB of disk were free on the shared machine.
+   Its runs on 7.5 m cells for three valleys, and the independent scheme on 1.875 m, end after this was written (section 4).
+7. **Two harms of the plan were not measured:** whether a depth is mended below zero more often, and mass in the runs on valleys,
+   sheets, pools and the bowl. The bowl's limit of 1 % is passed by v0.7.0 itself, so it could not be applied as written.
+8. **The tests of "both" ran before a small repair of the switch** for steps taken by hand. It touches only tests of the compiled step, which are
+   left out of the lists; they were not run again.
+9. **The runs were stopped twice for 15 minutes and for a minute**, because less than 6 GB of disk were free on the shared machine.
    For about a minute each, six and four processes ran where three were allowed.
 
    Later the machine ran short of memory, and the reference runs were stopped and started again. Each run is stored whole or not at all.
@@ -67,12 +77,12 @@ and 40 s, and over six sheets that come to rest:
 | Setting | Speed, 60 m | 30 m | Behind after 40 s, 60 m | 30 m | Slides too far before it stops, 60 m |
 |---|---|---|---|---|---|
 | v0.7.0 | 6.7 % | 3.4 % | 26 m | 13 m | **10 to 28 m** |
-| CFL number 0.2 | 3.1 % | 1.5 % | 11 m | 5 m | 2 to 13 m |
+| CFL number 0.2 | 3.1 % | 1.5 % | 11 m | 5 m | 4 to 13 m |
 | CFL number 0.05 | 0.8 % | 0.4 % | 2 m | 1 m | 1 to 3 m |
-| Growth 0.45 | 6.2 % | 3.6 % | 29 m | 14 m | 5 to 27 m |
-| Growth 0.1 | 3.5 % | 2.5 % | 22 m | 13 m | 5 to 27 m |
-| Growth 0.05 | 2.5 % | 1.9 % | 17 m | 11 m | 5 to 28 m |
-| Exact friction | **0.00 %** | 0.00 % | 15 m | 7 m | 5 to 17 m |
+| Growth 0.45 | 6.2 % | 3.6 % | 29 m | 14 m | 9 to 27 m |
+| Growth 0.1 | 3.5 % | 2.5 % | 22 m | 13 m | 9 to 27 m |
+| Growth 0.05 | 2.5 % | 1.9 % | 17 m | 11 m | 8 to 28 m |
+| Exact friction | **0.00 %** | 0.00 % | 15 m | 7 m | 8 to 17 m |
 | Centred drive | 3.4 % | 1.7 % | 5 m | 3 m | -1 to 5 m |
 | Exact friction, centred drive | **0.00 %** | 0.00 % | **0.5 m** | 0.1 m | -1 to 0 m |
 
@@ -108,9 +118,29 @@ At 30 m cells every number is about half.
 | 20 % | 1.5 | 1.1 | 1.2 | 0.1 | 82 s |
 | Flattening | 1.2 | 0.9 | 0.9 | 0.1 | 66 s |
 
-So the start is worth 0.3 to 0.5 s. The 0.1 s in the fourth column are runs whose whole way was short. The rest is made on the
-way, and how was not found. It is not the reading: seen only every 18th output, a run with short steps gives the same arrival to
-0.06 s. The first guess in this work, that it was, was wrong.
+So the start is worth 0.2 to 0.5 s. The 0.1 s in the last column of steps are runs whose whole way was short.
+
+**Where the rest is made** was found by the second agent and run again here. On the 20 % valley, where the flow arrives after 82 s, short
+steps until shortly before that leave:
+
+| Short steps until | 60 s | 70 s | 75 s | 78 s | 80 s | never |
+|---|---|---|---|---|---|---|
+| Late | 1.15 s | 1.22 s | 1.06 s | 0.90 s | 0.55 s | 1.50 s |
+
+So it is made in the last steps before the front passes, not gathered on the way. It also depends on the depth that counts as an arrival. At 2
+km and 60 m cells, in seconds late, for a depth of 0.5 / 2 / 4 m:
+
+| Valley | v0.7.0 | CFL 0.2 | Exact friction | Centred drive | Both |
+|---|---|---|---|---|---|
+| 3 % | 2.42 / 1.66 / 0.78 | 1.03 / 0.69 / 0.30 | 2.37 / 1.50 / 0.59 | 1.94 / 1.05 / 0.14 | 1.90 / 0.95 / 0.03 |
+| 5 % | 2.16 / 1.51 / 0.91 | 0.90 / 0.62 / 0.35 | 2.01 / 1.31 / 0.68 | 1.64 / 0.87 / 0.27 | 1.57 / 0.77 / 0.16 |
+| 10 % | 1.89 / 1.38 / 0.97 | 0.80 / 0.58 / 0.40 | 1.73 / 1.17 / 0.74 | 1.28 / 0.77 / 0.35 | 1.21 / 0.66 / 0.24 |
+| 20 % | 1.50 / 1.08 / 0.79 | 0.63 / 0.46 / 0.34 | 1.33 / 0.89 / 0.59 | 0.95 / 0.60 / 0.28 | 0.87 / 0.50 / 0.18 |
+| Flattening | 1.17 / 0.85 / 0.62 | 0.52 / 0.38 / 0.28 | 1.02 / 0.67 / 0.44 | 0.85 / 0.46 / 0.22 | 0.76 / 0.38 / 0.13 |
+
+The mends bring the body of the flow on time and leave the toe. The likely reason is that the fluxes smear a front more when the
+steps are short, so the toe runs ahead. That is a reading of these numbers; the smearing itself was not measured. It
+is not the reading of an arrival between two outputs, which costs under 0.06 s. That was the first guess in this work, and it was wrong.
 
 **What is the steps and what stays.** Reference: the independent scheme of `scripts/runout_independent_1d.py` on 3.75 m cells. Whole error
 at a CFL number of 0.45, then (in brackets) the part from the steps and the part that stays with short steps, in per cent:
@@ -146,7 +176,7 @@ and 2,044 s on the four even slopes, and the reference takes 4,576, 3,726, 2,881
 | 20 % | 1.5 | 0.6 | 1.3 | 0.9 | 0.9 | 1.5 | 0.9 |
 | Flattening | 1.2 | 0.5 | 1.0 | 0.9 | 0.8 | 1.2 | 0.7 |
 
-None halves it. A limit on growth does nothing for an arrival. Only shorter steps throughout do.
+None halves it at 0.5 m. A limit on growth does nothing for an arrival. Only shorter steps throughout do.
 
 ## 5. Harm
 
@@ -166,19 +196,31 @@ the reference step mean nothing under a switch and are left out of the lists.
 
 Growth 0.45 and 0.05 were not put through the tests.
 
-- **Pools that should hold** (`test_pools_that_should_hold_water_back_do_not_let_it_through_sooner`): 1,303.0 s in v0.7.0, bound
-  1,290.0. Exact friction 1,282.6, centred drive 1,286.8, both 1,278.9. **This is the wrong way.** v0.7.0 with a CFL number of 0.3
-  arrives at 1,484 s, and with 0.2 or less the water has not arrived when the test ends at 1,500 s.
+- **Pools that should hold** (`test_pools_that_should_hold_water_back_do_not_let_it_through_sooner`): 1,303.0 s in v0.7.0, and the test
+  asks for no less than 99 % of that. One placement of the grid proves little here, so the same bed was run with the grid moved:
+
+  | Grid moved by | v0.7.0 | Exact friction | Centred drive | Both | v0.7.0, CFL 0.3 | 0.2 | 0.1 |
+  |---|---|---|---|---|---|---|---|
+  | 0 m | 1,303 s | 1,283 s, -1.6 % | 1,287 s, -1.2 % | 1,279 s, -1.8 % | 1,484 s, +13.9 % | 1,687 s, +29.5 % | 1,947 s, +49.4 % |
+  | 15 m | 1,281 s | 1,255 s, -2.0 % | 1,291 s, +0.7 % | 1,278 s, -0.3 % | 1,520 s, +18.7 % | 1,755 s, +37.0 % | 1,952 s, +52.4 % |
+  | 30 m | 1,453 s | 1,388 s, -4.5 % | 1,484 s, +2.1 % | 1,467 s, +0.9 % | 1,777 s, +22.3 % | 2,072 s, +42.5 % | 2,691 s, +85.1 % |
+  | 45 m | 1,514 s | 1,462 s, -3.5 % | 1,609 s, +6.3 % | 1,524 s, +0.7 % | 1,991 s, +31.5 % | 2,261 s, +49.3 % | 2,626 s, +73.4 % |
+  Exact friction is sooner at every placement. The centred drive is sooner at one placement and later at three, and v0.7.0
+  itself misses the limit of 1,290 s with the grid moved 15 m. Shorter steps make the water later by 14 % and more at every placement, and it still
+  arrives. Moving the grid by less than a cell
+  changes the arrival of v0.7.0 by up to 18 %.
 - **Steep smooth bed** (`test_a_smooth_bed_steeper_than_it_is_deep_arrives_on_time[60.0]`): 11 % late against 10 allowed, with exact
   friction. v0.7.0 meets it at every CFL number tried.
-- **Stopped deposit** (`test_the_deposit_of_a_stopped_flow_does_not_creep`): with exact friction alone a deposit does not come to a full
-  rest in an hour, and a speed of 0.31 m/s is left where v0.7.0 leaves 0.0004. v0.7.0 misses the same test at a CFL number of 0.2 and
-  meets it at 0.3, 0.1 and 0.05, so it is near the edge there too. Why exact friction crosses it was not found.
+- **Stopped deposit** (`test_the_deposit_of_a_stopped_flow_does_not_creep`): at 60 m cells with exact friction alone, three cells at the foot
+  of the slope change between half an hour and an hour, by up to 0.69 m. By the second agent's run that is one short slump, not creep: the foot stands exactly at the limit of
+  friction and a film still drains onto it, and at the end everything is at rest. v0.7.0 misses the same test at a CFL number of 0.2 and meets it at 0.3, 0.1 and 0.05,
+  so it is near the edge too. Why exact friction crosses it was not found.
 - **Terminal speed** (`test_v04_terminal_speed_converges_at_fixed_channel_width`, two cases): the test asks that the error halve with the
   cells, because in v0.7.0 it comes from the step. With exact friction the error is 1e-7, 5e-12 and -1e-15, and a ratio of
   rounding errors means nothing. It is counted as lost all the same.
 - **A cell that empties** (`test_a_cell_that_empties_keeps_no_more_speed_than_the_fall_gives[0-20.0]`): with growth 0.1 a film reaches 42.8
-  m/s on rough ground where 22.1 is the most its fall can give. v0.7.0 with shorter steps throughout does not.
+  m/s on rough ground where 22.1 is the most its fall can give. v0.7.0 with shorter steps throughout does not. The switch only shortens steps, so this is the step of v0.7.0 itself under another
+  sequence of allowed steps: a weakness of v0.7.0 that its own steps do not bring out on this ground.
 - Gained by the centred drive: two tests that climbing an even slope adds no energy, a slow slug going up a plane at 15 m, a front at
   45 degrees that no longer grows worse with the cells, and a front in a channel carved through faces.
 - Of the tests that stay missed, none gets worse by more than a point, but one: how far rounding in the bed changes a surge that
@@ -186,11 +228,11 @@ Growth 0.45 and 0.05 were not put through the tests.
 
 ### 5.2 The four faults of `SOLVER_MEND.md`
 
-On the 34 beds where the flow arrives, at 60 and 30 m: **no mend makes an arrival appear or vanish, and none makes an error grow by more than a
-point**, but growth 0.05 on one bed (1.4). Exact friction takes 1 to 3 points off six errors. **No fault is mended.**
+On the 34 beds where the flow arrives, at 60 and 30 m: **no mend makes an arrival appear or vanish, and none makes an error against a reference grow by more
+than 0.4 points**. On one bed without a reference arrival growth 0.05 moves the arrival by 1.4 %. Exact friction takes 1 to 3 points off six errors. **No fault is mended.**
 
 The slab beside a drop, m² in the trough, 30 being an arrival: no bed changes sides. At 60 m the slab of the tests sends 123 in v0.7.0,
-130 with exact friction, 131 with both and 127 with growth 0.1. That is worse by up to 7 and harm in kind, though below the plan's limit.
+130 with exact friction, 131 with both and 127 with growth 0.1. On the 20 m drop it is 72 in v0.7.0 and 82 with both. That is worse by up to 11, below the plan's limit.
 
 ### 5.3 Rest, stopping, films, a bowl
 
@@ -200,7 +242,7 @@ The slab beside a drop, m² in the trough, 30 being an arrival: no bed changes s
   letter of the plan that is harm. The front of a film is steeper than the ground, which may be why; it was not looked into.
 - **A bowl without friction.** The centred drive is better at the peak (1.3 % more energy than at the start against 3.7 and 3.8 %)
   and loses 4 to 5 % in ten swings where v0.7.0 gains 2 %.
-- **Mass** is kept to rounding in every run.
+- **Mass** is kept to rounding in the film and run-out runs and in the solver's tests. The other runs did not record it.
 
 ## 6. Cost
 
@@ -221,21 +263,37 @@ evidence of Q4 and Q5 made again.
 | Both | met | missed (time) | missed | yes |
 | Growth 0.45, 0.1, 0.05 | missed | missed | missed | 0.1: yes |
 | CFL number 0.2 | missed | missed (time) | met | the stopped deposit |
+| CFL number 0.1 | missed | met | met | none seen; 4.5 times the steps |
 | CFL number 0.05 | met | met | met | none seen; 9 times the steps |
 
 CFL numbers other than 0.45 were put through only the tests of section 5.1 that a mend lost, not through all.
 
-**No mend is mended by the plan, and none is free of harm.**
+**No switch mends by the plan, and none that was put through the tests is free of harm.** A CFL number of 0.05, which is v0.7.0 as it is, meets all three limits
+at 9 times the steps; 0.2 and 0.1 mend partly (limit 3).
 
 ## 8. What this does not show
 
-- One dimension, smooth ground, one release, one arrival threshold. In a valley with pools, drops or a pass, a small change of speed can
-  decide whether water gets over. The pool test shows it: there the step alone moves an arrival by 14 % or takes it away. **So "the
+- One dimension, smooth ground, one release. In a valley with pools, drops or a pass, a small change of speed is
+  worth far more time. The pool bed shows it: there the step alone moves an arrival by 14 to 85 %. **So "the
   steps hardly matter" holds for smooth valleys and not for a river bed.**
-- Where the rest of the step error at 2 km comes from was not found.
+- That the rest of the step error is the toe of the front fits the numbers and was not proved.
 - Nobody tried fluxes of second order in time.
 - Nothing was compared with a real flow, and nothing here says that a modelled arrival is right.
 
 ## 9. The attempt to refute it
 
-(Not done yet.)
+One fresh agent of another model (`fable`) had the plan, the diff, the raw files and the rules, and was asked to refute this page. It worked out most
+tables again with its own programs. **The recommendation stood. Several of the reasons did not**, and were corrected after the decisive runs were made again here:
+
+1. The pools were given as proof that the centred drive "goes the wrong way". With the grid moved, its sign changes. Corrected.
+2. "With shorter steps the water never arrives." The test had ended too early: it arrives. Gap 294 said "whether"; it says "when" now.
+3. "What is left comes from long steps on the whole way." It is made in the last steps, and depends on the depth that counts. Corrected, and the table by depth is new.
+4. The stopped deposit was described as left moving. It slumps once and rests. Corrected.
+5. Lower ends of five ranges in section 3 were those of 30 m cells; "1.2 to 1.9 s", "0.3 to 0.5 s" and "up to 7" were off. Corrected.
+6. "No mend is mended" stood below a row that met all limits. Corrected, and the CFL number 0.1 is in the table.
+7. "What stays comes from the cells", "mass in every run" and "1.4 points" said more than was shown. Corrected.
+8. The known error of section 3 was not in the record, and three departures from the plan were not named. Done.
+
+It tried to refute, and could not: the derivation, the code of the switches (one mistake looked for in each), the one-column numbers, the tables of section 4, the lists
+of lost and gained tests, the costs. It did not check the reading by hand of every missed test, the new unit tests, or the switches in two dimensions.
+It also noted that the plan has a footer that was added after the runs. It says so itself, and nothing above it was changed.

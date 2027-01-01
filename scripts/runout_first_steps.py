@@ -45,6 +45,9 @@ import runout_solver_mend as mend  # noqa: E402
 from runout_solver_mend_report import tests_of  # noqa: E402
 
 from serac.models.runout.comparison_cases import (  # noqa: E402
+    CASES,
+    Run,
+    build,
     full_speed,
     speed_from_rest,
     time_scale,
@@ -481,6 +484,67 @@ def run_lost(test: str, cfl: float, switches: list[str]) -> Result:
     return {"met": not message, "message": message}
 
 
+# -- what the second agent found, run again here (added after the plan) ----------------------------
+
+
+def run_known(dx: float, cfl: float, switches: list[str]) -> Result:
+    """The known error that had to come back first: case A2 after 10 s, against the formula."""
+    row = CASES["A2"]
+    ground = build(Run(row, round(dx), ""))
+    middle = ground.bed.shape[0] // 2
+    at = int(np.nanargmin(np.abs(ground.along[middle] - row.read_at_m)))
+    with setting(switches):
+        result, u, _, _ = ae.march(
+            ground.bed, ground.depth, t_end=10.0, dx=dx, mu=row.mu, xi=row.xi, cfl=cfl,
+            mask=ground.channel,
+        )  # fmt: skip
+    exact = speed_from_rest(10.0, row.slope, row.depth_m, row.mu, row.xi)
+    return {"steps": result.steps, "speed_error_pct": 100.0 * (float(u[middle, at]) / exact - 1.0)}
+
+
+def run_moved_pools(moved_m: float, cfl: float, switches: list[str]) -> Result:
+    """The bed of the lost test of the pools, with the grid laid elsewhere, and run for an hour."""
+    import importlib
+
+    pools = importlib.import_module("test_runout_solver_pools")
+    # the module of `march` may be loaded under two names, and each has its own
+    names = [name for name in sys.modules if name.endswith("test_runout_solver_channels")]
+    with ExitStack() as stack:
+        for each in names:
+            kept = sys.modules[each].march.__kwdefaults__
+            stack.enter_context(mock.patch.dict(kept, {"cfl": cfl}))
+        stack.enter_context(setting(switches))
+        arrival = pools.pool_arrival(60.0, *pools.BEDS["4 m, 560 m"], moved=moved_m, t_end=3600.0)
+    return {"arrival_s": arrival if math.isfinite(arrival) else None}
+
+
+def run_depths(name: str, dx: float, cfl: float, switches: list[str]) -> Result:
+    """Arrival 2 km down by the depth that counts as one. The plan's is 0.5 m."""
+    row = valley(name)
+    x, bed, h, _ = ae.cells_of(row, dx)
+    watches = [ae.Slab(x, dx, HEAD_M[1] + DOWN_M[0], depth) for depth in DEPTHS_M]
+    rows = np.ones((3, 1))
+
+    def probe(t: float, dt: float, water: F64, u: F64, v: F64) -> None:
+        for watch in watches:
+            watch.see(t, water[1])
+        if all(watch.arrival is not None for watch in watches):
+            raise ae.Arrived
+
+    with ExitStack() as stack:
+        if name == FLATTENS:
+            stack.enter_context(ae.no_cosine())
+        stack.enter_context(setting(switches))
+        with suppress(ae.Arrived):
+            ae.march(
+                bed * rows, h * rows, t_end=900.0, dx=dx, mu=row.mu, xi=row.xi, cfl=cfl, probe=probe
+            )
+    return {"depths_m": list(DEPTHS_M), "arrival_s": [watch.arrival for watch in watches]}
+
+
+DEPTHS_M = (0.03, 0.5, 2.0, 4.0)
+
+
 # -- cost ------------------------------------------------------------------------------------------
 
 
@@ -513,6 +577,9 @@ JOBS: dict[str, Any] = {
     "bowl": run_bowl,
     "time": run_time,
     "lost": run_lost,
+    "known": run_known,
+    "moved pools": run_moved_pools,
+    "depths": run_depths,
     "pass": mend.run_pass,
     "pool": mend.run_pool,
     "flight": mend.run_flight,
@@ -652,9 +719,28 @@ def lost() -> Iterator[Job]:
             yield job("L", "lost", test=test, cfl=cfl, switches=[])
 
 
+def checks() -> Iterator[Job]:
+    exact, centred = ["exact friction"], ["centred drive"]
+    for dx in (60.0, 30.0):
+        for cfl in (0.45, 0.2, 0.1, 0.05):
+            yield job("C", "known", dx=dx, cfl=cfl, switches=[])
+        for name in VALLEY_NAMES:
+            for cfl in (0.45, 0.2, 0.025):
+                yield job("C", "depths", name=name, dx=dx, cfl=cfl, switches=[])
+            for mended in (exact, centred, exact + centred):
+                yield job("C", "depths", name=name, dx=dx, cfl=0.45, switches=mended)
+    for until in (60, 70, 75, 78, 80):
+        yield job("C", "depths", name="20 %", dx=60.0, cfl=0.45, switches=[f"early {until}"])
+    for moved in (0.0, 15.0, 30.0, 45.0):
+        for cfl in (0.45, 0.3, 0.2, 0.1):
+            yield job("C", "moved pools", moved_m=moved, cfl=cfl, switches=[])
+        for mended in (exact, centred, exact + centred):
+            yield job("C", "moved pools", moved_m=moved, cfl=0.45, switches=mended)
+
+
 PARTS = {
     "E": columns, "V": valleys, "R": references, "H": harms, "F": faults, "S": traps, "T": times,
-    "L": lost,
+    "L": lost, "C": checks,
 }  # fmt: skip
 
 

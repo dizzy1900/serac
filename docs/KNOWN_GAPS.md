@@ -251,7 +251,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 216 | The comparison with r.avaflow is not done: it broke the volume limit in 80 of 86 runs | still true | result | owner Q23 |
 | 217 | The build of r.avaflow was never checked against a result of its author | still true | result | agent, later |
-| 218 | serac starts 8 % slow on steep slopes at 60 m; in an arrival about half a second | still true | result | agent, later |
+| 218 | serac starts 8 % slow on steep slopes at 60 m; the start costs an arrival half a second | still true | result | agent, later |
 | 221 | The live feed's restart was tried at no real server; after a day it goes on | partly closed | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
 | 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
@@ -315,9 +315,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 291 | The account command never ran with a token; the part that reads its windows is not written | still true | result | agent, later |
 | 292 | An open laser scan of the gorge was not fetched; the plan cannot read point clouds | still true | result | agent, later |
 | 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner, no question yet |
-| 294 | On a bed with pools the time step decides when, and whether, water gets over | still true | life safety | agent, later |
-| 295 | Stopping flow slides up to 28 m too far at 60 m; each mend tried harms something | still true | result | owner, no question yet |
-| 296 | Where most of the step error 2 km down a smooth valley comes from is unknown | still true | result | agent, later |
+| 294 | On a bed with pools the time step moves an arrival by 14 to 85 % | still true | life safety | agent, later |
+| 295 | Stopping flow slides up to 28 m too far; each mend tried loses a test | still true | result | owner, no question yet |
+| 296 | The step error 2 km down is mostly the front's thin toe; not proved | still true | result | agent, later |
 | 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner, no question yet |
 | 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
 | 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
