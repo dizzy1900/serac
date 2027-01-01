@@ -103,6 +103,9 @@ COPY --from=build /app/.venv /app/.venv
 # the container must not run as root: a job that writes data/manifest.jsonl as uid 0 would leave
 # a ledger the operator cannot append to.
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin serac
+# For the live feed's state file (compose.feed.yaml): a new volume takes the owner of the folder
+# that it covers, and would belong to root if there were none. Not built since this was added.
+RUN install --directory --owner=serac --group=serac /state
 WORKDIR /work
 USER 10001
 

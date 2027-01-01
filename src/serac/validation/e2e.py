@@ -36,7 +36,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 from serac.alerting.example import check_forecast, check_request
 from serac.alerting.generator import build_alert
@@ -44,7 +44,7 @@ from serac.alerting.keys import generate_keypair
 from serac.alerting.signing import verify_cap_signature
 from serac.cascade.compute import compute_avoided_loss
 from serac.cascade.evidence import Execution, StageOutcome
-from serac.domain.avoided_loss import AvoidedLossStatus
+from serac.domain.avoided_loss import AvoidedLossResponse, AvoidedLossStatus
 from serac.pipelines.e2e import CHAIN_STAGES, EVENTS, E2EResult, run_e2e
 from serac.validation.cap import CapValidator
 from serac.validation.drift import (
@@ -283,6 +283,26 @@ def _check_committed_record(
     )
 
 
+def as_the_record_was_written(committed: Any, fresh: Any) -> tuple[Any, str]:
+    """`fresh` with the response version of an older record, and a note that says so.
+
+    A stored record is not rewritten when a contract gets a new version. Where the record's
+    avoided-loss response names an older version that the contract still accepts, that one string is
+    not drift. Every other difference stays, and a version the contract does not accept is one.
+    """
+    key = "avoided_loss_response"
+    old = committed.get(key) if isinstance(committed, dict) else None
+    new = fresh.get(key) if isinstance(fresh, dict) else None
+    if not (isinstance(old, dict) and isinstance(new, dict)):
+        return fresh, ""
+    was, now = old.get("contract_version"), new.get("contract_version")
+    accepted = get_args(AvoidedLossResponse.model_fields["contract_version"].annotation)
+    if was == now or was not in accepted:
+        return fresh, ""
+    note = f". The record's response is of version {was}, which is still accepted; today's is {now}"
+    return {**fresh, key: {**new, "contract_version": was}}, note
+
+
 def _check_committed_json(
     suite: Suite,
     *,
@@ -302,12 +322,14 @@ def _check_committed_json(
         )
         return
     committed = json.loads(committed_path.read_text(encoding="utf-8"))
-    differences = drift(committed, fresh)
+    compared, older = as_the_record_was_written(committed, fresh)
+    differences = drift(committed, compared)
     suite.check(
         name,
         not differences,
         (
             f"{relative} still describes this run (timestamps and measured durations excluded)"
+            f"{older}"
             if not differences
             else (
                 f"{relative} disagrees with this run in {len(differences)} place(s): "

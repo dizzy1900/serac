@@ -38,7 +38,8 @@ class SeedLinkIngestor:
         self.published = 0
         self.last_message_id: str | None = None
 
-    def publish(self, chunk: SeismicTrace) -> None:
+    def publish(self, chunk: SeismicTrace) -> str:
+        """Put the chunk on the bus; return the number that the bus gave it."""
         envelope: Envelope[BaseModel] = wrap(
             chunk,
             topic=topics.WAVEFORMS,
@@ -47,6 +48,7 @@ class SeedLinkIngestor:
         )
         self.last_message_id = self.bus.publish(envelope)
         self.published += 1
+        return self.last_message_id
 
     def run(self, sncls: Sequence[Sncl], *, max_chunks: int | None = None) -> IngestSummary:
         """Subscribe and stream until `max_chunks` or the feed ends."""

@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1144 704" font-family="system-ui, sans-serif" font-size="12" fill="#0b0b0b" role="img">
+<rect width="1144" height="704" fill="#fcfcfb"/>
+<text x="58" y="26" font-size="17" font-weight="600">Past flows: mean speed from the start, m/s, against distance along the river, km</text>
+<text x="58" y="46" font-weight="600">NOT FOR PLANNING. No person has checked these times. No forecast for any valley.</text>
+<text x="58" y="64" fill="#52514e">Each dot is a place where the front was seen; bars are the errors of time and distance; a line joins places of one event. Dashed: today's rule, 13.7 and 85 m/s, up to 25 km.</text>
+<text x="58" y="86" font-weight="600">Rock-ice fall that became a flow</text>
+<path d="M58.0 96V316" stroke="#e1e0d9"/>
+<text x="58.0" y="332" text-anchor="middle" fill="#52514e">1</text>
+<path d="M126.1 96V316" stroke="#e1e0d9"/>
+<text x="126.1" y="332" text-anchor="middle" fill="#52514e">5</text>
+<path d="M194.2 96V316" stroke="#e1e0d9"/>
+<text x="194.2" y="332" text-anchor="middle" fill="#52514e">25</text>
+<path d="M231.2 96V316" stroke="#e1e0d9"/>
+<text x="231.2" y="332" text-anchor="middle" fill="#52514e">60</text>
+<path d="M270.0 96V316" stroke="#e1e0d9"/>
+<text x="270.0" y="332" text-anchor="middle" fill="#52514e">150</text>
+<path d="M358.0 96V316" stroke="#e1e0d9"/>
+<text x="358.0" y="332" text-anchor="middle" fill="#52514e">1200</text>
+<path d="M58 316.0H358" stroke="#e1e0d9"/>
+<text x="52" y="320.0" text-anchor="end" fill="#52514e">0.4</text>
+<path d="M58 283.6H358" stroke="#e1e0d9"/>
+<text x="52" y="287.6" text-anchor="end" fill="#52514e">1</text>
+<path d="M58 259.0H358" stroke="#e1e0d9"/>
+<text x="52" y="263.0" text-anchor="end" fill="#52514e">2</text>
+<path d="M58 226.6H358" stroke="#e1e0d9"/>
+<text x="52" y="230.6" text-anchor="end" fill="#52514e">5</text>
+<path d="M58 202.1H358" stroke="#e1e0d9"/>
+<text x="52" y="206.1" text-anchor="end" fill="#52514e">10</text>
+<path d="M58 177.5H358" stroke="#e1e0d9"/>
+<text x="52" y="181.5" text-anchor="end" fill="#52514e">20</text>
+<path d="M58 145.1H358" stroke="#e1e0d9"/>
+<text x="52" y="149.1" text-anchor="end" fill="#52514e">50</text>
+<path d="M58 96.0H358" stroke="#e1e0d9"/>
+<text x="52" y="100.0" text-anchor="end" fill="#52514e">200</text>
+<path d="M126.1 190.9L194.2 190.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M126.1 126.3L194.2 126.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M172.6 158.0L195.2 167.4L203.3 190.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>chamoli-2021: Rishiganga power plant, Raini, 13 to 17 km, 4.7 to 11 min</title><path d="M172.6 178.4V137.7M165.7 158.0H178.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="172.6" cy="158.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>chamoli-2021: Tapovan power plant (barrage), 21 to 30 km, 15 to 17 min</title><path d="M195.2 176.1V158.8M187.3 167.4H201.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="195.2" cy="167.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>chamoli-2021: Joshimath (reach below the town), 26 to 36 km, 36 to 38 min</title><path d="M203.3 196.8V183.9M196.4 190.3H209.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="203.3" cy="190.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M198.2 203.1L218.0 214.2L286.5 238.0" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>parraguirre-1987: La Paloma construction camp, 23 to 32 km, 41 to 53 min</title><path d="M198.2 212.9V193.2M191.4 203.1H204.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="198.2" cy="203.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>parraguirre-1987: Los Maitenes hydroelectric plant, 35 to 53 km, 95 to 107 min</title><path d="M218.0 223.7V204.7M208.3 214.2H225.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="218.0" cy="214.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>parraguirre-1987: Cabimbao gauge, Río Maipo (first rise), 187 to 256 km, 1005 to 1009 min</title><path d="M286.5 243.6V232.3M279.3 238.0H292.7" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="286.5" cy="238.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M171.2 126.5L236.1 195.4L258.9 194.6L268.7 198.2" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>huascaran-1970: Yungay (cemetery), 12 to 17 km, 2.0 to 4.0 min</title><path d="M171.2 144.1V108.9M164.3 126.5H177.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="171.2" cy="126.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>huascaran-1970: Huallanca, 57 to 78 km, 66 to 128 min</title><path d="M236.1 212.9V178.0M228.7 195.4H242.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="236.1" cy="195.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>huascaran-1970: Mirador railway station, 97 to 133 km, 126 to 188 min</title><path d="M258.9 207.3V181.9M251.7 194.6H265.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="258.9" cy="194.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>huascaran-1970: Tablones, 123 to 168 km, 186 to 248 min</title><path d="M268.7 208.8V187.6M261.6 198.2H274.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="268.7" cy="198.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>bondo-2017: Bondo, 5.5 to 7.5 km, 1.0 to 27 min</title><path d="M137.2 240.1V112.8M130.3 176.4H143.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="137.2" cy="176.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>meager-2010-rock-slide: Wall of Meager Creek opposite Capricorn Creek, 6.6 to 9.0 km, 2.5 to 2.6 min</title><path d="M144.9 150.8V139.3M138.0 145.1H150.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="144.9" cy="145.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>seti-2012: Kharapani, 17 to 34 km, 19 to 39 min</title><path d="M195.4 213.4V162.8M177.9 188.1H207.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="195.4" cy="188.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="58" y="350" fill="#52514e">valleys: 6, events: 6, places: 13, any distance</text>
+<text x="420" y="86" font-weight="600">Glacial lake behind a moraine or rock</text>
+<path d="M420.0 96V316" stroke="#e1e0d9"/>
+<text x="420.0" y="332" text-anchor="middle" fill="#52514e">1</text>
+<path d="M488.1 96V316" stroke="#e1e0d9"/>
+<text x="488.1" y="332" text-anchor="middle" fill="#52514e">5</text>
+<path d="M556.2 96V316" stroke="#e1e0d9"/>
+<text x="556.2" y="332" text-anchor="middle" fill="#52514e">25</text>
+<path d="M593.2 96V316" stroke="#e1e0d9"/>
+<text x="593.2" y="332" text-anchor="middle" fill="#52514e">60</text>
+<path d="M632.0 96V316" stroke="#e1e0d9"/>
+<text x="632.0" y="332" text-anchor="middle" fill="#52514e">150</text>
+<path d="M720.0 96V316" stroke="#e1e0d9"/>
+<text x="720.0" y="332" text-anchor="middle" fill="#52514e">1200</text>
+<path d="M420 316.0H720" stroke="#e1e0d9"/>
+<text x="414" y="320.0" text-anchor="end" fill="#52514e">0.4</text>
+<path d="M420 283.6H720" stroke="#e1e0d9"/>
+<text x="414" y="287.6" text-anchor="end" fill="#52514e">1</text>
+<path d="M420 259.0H720" stroke="#e1e0d9"/>
+<text x="414" y="263.0" text-anchor="end" fill="#52514e">2</text>
+<path d="M420 226.6H720" stroke="#e1e0d9"/>
+<text x="414" y="230.6" text-anchor="end" fill="#52514e">5</text>
+<path d="M420 202.1H720" stroke="#e1e0d9"/>
+<text x="414" y="206.1" text-anchor="end" fill="#52514e">10</text>
+<path d="M420 177.5H720" stroke="#e1e0d9"/>
+<text x="414" y="181.5" text-anchor="end" fill="#52514e">20</text>
+<path d="M420 145.1H720" stroke="#e1e0d9"/>
+<text x="414" y="149.1" text-anchor="end" fill="#52514e">50</text>
+<path d="M420 96.0H720" stroke="#e1e0d9"/>
+<text x="414" y="100.0" text-anchor="end" fill="#52514e">200</text>
+<path d="M488.1 190.9L556.2 190.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M488.1 126.3L556.2 126.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M511.9 203.4L598.2 210.4" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>south-lhonak-2023: Indo-Tibetan Border Police camp, 6.1 to 12 km, 7.5 to 28 min</title><path d="M511.9 238.0V168.8M496.2 203.4H523.3" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="511.9" cy="203.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>south-lhonak-2023: Chungthang, Teesta III dam, 64 to 71 km, 132 to 153 min</title><path d="M598.2 214.7V206.1M596.1 210.4H600.3" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="598.2" cy="210.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>luggye-1994: Punakha, 76 to 113 km, 280 to 350 min</title><path d="M612.5 237.8V216.2M603.5 227.0H619.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="612.5" cy="227.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="420" y="350" fill="#52514e">valleys: 2, events: 2, places: 3, any distance</text>
+<text x="782" y="86" font-weight="600">Lake held by ice, or water under a glacier</text>
+<path d="M782.0 96V316" stroke="#e1e0d9"/>
+<text x="782.0" y="332" text-anchor="middle" fill="#52514e">1</text>
+<path d="M850.1 96V316" stroke="#e1e0d9"/>
+<text x="850.1" y="332" text-anchor="middle" fill="#52514e">5</text>
+<path d="M918.2 96V316" stroke="#e1e0d9"/>
+<text x="918.2" y="332" text-anchor="middle" fill="#52514e">25</text>
+<path d="M955.2 96V316" stroke="#e1e0d9"/>
+<text x="955.2" y="332" text-anchor="middle" fill="#52514e">60</text>
+<path d="M994.0 96V316" stroke="#e1e0d9"/>
+<text x="994.0" y="332" text-anchor="middle" fill="#52514e">150</text>
+<path d="M1082.0 96V316" stroke="#e1e0d9"/>
+<text x="1082.0" y="332" text-anchor="middle" fill="#52514e">1200</text>
+<path d="M782 316.0H1082" stroke="#e1e0d9"/>
+<text x="776" y="320.0" text-anchor="end" fill="#52514e">0.4</text>
+<path d="M782 283.6H1082" stroke="#e1e0d9"/>
+<text x="776" y="287.6" text-anchor="end" fill="#52514e">1</text>
+<path d="M782 259.0H1082" stroke="#e1e0d9"/>
+<text x="776" y="263.0" text-anchor="end" fill="#52514e">2</text>
+<path d="M782 226.6H1082" stroke="#e1e0d9"/>
+<text x="776" y="230.6" text-anchor="end" fill="#52514e">5</text>
+<path d="M782 202.1H1082" stroke="#e1e0d9"/>
+<text x="776" y="206.1" text-anchor="end" fill="#52514e">10</text>
+<path d="M782 177.5H1082" stroke="#e1e0d9"/>
+<text x="776" y="181.5" text-anchor="end" fill="#52514e">20</text>
+<path d="M782 145.1H1082" stroke="#e1e0d9"/>
+<text x="776" y="149.1" text-anchor="end" fill="#52514e">50</text>
+<path d="M782 96.0H1082" stroke="#e1e0d9"/>
+<text x="776" y="100.0" text-anchor="end" fill="#52514e">200</text>
+<path d="M850.1 190.9L918.2 190.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M850.1 126.3L918.2 126.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M895.6 204.4L928.4 216.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>gietro-1818: Le Châble, 11 to 18 km, 10 to 65 min</title><path d="M895.6 245.4V163.5M885.3 204.4H903.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="895.6" cy="204.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>gietro-1818: Martigny, 26 to 38 km, 45 to 135 min</title><path d="M928.4 242.6V190.0M919.5 216.3H935.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="928.4" cy="216.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M896.6 242.7L903.1 251.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>katla-1918-phase-1: Ford on the Skálm river, Álftaver, 13 to 17 km, 45 to 135 min</title><path d="M896.6 267.5V217.9M889.7 242.7H902.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="896.6" cy="242.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>katla-1918-phase-1: Hjörleifshöfði and the sea shore beside it, 15 to 20 km, 90 to 150 min</title><path d="M903.1 265.5V237.2M896.6 251.3H908.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="903.1" cy="251.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="782" y="350" fill="#52514e">valleys: 2, events: 2, places: 4, any distance</text>
+<text x="58" y="390" font-weight="600">Break of a landslide dam</text>
+<path d="M58.0 400V620" stroke="#e1e0d9"/>
+<text x="58.0" y="636" text-anchor="middle" fill="#52514e">1</text>
+<path d="M126.1 400V620" stroke="#e1e0d9"/>
+<text x="126.1" y="636" text-anchor="middle" fill="#52514e">5</text>
+<path d="M194.2 400V620" stroke="#e1e0d9"/>
+<text x="194.2" y="636" text-anchor="middle" fill="#52514e">25</text>
+<path d="M231.2 400V620" stroke="#e1e0d9"/>
+<text x="231.2" y="636" text-anchor="middle" fill="#52514e">60</text>
+<path d="M270.0 400V620" stroke="#e1e0d9"/>
+<text x="270.0" y="636" text-anchor="middle" fill="#52514e">150</text>
+<path d="M358.0 400V620" stroke="#e1e0d9"/>
+<text x="358.0" y="636" text-anchor="middle" fill="#52514e">1200</text>
+<path d="M58 620.0H358" stroke="#e1e0d9"/>
+<text x="52" y="624.0" text-anchor="end" fill="#52514e">0.4</text>
+<path d="M58 587.6H358" stroke="#e1e0d9"/>
+<text x="52" y="591.6" text-anchor="end" fill="#52514e">1</text>
+<path d="M58 563.0H358" stroke="#e1e0d9"/>
+<text x="52" y="567.0" text-anchor="end" fill="#52514e">2</text>
+<path d="M58 530.6H358" stroke="#e1e0d9"/>
+<text x="52" y="534.6" text-anchor="end" fill="#52514e">5</text>
+<path d="M58 506.1H358" stroke="#e1e0d9"/>
+<text x="52" y="510.1" text-anchor="end" fill="#52514e">10</text>
+<path d="M58 481.5H358" stroke="#e1e0d9"/>
+<text x="52" y="485.5" text-anchor="end" fill="#52514e">20</text>
+<path d="M58 449.1H358" stroke="#e1e0d9"/>
+<text x="52" y="453.1" text-anchor="end" fill="#52514e">50</text>
+<path d="M58 400.0H358" stroke="#e1e0d9"/>
+<text x="52" y="404.0" text-anchor="end" fill="#52514e">200</text>
+<path d="M126.1 494.9L194.2 494.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M126.1 430.3L194.2 430.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M226.8 572.9L265.6 558.8L272.2 555.6L280.0 552.5L287.0 551.1L309.3 545.2L325.5 544.4" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>baige-2018-11: Yebatan dam site, 51 to 57 km, 160 to 2205 min</title><path d="M226.8 620.0V524.7M224.6 572.9H228.8" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="226.8" cy="572.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>baige-2018-11: Lawa dam site, 128 to 142 km, 405 to 2450 min</title><path d="M265.6 592.4V525.1M263.4 558.8H267.6" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="265.6" cy="558.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>baige-2018-11: Batang dam site, 150 to 166 km, 455 to 2500 min</title><path d="M272.2 587.5V523.7M270.0 555.6H274.3" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="272.2" cy="555.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>baige-2018-11: Batang gauging station, 180 to 200 km, 535 to 2580 min</title><path d="M280.0 582.1V522.9M277.8 552.5H282.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="280.0" cy="552.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>baige-2018-11: Suwalong dam site, 213 to 235 km, 655 to 2700 min</title><path d="M287.0 577.9V524.2M284.8 551.1H289.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="287.0" cy="551.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>baige-2018-11: Benzilan gauging station, 361 to 399 km, 1145 to 3190 min</title><path d="M309.3 565.1V525.3M307.2 545.2H311.4" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="309.3" cy="545.2" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>baige-2018-11: Shigu gauging station, 529 to 585 km, 1905 to 3950 min</title><path d="M325.5 559.1V529.8M323.4 544.4H327.6" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="325.5" cy="544.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>sedongpu-2018-10-17: Dexing gauging station, Medog, 134 to 193 km, 359 to 496 min</title><path d="M273.7 534.2V509.9M265.3 522.1H280.7" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="273.7" cy="522.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>yigong-2000: Pasighat gauge, 393 to 531 km, 1040 to 1415 min</title><path d="M317.6 533.3V511.7M310.7 522.5H323.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="317.6" cy="522.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M299.3 540.8L336.1 567.4" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>carri-lauquen-1914: Colonia 25 de Mayo and Catriel, 255 to 345 km, 1260 to 1380 min</title><path d="M299.3 547.7V533.8M292.5 540.8H305.3" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="299.3" cy="540.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>carri-lauquen-1914: Río Colorado (town), 608 to 822 km, 6600 to 6720 min</title><path d="M336.1 573.0V561.7M329.2 567.4H342.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="336.1" cy="567.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>meager-2010-dam-break: Gauge 08MG005, Lillooet River near Pemberton, 52 to 70 km, 320 to 370 min</title><path d="M232.1 557.4V541.5M225.3 549.4H238.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="232.1" cy="549.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="58" y="654" fill="#52514e">valleys: 5, events: 5, places: 12, any distance</text>
+<text x="420" y="390" font-weight="600">Large debris flow or lahar</text>
+<path d="M420.0 400V620" stroke="#e1e0d9"/>
+<text x="420.0" y="636" text-anchor="middle" fill="#52514e">1</text>
+<path d="M488.1 400V620" stroke="#e1e0d9"/>
+<text x="488.1" y="636" text-anchor="middle" fill="#52514e">5</text>
+<path d="M556.2 400V620" stroke="#e1e0d9"/>
+<text x="556.2" y="636" text-anchor="middle" fill="#52514e">25</text>
+<path d="M593.2 400V620" stroke="#e1e0d9"/>
+<text x="593.2" y="636" text-anchor="middle" fill="#52514e">60</text>
+<path d="M632.0 400V620" stroke="#e1e0d9"/>
+<text x="632.0" y="636" text-anchor="middle" fill="#52514e">150</text>
+<path d="M720.0 400V620" stroke="#e1e0d9"/>
+<text x="720.0" y="636" text-anchor="middle" fill="#52514e">1200</text>
+<path d="M420 620.0H720" stroke="#e1e0d9"/>
+<text x="414" y="624.0" text-anchor="end" fill="#52514e">0.4</text>
+<path d="M420 587.6H720" stroke="#e1e0d9"/>
+<text x="414" y="591.6" text-anchor="end" fill="#52514e">1</text>
+<path d="M420 563.0H720" stroke="#e1e0d9"/>
+<text x="414" y="567.0" text-anchor="end" fill="#52514e">2</text>
+<path d="M420 530.6H720" stroke="#e1e0d9"/>
+<text x="414" y="534.6" text-anchor="end" fill="#52514e">5</text>
+<path d="M420 506.1H720" stroke="#e1e0d9"/>
+<text x="414" y="510.1" text-anchor="end" fill="#52514e">10</text>
+<path d="M420 481.5H720" stroke="#e1e0d9"/>
+<text x="414" y="485.5" text-anchor="end" fill="#52514e">20</text>
+<path d="M420 449.1H720" stroke="#e1e0d9"/>
+<text x="414" y="453.1" text-anchor="end" fill="#52514e">50</text>
+<path d="M420 400.0H720" stroke="#e1e0d9"/>
+<text x="414" y="404.0" text-anchor="end" fill="#52514e">200</text>
+<path d="M488.1 494.9L556.2 494.9" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M488.1 430.3L556.2 430.3" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 3" fill="none"/>
+<path d="M504.7 511.6L581.1 527.7L604.1 536.3" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>ruapehu-2007: Round the Mountain Track (RTMT), 6.3 to 8.5 km, 7.0 to 29 min</title><path d="M504.7 542.1V481.1M497.8 511.6H510.6" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="504.7" cy="511.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>ruapehu-2007: Strachan's Bridge, 38 to 52 km, 126 to 148 min</title><path d="M581.1 535.9V519.5M574.2 527.7H587.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="581.1" cy="527.7" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>ruapehu-2007: Colliers Bridge (COLL), 60 to 95 km, 284 to 306 min</title><path d="M604.1 545.9V526.6M592.9 536.3H612.9" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="604.1" cy="536.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<path d="M513.0 491.5L579.6 514.1L587.6 513.4L607.4 529.6L616.2 541.1" stroke="#2a78d6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+<g><title>st-helens-south-fork-1980: Upper South Fork, car of D. Crockett, 8.6 to 9.5 km, 3.0 to 33 min</title><path d="M513.0 535.7V447.3M510.8 491.5H515.1" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="513.0" cy="491.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>st-helens-south-fork-1980: Weyerhaeuser Camp 12, 41 to 46 km, 85 to 97 min</title><path d="M579.6 518.2V510.0M577.4 514.1H581.7" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="579.6" cy="514.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>st-helens-south-fork-1980: Confluence with North Fork / Highway 504 Bridge, 50 to 55 km, 98 to 118 min</title><path d="M587.6 518.5V508.4M585.4 513.4H589.6" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="587.6" cy="513.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>st-helens-south-fork-1980: Castle Rock Bridge gauge, Cowlitz River, 80 to 88 km, 243 to 303 min</title><path d="M607.4 535.3V523.9M605.2 529.6H609.5" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="607.4" cy="529.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>st-helens-south-fork-1980: Longview Water Treatment Plant intake, Cowlitz River, 98 to 108 km, 443 to 483 min</title><path d="M616.2 544.4V537.8M614.1 541.1H618.3" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="616.2" cy="541.1" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>ruiz-1985: Armero, 63 to 85 km, 122 to 165 min</title><path d="M602.1 522.1V500.7M595.2 511.4H608.0" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="602.1" cy="511.4" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>redoubt-2009-03-23: Drift River Marine Terminal, 42 to 46 km, 51 to 263 min</title><path d="M580.1 553.1V491.5M577.9 522.3H582.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="580.1" cy="522.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>redoubt-2009-04-04: Dumbbell Hill, 11 to 15 km, 11 to 15 min</title><path d="M528.5 498.8V477.1M521.7 487.9H534.4" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="528.5" cy="487.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<g><title>paez-1994: Belalcazar, 26 to 35 km, 20 to 30 min</title><path d="M564.3 493.4V468.3M557.5 480.8H570.2" stroke="#2a78d6" stroke-opacity="0.5"/><circle cx="564.3" cy="480.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>
+<text x="420" y="654" fill="#52514e">valleys: 5, events: 6, places: 12, any distance</text>
+</svg>

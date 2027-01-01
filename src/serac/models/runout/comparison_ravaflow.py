@@ -9,7 +9,8 @@ on 31 December 2026:
 * PAPER: Mergili et al. 2025, doi:10.5194/gmd-18-9879-2025;
 * GRASS: the manual pages `grass`, `r.in.ascii` and `g.region` of GRASS GIS 8.4.
 
-**r.avaflow has never been run by serac.** Every `Parameter` says whether its meaning is STATED
+r.avaflow was first run by serac on 31 December 2026, and one name was changed then (amendment 1 of
+the plan). Every `Parameter` says whether its meaning is STATED
 there or INFERRED here. Three things only the probes can settle, and the code stops without them:
 what the turbulent friction value means, which time a grid has, and what an empty cell is.
 An AI agent wrote it and no person has reviewed it.
@@ -133,12 +134,25 @@ def parameters(run: Run, zeta: Zeta | None, *, timing: bool = False) -> list[Par
     third = third_value(run, zeta)
     grids = build(run)
     out = [
+        Parameter(
+            "-e",
+            "",
+            said,
+            "'Model execution' only, in its own list of options. With neither this nor -v it also "
+            "draws pictures, and ends with an error where R is missing",
+        ),
         Parameter("prefix", prefix_of(run), said, "letters and digits only"),
         Parameter("cellsize", f"{run.dx}", said, "m; else taken from the elevation map"),
         Parameter("phases", "1", said, "single-phase model"),
         Parameter("ctopo", "0", said, "heights and velocities 'in vertical direction'"),
         Parameter("elevation", "bed", said, "the ground under the flow, m"),
-        Parameter("hrelease1", "depth", said, "release height, m; 0 and not empty where dry"),
+        Parameter(
+            "hrelease",
+            "depth",
+            meant,
+            "release height, m; 0 and not empty where dry. The manual names hrelease1 for one "
+            "phase, and revision 7 refuses that. This name is in its own list of options",
+        ),
         Parameter(
             "friction",
             f"{angle},{angle},{third:.8g}",
@@ -201,8 +215,7 @@ LEFT_AT_DEFAULT = {
     "entrainment, tstop": "their switches are 0",
     "indir": "recommended by the manual; our grids are already GRASS maps when it starts",
     "flags k, m, t": "not given: no kept maps, one run, no waves",
-    "flag v": "not given: no pictures. The manual calls it active by default, so look at the echo: "
-    "pictures would add to the processor time",
+    "flag v": "not given: no pictures. It is active if -e is not given either, so -e is",
 }
 """What the command does not name, and why. INFERRED, all of it."""
 
@@ -266,7 +279,7 @@ def write_work(
 
 
 def container_command(image: str, folder: Path) -> list[str]:
-    """No network, one folder, the image's own ordinary user."""
+    """No network, one folder, the image's own ordinary user, and bounds on a shared machine."""
     mount = f"{folder.resolve()}:/work"
     options = [
         "--rm",
@@ -275,12 +288,16 @@ def container_command(image: str, folder: Path) -> list[str]:
         CONTAINER,
         "--network",
         "none",
+        "--cpus",
+        "2",
+        "--memory",
+        "4g",
         "-v",
         mount,
         "-w",
         "/work",
     ]
-    return ["docker", "run", *options, image, "sh", "/work/run.sh"]
+    return ["docker", "run", *options, image, "nice", "-n", "19", "sh", "/work/run.sh"]
 
 
 @dataclass(frozen=True)
@@ -379,11 +396,31 @@ def _from_esri(text: str) -> tuple[F64, float, tuple[float, float]]:
     dx = head["cellsize"]
     if "nodata_value" in head:
         grid = np.where(grid == head["nodata_value"], math.nan, grid)
+    # r.avaflow writes the corner of the grid under the name of the first cell's centre: seen in its
+    # probes, whose bed came out equal in every cell. `Output.require_same_ground` looks each time
     x, y = (
-        head[f"{a}llcorner"] if f"{a}llcorner" in head else head[f"{a}llcenter"] - dx / 2.0
+        head[f"{a}llcorner"]
+        if f"{a}llcorner" in head
+        else min(head[f"{a}llcenter"], head[f"{a}llcenter"] - dx / 2.0, key=abs)
         for a in ("x", "y")
     )
     return grid[::-1].astype(np.float64), dx, (x, y)
+
+
+def speeds_from(depth: F64, down_the_rows: F64, along_the_rows: F64) -> tuple[F64, F64]:
+    """Speeds east and north, from the grids `vflowx` and `vflowy`.
+
+    The manual calls these 'flow velocity in x direction' and 'in y direction', in m/s. Its probes
+    show (amendment 3 of the plan): both hold depth times speed, x points south and y east. The
+    speeds that go in, `vinx1` and `viny1`, do point east and north. An empty cell stays empty.
+    """
+    wet = depth > SPEED_SHOWN_FROM_M
+    safe = np.where(wet, depth, 1.0)
+    east, north = (
+        np.where(wet | np.isnan(flux), flux / safe, 0.0)
+        for flux in (along_the_rows, -down_the_rows)
+    )
+    return east, north
 
 
 @dataclass(frozen=True)
@@ -407,6 +444,13 @@ class Output:
                     raise ValueError(f"{path.name}: two grids have the number {int(number)}")
                 out[int(number)] = path
         return out
+
+    def require_same_ground(self, grids: Grids) -> None:
+        """Its copy of the bed is the one that it was given, cell by cell, to three decimals."""
+        prefix = prefix_of(self.run)
+        bed = read_ascii(self.files / f"{prefix}_ascii" / f"{prefix}_elev.asc", grids)
+        if not np.allclose(bed, grids.bed, rtol=0.0, atol=2e-3):
+            raise ValueError(f"{self.run.name}: its cells do not lie where the given ones do")
 
     def numbers(self) -> list[int]:
         """The numbers of the outputs, which must have no hole.
@@ -458,6 +502,7 @@ class Output:
         With `Empty.NONE` an empty cell stays NaN, and the reader calls the run a crash. With
         `Empty.DRY` it is 0, but an empty speed only where there is no water to speak of.
         """
+        self.require_same_ground(grids)
         depths, x, y = (self._grids(what) for what in ("hflow", "vflowx", "vflowy"))
         times = self.summary_times() if time_of is TimeOf.SUMMARY else {}
         before = -1.0
@@ -471,7 +516,9 @@ class Output:
             depth = read_ascii(depths[number], grids)
             speeds: list[F64 | None] = [None, None]
             if number in x and number in y:
-                speeds = [read_ascii(files[number], grids) for files in (x, y)]
+                speeds = list(
+                    speeds_from(depth, *(read_ascii(files[number], grids) for files in (x, y)))
+                )
             if empty is Empty.DRY:
                 depth = np.where(np.isnan(depth), 0.0, depth)
                 dry = depth <= SPEED_SHOWN_FROM_M
@@ -669,6 +716,7 @@ def decide(outputs: Mapping[str, Output], entered: Zeta) -> Decision:
         grids = build(output.run)
         found[name] = read_run(output.run, grids, output.frames(grids, time_of, empty))
     seen = {f"{n} {k}": v for n, reading in found.items() for k, v in reading.values.items()}
+    seen |= {f"{n} volume_error": reading.volume_error for n, reading in found.items()}
     failed = [f"{n} ({r.status.value})" for n, r in found.items() if r.status is not Status.OK]
 
     def stop(why: str) -> Decision:

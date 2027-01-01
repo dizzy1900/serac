@@ -1,0 +1,54 @@
+{
+ "provenance": "simulated",
+ "generator": "scripts/runout_pit_depth_limit.py",
+ "note": "Made-up beds, geometry only. A limit is that of the cell size and sides of a bed.",
+ "heights_at_the_centre": {
+  "beds": 300,
+  "false_pits": 2112,
+  "deepest_over_the_limit": 0.98,
+  "deeper_than_the_limit": 0,
+  "steepness_read_over_true_min_median_max": [
+   0.84,
+   0.97,
+   1.0
+  ],
+  "deepest_over_the_limit_as_read": 0.99,
+  "deeper_than_the_limit_as_read": 0,
+  "deepest_over_the_limit_by_slope_over_side": {
+   "0.0 to 0.02": 0.98,
+   "0.02 to 0.05": 0.83,
+   "0.05 to 0.1": 0.73,
+   "0.1 to 0.2": 0.55,
+   "0.2 to 0.42": 0.43
+  }
+ },
+ "means_over_the_cell": {
+  "beds": 300,
+  "false_pits": 1769,
+  "deepest_over_the_limit": 1.17,
+  "deeper_than_the_limit": 14,
+  "steepness_read_over_true_min_median_max": [
+   0.87,
+   0.96,
+   1.0
+  ],
+  "deepest_over_the_limit_as_read": 1.18,
+  "deeper_than_the_limit_as_read": 17,
+  "deepest_over_the_limit_by_slope_over_side": {
+   "0.0 to 0.02": 1.17,
+   "0.02 to 0.05": 0.86,
+   "0.05 to 0.1": 0.7,
+   "0.1 to 0.2": 0.47,
+   "0.2 to 0.42": 0.0
+  },
+  "deeper_than_the_exact_value": 0,
+  "exact_value_over_the_limit_by_ratio_of_the_sides": {
+   "1": 1.0,
+   "1.5": 1.02,
+   "2": 1.05,
+   "4": 1.17,
+   "8": 1.31
+  },
+  "filled_then_halved_deepest_hollow_over_the_limit": 0.45
+ }
+}

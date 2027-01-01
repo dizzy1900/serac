@@ -1,0 +1,153 @@
+{
+ "provenance": "simulated",
+ "generator": "scripts/runout_drops_rounding.py",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "note": "Made-up valleys. Effects are arrival / reference - 1; null: no arrival in 1500 s.",
+ "rows": [
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "deepest_pit_m": 12.955,
+   "as_drawn": null,
+   "pits_filled": -0.113,
+   "rounded_to_a_16th_then_filled": -0.114,
+   "sides_averaged_over_the_cell": null,
+   "sides_averaged_then_filled": -0.096,
+   "one_mm_of_noise_then_filled": [
+    -0.113,
+    -0.113,
+    -0.113
+   ],
+   "one_mm_of_noise_not_filled": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "deepest_pit_m": 10.264,
+   "as_drawn": null,
+   "pits_filled": -0.187,
+   "rounded_to_a_16th_then_filled": -0.186,
+   "sides_averaged_over_the_cell": 3.466,
+   "sides_averaged_then_filled": -0.17,
+   "one_mm_of_noise_then_filled": [
+    -0.186,
+    -0.187,
+    -0.187
+   ],
+   "one_mm_of_noise_not_filled": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "mu": 0.005,
+   "drop_m": 30.0,
+   "every_m": 600.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.286,
+   "pits_filled": -0.42,
+   "rounded_to_a_16th_then_filled": -0.419,
+   "sides_averaged_over_the_cell": -0.197,
+   "sides_averaged_then_filled": -0.303,
+   "one_mm_of_noise_then_filled": [
+    -0.42,
+    -0.42,
+    -0.42
+   ],
+   "one_mm_of_noise_not_filled": [
+    -0.279,
+    -0.279,
+    -0.42
+   ]
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 20.0,
+   "deepest_pit_m": 3.855,
+   "as_drawn": 0.349,
+   "pits_filled": -0.164,
+   "rounded_to_a_16th_then_filled": -0.167,
+   "sides_averaged_over_the_cell": 0.152,
+   "sides_averaged_then_filled": -0.115,
+   "one_mm_of_noise_then_filled": [
+    -0.164,
+    -0.165,
+    -0.164
+   ],
+   "one_mm_of_noise_not_filled": [
+    0.349,
+    0.349,
+    0.349
+   ]
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 31.0,
+   "deepest_pit_m": 3.079,
+   "as_drawn": 0.169,
+   "pits_filled": -0.202,
+   "rounded_to_a_16th_then_filled": -0.201,
+   "sides_averaged_over_the_cell": 0.065,
+   "sides_averaged_then_filled": -0.165,
+   "one_mm_of_noise_then_filled": [
+    -0.202,
+    -0.201,
+    -0.202
+   ],
+   "one_mm_of_noise_not_filled": [
+    0.169,
+    0.169,
+    0.169
+   ]
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "mu": 0.03,
+   "drop_m": 12.0,
+   "every_m": 300.0,
+   "cells_m": 30.0,
+   "angle_deg": 45.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.269,
+   "pits_filled": -0.307,
+   "rounded_to_a_16th_then_filled": -0.309,
+   "sides_averaged_over_the_cell": -0.104,
+   "sides_averaged_then_filled": -0.192,
+   "one_mm_of_noise_then_filled": [
+    -0.307,
+    -0.307,
+    -0.307
+   ],
+   "one_mm_of_noise_not_filled": [
+    -0.089,
+    -0.126,
+    -0.292
+   ]
+  }
+ ]
+}

@@ -38,6 +38,7 @@ from serac.domain.envelope import Envelope
 from serac.errors import SeracError
 from serac.ports.bus import BusError, EntryTrimmedError, MalformedEntryError, MessageBus, Received
 from serac.ports.clock import Clock, WallClock
+from serac.streaming.life import Teller
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +79,11 @@ class Stage(ABC):
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         """Handle one delivery; return envelopes to publish (possibly none)."""
 
+    def trouble(self) -> str | None:
+        """Why this stage could not do its work if something came now, or None. It is asked with
+        every sign of life, because nothing else tells for a stage that waits for days."""
+        return None
+
 
 class StageRunner:
     """Drives one stage against one bus."""
@@ -91,7 +97,9 @@ class StageRunner:
         batch: int = 100,
         max_deliveries: int = DEFAULT_MAX_DELIVERIES,
         claim_idle_ms: int = DEFAULT_CLAIM_IDLE_MS,
+        teller: Teller | None = None,
     ) -> None:
+        """`teller` puts signs of life on the bus while `run_forever` runs."""
         if max_deliveries < 1:
             raise ValueError("max_deliveries must be positive")
         self.bus = bus
@@ -104,6 +112,7 @@ class StageRunner:
         self.published = 0
         self.dead_lettered = 0
         self.lost_unread = 0
+        self._teller = teller
         self._retry_at: dict[str, datetime] = {}
         self._last_error: dict[str, str] = {}
         bus.ensure_group(stage.input_topic, stage.group)
@@ -111,21 +120,28 @@ class StageRunner:
     def _handle(self, received: Received) -> bool:
         outputs = self.stage.process(received)
         for envelope in outputs:
-            self.bus.publish(envelope)
+            number = self.bus.publish(envelope)
+            if self._teller is not None:
+                self._teller.wrote(number)
         self.published += len(outputs)
         self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
         self.processed += 1
+        if self._teller is not None:
+            self._teller.took(received.envelope)
         return True
 
     def _attempt(
         self, message_id: str, deliveries: int, work: Callable[[], bool], retry: _Retry | None
     ) -> bool:
         """Run `work` for one message; return whether that settled it."""
+        if self._teller is not None and retry is not None:
+            self._teller.tell_if_due()  # a full batch may take longer than one sign may be late
         try:
             settled = work()
         except EntryTrimmedError as exc:  # the bus has dead-lettered it already
             logger.error("%s: message lost: %s", self.stage.name, exc)
             self.dead_lettered += 1
+            self._lost()
             settled = True
         except Exception as exc:
             if _is_bus_failure(exc):
@@ -147,6 +163,10 @@ class StageRunner:
         self._forget(message_id)
         return settled
 
+    def _lost(self) -> None:
+        if self._teller is not None:
+            self._teller.lost()
+
     def _forget(self, message_id: str) -> None:
         self._retry_at.pop(message_id, None)
         self._last_error.pop(message_id, None)
@@ -157,6 +177,7 @@ class StageRunner:
         self.bus.dead_letter(topic, group, message_id, reason=reason)
         logger.error("dead-lettered %s on %s: %s", message_id, topic, reason)
         self.dead_lettered += 1
+        self._lost()
         self._forget(message_id)
 
     def _reclaim(self, message_id: str, min_idle_ms: int) -> bool:
@@ -215,6 +236,7 @@ class StageRunner:
         lost = self.bus.trimmed_unread(self.stage.input_topic, self.stage.group)
         if lost:
             self.lost_unread += lost
+            self._lost()
             logger.error(
                 "%s: %d message(s) were trimmed from %s before this stage read them and are lost",
                 self.stage.name,
@@ -275,9 +297,15 @@ class StageRunner:
         """
         clock = clock or WallClock()
         retry = _Retry(clock, retry_sleep_s)
-        while not (should_stop and should_stop()):
-            if self._step(block_ms, retry) == 0:
-                clock.sleep(idle_sleep_s)
+        try:
+            while not (should_stop and should_stop()):
+                if self._teller is not None:
+                    self._teller.tell_if_due()
+                if self._step(block_ms, retry) == 0:
+                    clock.sleep(idle_sleep_s)
+        finally:
+            if self._teller is not None:
+                self._teller.end()
         return self.processed
 
 

@@ -1,0 +1,574 @@
+{
+ "provenance": "derived",
+ "generated_utc": "2026-12-30T21:55:53+00:00",
+ "generator": "scripts/runout_valley_geometry.py",
+ "note": "Terrain geometry only. No model was run; no arrival, depth or reach was read.",
+ "inputs_sha256": {
+  "path.csv": "275b23c40720863b32bcef6ab7c46e371525791e001edc0664c5dbbc4b6b9fd6",
+  "terrain_glo30.tif": "5d0e471c9dbe49eaa38fa4c100f6f04c58fd4dddf79f3c27e903527d5ff6380c"
+ },
+ "inputs_committed_on": "claude/langtang-pack-a27f51 (pull request 39)",
+ "terrain": "Copernicus DEM GLO-30, averaged to 60 m. Produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+ "station_every_m": 250.0,
+ "direction_read_over_m": 960.0,
+ "slow_means": "a straight valley of the station's shape, averaged to cells, has false pits of 1 m or more",
+ "what_the_measurement_reads_in_known_valleys": [
+  {
+   "side": 0.3,
+   "floor_m": 0.0,
+   "floor_read_m": [
+    40,
+    60
+   ],
+   "side_read": [
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "side": 0.3,
+   "floor_m": 30.0,
+   "floor_read_m": [
+    45,
+    62
+   ],
+   "side_read": [
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "side": 0.3,
+   "floor_m": 60.0,
+   "floor_read_m": [
+    62,
+    68
+   ],
+   "side_read": [
+    0.29,
+    0.3
+   ]
+  },
+  {
+   "side": 0.3,
+   "floor_m": 120.0,
+   "floor_read_m": [
+    113,
+    120
+   ],
+   "side_read": [
+    0.29,
+    0.3
+   ]
+  },
+  {
+   "side": 0.6,
+   "floor_m": 0.0,
+   "floor_read_m": [
+    26,
+    60
+   ],
+   "side_read": [
+    0.54,
+    0.6
+   ]
+  },
+  {
+   "side": 0.6,
+   "floor_m": 30.0,
+   "floor_read_m": [
+    32,
+    60
+   ],
+   "side_read": [
+    0.54,
+    0.58
+   ]
+  },
+  {
+   "side": 0.6,
+   "floor_m": 60.0,
+   "floor_read_m": [
+    49,
+    61
+   ],
+   "side_read": [
+    0.52,
+    0.54
+   ]
+  },
+  {
+   "side": 0.6,
+   "floor_m": 120.0,
+   "floor_read_m": [
+    84,
+    99
+   ],
+   "side_read": [
+    0.47,
+    0.52
+   ]
+  },
+  {
+   "side": 1.0,
+   "floor_m": 0.0,
+   "floor_read_m": [
+    15,
+    60
+   ],
+   "side_read": [
+    0.76,
+    1.0
+   ]
+  },
+  {
+   "side": 1.0,
+   "floor_m": 30.0,
+   "floor_read_m": [
+    18,
+    60
+   ],
+   "side_read": [
+    0.74,
+    0.97
+   ]
+  },
+  {
+   "side": 1.0,
+   "floor_m": 60.0,
+   "floor_read_m": [
+    32,
+    60
+   ],
+   "side_read": [
+    0.72,
+    0.88
+   ]
+  },
+  {
+   "side": 1.0,
+   "floor_m": 120.0,
+   "floor_read_m": [
+    67,
+    82
+   ],
+   "side_read": [
+    0.6,
+    0.69
+   ]
+  }
+ ],
+ "path": {
+  "stations": 429,
+  "p10_p50_p90": {
+   "angle_from_axis_deg": [
+    4.853,
+    24.25,
+    41.637
+   ],
+   "turn_deg": [
+    2.195,
+    9.809,
+    20.227
+   ],
+   "slope": [
+    0.004,
+    0.022,
+    0.11
+   ],
+   "side": [
+    0.126,
+    0.441,
+    0.72
+   ],
+   "floor_m": [
+    7.974,
+    55.309,
+    144.65
+   ],
+   "width_10m": [
+    60.065,
+    111.419,
+    253.75
+   ]
+  },
+  "floor_reads_under_one_60m_cell": 0.58,
+  "rule_side_tan_turn_over_slope": 0.748,
+  "cells_60m": {
+   "floor_in_cells_p10_p50_p90": [
+    0.133,
+    0.922,
+    2.411
+   ],
+   "floor_under_two_cells": 0.858,
+   "slow_floor_as_read": 0.224,
+   "slow_narrow_floors_as_none": 0.305
+  },
+  "cells_30m": {
+   "floor_in_cells_p10_p50_p90": [
+    0.266,
+    1.844,
+    4.822
+   ],
+   "floor_under_two_cells": 0.58,
+   "slow_floor_as_read": 0.037,
+   "slow_narrow_floors_as_none": 0.21
+  }
+ },
+ "sections_km": {
+  "0-10": {
+   "stations": 39,
+   "p10_p50_p90": {
+    "angle_from_axis_deg": [
+     5.389,
+     20.406,
+     38.754
+    ],
+    "turn_deg": [
+     3.987,
+     9.906,
+     20.77
+    ],
+    "slope": [
+     0.108,
+     0.187,
+     0.593
+    ],
+    "side": [
+     0.197,
+     0.385,
+     0.58
+    ],
+    "floor_m": [
+     2.738,
+     59.379,
+     194.077
+    ],
+    "width_10m": [
+     65.087,
+     111.719,
+     233.51
+    ]
+   },
+   "floor_reads_under_one_60m_cell": 0.513,
+   "rule_side_tan_turn_over_slope": 0.077,
+   "cells_60m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.046,
+     0.99,
+     3.235
+    ],
+    "floor_under_two_cells": 0.795,
+    "slow_floor_as_read": 0.0,
+    "slow_narrow_floors_as_none": 0.0
+   },
+   "cells_30m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.091,
+     1.979,
+     6.469
+    ],
+    "floor_under_two_cells": 0.513,
+    "slow_floor_as_read": 0.0,
+    "slow_narrow_floors_as_none": 0.0
+   }
+  },
+  "10-40": {
+   "stations": 120,
+   "p10_p50_p90": {
+    "angle_from_axis_deg": [
+     4.298,
+     23.839,
+     41.321
+    ],
+    "turn_deg": [
+     1.815,
+     9.667,
+     20.241
+    ],
+    "slope": [
+     0.016,
+     0.034,
+     0.096
+    ],
+    "side": [
+     0.438,
+     0.622,
+     0.795
+    ],
+    "floor_m": [
+     17.595,
+     41.54,
+     69.879
+    ],
+    "width_10m": [
+     51.066,
+     74.045,
+     106.67
+    ]
+   },
+   "floor_reads_under_one_60m_cell": 0.825,
+   "rule_side_tan_turn_over_slope": 0.717,
+   "cells_60m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.293,
+     0.692,
+     1.165
+    ],
+    "floor_under_two_cells": 0.983,
+    "slow_floor_as_read": 0.425,
+    "slow_narrow_floors_as_none": 0.525
+   },
+   "cells_30m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.587,
+     1.385,
+     2.329
+    ],
+    "floor_under_two_cells": 0.825,
+    "slow_floor_as_read": 0.125,
+    "slow_narrow_floors_as_none": 0.45
+   }
+  },
+  "40-70": {
+   "stations": 120,
+   "p10_p50_p90": {
+    "angle_from_axis_deg": [
+     4.65,
+     32.392,
+     42.479
+    ],
+    "turn_deg": [
+     2.009,
+     7.131,
+     18.437
+    ],
+    "slope": [
+     0.013,
+     0.027,
+     0.046
+    ],
+    "side": [
+     0.217,
+     0.543,
+     0.777
+    ],
+    "floor_m": [
+     29.807,
+     60.671,
+     124.568
+    ],
+    "width_10m": [
+     68.405,
+     100.708,
+     174.816
+    ]
+   },
+   "floor_reads_under_one_60m_cell": 0.483,
+   "rule_side_tan_turn_over_slope": 0.792,
+   "cells_60m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.497,
+     1.011,
+     2.076
+    ],
+    "floor_under_two_cells": 0.883,
+    "slow_floor_as_read": 0.117,
+    "slow_narrow_floors_as_none": 0.25
+   },
+   "cells_30m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.994,
+     2.022,
+     4.152
+    ],
+    "floor_under_two_cells": 0.483,
+    "slow_floor_as_read": 0.008,
+    "slow_narrow_floors_as_none": 0.192
+   }
+  },
+  "70-108.1": {
+   "stations": 150,
+   "p10_p50_p90": {
+    "angle_from_axis_deg": [
+     5.813,
+     23.741,
+     39.872
+    ],
+    "turn_deg": [
+     2.772,
+     12.477,
+     20.907
+    ],
+    "slope": [
+     0.002,
+     0.005,
+     0.01
+    ],
+    "side": [
+     0.083,
+     0.178,
+     0.422
+    ],
+    "floor_m": [
+     0.0,
+     62.169,
+     204.833
+    ],
+    "width_10m": [
+     109.465,
+     169.562,
+     342.023
+    ]
+   },
+   "floor_reads_under_one_60m_cell": 0.48,
+   "rule_side_tan_turn_over_slope": 0.913,
+   "cells_60m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.0,
+     1.036,
+     3.414
+    ],
+    "floor_under_two_cells": 0.753,
+    "slow_floor_as_read": 0.207,
+    "slow_narrow_floors_as_none": 0.253
+   },
+   "cells_30m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.0,
+     2.072,
+     6.828
+    ],
+    "floor_under_two_cells": 0.48,
+    "slow_floor_as_read": 0.0,
+    "slow_narrow_floors_as_none": 0.087
+   }
+  }
+ },
+ "with_directions_read_over_m": {
+  "480": {
+   "stations": 431,
+   "floor_reads_under_one_60m_cell": 0.592,
+   "rule_side_tan_turn_over_slope": 0.761,
+   "cells_60m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.128,
+     0.896,
+     2.237
+    ],
+    "floor_under_two_cells": 0.879,
+    "slow_floor_as_read": 0.234,
+    "slow_narrow_floors_as_none": 0.29
+   },
+   "cells_30m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.255,
+     1.792,
+     4.474
+    ],
+    "floor_under_two_cells": 0.592,
+    "slow_floor_as_read": 0.03,
+    "slow_narrow_floors_as_none": 0.195
+   }
+  },
+  "1920": {
+   "stations": 425,
+   "floor_reads_under_one_60m_cell": 0.546,
+   "rule_side_tan_turn_over_slope": 0.76,
+   "cells_60m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.223,
+     0.954,
+     2.964
+    ],
+    "floor_under_two_cells": 0.84,
+    "slow_floor_as_read": 0.216,
+    "slow_narrow_floors_as_none": 0.296
+   },
+   "cells_30m": {
+    "floor_in_cells_p10_p50_p90": [
+     0.445,
+     1.908,
+     5.927
+    ],
+    "floor_under_two_cells": 0.546,
+    "slow_floor_as_read": 0.047,
+    "slow_narrow_floors_as_none": 0.205
+   }
+  }
+ },
+ "slow_if_pits_of_this_depth_count_m": {
+  "0.5": {
+   "cells_60m": [
+    0.287,
+    0.366
+   ],
+   "cells_30m": [
+    0.091,
+    0.291
+   ]
+  },
+  "1": {
+   "cells_60m": [
+    0.224,
+    0.305
+   ],
+   "cells_30m": [
+    0.037,
+    0.21
+   ]
+  },
+  "2": {
+   "cells_60m": [
+    0.119,
+    0.212
+   ],
+   "cells_30m": [
+    0.002,
+    0.119
+   ]
+  },
+  "5": {
+   "cells_60m": [
+    0.012,
+    0.075
+   ],
+   "cells_30m": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "slow_at_60m_if_the_grid_is_turned_by_deg": {
+  "0": 0.305,
+  "10": 0.333,
+  "20": 0.352,
+  "30": 0.338,
+  "40": 0.28,
+  "50": 0.338,
+  "60": 0.361,
+  "70": 0.368,
+  "80": 0.322
+ },
+ "hollows_in_the_60m_terrain": {
+  "share_of_path_in_hollows": 0.341,
+  "by_section_km": {
+   "0-10": 0.042,
+   "10-40": 0.505,
+   "40-70": 0.379,
+   "70-108.1": 0.261
+  },
+  "share_where_the_rule_holds": 0.366,
+  "share_where_it_does_not": 0.268,
+  "share_where_the_path_is_slow_beyond_10_km": 0.495,
+  "share_where_it_is_not_beyond_10_km": 0.31,
+  "hollows": 170,
+  "depth_m_p10_p50_p90": [
+   1.25,
+   2.938,
+   14.523
+  ],
+  "deepest_m": 51.3,
+  "deeper_than_a_staircase_can_make": 0.076
+ }
+}

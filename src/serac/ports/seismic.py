@@ -134,9 +134,11 @@ class WaveformFeed(ABC):
         """Select channels before `run`."""
 
     @abstractmethod
-    def run(self, on_chunk: Callable[[SeismicTrace], None], *, max_chunks: int | None) -> int:
+    def run(self, on_chunk: Callable[[SeismicTrace], object], *, max_chunks: int | None) -> int:
         """Deliver chunks to `on_chunk` until `max_chunks`, `close`, or a disconnect that the feed
-        does not come back from; return chunk count. A feed may come back for ever."""
+        does not come back from; return chunk count. A feed may come back for ever. If
+        `on_chunk` returns a string, the feed may ask later by it whether the chunk is still
+        there."""
 
     @abstractmethod
     def close(self) -> None:

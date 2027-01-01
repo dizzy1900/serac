@@ -7,10 +7,30 @@ An AI agent (Claude) checked every one against the files on 31 December 2026, an
 Later that day an agent worked on nine of the small ones: it closed 8, 48, 58, 62, 71 and 75, partly closed 37 and 136, and left 174 open. A second agent tried to refute that and found faults in five of the mends, which were corrected. None of the nine is among the ten below.
 On the evening of the same day four hours of live reception were measured: gap 193 is partly closed, and 194 to 197 are new.
 That night the live feed was changed: 194 is closed, 195 partly closed, 199 and 200 are new. An agent tried to break the change; it did not check the wording here.
+Then a week of live reception was started: 197 and 199 are partly closed, 221 is new.
+The same night 180 and 186 were closed by new measurements of the solver; 211 and 212 are new.
+After that 211 was closed and 212 partly closed: the figures for flow over drops are corrected, and the pools are counted.
+Arrival times of past events were collected that day, too: 229 to 233 are new.
+Then the chance of arrival and four volume classes were built into the forecast: 150 is partly closed, 234 to 237 are new.
+Then a sixth river bed was built and judged: 239 to 241 are new.
+Then alerts were locked against the new forecast: 235 and 236 are closed, 234 is partly closed, 249 to 251 are new.
+Then the launcher was made ready for either candidate bed: 255 to 258 are new.
+Then a model along the valley line was tried and not taken up: 204 to 208 are new.
+A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
+Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
+On 1 January 2027 the live feed got a supervisor: 199 is closed, 200 and 221 are partly closed, 274 to 277 are new.
+On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
+Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
+On 1 January 2027 the published contracts got bounds and a test of their versions: 54, 78, 237 and 249 are closed, 192 is partly closed, 287 to 289 are new.
+The cost and gain of smaller cells were then measured on made-up ground: 267 to 270 are new.
+Then it was asked whether steep valley sides should weaken the drive along a valley: 271 to 273 are new, and none is closed.
+Then the comparison with r.avaflow was run: 160, 178, 179, 182, 183 and 187 are closed, 216 to 218 are new, 39 stays.
+Then it was searched why r.avaflow gains or loses most of its water in the comparison: 281 to 283 are new, and 39 is not closed by it.
+That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly closed, 284 to 286 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 177 gaps, 19 are closed, 26 partly closed, 121 still true, and 11 cannot be checked from the repository.** Of the 158 not closed, 78 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-22 wait for somebody outside, 1 could be taken by an agent now, 14 after the timing run, which ended on 31 December 2026, 24 later, and 19 by nobody.
+**Of 249 gaps, 37 are closed, 33 partly closed, 169 still true, and 10 cannot be checked from the repository.** Of the 212 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 53 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -20,10 +40,10 @@ This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` d
 2. **133. In the Himalaya open live stations are too far apart to decide within 180 s.** No program can mend that. It takes stations whose owners share their data, so somebody has to ask them.
 3. **161. serac takes no signal from sensors in a valley.** The systems found that did warn of such flows use exactly those. A study is written; the next step is a talk with the people who run the gauges.
 4. **85. There is no usable runout forecast.** The old one is retired. The new one is built and has no simulations to read. On 31 December ten of the twelve conditions for starting them were not met.
-5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of five repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
-6. **84. The solver misses 36 of its test cases, and flow over drops arrives too early.** Other faults make it late. Nobody knows which wins in a real valley, so no arrival time from it can be given to people.
+5. **83. The river bed in the model has false walls and basins,** because elevation data close narrow gorges. Of six repairs none passes its own rules. Until one is chosen, no simulation of the corridor can be interpreted.
+6. **84. The solver misses 38 of its test cases, and flow over drops arrives too early.** Other faults make it late. Nobody knows which wins in a real valley, so no arrival time from it can be given to people.
 7. **149. Nobody knows the volume of a collapse within hours.** A forecast needs it. The best quick method found is good to about a factor of three, and that is for the mass of the slides it was made from. So a forecast has to cover all sizes and will be wide.
-8. **39. The present solver was never compared with an independent multi-phase model.** Older versions met one, D-Claw, in a few cases, and it did not confirm them. Errors in physics and in code cannot be told apart. r.avaflow is public, and the rules and programs for a comparison are written, but nothing was run.
+8. **39. The present solver was never compared with an independent multi-phase model.** Older versions met one, D-Claw, in a few cases, and it did not confirm them. Errors in physics and in code cannot be told apart. r.avaflow was run beside it on made-up ground, and the comparison failed by its own rule: no verdict (216).
 9. **77. Nobody outside serac has ever read one of its alerts.** Times are in UTC, places are internal codes, the language is English, and several rules rest on round numbers. Those who would receive it have to say what they need.
 10. **82. A filter damages the force inversion.** Its forces, masses and directions for past slides are wrong by an unknown amount. The version that mends it failed 5 of its 13 rules.
 
@@ -79,7 +99,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 36 | Quiet on hard rock does not mean stable | still true | life safety | nobody: rock can fail without warning |
 | 37 | "Insufficient data" can be read as safe; serac's own table now says "not watched" | partly closed | life safety | outside person |
 | 38 | Slope units are home-made, not comparable with published ones | still true | result | agent, later |
-| 39 | Solver v0.7.0 was never compared with an independent multi-phase model; older versions disagreed with D-Claw | still true | result | agent after timing run |
+| 39 | Solver v0.7.0 has no comparison with an independent model that says anything; the one with r.avaflow failed | still true | result | owner Q23 |
 | 40 | Stored runs used too narrow ranges and a faulty solver | still true | result | owner Q3, Q4 |
 | 41 | 222 of 230 stored runs have 60 m cells, justified by one test | still true | result | owner Q4 |
 | 42 | The old surrogate misses its coverage gate; it is retired | still true | result | agent, later |
@@ -94,12 +114,12 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 51 | Seven assets have no value, and travellers are not counted | still true | result | outside person |
 | 52 | Both full replays stop at detection; no total delay was measured | still true | life safety | owner Q14, Q18 |
 | 53 | A CAP signature proves bytes, not who sent them | still true | life safety | outside person |
-| 54 | Loss totals add ends to ends; the wrong credit without lead time is mended | partly closed | result | agent, later |
+| 54 | Loss totals add ends to ends; the output now says that a total has no stated chance | closed | result | done: `src/serac/cascade/compute.py` |
 | 55 | `validate-e2e` passes although the chain produces nothing | still true | documents | owner Q14, Q18 |
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
 | 58 | The SeedLink client could not connect to any server; mended, live records received | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
-| 59 | The Redis bus never met a real server | still true | running it | agent, later |
+| 59 | The Redis bus met a real server only in a few short tests on one Mac | partly closed | running it | agent, later |
 | 60 | Docker Compose was never started | still true | running it | agent, later |
 | 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
 | 62 | Two source records had rules of their own; they share one set now | closed | contract | done: `src/serac/domain/common.py` |
@@ -118,13 +138,13 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 75 | Elevation crops with different boxes shared one path | closed | result | done: `src/serac/adapters/eo/dem_glo30.py` |
 | 76 | Expiring links went into the ledger; three old rows keep theirs | closed | documents | done: `src/serac/pipelines/sources.py` |
 | 77 | Alerts rest on assumptions, and nobody outside serac has read one | still true | life safety | outside person |
-| 78 | Stages, discharges and dam sizes may still be negative | partly closed | contract | agent, later |
+| 78 | Stages, discharges, dam sizes and arrival times had no bounds | closed | contract | done: `tests/contract/test_bounds.py` |
 | 79 | Gates trust reports and lists that no person has checked | still true | documents | outside person |
 | 80 | The slope watch's displacements use later data | still true | result | owner Q17 |
 | 81 | The snow index was wrong for one source of scenes; the radar layer's sign was described wrongly | closed | result | done: `src/serac/adapters/eo/s2_radiometry.py` |
 | 82 | A filter damages M2's kernels in its default version | still true | result | owner Q14 |
 | 83 | The river bed has false basins, and the repair is not settled | still true | life safety | owner Q3 |
-| 84 | Solver v0.7.0 misses 36 test cases; flow over drops arrives early | still true | life safety | agent, later |
+| 84 | Solver v0.7.0 misses 38 test cases; flow over drops arrives early | still true | life safety | agent, later |
 | 85 | There is no usable runout forecast: 2 of 12 launch conditions hold | still true | life safety | owner Q3 to Q9 |
 | 86 | M1 raises about 116 false alarms a day | still true | life safety | owner Q18 |
 | 87 | Seven faults of M1: six mended, one only tested for; stored model not refitted | partly closed | result | owner, no question yet |
@@ -134,17 +154,17 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 92 | M2's fit test misses timing errors that shrink short forces | still true | result | owner Q14 |
 | 93 | Station IN.SHL is a quarter cycle late, cause unknown | still true | result | outside person |
 | 94 | Northwest stations cannot be calibrated with open records | not checkable here | result | nobody: records missing |
-| 95 | Five river beds exist; none passes its own rules | still true | life safety | owner Q3 |
+| 95 | Six river beds exist; none passes its own rules | still true | life safety | owner Q3 |
 | 96 | Old releases touched a false basin; the new beds lack it | partly closed | result | owner Q3 |
-| 97 | Four of five beds bring flow early where a barrier is real | still true | life safety | owner Q3 |
-| 98 | No bed was checked against measured river levels | still true | result | outside person |
+| 97 | Five of six beds bring flow early where a barrier is real | still true | life safety | owner Q3 |
+| 98 | Beds are checked against satellite levels; none passes R3a at both grids; no surveyed level | partly closed | result | owner Q3 |
 | 99 | A run could not use a conditioned bed | closed | result | done: `src/serac/models/runout/terrain.py` |
 | 100 | M2 config 0.4.0 mends the kernels and failed 5 of 13 rules | still true | result | owner Q14 |
 | 101 | M2 can give the direction backwards; new runs now say so | partly closed | result | owner Q14 |
 | 102 | M2 reads short pushes too low; new runs now say so | partly closed | result | owner Q14 |
 | 103 | One M2 refusal test barely holds against earthquakes | still true | result | owner Q14 |
 | 104 | Side outflow is counted; lakes over side outlets and one forecast sentence remain | partly closed | result | owner Q3 |
-| 107 | 13 of 36 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
+| 107 | 14 of 38 missed solver cases have no usable arrival effect | still true | life safety | owner Q5 |
 | 108 | Three solver conditions stop every event of the benchmark | still true | result | owner Q9, Q10 |
 | 109 | Flow in smooth V-shaped valleys that cross the grid can arrive far too late | still true | life safety | agent, later |
 | 115 | M2's long force window can turn a slide around | still true | result | owner Q14 |
@@ -155,6 +175,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 121 | No source says what share of a plant a flood destroys | still true | result | owner Q16 |
 | 122 | Most asset values rest on the owners' own accounts | still true | result | outside person |
 | 123 | Seven assets have no usable published value | still true | result | outside person |
+| 125 | False pits in the ground make flow late in V-shaped valleys that cross the grid | still true | life safety | owner Q11 |
+| 126 | Those pits hide that flow over drops arrives early; mending one shows the other | still true | life safety | owner Q11 |
+| 127 | Narrow valleys stay late even without pits; no remedy is known | still true | life safety | owner Q11 |
 | 128 | No test tells a reversed slide from a right one well enough | still true | result | owner Q14 |
 | 129 | A slightly wrong Earth model can reverse a slide without noise | still true | result | owner Q14 |
 | 130 | M2's force is a lower bound; new runs now say so for short pushes | partly closed | result | owner Q14 |
@@ -177,10 +200,10 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 147 | Two event records contradicted themselves | closed | documents | done: `src/serac/validation/events.py` |
 | 148 | `CLAUDE.md` lacks a subagent role that a job file names | still true | documents | owner, no question yet |
 | 149 | Nothing gives a release volume within hours | still true | life safety | nobody: no such method found |
-| 150 | Without a volume, bounds hold on average and not for each size | still true | life safety | owner Q22 |
-| 151 | A new optional field breaks older readers; `contracts/README.md` now tells them | partly closed | contract | owner Q7, Q22 |
+| 150 | Without a volume, bounds hold on average, not for each size; four classes are built and untested | partly closed | life safety | agent, later |
+| 151 | A new optional field breaks older readers; the two newest are left out while unused | partly closed | contract | agent, later |
 | 152 | A published event list has places in the wrong rows; serac does not read it | not checkable here | documents | outside person |
-| 160 | Documents denied that r.avaflow is public; corrected, but it was never run | partly closed | result | agent after timing run |
+| 160 | Documents denied that r.avaflow is public; corrected, and it was built and run | closed | result | done: `infra/docker/ravaflow/Dockerfile` |
 | 161 | Alarms in the valley were studied since; serac takes no such signal | partly closed | life safety | outside person |
 | 162 | M2 was never compared with the open package lsforce | still true | result | agent after timing run |
 | 163 | Damage follows from depth alone, not from speed | still true | result | agent, later |
@@ -196,25 +219,94 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 174 | A supplied text shows no arrival times: its checker would not have seen them | still true | life safety | outside person |
 | 175 | No evidence was found that better texts move people | not checkable here | life safety | nobody: no study found |
 | 177 | r.avaflow is under GPL v3, so none of its code may be copied | not checkable here | documents | nobody: a licence is a fact |
-| 178 | A job file can name another program now; r.avaflow's command is still unknown | partly closed | running it | agent after timing run |
-| 179 | r.avaflow's friction term is ambiguous on paper | still true | result | agent after timing run |
-| 180 | Speed in slanting channels at 30 m cells is not stored | still true | result | agent after timing run |
-| 181 | 60 m cells bring even the independent scheme 9 to 28 % early on five of seven test beds | still true | result | owner Q4 |
-| 182 | Both solvers can be started on the comparison's grids now; r.avaflow's half is untried | partly closed | result | agent after timing run |
-| 183 | Unknown which time r.avaflow writes, and whether empty cells are dry ground | not checkable here | result | agent after timing run |
+| 178 | A job file can name another program, and r.avaflow takes the command | closed | running it | done: `infra/jobs/ravaflow-comparison.yaml` |
+| 179 | r.avaflow's friction term was ambiguous on paper; its probes settled it | closed | result | done: `reports/ravaflow_comparison/probes.json` |
+| 180 | Speed in slanting channels at 30 m cells was not stored | closed | result | done: `reports/runout/oblique_speeds_v0.6.0.json` |
+| 181 | 60 m cells bring even the independent scheme 9 to 26 % early on five of seven test beds | still true | result | owner Q4 |
+| 182 | Both solvers were started on the comparison's grids | closed | result | done: `reports/ravaflow_comparison/rows.jsonl` |
+| 183 | Known now: which time r.avaflow writes, and that no cell was empty | closed | result | done: `reports/ravaflow_comparison/probes.json` |
 | 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |
 | 185 | The winding test valley shows which program still changes, not which is right | still true | result | nobody: no exact answer |
-| 186 | Stored results for beds with drops used two grid places at 30 m, not four | still true | result | agent after timing run |
-| 187 | What serac tells r.avaflow, and how it reads the files, was never tried | still true | result | agent after timing run |
+| 186 | Stored results for beds with drops used two grid places at 30 m, not four | closed | result | done: `reports/runout/drop_places_v0.7.0.json` |
+| 187 | What serac tells r.avaflow, and how it reads the files, was tried and mended | closed | result | done: `src/serac/models/runout/comparison_ravaflow.py` |
 | 188 | r.avaflow treats frictionless material as fluid, so two tests use other terms | still true | result | nobody: that is how it works |
 | 189 | The comparison's lock stops mistakes, not intent | still true | result | nobody: no program can |
-| 190 | The comparison may misjudge why r.avaflow failed, or its speed | still true | result | agent after timing run |
-| 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent after timing run |
-| 192 | Slope units, network plans and the watch cube are written without a ledger row | still true | documents | agent, later |
-| 193 | Live reception was measured for four hours of one day; weeks, storms and winters are not | partly closed | running it | agent, later |
+| 190 | Why r.avaflow failed is not settled by the comparison, and its speed is unknown | still true | result | agent, later |
+| 191 | Unknown whether the display threshold that serac changes acts on r.avaflow's flow | not checkable here | result | agent, later |
+| 192 | The MintPy work folder and the watch cube are written without a ledger row | partly closed | documents | agent, later |
+| 193 | Live reception was measured for four hours; a week is running until 7 January 2027 | partly closed | running it | agent, later |
 | 194 | The live feed gave up after a minute without connection; it now goes on and catches up | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
 | 195 | The first default live server fell silent, reason unknown; serac now has a second one | partly closed | running it | agent, later |
 | 196 | Live data come within 15 s at only 3 of 12 stations in Asia's mountains | still true | life safety | outside person |
-| 197 | The study's "live" stations may be minutes late, so its counts are too kind | still true | result | agent, later |
-| 199 | Nothing restarts the live feed's program, and a restart forgets what was missed | still true | running it | agent, later |
-| 200 | The live feed judges a server by silence, and never returns to a better one | still true | running it | agent, later |
+| 197 | The study's "live" stations may be minutes late; by a stricter rule 3 of the 12 measured fall out | partly closed | result | agent, later |
+| 199 | Nothing restarted the live feed's program; a supervisor does now, tried on made-up servers only | closed | running it | done: `src/serac/streaming/supervisor.py` |
+| 200 | The live feed judges a server by unmeasured numbers; it now returns to a better one | partly closed | running it | agent, later |
+| 204 | A model along the valley line misses its exact test, so it is not used | still true | result | owner, no question yet |
+| 205 | Sections read from coarse grids hold the wrong amount of water | still true | result | agent, later |
+| 206 | The cosine on steep valley sides is in both models and was never tested | still true | life safety | agent, later |
+| 207 | The valley-line model comes early; its errors over drops depend on the cells | still true | result | agent, later |
+| 208 | The grid solver has not converged at 2.5 m in three V-shaped valleys | still true | result | agent, later |
+| 211 | A reference without a wall made flow over drops look earlier than it is | closed | result | done: `reports/runout/DROP_REFERENCE.md` |
+| 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
+| 216 | The comparison with r.avaflow is not done: it broke the volume limit in 80 of 86 runs | still true | result | owner Q23 |
+| 217 | The build of r.avaflow was never checked against a result of its author | still true | result | agent, later |
+| 218 | serac starts 8 % too slowly on steep slopes at 60 m: its first time steps are long | still true | result | agent, later |
+| 221 | The live feed's restart was tried at no real server; after a day it goes on | partly closed | running it | agent, later |
+| 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
+| 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
+| 231 | The first search for arrival times stopped at its limit; a second read what opened | partly closed | documents | outside person |
+| 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
+| 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |
+| 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is coded, not judged | partly closed | result | agent, later |
+| 235 | `validate-runout` recomputes the two new forecast fields; no forecast is stored yet | closed | result | done: `src/serac/validation/runout_v2.py` |
+| 236 | Alerts and avoided loss refuse a v2 forecast, whose places perhaps one run reached | closed | life safety | done: `src/serac/domain/chance_only.py` |
+| 237 | `avoided-loss.v0.json` changed and kept its version | closed | contract | done: `tests/contract/test_contract_versions.py` |
+| 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
+| 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
+| 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
+| 244 | Measured levels are silent at most suspected barriers and barely test deep cuts | still true | life safety | outside person |
+| 245 | R3a's outcome turns on a cloud and on radar heights far above the gorge | still true | result | owner Q3 |
+| 246 | Levels came through convenience services; the original files and GEDI need an account | still true | result | owner, no question yet |
+| 247 | The reading of a level from photons is checked on six points and sits 2 m low | still true | result | agent, later |
+| 248 | Printed levels of the river works are nearly absent and state no height system | still true | result | outside person |
+| 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | closed | documents | done: `reports/runout_v2/ERRATA.md` |
+| 250 | Test A's first part sees only gross faults in a volume class | still true | result | nobody: too few check runs |
+| 251 | The alert lock knows a v2 forecast by marks; a file without any passes | still true | life safety | agent, later |
+| 252 | Over a pass higher than the flow can just climb, the solver arrives up to 77 % early | still true | life safety | agent, later |
+| 253 | Material at rest has no independent reference; beside a drop the coarse grid moves it | still true | life safety | agent, later |
+| 254 | The solver's separate arrival errors do not add up; ten numbers for L2 understate the fault | still true | life safety | owner Q5 |
+| 255 | The gate on a river bed cannot tell who wrote the owner's answer | still true | result | nobody: git cannot show it |
+| 256 | The older v0 commands run on today's bed without any gate | closed | result | done: src/serac/models/runout/retired.py |
+| 257 | The hashes of the two candidate beds were only ever made on Macs | still true | running it | agent, later |
+| 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
+| 259 | Many named sources on past flows did not open | still true | documents | outside person |
+| 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
+| 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
+| 262 | The solver has no thin tip; over a pass its error grows with finer cells | still true | result | owner, no question yet |
+| 263 | `cos(theta)` puts more flow over a steep pass than the reference; nobody knows which is right | still true | result | outside person |
+| 264 | Pools and drops are early on coarse cells; no rule of the step removes it | still true | life safety | owner Q4 |
+| 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
+| 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
+| 267 | The registered 60 m runs cost about 94 core-hours; their stop is 40 | still true | running it | owner Q4 |
+| 268 | Nobody has a safe way to draw ground between 30 m elevation data; finer cells gain nothing | still true | life safety | agent, later |
+| 269 | A steep valley slanting across the grid stops or delays the flow even at 7.5 m | still true | life safety | agent, later |
+| 270 | Costs at 30 and 15 m rest on corrected pieces; no rented machine was timed | still true | running it | agent, later |
+| 271 | Between steep valley sides the solver's drive is up to 25 % too weak | still true | life safety | owner, no question yet |
+| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | owner, no question yet |
+| 273 | Friction on a steep valley side is not settled; whether 271 makes flow late depends on it | still true | life safety | outside person |
+| 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
+| 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
+| 276 | The bus shows now who is alive, but nobody is told unless somebody asks | partly closed | life safety | agent, later |
+| 277 | Records that the bus accepted and lost were not asked for again; they are now, or counted | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
+| 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
+| 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
+| 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
+| 281 | The comparison's rim lies where r.avaflow computes nothing, so its r.avaflow runs say little yet | still true | result | owner Q23 |
+| 282 | r.avaflow has no closed edge, and water creeps up any wall in it | still true | result | nobody: that is how it works |
+| 283 | The search for r.avaflow's water ran nothing at the plan's size; hydrograph and revision 6 untried | still true | result | agent, later |
+| 284 | Signs of life were tried with made-up links only, and every waiting time is a guess | still true | life safety | agent, later |
+| 285 | Nothing starts the detector or the alert stage again, and no service asks for the chain | still true | running it | agent, later |
+| 286 | Nobody has decided whether and how people are told that the system is blind | still true | life safety | owner, no question yet |
+| 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
+| 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
+| 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |

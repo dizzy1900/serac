@@ -82,10 +82,15 @@ def test_every_unit_suffixed_range_of_an_input_contract_declares_its_unit() -> N
     assert wrong == []
 
 
-def test_the_response_rows_are_the_known_exception() -> None:
-    """Outputs serac writes itself. Constraining them would bump a version consumers pin."""
-    info = AssetScenarioLoss.model_fields["arrival_time_min"]
-    assert _units(info.annotation, list(info.metadata)) == []
+def test_the_response_rows_declare_their_units_too() -> None:
+    """They were the exception until response 0.3.0."""
+    for name, unit in (
+        ("arrival_time_min", "min"),
+        ("lead_time_min", "min"),
+        ("flow_depth_m", "m"),
+    ):
+        info = AssetScenarioLoss.model_fields[name]
+        assert _units(info.annotation, list(info.metadata)) == [unit]
 
 
 def _forecast_schema(repo_root: Path) -> dict[str, Any]:

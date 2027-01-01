@@ -2,7 +2,7 @@
  "generator": "scripts/runout_bed_l11.py",
  "definition": {
   "path": "src/serac/models/runout/bed_check.py",
-  "sha256": "50bcb134d5968ba33782bd0805ef4dbf93b70a72add85a9df4689a0a3b8a4b6f",
+  "sha256": "78c2c4a5e418e84ff9c80e56ab15b520e9c9153079edd0c54de4284944dc8d8a",
   "edge_fill_max_m3": 500000.0,
   "river_fill_max_m": 10.0,
   "river_half_width_m": 90.0
@@ -8139,6 +8139,46 @@
     "ponds_over_a_limit": []
    }
   },
+  "patch-breach": {
+   "60m": {
+    "edge_fill_volume_m3": 1945.458984375,
+    "river_fill_max_m": 0.0,
+    "fill_volume_m3": 2425208.642578125,
+    "edge_limit_met": true,
+    "river_limit_met": true,
+    "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 1945.458984375,
+     "river_fill_max_m": 0.0,
+     "both_limits_met": true
+    },
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 87.3497314453125,
+    "bed_sha256": "5cf3d9144a184432b299ce87ba04d4741df9c4b91fa16e04a673d29006dda3e2",
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
+    "ponds_over_a_limit": []
+   },
+   "30m": {
+    "edge_fill_volume_m3": 0.0,
+    "river_fill_max_m": 0.0,
+    "fill_volume_m3": 3090411.2548828125,
+    "edge_limit_met": true,
+    "river_limit_met": true,
+    "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 0.0,
+     "river_fill_max_m": 0.0,
+     "both_limits_met": true
+    },
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 78.7955322265625,
+    "bed_sha256": "3a225d1e39f96624acc49372edf512cee97dd3e9ab1e1065ee52d51bc5c8b875",
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
+    "ponds_over_a_limit": []
+   }
+  },
   "glo-breach-without-cut-limits": {
    "60m": {
     "edge_fill_volume_m3": 1945.458984375,
@@ -8244,11 +8284,78 @@
      }
     ]
    }
+  },
+  "patch-breach-where-srtm-does-not-object": {
+   "60m": {
+    "edge_fill_volume_m3": 1945.458984375,
+    "river_fill_max_m": 0.0,
+    "fill_volume_m3": 2425208.642578125,
+    "edge_limit_met": true,
+    "river_limit_met": true,
+    "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 1945.458984375,
+     "river_fill_max_m": 0.0,
+     "both_limits_met": true
+    },
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 87.3497314453125,
+    "bed_sha256": "19cec9a680e910b2ee57255ece1c150d938a158f8228b1a53452a1037f331335",
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": true,
+    "ponds_over_a_limit": []
+   },
+   "30m": {
+    "edge_fill_volume_m3": 0.0,
+    "river_fill_max_m": 44.0906982421875,
+    "fill_volume_m3": 5149750.231933594,
+    "edge_limit_met": true,
+    "river_limit_met": false,
+    "above_the_beds_own_ground": {
+     "edge_fill_volume_m3": 0.0,
+     "river_fill_max_m": 44.0906982421875,
+     "both_limits_met": false
+    },
+    "standing_basins_m3": 0.0,
+    "river_cut_max_m": 92.9693603515625,
+    "bed_sha256": "464ef5c409e54a5a352b9998f746a28539a6851525f2d69145adfcc6e90ce332",
+    "corner_links_shut_by_side_outlets": 0,
+    "refused_because": [],
+    "meets_l11": false,
+    "ponds_over_a_limit": [
+     {
+      "from_m": 17135,
+      "to_m": 18045,
+      "deepest_at_m": 17698,
+      "offset_m": -26,
+      "volume_m3": 2059338.9770507812,
+      "deepest_fill_m": 44.0906982421875,
+      "deepest_fill_near_river_m": 44.0906982421875,
+      "touches_edge": false,
+      "breaks": [
+       "river"
+      ],
+      "depression_id": 144,
+      "evidence": "absent_from_aw3d30",
+      "limit_exceeded": "length",
+      "structures_within_1_km": [
+       {
+        "structure_id": "way/1552793903",
+        "name": "Rasuwagadhi Hydropower Dam",
+        "chainage_m": 17434,
+        "offset_m": -57,
+        "metres_from_pond_along_river": 0
+       }
+      ]
+     }
+    ]
+   }
   }
  },
  "diagnostic_only": [
   "glo-breach-without-cut-limits",
-  "lower-of-two-where-srtm-does-not-object"
+  "lower-of-two-where-srtm-does-not-object",
+  "patch-breach-where-srtm-does-not-object"
  ],
  "glo_breach_ponds": {
   "60m": [

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import gc
 import math
 import socket
 import threading
 import time
+import weakref
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -596,7 +598,13 @@ def _listen(
             raise TimeIsUpError
         return RingClient(rings[server])
 
-    feed = SeedLinkFeed(",".join(rings), client_factory=factory, clock=clock, chance=lambda: 0.0)
+    feed = SeedLinkFeed(
+        ",".join(rings),
+        client_factory=factory,
+        clock=clock,
+        chance=lambda: 0.0,
+        beside=lambda _look: None,  # looks at other servers: test_feed_unattended.py
+    )
     feed.subscribe(sncls or [KKN, EVN])
     got: dict[str, list[int]] = {}
 
@@ -897,3 +905,27 @@ def test_every_address_of_a_server_is_tried(monkeypatch: pytest.MonkeyPatch) -> 
     OneIsDead.dead = {"192.0.2.1", "192.0.2.2"}
     with pytest.raises(Exception, match="timed out"):
         obspy_client_factory("example.invalid:18000")
+
+
+def test_a_try_that_fails_leaves_no_socket_open(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On 2026-12-31 every try at a dead server left one: some 2,000 in a week."""
+    left: list[weakref.ref[Any]] = []
+
+    class Dead(_SocketToNowhere):
+        def __init__(self, *args: object) -> None:
+            super().__init__(*args)
+            left.append(weakref.ref(self))
+
+        def connect(self, address: tuple[str, int]) -> None:
+            raise TimeoutError("timed out")
+
+    fake = SimpleNamespace(**{**vars(socket), "socket": Dead})
+    monkeypatch.setattr(seedlinkconnection, "socket", fake)
+    gc.disable()
+    try:
+        with pytest.raises(Exception, match="timed out") as caught:
+            obspy_client_factory("example.invalid:18000")
+        assert caught.value is not None and len(left) == 1
+        assert left[0]() is None, "it waits for the garbage collector"
+    finally:
+        gc.enable()

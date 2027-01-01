@@ -1,0 +1,409 @@
+{
+ "provenance": "simulated",
+ "generator": "scripts/runout_v_valleys_review.py",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "note": "Made-up valleys. Effects are arrival / reference - 1; null: no arrival in 1500 s.",
+ "rule": {
+  "straight, centre": {
+   "beds": 120,
+   "agree": 119,
+   "pits_the_rule_misses": 0,
+   "no_pits_where_the_rule_says_so": 1,
+   "deepest_pit_over_the_limit": 0.82
+  },
+  "bend, centre": {
+   "reaches": 320,
+   "agree": 312,
+   "pits_the_rule_misses": 3,
+   "no_pits_where_the_rule_says_so": 5,
+   "deepest_pit_over_the_limit": 0.81
+  },
+  "slope changes, centre": {
+   "reaches": 507,
+   "agree": 489,
+   "pits_the_rule_misses": 1,
+   "no_pits_where_the_rule_says_so": 17,
+   "deepest_pit_over_the_limit": 0.84
+  },
+  "straight, mean": {
+   "beds": 120,
+   "agree": 114,
+   "pits_the_rule_misses": 0,
+   "no_pits_where_the_rule_says_so": 6,
+   "deepest_pit_over_the_limit": 0.38
+  },
+  "bend, mean": {
+   "reaches": 320,
+   "agree": 264,
+   "pits_the_rule_misses": 0,
+   "no_pits_where_the_rule_says_so": 56,
+   "deepest_pit_over_the_limit": 0.37
+  },
+  "slope changes, mean": {
+   "reaches": 507,
+   "agree": 401,
+   "pits_the_rule_misses": 0,
+   "no_pits_where_the_rule_says_so": 106,
+   "deepest_pit_over_the_limit": 0.39
+  }
+ },
+ "filling": [
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.059,
+   "pits_filled": 0.059
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.223,
+   "pits_filled": 0.223
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.219,
+   "pits_filled": 0.181
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": 4.159,
+   "pits_filled": 0.353
+  },
+  {
+   "valley": "straight, 28 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.28,
+   "pits_filled": 0.153
+  },
+  {
+   "valley": "straight, 28 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": null,
+   "pits_filled": 0.256
+  },
+  {
+   "valley": "bend",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.089,
+   "pits_filled": 0.019
+  },
+  {
+   "valley": "bend",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": 2.236,
+   "pits_filled": 0.096
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.06,
+   "pits_filled": 0.06
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.098,
+   "pits_filled": 0.098
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.13,
+   "pits_filled": 0.107
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.366,
+   "pits_filled": 0.32
+  },
+  {
+   "valley": "straight, 28 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.17,
+   "pits_filled": 0.078
+  },
+  {
+   "valley": "straight, 28 degrees",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.742,
+   "pits_filled": 0.18
+  },
+  {
+   "valley": "bend",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.037,
+   "pits_filled": 0.004
+  },
+  {
+   "valley": "bend",
+   "side": 0.5,
+   "slope": 0.05,
+   "mu": 0.01,
+   "release_m": 36.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.282,
+   "pits_filled": 0.113
+  }
+ ],
+ "near_the_friction_limit": [
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.03,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.396,
+   "pits_filled": 0.396
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.03,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": 1.785,
+   "pits_filled": 1.785
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.03,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 1.019,
+   "pits_filled": 0.284
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.03,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": null,
+   "pits_filled": 2.049
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.025,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.179,
+   "pits_filled": 0.179
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.025,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.736,
+   "pits_filled": 0.736
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.025,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.553,
+   "pits_filled": 0.236
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.025,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": null,
+   "pits_filled": 0.817
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.02,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.103,
+   "pits_filled": 0.103
+  },
+  {
+   "valley": "straight, 0 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.02,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": 0.512,
+   "pits_filled": 0.512
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.02,
+   "release_m": 24.0,
+   "cells_m": 30.0,
+   "as_drawn": 0.454,
+   "pits_filled": 0.236
+  },
+  {
+   "valley": "straight, 11 degrees",
+   "side": 0.5,
+   "slope": 0.03,
+   "mu": 0.02,
+   "release_m": 24.0,
+   "cells_m": 60.0,
+   "as_drawn": null,
+   "pits_filled": 0.435
+  }
+ ],
+ "real_hollows": [
+  {
+   "hollows": 2,
+   "depth_m": 7.1,
+   "side": 0.5,
+   "slope": 0.08,
+   "cells_m": 30.0,
+   "hollows_kept": 0.078,
+   "hollows_filled": 0.057
+  },
+  {
+   "hollows": 2,
+   "depth_m": 14.2,
+   "side": 0.5,
+   "slope": 0.08,
+   "cells_m": 60.0,
+   "hollows_kept": 0.318,
+   "hollows_filled": 0.061
+  },
+  {
+   "hollows": 4,
+   "depth_m": 7.1,
+   "side": 0.5,
+   "slope": 0.08,
+   "cells_m": 30.0,
+   "hollows_kept": 0.111,
+   "hollows_filled": 0.064
+  },
+  {
+   "hollows": 4,
+   "depth_m": 14.2,
+   "side": 0.5,
+   "slope": 0.08,
+   "cells_m": 60.0,
+   "hollows_kept": 1.572,
+   "hollows_filled": -0.085
+  },
+  {
+   "hollows": 2,
+   "depth_m": 11.4,
+   "side": 0.8,
+   "slope": 0.08,
+   "cells_m": 30.0,
+   "hollows_kept": 0.113,
+   "hollows_filled": 0.077
+  },
+  {
+   "hollows": 2,
+   "depth_m": 22.8,
+   "side": 0.8,
+   "slope": 0.08,
+   "cells_m": 60.0,
+   "hollows_kept": 0.635,
+   "hollows_filled": -0.076
+  },
+  {
+   "hollows": 4,
+   "depth_m": 11.4,
+   "side": 0.8,
+   "slope": 0.08,
+   "cells_m": 30.0,
+   "hollows_kept": 0.218,
+   "hollows_filled": 0.07
+  },
+  {
+   "hollows": 4,
+   "depth_m": 22.8,
+   "side": 0.8,
+   "slope": 0.08,
+   "cells_m": 60.0,
+   "hollows_kept": null,
+   "hollows_filled": -0.537
+  }
+ ]
+}

@@ -40,8 +40,10 @@ from serac.adapters.cap.cap12 import read_message
 from serac.alerting.currency import currency_of, info_parameter
 from serac.alerting.example import check_forecast
 from serac.alerting.generator import (
+    ChanceOnlyForecastError,
     build_alert,
     build_cancel,
+    refuse_chance_only,
 )
 from serac.alerting.keys import (
     PUBLIC_KEY_ENV,
@@ -180,7 +182,11 @@ def cap(
         ),
     ] = None,
 ) -> None:
-    """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink."""
+    """Build a CAP 1.2 message from a forecast, validate it, and hand it to a sink.
+
+    Refuses a forecast that gives only shares of simulations, as the v2 runout forecast does
+    (ADR-0019, decision 10), and exits 2. Nothing is written or sent then.
+    """
     if texts is not None and sink != "file":
         typer.secho(
             "--texts works with the file sink only: a text on trial is not to be sent to anybody",
@@ -191,6 +197,11 @@ def cap(
     supplied = None if texts is None else _read_file(texts)
     sent = datetime.now(tz=UTC)
     forecast = _load_forecast(forecast_json, now=sent)
+    try:
+        refuse_chance_only(forecast)  # before a missing key or file can give another reason
+    except ChanceOnlyForecastError as exc:
+        _refused(exc, supersedes or [])
+        raise typer.Exit(2) from exc
     earlier = [_read_file(path) for path in supersedes or []]
     keys = _keys(earlier, sign=sign, signing_key=signing_key, public_key=public_key)
     # The real clock, never the forecast's own issue time: a forecast read back from a file may
@@ -232,6 +243,18 @@ def cap(
         typer.secho(f"stale      : {build.stale_reason}", fg=typer.colors.YELLOW)
 
     _deliver(build.message, route)
+
+
+def _refused(exc: ChanceOnlyForecastError, earlier: list[Path]) -> None:
+    """Say on the error stream, which is not redirected with the output, what still stands."""
+    typer.secho(str(exc), fg=typer.colors.RED, err=True)
+    typer.secho("NOTHING WAS WRITTEN OR SENT", fg=typer.colors.RED, err=True)
+    for path in earlier:
+        typer.secho(
+            f"NOT REPLACED: {path} stands as it was sent, and nothing here confirms it",
+            fg=typer.colors.RED,
+            err=True,
+        )
 
 
 @app.command("cancel")

@@ -1,0 +1,13 @@
+# By the calendar, and not "a minute after the last time": that stops for good when a check fails.
+# Never installed or started anywhere.
+
+[Unit]
+Description=Ask every minute whether serac's live feed is alive
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=10s
+Unit=serac-feed-check.service
+
+[Install]
+WantedBy=timers.target

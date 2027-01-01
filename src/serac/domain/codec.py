@@ -19,6 +19,7 @@ from serac.domain.cap import CAP_CONTRACT_VERSION, CAPMessage
 from serac.domain.detection import DETECTION_CONTRACT_VERSION, DetectionCandidate
 from serac.domain.envelope import Envelope
 from serac.domain.force_history import FORCE_HISTORY_CONTRACT_VERSION, ForceHistory
+from serac.domain.life import LIFE_CONTRACT_VERSION, SignOfLife
 from serac.domain.seismic import SEISMIC_CONTRACT_VERSION, SeismicTrace
 from serac.errors import SeracError
 
@@ -47,6 +48,7 @@ SCHEMA_REGISTRY: dict[str, SchemaSpec] = {
         SchemaSpec("detection-candidate", DETECTION_CONTRACT_VERSION, DetectionCandidate),
         SchemaSpec("force-history", FORCE_HISTORY_CONTRACT_VERSION, ForceHistory),
         SchemaSpec("cap-message", CAP_CONTRACT_VERSION, CAPMessage),
+        SchemaSpec("sign-of-life", LIFE_CONTRACT_VERSION, SignOfLife),
     )
 }
 

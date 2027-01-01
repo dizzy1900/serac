@@ -1,0 +1,1102 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2026-12-30T21:51:25+00:00",
+ "generator": "scripts/runout_v_valleys.py causes",
+ "solver": "serac-swe-voellmy",
+ "solver_version": "0.7.0",
+ "note": "Made-up valleys. Effects are arrival / reference - 1; null: no arrival.",
+ "beds": [
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 0.0,
+   "cells_m": 60.0,
+   "published": 0.1285,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.129,
+   "pits_filled": 0.129,
+   "sills_cut": 0.129,
+   "thalweg_at_axis_height": 0.127,
+   "same_bed_solved_at_15m": 0.135,
+   "water_rises_half_a_metre": 0.16,
+   "the_same_with_pits_full_of_still_water": 0.16
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 6.0,
+   "cells_m": 60.0,
+   "published": 0.1275,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.127,
+   "pits_filled": 0.127,
+   "sills_cut": 0.127,
+   "thalweg_at_axis_height": 0.088,
+   "same_bed_solved_at_15m": 0.081,
+   "water_rises_half_a_metre": 0.155,
+   "the_same_with_pits_full_of_still_water": 0.155
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 14.0,
+   "cells_m": 60.0,
+   "published": 0.4694,
+   "deepest_pit_m": 2.13,
+   "as_drawn": 0.469,
+   "pits_filled": 0.361,
+   "sills_cut": 0.41,
+   "thalweg_at_axis_height": 0.211,
+   "same_bed_solved_at_15m": 0.216,
+   "water_rises_half_a_metre": 0.487,
+   "the_same_with_pits_full_of_still_water": 0.395
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 20.0,
+   "cells_m": 60.0,
+   "published": 0.8873,
+   "deepest_pit_m": 3.34,
+   "as_drawn": 0.887,
+   "pits_filled": 0.38,
+   "sills_cut": 0.37,
+   "thalweg_at_axis_height": 0.196,
+   "same_bed_solved_at_15m": 0.276,
+   "water_rises_half_a_metre": 0.94,
+   "the_same_with_pits_full_of_still_water": 0.783
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 31.0,
+   "cells_m": 60.0,
+   "published": 0.3742,
+   "deepest_pit_m": 2.04,
+   "as_drawn": 0.374,
+   "pits_filled": 0.109,
+   "sills_cut": 0.102,
+   "thalweg_at_axis_height": 0.057,
+   "same_bed_solved_at_15m": 0.241,
+   "water_rises_half_a_metre": 0.417,
+   "the_same_with_pits_full_of_still_water": 0.365
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 45.0,
+   "cells_m": 60.0,
+   "published": -0.0641,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.064,
+   "pits_filled": -0.064,
+   "sills_cut": -0.064,
+   "thalweg_at_axis_height": -0.064,
+   "same_bed_solved_at_15m": 0.198,
+   "water_rises_half_a_metre": -0.023,
+   "the_same_with_pits_full_of_still_water": -0.023
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "angle_deg": 20.0,
+   "cells_m": 30.0,
+   "published": 0.2737,
+   "deepest_pit_m": 1.67,
+   "as_drawn": 0.274,
+   "pits_filled": 0.211,
+   "sills_cut": 0.201,
+   "thalweg_at_axis_height": 0.186,
+   "same_bed_solved_at_15m": 0.135,
+   "water_rises_half_a_metre": 0.292,
+   "the_same_with_pits_full_of_still_water": 0.267
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 0.0,
+   "cells_m": 30.0,
+   "published": 0.0897,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.09,
+   "pits_filled": 0.09,
+   "sills_cut": 0.09,
+   "thalweg_at_axis_height": 0.09,
+   "same_bed_solved_at_15m": 0.08,
+   "water_rises_half_a_metre": 0.105,
+   "the_same_with_pits_full_of_still_water": 0.105
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 6.0,
+   "cells_m": 30.0,
+   "published": 0.5186,
+   "deepest_pit_m": 6.58,
+   "as_drawn": 0.519,
+   "pits_filled": 0.174,
+   "sills_cut": 0.207,
+   "thalweg_at_axis_height": 0.088,
+   "same_bed_solved_at_15m": 0.156,
+   "water_rises_half_a_metre": 0.528,
+   "the_same_with_pits_full_of_still_water": 0.297
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 14.0,
+   "cells_m": 30.0,
+   "published": 2.6826,
+   "deepest_pit_m": 10.41,
+   "as_drawn": 2.683,
+   "pits_filled": 0.374,
+   "sills_cut": 0.269,
+   "thalweg_at_axis_height": 0.137,
+   "same_bed_solved_at_15m": 0.541,
+   "water_rises_half_a_metre": 2.717,
+   "the_same_with_pits_full_of_still_water": 0.628
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 20.0,
+   "cells_m": 30.0,
+   "published": null,
+   "deepest_pit_m": 8.85,
+   "as_drawn": null,
+   "pits_filled": 0.367,
+   "sills_cut": 0.195,
+   "thalweg_at_axis_height": 0.064,
+   "same_bed_solved_at_15m": 0.637,
+   "water_rises_half_a_metre": null,
+   "the_same_with_pits_full_of_still_water": 1.767
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 31.0,
+   "cells_m": 30.0,
+   "published": null,
+   "deepest_pit_m": 8.21,
+   "as_drawn": null,
+   "pits_filled": 0.185,
+   "sills_cut": 0.228,
+   "thalweg_at_axis_height": 0.093,
+   "same_bed_solved_at_15m": 0.358,
+   "water_rises_half_a_metre": null,
+   "the_same_with_pits_full_of_still_water": 2.863
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 45.0,
+   "cells_m": 30.0,
+   "published": -0.1615,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.162,
+   "pits_filled": -0.162,
+   "sills_cut": -0.162,
+   "thalweg_at_axis_height": -0.162,
+   "same_bed_solved_at_15m": 0.108,
+   "water_rises_half_a_metre": -0.142,
+   "the_same_with_pits_full_of_still_water": -0.142
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 0.0,
+   "cells_m": 60.0,
+   "published": 0.798,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.798,
+   "pits_filled": 0.798,
+   "sills_cut": 0.798,
+   "thalweg_at_axis_height": 0.798,
+   "same_bed_solved_at_15m": 0.478,
+   "water_rises_half_a_metre": 0.848,
+   "the_same_with_pits_full_of_still_water": 0.848
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 20.0,
+   "cells_m": 60.0,
+   "published": null,
+   "deepest_pit_m": 17.7,
+   "as_drawn": null,
+   "pits_filled": 0.826,
+   "sills_cut": 0.631,
+   "thalweg_at_axis_height": 0.046,
+   "same_bed_solved_at_15m": null,
+   "water_rises_half_a_metre": null,
+   "the_same_with_pits_full_of_still_water": null
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "angle_deg": 45.0,
+   "cells_m": 60.0,
+   "published": -0.2234,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.223,
+   "pits_filled": -0.223,
+   "sills_cut": -0.223,
+   "thalweg_at_axis_height": -0.223,
+   "same_bed_solved_at_15m": 2.65,
+   "water_rises_half_a_metre": -0.193,
+   "the_same_with_pits_full_of_still_water": -0.193
+  }
+ ],
+ "drawing": [
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.129,
+   "pits_filled": 0.129
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.01,
+   "pits_filled": 0.01
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.101,
+   "pits_filled": -0.101
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.127,
+   "pits_filled": 0.127
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.127,
+   "pits_filled": 0.127
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.123,
+   "pits_filled": 0.123
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 2.13,
+   "as_drawn": 0.469,
+   "pits_filled": 0.361
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 2.21,
+   "as_drawn": 0.486,
+   "pits_filled": 0.368
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 2.21,
+   "as_drawn": 0.502,
+   "pits_filled": 0.355
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 3.34,
+   "as_drawn": 0.887,
+   "pits_filled": 0.38
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 3.34,
+   "as_drawn": 0.947,
+   "pits_filled": 0.376
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 3.34,
+   "as_drawn": 1.0,
+   "pits_filled": 0.384
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 2.04,
+   "as_drawn": 0.374,
+   "pits_filled": 0.109
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 2.04,
+   "as_drawn": 0.37,
+   "pits_filled": 0.105
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 2.04,
+   "as_drawn": 0.553,
+   "pits_filled": 0.113
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.015,
+   "pits_filled": 0.015
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.015,
+   "pits_filled": 0.015
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.017,
+   "pits_filled": 0.017
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.131,
+   "pits_filled": 0.131
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.024,
+   "pits_filled": 0.024
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.011,
+   "pits_filled": -0.011
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.115,
+   "pits_filled": 0.115
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.117,
+   "pits_filled": 0.117
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.109,
+   "pits_filled": 0.109
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.14,
+   "as_drawn": 0.352,
+   "pits_filled": 0.343
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.14,
+   "as_drawn": 0.344,
+   "pits_filled": 0.336
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.14,
+   "as_drawn": 0.349,
+   "pits_filled": 0.328
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.23,
+   "as_drawn": 0.372,
+   "pits_filled": 0.332
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.35,
+   "as_drawn": 0.401,
+   "pits_filled": 0.327
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.47,
+   "as_drawn": 0.382,
+   "pits_filled": 0.337
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.098,
+   "pits_filled": 0.098
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.085,
+   "pits_filled": 0.085
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.1,
+   "pits_filled": 0.1
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.034,
+   "pits_filled": 0.034
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.035,
+   "pits_filled": 0.035
+  },
+  {
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "cells_hold": "their mean",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.034,
+   "pits_filled": 0.034
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.09,
+   "pits_filled": 0.09
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.058,
+   "pits_filled": -0.058
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.217,
+   "pits_filled": -0.217
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 6.58,
+   "as_drawn": 0.519,
+   "pits_filled": 0.174
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 6.58,
+   "as_drawn": 0.528,
+   "pits_filled": 0.17
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 6.58,
+   "as_drawn": 0.514,
+   "pits_filled": 0.168
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 10.41,
+   "as_drawn": 2.683,
+   "pits_filled": 0.374
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 9.93,
+   "as_drawn": 3.168,
+   "pits_filled": 0.382
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 9.44,
+   "as_drawn": null,
+   "pits_filled": 0.378
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 8.85,
+   "as_drawn": null,
+   "pits_filled": 0.367
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 8.85,
+   "as_drawn": null,
+   "pits_filled": 0.369
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 8.85,
+   "as_drawn": null,
+   "pits_filled": 0.37
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 8.21,
+   "as_drawn": null,
+   "pits_filled": 0.185
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 8.21,
+   "as_drawn": 3.024,
+   "pits_filled": 0.134
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 8.21,
+   "as_drawn": null,
+   "pits_filled": 0.192
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 4.75,
+   "as_drawn": 0.397,
+   "pits_filled": -0.038
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 4.75,
+   "as_drawn": 0.433,
+   "pits_filled": -0.036
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "the height at their centre",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 4.75,
+   "as_drawn": 0.375,
+   "pits_filled": -0.037
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.0,
+   "as_drawn": 0.09,
+   "pits_filled": 0.09
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.042,
+   "pits_filled": -0.042
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 0.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.0,
+   "as_drawn": -0.14,
+   "pits_filled": -0.14
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 1.62,
+   "as_drawn": 0.159,
+   "pits_filled": 0.146
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 1.9,
+   "as_drawn": 0.164,
+   "pits_filled": 0.153
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 6.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 1.93,
+   "as_drawn": 0.155,
+   "pits_filled": 0.15
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 3.55,
+   "as_drawn": 0.58,
+   "pits_filled": 0.375
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 3.31,
+   "as_drawn": 0.593,
+   "pits_filled": 0.382
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 14.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 3.08,
+   "as_drawn": 0.59,
+   "pits_filled": 0.378
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 4.76,
+   "as_drawn": 1.296,
+   "pits_filled": 0.358
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 4.79,
+   "as_drawn": 1.383,
+   "pits_filled": 0.363
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 20.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 4.76,
+   "as_drawn": 1.474,
+   "pits_filled": 0.363
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 3.62,
+   "as_drawn": 1.389,
+   "pits_filled": 0.155
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 3.88,
+   "as_drawn": 2.05,
+   "pits_filled": 0.131
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 31.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 3.91,
+   "as_drawn": 1.11,
+   "pits_filled": 0.154
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.0,
+   "deepest_pit_m": 0.59,
+   "as_drawn": 0.159,
+   "pits_filled": -0.002
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.25,
+   "deepest_pit_m": 0.57,
+   "as_drawn": 0.17,
+   "pits_filled": 0.002
+  },
+  {
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "cells_hold": "their mean",
+   "angle_deg": 40.0,
+   "axis_shifted_by_cells": 0.5,
+   "deepest_pit_m": 0.56,
+   "as_drawn": 0.178,
+   "pits_filled": 0.001
+  }
+ ],
+ "friction_and_drying": [
+  {
+   "changed": "as published",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.098,
+   "at_20_deg": 0.836,
+   "at_20_deg_pits_filled": 0.343
+  },
+  {
+   "changed": "as published",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": 0.153,
+   "at_14_deg": 2.895,
+   "at_14_deg_pits_filled": 0.453
+  },
+  {
+   "changed": "no friction",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.141,
+   "at_20_deg": 0.451,
+   "at_20_deg_pits_filled": 0.283
+  },
+  {
+   "changed": "no friction",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": -0.026,
+   "at_14_deg": 1.498,
+   "at_14_deg_pits_filled": 0.538
+  },
+  {
+   "changed": "only mu = 0.03",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.214,
+   "at_20_deg": 1.81,
+   "at_20_deg_pits_filled": 0.902
+  },
+  {
+   "changed": "only mu = 0.03",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": -0.095,
+   "at_14_deg": 4.055,
+   "at_14_deg_pits_filled": 0.92
+  },
+  {
+   "changed": "only xi = 800",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.094,
+   "at_20_deg": 0.429,
+   "at_20_deg_pits_filled": 0.264
+  },
+  {
+   "changed": "only xi = 800",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": -0.04,
+   "at_14_deg": 0.908,
+   "at_14_deg_pits_filled": 0.305
+  },
+  {
+   "changed": "xi = 300",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.141,
+   "at_20_deg": 0.594,
+   "at_20_deg_pits_filled": 0.158
+  },
+  {
+   "changed": "xi = 300",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": 0.192,
+   "at_14_deg": null,
+   "at_14_deg_pits_filled": 0.188
+  },
+  {
+   "changed": "xi = 2000",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.063,
+   "at_20_deg": 1.053,
+   "at_20_deg_pits_filled": 0.505
+  },
+  {
+   "changed": "xi = 2000",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": 0.081,
+   "at_14_deg": 3.358,
+   "at_14_deg_pits_filled": 0.653
+  },
+  {
+   "changed": "dry below 0.002 m",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.092,
+   "at_20_deg": 0.833,
+   "at_20_deg_pits_filled": 0.332
+  },
+  {
+   "changed": "dry below 0.002 m",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": 0.148,
+   "at_14_deg": 2.972,
+   "at_14_deg_pits_filled": 0.447
+  },
+  {
+   "changed": "dry below 0.2 m",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.1,
+   "at_20_deg": 0.856,
+   "at_20_deg_pits_filled": 0.361
+  },
+  {
+   "changed": "dry below 0.2 m",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": 0.152,
+   "at_14_deg": 2.829,
+   "at_14_deg_pits_filled": 0.453
+  },
+  {
+   "changed": "dry below 1 m",
+   "valley": "V, sides 0.3, slope 5%",
+   "cells_m": 60.0,
+   "along_the_grid": 0.08,
+   "at_20_deg": 0.835,
+   "at_20_deg_pits_filled": 0.361
+  },
+  {
+   "changed": "dry below 1 m",
+   "valley": "V, sides 1.0, slope 5%",
+   "cells_m": 30.0,
+   "along_the_grid": 0.134,
+   "at_14_deg": 2.421,
+   "at_14_deg_pits_filled": 0.424
+  }
+ ]
+}

@@ -24,6 +24,13 @@ Distances are to rounded valley coordinates, from `reports/detector_options/stud
 | **What is missing** | **one** station within 200 km, best to the west or north | three live stations | nothing on paper |
 | **Known but not open** | Nepal's centre reports 51 stations, ten of them built with China's earthquake administration and ten with Japan's aid agency. The page does not say which are broadband, live or near | the national network, live to New Delhi, and 17 broadband stations of a research institute, 29 to 196 km from the 2021 source | more open stations are listed but were not seen live |
 
+**Added on 31 December 2026: by a stricter rule for "live"** (`docs/LIVE_RECEPTION.md`, gap 197), applied to four hours of twelve stations and therefore provisional, `IN.SHL`, `TJ.MURGB` and `QZ.SHLS` fall out. The table above is left as it was.
+
+- **Upper Trishuli:** the third live station was `IN.SHL`. The next one in the study is `MM.NGU` at 1,236 km, which was not measured: about 8.6 min to a first message instead of 5.6. `NK.KKN` and `IO.EVN` stay, so still **one** near station is missing.
+- **Rishiganga:** nothing changes. Its three nearest, `NK.KKN`, `II.NIL` and `IO.EVN`, stay.
+- **Ala-Archa:** the first three (`II.AAK`, `KR.FRU1`, `KR.ARLS`) stay, and so does the fourth, `KR.BOOM` at 118 km. Which others of the nine would stay is not known. Its 2.1 min rest on 15 s for the feed, which these three did not keep: with the 46 s measured it is about 2.7 min.
+- **Lunana:** `IN.SHL`, the nearest live one at 317 km, falls out. The third is then `MM.NGU` at 893 km instead of `NK.KKN` at 484 km.
+
 If the missing Trishuli station were 141 km away or nearer, the arithmetic gives a first message after about 149 s. At 200 km it is 169 s, which leaves almost nothing.
 
 **Keep Bhutan in mind.** For the Lunana valley the open lists hold three broadband stations of the Department of Geology and Mines (`K5.WANG`, `K5.TRON`, `K5.MONG`)

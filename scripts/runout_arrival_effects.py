@@ -60,8 +60,10 @@ from test_runout_solver_channels import (  # noqa: E402
     march,
 )
 from test_runout_solver_channels import MU as MU_CHANNEL  # noqa: E402
+from tests.unit.models import test_runout_solver_pools as pools  # noqa: E402
 
 from serac.models.runout.connectivity import flood  # noqa: E402
+from serac.models.runout.launch import SOLVER_TESTS as TESTS  # noqa: E402
 from serac.models.runout.params import (  # noqa: E402
     GRAVITY,
     SOLVER_NAME,
@@ -72,10 +74,6 @@ from serac.models.runout.params import (  # noqa: E402
 from serac.models.runout.solver import VoellmySolver, terminal_velocity  # noqa: E402
 
 F64 = NDArray[np.float64]
-TESTS = (
-    "tests/unit/models/test_runout_solver_acceptance.py",
-    "tests/unit/models/test_runout_solver_channels.py",
-)
 GRIDS_M = (60.0, 30.0)
 REFERENCE_M = (3.75, 7.5)
 """Cells of the reference, and of the run that shows how far it still moves."""
@@ -217,14 +215,13 @@ def seen(watches: list[Watch], t: float) -> dict[str, Any]:
 def reference_row(row: Row, dx: float) -> dict[str, Any]:
     """The independent scheme of `runout_independent_1d.py` on `row`.
 
-    That scheme has no wall at the end of its grid: water that touches the end stays there. So the
-    bed gets two dry cells 1,000 m higher at each end, which the scheme does treat as a wall.
+    `advance` has no wall at the end of its arrays: water that touches the end stays there. So the
+    bed goes `between_walls`, two dry cells 1,000 m higher at each end.
     A lake is given the full height of its dam, which an average over the crest would cut.
     """
     x, bed, h, q = cells_of(row, dx, tops=row.inflow > 0.0)
     watches, t = watches_of(row, x, dx), 0.0
-    bed, h, q = np.pad(bed, 2, mode="edge"), np.pad(h, 2), np.pad(q, 2)
-    bed[[0, 1, -2, -1]] += 1000.0
+    bed, h, q = independent.between_walls(bed, h, q)
     source = slice(2, 2 + round(240.0 / dx))
     with mock.patch.object(independent, "XI", row.xi):
         while t < row.give_up_s and any(w.arrival is None for w in watches):
@@ -505,6 +502,21 @@ def sill_bed(rise_over: float) -> Row:
     )
 
 
+def pool_bed(name: str) -> Row:
+    """The floor of the pool tests, an even slope that carries waves, or `no waves`."""
+    height, wavelength = pools.BEDS.get(name, (0.0, 400.0))
+    return Row(
+        lambda x: pools.floor(x, height, wavelength),
+        pools.LENGTH_M,
+        ((*pools.RELEASE_M, pools.DEPTH_M, 0.0),),
+        pools.STATION_M,
+        *pools.FRICTION["high"],
+        3000.0,
+        also=(pools.STATION_M, pools.FRONT_M),
+        line=True,
+    )
+
+
 def reference_bed(bed: str, *args: Any) -> Row:
     beds: dict[str, Callable[..., Row]] = {
         "flight": flight_bed,
@@ -521,6 +533,7 @@ def reference_bed(bed: str, *args: Any) -> Row:
         "fast cliff": fast_cliff_bed,
         "valley": valley_bed,
         "level": level_bed,
+        "pools": pool_bed,
     }
     return beds[bed](*args)
 
@@ -710,6 +723,40 @@ def run_slanted(
             hv=q,
             **SMOOTH,
         )
+
+
+def pool_channel(dx: float, across: int = 2) -> tuple[Any, F64]:
+    """`(channel, distance along it)` of the pool tests: at 45 degrees, `across` cells wide."""
+    columns = math.ceil(pools.LENGTH_M / (dx * math.sqrt(2.0)))
+    channel, _ = staircase(1, across, columns=columns)
+    y, x = np.mgrid[: channel.shape[0], : channel.shape[1]]
+    return channel, (x + y - 1.0 - across / 2.0) * dx / math.sqrt(2.0)
+
+
+def run_pools(name: str, dx: float, moved: float = 0.0, finer: bool = False) -> dict[str, Any]:
+    """`pool_arrival` of the tests, read by the rule of this page and by its own. `moved` is a share
+    of the way from one step of the channel to the next. With `finer` the cells are half as wide as
+    those the test's channel is drawn with, and cover the same ground."""
+    row = pool_bed(name)
+    channel, along = pool_channel(dx, 5 if finer else 2)
+    along = along + moved * dx * math.sqrt(2.0)
+    ((low, high, depth, _),) = row.blocks
+    inside = np.argsort(along[channel], kind="stable")
+    line, (tested, front) = along[channel][inside], row.also or (0.0, 0.0)
+    watch: list[Watch] = [
+        Line(line, np.ones(line.size, dtype=bool), row.station),
+        AnyBeyond(line, tested, front),
+    ]
+    return watched(
+        row.ground(along) + np.where(channel, 0.0, 150.0),
+        np.where(channel & (along > low) & (along < high), depth, 0.0),
+        dx,
+        watch,
+        row.give_up_s,
+        show=lambda h: np.asarray(h[channel][inside]),
+        mu=row.mu,
+        xi=row.xi,
+    )
 
 
 def run_fast_cliff(dx: float, cosine: bool = True) -> dict[str, Any]:
@@ -1070,6 +1117,7 @@ RUNS: dict[str, Callable[..., dict[str, Any]]] = {
     "channel": run_channel,
     "slanted": run_slanted,
     "fast cliff": run_fast_cliff,
+    "pools": run_pools,
     "branch": run_branch,
     "lake": run_lake,
     "wall": run_wall,
@@ -1435,6 +1483,31 @@ def surge() -> Definition:
     )
 
 
+def pooled(name: str) -> Definition:
+    due = Reference.of_bed("pools", name)
+    return Definition(
+        "pools",
+        "the test's floor, water and friction in its channel, two cells wide at 45 degrees; the "
+        "front reaches the test's station, 2.1 km past the release",
+        lambda dx: [
+            (Run.of("pools", name=name, dx=dx, moved=moved), due)
+            for moved in (0.0, 0.25, 0.5, 0.75)
+        ],
+        (60.0,),
+        INDEPENDENT + ". It runs along the grid",
+        headline="first",
+        same_feature=lambda: [(Run.of("pools", name=name, dx=30.0, finer=True), due)],
+        beside=lambda dx: {
+            "along_the_grid": (Run.of("row", bed="pools", args=[name], dx=dx), due),
+        },
+        fault="early",
+        control=lambda dx: [
+            (Run.of("pools", name="no waves", dx=dx), Reference.of_bed("pools", "no waves"))
+        ],
+        control_is="the same channel without waves in its floor",
+    )
+
+
 def slanted_case(family: str, name: str) -> Definition:
     checks = (Run.of("reference", bed="cliff as a ramp", args=[], dx=REFERENCE_M[0]),)
     more = checks if name == "cliff" else ()
@@ -1619,6 +1692,11 @@ def definition(case: str) -> Definition:
         bed = given.rpartition("-")[0]
         if bed in OTHER_FLIGHTS:
             return drops(bed, 45.0)
+    if name == "test_water_crosses_pools_in_a_diagonal_channel_on_time":
+        friction, _, floor = given.partition("-")
+        bed = floor.replace(" every ", ", ")
+        if friction == "high" and bed in pools.BEDS:
+            return pooled(bed)
     found = table.get(case) or table.get(name)
     if found is None:
         raise KeyError(f"no definition of the effect on arrival for the missed case {case}")
@@ -1823,7 +1901,7 @@ def measured(pairs: list[Pair], results: Results, headline: str) -> dict[str, An
             row["another_answer_s"] = rounded(other, 1)
             if there is not None and other is not None:
                 row["effect_against_the_other_answer"] = rounded(there / other - 1.0)
-        row |= {k: given[k] for k in ("seed", "share") if k in given}
+        row |= {k: given[k] for k in ("seed", "share", "moved") if k in given}
         if given.get("bed") == "flight":
             row["grid_moved_by_m"] = given["args"][1]
         if effect is None:
@@ -1986,6 +2064,8 @@ def described(case: str, file: str, results: Results) -> dict[str, Any]:
         out[f"arrival_carries_the_fault_{dx:g}m"] = carried
         if carried:
             out[f"for_l2_{dx:g}m"] = cells[dx]["effect"]
+        elif cells[dx]["effect"] is None:
+            out[f"why_not_for_l2_{dx:g}m"] = "no effect on this bed: " + cells[dx]["why_null"]
         else:
             out[f"why_not_for_l2_{dx:g}m"] = (
                 "an arrival error on this bed, with the fault of the test not isolated: "
@@ -2118,7 +2198,8 @@ def table(found: dict[str, Any]) -> str:
         due = "none"
         if at:
             first = at["60 m"]
-            due = f"{first['reference_s']:.0f} s"
+            there = first["reference_s"]
+            due = "never arrives" if there is None else f"{there:.0f} s"
             if first["reference_uncertainty"] is not None:
                 due += f" ± {100.0 * first['reference_uncertainty']:.1f} %"
             elif "reference_is" in first:

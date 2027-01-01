@@ -130,7 +130,34 @@ The 120 s are ObsPy's limit, with which the four hours ran. The other numbers ar
 - **A real failure:** EarthScope's server sent 25 records of four stations and then answered none of eight tries at its two addresses, in two trials. The feed turned to the next server by itself, and got the records of the 86 s in which nobody had listened.
 - **Not shown live:** two servers that send the same station one after the other, a server that falls silent while connected, a break of hours, and going on at EarthScope after a break. These were tested against made-up servers only. GEOFON's server was looked at once, at 17:54 UTC, and did not answer.
 
-This does not make the feed reliable: six minutes at one computer say nothing about weeks. What is left is in gaps 193, 199 and 200. `scripts/live_reception.py` keeps the limit of four failures, so a new measurement can be compared; but its feed now also waits longer and asks for what it missed.
+This does not make the feed reliable: six minutes at one computer say nothing about weeks. What is left is in gaps 193, 199 and 200.
+
+## A week is being measured
+
+**From 31 December 2026, 19:12 UTC, to 7 January 2027, 19:12 UTC**, with the same stations and servers and with serac's client as it is now. `reports/live_reception/PLAN_WEEK.md` was written first: what is recorded, how a break of ours is told from one of theirs, why records that were asked for again
+do not count as late, a stricter rule for a "live" station, and what would change the 15 s. **There is no result yet.** The program runs on one computer without a supervisor. If it dies, somebody has to start it again; the log then shows the interruption. One command makes the figures when it is over:
+
+```bash
+uv run python scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week
+```
+
+`look --log LOG.csv` says whether it lives. The place of the log is not in the repository.
+
+A trial of ten minutes, from 19:01 UTC, found one more fault of the client: **every failed try to connect left a socket open.** With a server that is dead for days, a program would run out of them. It is mended in version 0.2.1, with a test. EarthScope's server took four minutes to accept a connection
+that evening, and GEOFON's accepted none.
+
+## After a restart of the program
+
+**31 December 2026.** `serac stream run seedlink --state FILE` notes every record it hands over in a small SQLite file (`src/serac/adapters/seismic/feed_memory.py`). A new process reads it and goes on as after a break: it asks each station for what it missed, hands nothing over twice but at most the one record that
+was in its hands when it died, and counts what no server has any more. Without `--state` a restart still forgets, and the program says so.
+
+- **It refuses, and does not start,** with a file that is damaged, foreign, written for other servers or streams, from the future (a clock is wrong), in use, or older than a day. `--start-anew` renames the file and begins without it. That is for a person to decide.
+- **`serac stream feed-status FILE`** says whether the feed is alive, since when nothing came, and what each stream lost. Exit code 0: alive, and records come. 3: alive, but nothing has come for five minutes. 4: not alive, or whatever takes the records hangs. 5: nobody can tell. A supervisor should start the program again on 4 only.
+- **serac still brings no supervisor**, and no message goes to a person (gap 199).
+- An AI agent wrote it, and a second one tried to break it: 102 random runs with restarts lost nothing in silence and gave nothing twice but the record in hand. It found faults around wrong clocks and foreign files, which were corrected. No person has reviewed it.
+- **Tested against made-up servers only.** The week's measurement holds the one connection that serac allows itself at each server, so a restart was not tried live (gap 221).
+
+**Changed on 1 January 2027,** again on made-up servers only: there is a supervisor now, a file older than a day no longer stops the feed, and `feed-status` has more exit codes. What this section says about those three is history; `docs/UNATTENDED_FEED.md` holds the present rules.
 
 ## What this does to the 180 s
 
@@ -156,7 +183,22 @@ At 99 % the Nepal three have no figure, because more than 1 % of the samples of 
 | `LHZ`: 154 to 241 s, too late for 180 s | Too late, yes, at 3 of 4 (over 93 s in the median). `SHLS` is at 92 s, which leaves 3 km. The two `II` stations are far worse than the snapshot said: about 700 s |
 | Data under 20 s old on 95 % of 30 days, the study's bar for opening the question again | **Not tested.** In these hours five of the twelve reach 95 %: `EVN`, `SHL`, `ARLS`, `DRK`, `MANEM` |
 
-**What follows.** Prefer `HHZ` with short records, but measure the wait for a sample at each station before counting on it: only three of seven `HHZ` stations here kept within 15 s. "Live" as the study used it (younger than ten minutes) is too kind. How many of its stations would fail a stricter rule was not worked out (gap 197).
+**What follows.** Prefer `HHZ` with short records, but measure the wait for a sample at each station before counting on it: only three of seven `HHZ` stations here kept within 15 s. "Live" as the study used it (younger than ten minutes) is too kind. The next section applies a stricter rule.
+
+## Which stations are "live" by a stricter rule
+
+**Added on 31 December 2026** (gap 197). The rule was written into `PLAN_WEEK.md` before it was applied to these hours, but by an agent that had seen their figures. A moment is *covered* if the 60 s of signal that begin there have all arrived 60 s after their end. A station is live if at least 95 % of the
+moments are covered. For a week the rule also asks for that on all but one of the days. **Four hours give a provisional answer only.**
+
+| Main stream | Moments covered | Live? |
+|---|---|---|
+| `KKN`, `NIL`, `AAK`, `FRU1`, `ARLS`, `BOOM`, `DRK`, `MANEM` | 100 % each | yes |
+| `EVN` | 97.2 % | yes |
+| `SHL` | 92.5 % | **no**: it loses almost a minute of signal every half hour |
+| `SHLS` | 91.7 % | **no**: four breaks of five minutes |
+| `MURGB` | 3.8 % | **no**: almost three minutes late |
+
+The shares come from the log (`scripts/live_reception.py live`, `reports/live_reception/live_rule_four_hours.json`). The committed figures per minute give the same three without it: `MURGB`'s and `SHLS`'s newest sample was too old for 96 % and 8 % of the time, and `SHL`'s seven holes of 58 s, each with the minute before it, are 6 %.
 
 ## How far the figures can be trusted
 
