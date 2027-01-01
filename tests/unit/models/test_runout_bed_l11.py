@@ -20,7 +20,7 @@ import pytest
 
 from serac.domain.geo import GridSpec
 from serac.models.runout.bed import BEDS, FLM_ASTER, FLM_SRTM30, FLM_TANDEMX, NativeLayers
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256, IN_FORCE
 from serac.models.runout.terrain import CorridorTerrain
 
 RES = 60.0
@@ -239,7 +239,9 @@ def test_no_profile_of_another_source_is_committed(committed: dict[str, Any]) ->
     assert not [c for c in columns if "aw3d" in c or "srtm" in c]
 
 
-def test_the_hash_of_todays_bed_is_the_one_the_launcher_builds(committed: dict[str, Any]) -> None:
+def test_the_hash_of_the_bed_in_force_is_the_one_measured(
+    committed: dict[str, Any],
+) -> None:
     beds = committed["beds"]
-    assert beds["today"]["60m"]["bed_sha256"] == BED_SHA256
+    assert beds[IN_FORCE]["60m"]["bed_sha256"] == BED_SHA256
     assert len({g["bed_sha256"] for grids in beds.values() for g in grids.values()}) == 20

@@ -16,7 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from serac.domain.manifest import Provenance
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.design_v2 import (
     DESIGN_V2_DIR,
     HORIZON_S,

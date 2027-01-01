@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from serac.models.runout.bed_choice import TODAY, require_accepted_bed
 from serac.models.runout.connectivity import CONNECTIVITIES, Connectivity
 from serac.models.runout.terrain import DEFAULT_AOI, CorridorTerrain, corridor_terrain
 
@@ -40,6 +41,15 @@ def terrain(
             "or added ground"
         )
     return ground
+
+
+def ground_to_run_on(
+    repo: Path, dem: Path | None, resolution_m: float, connectivity: Connectivity
+) -> CorridorTerrain:
+    """`terrain`, for the reports that run the solver on it. They know today's bed only, so they
+    refuse for as long as it is not accepted."""
+    require_accepted_bed(repo, TODAY)
+    return terrain(repo, dem, resolution_m, connectivity)
 
 
 def table(cells: list[dict[str, Any]], depth: str, over_m: float) -> dict[str, Any]:

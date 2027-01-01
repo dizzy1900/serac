@@ -1056,10 +1056,31 @@ def stage_release(args: argparse.Namespace) -> None:
 
 
 def stage_short(args: argparse.Namespace) -> None:
+    """Kept for the record of how the older beds were run. It is a run on the corridor, so it needs
+    what every such run needs: the plan, the code and the owner all naming this bed."""
+    from serac.models.runout.bed_check import fingerprint
+    from serac.models.runout.bed_choice import NAMED_BEDS, require_accepted_bed
+
+    require_accepted_bed(args.repo, args.bed)
+    t = load_terrain(args, args.bed, 60.0)
+    if fingerprint(t) != NAMED_BEDS[args.bed].sha256(60.0):
+        raise SystemExit(f"the ground in {args.work} is not the bed {args.bed!r} on record")
+    out = short_runs(t)
+    (args.work / f"short_{args.bed}.json").write_text(json.dumps(out, indent=1))
+    say(json.dumps(out, indent=1))
+
+
+def short_runs(t: Any) -> dict[str, Any]:
+    """Two runs of 300 simulated seconds: is the solver stable on `t`, and is its volume kept?
+
+    Nothing of where the flow went is returned. Whoever calls this asks first whether it may run.
+    """
     from serac.models.runout.solver import VoellmySolver
 
-    t = load_terrain(args, args.bed, 60.0)
-    settings = SolverSettings(resolution_m=60.0, max_time_s=300.0, stop_kinetic_fraction=0.0)
+    resolution_m = t.grid.resolution_m
+    settings = SolverSettings(
+        resolution_m=resolution_m, max_time_s=300.0, stop_kinetic_fraction=0.0
+    )
     out: dict[str, Any] = {}
     for case, entrain in (("release", 0.01), ("river_sheet", 0.0)):
         parameters = VoellmyParameters(
@@ -1095,7 +1116,7 @@ def stage_short(args: argparse.Namespace) -> None:
             "residual_over_initial": result.mass_balance["residual_m3"] / result.initial_volume_m3,
             "all_finite": bool(np.isfinite(result.final_depth).all()),
             "volume_outside_the_corridor_m3": float(
-                result.final_depth[t.bed.extension_mask].sum() * 3600.0
+                result.final_depth[t.bed.extension_mask].sum() * resolution_m**2
             )
             if t.bed is not None
             else None,
@@ -1105,8 +1126,7 @@ def stage_short(args: argparse.Namespace) -> None:
         "outflow_volume_m3 is what left downstream; lateral_outflow_volume_m3 is what left by side "
         "outlets, null where the bed has none"
     )
-    (args.work / f"short_{args.bed}.json").write_text(json.dumps(out, indent=1))
-    say(json.dumps(out, indent=1))
+    return out
 
 
 # --- the verdicts ---------------------------------------------------------------------------------
