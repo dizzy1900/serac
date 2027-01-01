@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 import time
 from collections.abc import Iterator
@@ -183,15 +184,33 @@ def run_pool(
     switches: list[str],
     rule: str = "mean",
     threshold: float | None = None,
+    wave: list[float] | None = None,
 ) -> dict[str, Any]:
     """The floor of the pool tests along the grid, read at the hollow 105 m below the test's
-    station by the rule of the evidence page."""
-    with setting(switches, rule, threshold):
+    station by the rule of the evidence page. `wave` is another height and wavelength for the
+    floor, read at its own hollow nearest to that place."""
+    station, floors = POOL_STATION_M, {}
+    if wave is not None:
+        station, floors = hollow_near(POOL_STATION_M, wave[1]), {name: (wave[0], wave[1])}
+    with setting(switches, rule, threshold), mock.patch.dict(ev.pools.BEDS, floors):
         if scheme == "reference":
-            found = ev.run_pool_reference(name, dx, [POOL_STATION_M])
+            found = ev.run_pool_reference(name, dx, [station])
         else:
-            found = ev.run_pools(name, dx, [POOL_STATION_M], diagonal=False)
-    return {"arrival_s": found["arrival_s"][0]}
+            found = ev.run_pools(name, dx, [station], diagonal=False)
+    return {"arrival_s": found["arrival_s"][0], "station_m": station}
+
+
+def hollow_near(place: float, wavelength: float) -> float:
+    """The lowest point of a pool of `ev.pools.floor` nearest to `place`. The waves of the pool
+    tests all have the same steepness, so the hollow is at the same phase of every wavelength:
+    where the slope of the wave equals the fall of the floor and the floor curves upwards."""
+    height = WAVE_STEEPNESS * wavelength
+    phase = -math.acos(ev.pools.FALL * wavelength / (2.0 * math.pi * height)) / (2.0 * math.pi)
+    return wavelength * (round(place / wavelength - phase) + phase)
+
+
+WAVE_STEEPNESS = 3.0 / 400.0
+"""Height over wavelength of the floor "3 m, 400 m"."""
 
 
 # -- D: the drops ----------------------------------------------------------------------------------
@@ -461,7 +480,22 @@ def valleys() -> Iterator[Job]:
                               switches=switches)  # fmt: skip
 
 
-PARTS = {"P": passes, "W": pools, "D": flights, "S": slabs, "valley": valleys}
+SCALED_WAVES = ((200.0, (30.0, 15.0, 7.5)), (400.0, CELLS_M), (800.0, (120.0, 60.0, 30.0, 15.0)))
+"""Added after the plan (W5): the same floor at half and at twice the size, at the cell sizes
+that give as many cells to a wave."""
+
+
+def scaled_pools() -> Iterator[Job]:
+    for wavelength, cells in SCALED_WAVES:
+        wave = [WAVE_STEEPNESS * wavelength, wavelength]
+        name = f"{wave[0]:g} m, {wavelength:g} m, same steepness"
+        for dx in (7.5, 3.75):
+            yield job("W2", "pool", name=name, dx=dx, scheme="reference", switches=[], wave=wave)
+        for dx in cells:
+            yield job("W2", "pool", name=name, dx=dx, scheme="solver", switches=[], wave=wave)
+
+
+PARTS = {"W2": scaled_pools, "P": passes, "W": pools, "D": flights, "S": slabs, "valley": valleys}
 
 
 def every_job(only: str | None = None) -> list[Job]:
