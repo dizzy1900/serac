@@ -259,6 +259,7 @@ def test_a_feed_that_hangs_is_ended_and_started_again(
 def test_a_feed_that_hangs_at_every_start_is_given_up(tmp_path: Path) -> None:
     """It lives for 15 minutes each time. That is no good run."""
     world = World(tmp_path, [stuck])
+    world.until = 20 * 3600
     assert world.supervisor.run() == GAVE_UP and len(world.started) == TRIES
     world.feeds[-1].poll()
     world.pass_time(600)
