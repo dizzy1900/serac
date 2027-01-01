@@ -392,6 +392,11 @@ def jobs() -> list[Job]:
             for dx in (60.0, 30.0):
                 for angle in ANGLES:
                     out.append(("valley", (name, angle, dx, form, True)))
+    # Added after the results above were seen, and not in the plan: the steep V along the grid on
+    # finer cells, to see whether the three forms go on parting as the sides are drawn better.
+    for form in valley_forms:
+        for dx in (7.5, 5.0):
+            out.append(("valley", ("V, sides 1.0, slope 5%", 0.0, dx, form, False)))
     return out
 
 
@@ -409,7 +414,7 @@ RUNNERS: dict[str, Callable[..., dict[str, Any]]] = {
 def cost(job: Job) -> float:
     """A rough order for the runs: the cheap ones first."""
     kind, args = job
-    dx = next(a for a in args if isinstance(a, float) and a in (*CELLS_M, 60.0, 10.0))
+    dx = next(a for a in args if isinstance(a, float) and a in (*CELLS_M, 60.0, 10.0, 5.0))
     return (1.0 / dx) ** 3 * (5.0 if kind == "valley" else 1.0) * (3.0 if kind == "swing" else 1.0)
 
 
