@@ -57,6 +57,7 @@ LIVING_DOCS = (
     "docs/DETECTOR_OPTIONS.md",
     "docs/DETECTOR_STATIONS.md",
     "docs/EVENT_LIBRARY.md",
+    "docs/FROM_ANSWER_TO_RUN.md",
     "docs/HANDOVER.md",
     "docs/NEXT_WORKFLOWS.md",
     "docs/OWNER_DECISIONS.md",

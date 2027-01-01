@@ -21,7 +21,7 @@ from pathlib import Path
 from types import ModuleType
 
 import numpy as np
-from runout_connectivity_report import terrain
+from runout_connectivity_report import ground_to_run_on
 from runout_stability_report import RESOLUTION_M
 
 from serac.models.runout import solver as current
@@ -88,7 +88,7 @@ def main() -> None:
     named = dict(item.split("=", 1) for item in args.revision)
     solvers = {name: solver_at(args.repo, revision) for name, revision in named.items()}
     solvers["current"] = current
-    ground = terrain(args.repo, args.dem, RESOLUTION_M, "links")
+    ground = ground_to_run_on(args.repo, args.dem, RESOLUTION_M, "links")
     times: dict[str, list[float]] = {name: [] for name in solvers}
     steps: dict[str, int] = {}
     for _ in range(REPEATS):

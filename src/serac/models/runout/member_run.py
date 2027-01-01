@@ -67,7 +67,7 @@ from serac.models.runout.params import (
 from serac.models.runout.release import Emplacement, emplace_release
 from serac.models.runout.runner import (
     CORRIDOR_BINS,
-    RUNOUT_LICENCE,
+    output_licence,
     reduce_to_corridor,
     terrain_fingerprint,
     write_raster,
@@ -153,6 +153,19 @@ def _refuse_release_beside_the_river(terrain: CorridorTerrain, release: Emplacem
         mask = getattr(terrain, name)
         if mask is not None and (cells := int((mask & (release.depth > 0.0)).sum())):
             raise UnaccountedOpeningError(f"the release covers {cells} cells of the {name}")
+
+
+def _said_of_the_bed(terrain: CorridorTerrain) -> tuple[str, ...]:
+    """What a conditioned river bed says of itself. Of the second bed it would not be true."""
+    if terrain.bed is None:
+        return ()
+    own = np.asarray(terrain.bed.elevation, dtype=np.float32)
+    if np.array_equal(own[terrain.domain_mask], terrain.elevation[terrain.domain_mask]):
+        return terrain.bed.assumptions
+    return (
+        f"Second bed of the paired block: the domain and the outlets of {terrain.bed.bed_id}, on "
+        "the raw elevation model with every obstacle cut through.",
+    )
 
 
 def _count(mask: NDArray[np.bool_] | None) -> int:
@@ -280,7 +293,10 @@ class MemberStore:
             "parameters": parameters.model_dump(mode="json"),
             "settings": settings.model_dump(mode="json"),
             "started_utc": started.isoformat(),
-            "assumptions": [NOT_RAVAFLOW],
+            "assumptions": [
+                NOT_RAVAFLOW,
+                *_said_of_the_bed(self.terrain),
+            ],
         }
         release = emplace_release(self.terrain, parameters)
         _refuse_release_beside_the_river(self.terrain, release)
@@ -427,7 +443,7 @@ class MemberStore:
                     sha256=sha256_of_file(path),
                     size_bytes=path.stat().st_size,
                     retrieved_at=now,
-                    licence=RUNOUT_LICENCE,
+                    licence=output_licence(self.terrain),
                     provenance=Provenance.derived,
                     status=ManifestStatus.fetched,
                     adapter="runout_swe_voellmy",

@@ -30,7 +30,7 @@ from serac.domain.common import iter_ranges
 from serac.domain.forecast import CascadeForecast, ConfidenceTier, TransectArrival
 from serac.domain.manifest import Provenance
 from serac.models.runout.assumptions import DAMMING_NO_GEOMETRY
-from serac.models.runout.bed_check import BED_SHA256
+from serac.models.runout.bed_choice import BED_SHA256
 from serac.models.runout.ensemble_forecast import (
     BIAS_DIRECTIONS,
     MODEL_ERROR_PREFIX,
@@ -79,7 +79,8 @@ def fresh() -> MemberTable:
 def test_what_a_forecast_says_of_solver_and_bed_was_written_for_the_ones_in_the_tree() -> None:
     """If this fails, read `BIAS_DIRECTIONS` and `PHYSICS_ASSUMPTIONS` again, correct what the new
     solver or bed has made untrue, and only then change `STATED_FOR`."""
-    assert (SOLVER_VERSION, BED_SHA256) == STATED_FOR
+    solver, beds = STATED_FOR
+    assert solver == SOLVER_VERSION and BED_SHA256 in beds
 
 
 def test_the_early_arrivals_a_forecast_states_are_those_on_record(repo_root: Path) -> None:
