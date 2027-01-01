@@ -21,6 +21,7 @@ from serac.cli import app
 from serac.models.runout import driver, study
 from serac.models.runout.params import SolverSettings
 from serac.models.runout.retired import FLAG, NOTICE
+from serac.models.runout.summary import summarise_ensemble
 
 
 @pytest.fixture
@@ -92,6 +93,8 @@ def test_with_the_flag_the_command_warns_first_and_passes_the_notice_on(
         ("runout_range_study", ["verify"], "verify"),
         ("runout_range_cos_probe", [], "channel"),
         ("runout_cascade_report", [], "build_payload"),
+        ("runout_dclaw_case", ["inputs", "x"], "inputs"),
+        ("runout_dclaw_case", ["read", "x", "water"], "read"),
     ],
 )
 def test_the_script_refuses_without_the_flag(
@@ -186,3 +189,9 @@ def test_a_member_and_its_ledger_rows_say_the_notice_first(tmp_path: Path) -> No
     ledger = (tmp_path / "data" / "manifest.jsonl").read_text(encoding="utf-8").splitlines()
     assert ledger
     assert all(json.loads(row)["notes"].startswith(NOTICE) for row in ledger)
+
+
+def test_a_summary_of_noticed_members_says_so(tmp_path: Path) -> None:
+    row = {"index": 0, "valid": False, "flag_reasons": [], "notice": NOTICE}
+    (tmp_path / driver.INDEX_FILENAME).write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert summarise_ensemble(tmp_path, tmp_path, write=False)["notice"] == NOTICE

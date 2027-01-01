@@ -13,8 +13,8 @@ A **band** is a range from an earliest to a latest arrival time, made from past 
 times faster than its slow end, and "7 times wide" means 7 times faster.
 
 1. **No band of arrival times can be given for any kind of flow, at any distance, also after the second search.** The rule asks for
-   six valleys of one kind in one stretch of distance. The best cases have four. One band for all kinds mixed together passes the
-   test; it must not be used for a valley (below).
+   six valleys of one kind in one stretch of distance. The best cases have four. Only for all kinds mixed together, and only from
+   60 to 100 km, does a band pass the test; it must not be used for a valley (below).
 2. **There are real times beyond 25 km:** 23 places in 14 valleys, where serac had none. They are a list of cases. The second
    search added two of them.
 3. **Beyond 25 km most fronts were slower than today's rule allows.** `docs/VALLEY_ALARM.md` uses 13.7 to 85 m/s, up to 25 km. Of the

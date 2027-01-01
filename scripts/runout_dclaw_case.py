@@ -3,9 +3,12 @@
 D-Claw 1.0.0 (USGS, BSD-3-Clause, doi 10.5066/P13GUXUT) is a two-phase granular-fluid code with
 evolving basal pore pressure. It is independent of serac and is **not** r.avaflow.
 
-    uv run python scripts/runout_dclaw_case.py inputs <dir>          # bed, release, case.json
+    uv run python scripts/runout_dclaw_case.py inputs <dir> FLAG     # bed, release, case.json
     CASE=water python runout_dclaw_case.py run                       # inside a D-Claw container
-    uv run python scripts/runout_dclaw_case.py read <dir> <case>...  # transect arrivals
+    uv run python scripts/runout_dclaw_case.py read <dir> <case>... FLAG   # transect arrivals
+
+`inputs` and `read` refuse without `--run-retired-ensemble-on-refused-bed` (gap 256): the case is
+built on the corridor bed of the retired v0 work, which is refused, and is no forecast.
 
 Cases, all released at rest from the study's centre vector (56 million m3), Manning n 0.03:
 `water` is the zero-solids limit, where D-Claw reduces to shallow water: it tests numerics alone.
@@ -60,6 +63,18 @@ def undo_averaging(cells: np.ndarray) -> np.ndarray:
     return guess
 
 
+def require_flag(argv: list[str]) -> list[str]:
+    """`argv` without the flag of gap 256. Refuses if it is not there."""
+    # imported here: `run` is used inside a D-Claw container, which has no serac
+    from serac.models.runout.retired import FLAG, RetiredRunRefusedError, require_retired_run
+
+    try:
+        require_retired_run(FLAG in argv)
+    except RetiredRunRefusedError as exc:
+        raise SystemExit(str(exc)) from exc
+    return [a for a in argv if a != FLAG]
+
+
 def inputs(out: Path) -> None:
     import runout_range_study as study
 
@@ -91,7 +106,9 @@ def inputs(out: Path) -> None:
     write_tt3(out / "depth.tt3", fine_depth, x0 + d / 2, y0 + d / 2, d)
     np.savez(out / "frame.npz", chainage=chainage[r, c], inside=inside, bed=bed)
     spec = {"x0": x0, "y0": y0, "nx": nx, "ny": ny, "release_m3": float(depth.sum() * 3600.0)}
-    (out / "case.json").write_text(json.dumps(spec))
+    from serac.models.runout.retired import NOTICE
+
+    (out / "case.json").write_text(json.dumps({"notice": NOTICE, **spec}))
     print(spec)  # noqa: T201
 
 
@@ -175,13 +192,21 @@ def read(folder: Path, cases: list[str]) -> None:
             near = deep & (np.abs(chainage - tr.frame_chainage_m) <= 125.0)
             row[tr.transect_id] = round(float(at[near].min()) / 60.0, 2) if near.any() else None
         result[case] = row
-    print(json.dumps(result, indent=2))  # noqa: T201
+    from serac.models.runout.retired import NOTICE
+
+    print(json.dumps({"notice": NOTICE, **result}, indent=2))  # noqa: T201
+
+
+def main(argv: list[str]) -> None:
+    if argv[0] == "run":  # inside the container, on the case that `inputs` wrote
+        setrun(os.environ["CASE"])
+        return
+    argv = require_flag(argv)
+    if argv[0] == "inputs":
+        inputs(Path(argv[1]))
+    else:
+        read(Path(argv[1]), argv[2:])
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "inputs":
-        inputs(Path(sys.argv[2]))
-    elif sys.argv[1] == "run":
-        setrun(os.environ["CASE"])
-    else:
-        read(Path(sys.argv[2]), sys.argv[3:])
+    main(sys.argv[1:])

@@ -312,29 +312,26 @@ def test_the_totals_of_the_short_list_are_those_of_its_table(repo_root: Path) ->
     rows = [r.split(" | ") for r in re.findall(r"^\| \d+ \| (.+) \|$", page, re.MULTILINE)]
     verdicts = [row[1] for row in rows]
     waiting = [row[3] for row in rows if row[1] != "closed"]
-    said = re.search(
-        r"\*\*Of (\d+) gaps, (\d+) are closed, (\d+) partly closed, (\d+) still true, and (\d+) "
-        r"cannot be checked[^*]*\*\* Of the (\d+) not closed, (\d+) wait for the owner, (\d+) "
-        r"of them "
-        r"for Q14 \([^)]*\) and (\d+) for Q18 \([^)]*\)\.\n(\d+) wait for somebody outside, (\d+) "
-        r"could be taken by an agent now, (\d+) after the timing run[^.]*?, (\d+) later, and "
-        r"(\d+) by nobody\.",
-        page,
-    )
-    assert said, "the sentence with the totals has changed; change this check with it"
-    assert [int(n) for n in said.groups()] == [
-        len(rows),
-        *(verdicts.count(v) for v in ("closed", "partly closed", "still true")),
-        verdicts.count("not checkable here"),
-        len(waiting),
-        sum(w.startswith("owner") for w in waiting),
-        *(sum(bool(re.search(rf"\b{q}\b", w)) for w in waiting) for q in ("Q14", "Q18")),
-        *(
-            sum(w.startswith(who) for w in waiting)
-            for who in ("outside person", "agent now", "agent after timing run", "agent, later")
-        ),
-        sum(w.startswith("nobody") for w in waiting),
-    ]
+    expected = {
+        r"Of (\d+) gaps": len(rows),
+        r"(\d+) are closed": verdicts.count("closed"),
+        r"(\d+) partly closed": verdicts.count("partly closed"),
+        r"(\d+) still true": verdicts.count("still true"),
+        r"(\d+) cannot be checked": verdicts.count("not checkable here"),
+        r"Of the (\d+) not closed": len(waiting),
+        r"(\d+) wait for the owner": sum(w.startswith("owner") for w in waiting),
+        r"(\d+) of them for Q14": sum(bool(re.search(r"\bQ14\b", w)) for w in waiting),
+        r"(\d+) for Q18": sum(bool(re.search(r"\bQ18\b", w)) for w in waiting),
+        r"(\d+) wait for somebody outside": sum(w.startswith("outside person") for w in waiting),
+        r"(\d+) could be taken by an agent now": sum(w.startswith("agent now") for w in waiting),
+        r"(\d+) after the timing run": sum(w.startswith("agent after") for w in waiting),
+        r"(\d+) later": sum(w.startswith("agent, later") for w in waiting),
+        r"(\d+) by nobody": sum(w.startswith("nobody") for w in waiting),
+    }
+    # the paragraph of the totals only: lines above it speak of single gaps
+    totals = page[page.index("**Of ") :].split("\n\n")[0]
+    said = {pattern: re.findall(pattern, totals) for pattern in expected}
+    assert said == {pattern: [str(n)] for pattern, n in expected.items()}
 
 
 def test_counts_written_on_several_pages_match_the_tree(repo_root: Path) -> None:
@@ -342,14 +339,17 @@ def test_counts_written_on_several_pages_match_the_tree(repo_root: Path) -> None
     workflow = (repo_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     [allowed] = re.findall(r"--allow-unmet '([^']+)'", workflow)
     events = len(list((repo_root / "data" / "events").glob("*.json")))
-    counts = {
-        len(allowed.split(",")): (
-            r"(\w+) criteria (?:that )?are not met",
-            r"CI allows (?:exactly these )?(\w+)",
-            r"RED on (\w+) unmet",
-        ),
-        events: (r"(\w+) event records", r"[Tt]he (\w+) records"),
-    }
+    criteria = (  # only where the whole run or CI is meant: one suite has its own count
+        r"validate(?:-serac| all)\b.*?\b(\w+) criteria (?:that )?are not met",
+        r"CI allows (?:exactly these )?(\w+)(?= unmet| by name| criteria)",
+        r"RED on (\w+) unmet",
+    )
+    records = (
+        r"(?<![\w-])(\w+) event records",
+        r"the (\w+) records \|",
+        r"## The (\w+) records",
+    )
+    counts = ((len(allowed.split(",")), criteria), (events, records))
     pages = (
         "README.md",
         "CONTRIBUTING.md",
@@ -358,7 +358,7 @@ def test_counts_written_on_several_pages_match_the_tree(repo_root: Path) -> None
         "docs/EVENT_LIBRARY.md",
         "docs/STATE_OF_THE_ART.md",
     )
-    for expected, patterns in counts.items():
+    for expected, patterns in counts:
         seen = [
             (page, said)
             for page in pages
