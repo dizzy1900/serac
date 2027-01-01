@@ -170,3 +170,27 @@ the highest level the water had at the start. *Steps*: r.avaflow's own count.
 | MD+lifted | MD with the ground lifted by 5,000 m | 18x64 of 30 m | breaks | -57.95 | -57.95 | 0.9 | 243 |
 | MD-bowl100+fluid | MD+fluid with a rim 8 cells wide that rises outward by 100 m a cell | 30x76 of 30 m | breaks | -25.51 | -25.51 | 8.9 | 1273 |
 | MD+fluid | MD with no friction: a fluid | 18x64 of 30 m | breaks | -98.48 | -98.48 | 0.0 | 909 |
+| H-hydrograph | no depth grid: 4,050 m3 fed in as a hydrograph in the middle of level ground | | **no output** | | | | |
+| H-hydrograph-2 | H-hydrograph with a puddle of 200 m3 as depth grid and the file named without folder | | **no output** | | | | |
+| H-depth | H-hydrograph's water as a depth grid: 4,050 m3 on 12 cells | 60x60 of 10 m | holds | +0.03 | +0.03 | 0.0 | 12 |
+| MF-rim2 | F of the plan made small, no friction, rim 2 cells wide | 12x44 of 30 m | breaks | +20.16 | +19.28 | 0.0 | 79 |
+| MF-rim8 | F of the plan made small, no friction, rim 8 cells wide | 24x56 of 30 m | holds | -0.09 | -0.09 | 2.8 | 192 |
+| MF-rim20 | F of the plan made small, no friction, rim 20 cells wide | 48x80 of 30 m | holds | -0.00 | -0.00 | 2.8 | 189 |
+| MF-rim20+limiter3 | F of the plan made small, no friction, rim 20 cells wide+limiter3 | | **no output** | | | | |
+| MF-rim8+limiter3 | F of the plan made small, no friction, rim 8 cells wide+limiter3 | | **no output** | | | | |
+| MF-rim20+friction | MF-rim20 with the friction of A1 | 48x80 of 30 m | holds | -0.01 | -0.01 | 3.3 | 109 |
+| MB-wide-rim+limiter3 | MB-wide-rim with limiter 3 (Woodward) | 24x76 of 30 m | holds | -0.03 | -0.03 | 7.2 | 232 |
+| MB-wide-rim+limiter4 | MB-wide-rim with limiter 4 (van Leer) | 24x76 of 30 m | holds | -0.09 | -0.09 | 5.5 | 128 |
+| MB-wide-rim+cfl0.1 | MB-wide-rim with CFL number 0.1 | 24x76 of 30 m | breaks | -9.37 | -9.37 | 19.5 | 337 |
+| MB-wide-rim+turn1 | MB-wide-rim turned by 90 degrees | 76x24 of 30 m | leaks | -0.68 | -0.68 | 7.0 | 98 |
+| MB-wide-rim+turn2 | MB-wide-rim turned by 180 degrees | 24x76 of 30 m | leaks | -0.86 | -0.86 | 6.8 | 100 |
+| MB-wide-rim+turn3 | MB-wide-rim turned by 270 degrees | 76x24 of 30 m | leaks | -0.86 | -0.86 | 6.8 | 100 |
+| MB-wide-rim+turn4 | MB-wide-rim mirrored north to south | 24x76 of 30 m | leaks | -0.68 | -0.68 | 7.0 | 98 |
+| MB-wide-rim+fluid | MB-wide-rim with no friction: a fluid | 24x76 of 30 m | breaks | -5.28 | -5.28 | 7.2 | 212 |
+| MB-wide-rim+defaults | MB-wide-rim with every optional switch left out | 24x76 of 30 m | leaks | -0.68 | -0.68 | 7.0 | 98 |
+| MB-wide-rim+ctopo1 | MB-wide-rim with depths across the slope, ctopo 1 | 24x76 of 30 m | leaks | +1.97 | +1.03 | 6.6 | 102 |
+| MG | a valley with sides of 30 % and no cliff, no rim, nothing near the edge | 30x80 of 30 m | breaks | -2.67 | -2.67 | 0.1 | 40 |
+| MG-rim | MG inside the plan's rim of 2 cells | 34x84 of 30 m | leaks | -0.81 | -0.81 | 0.1 | 61 |
+| MG-long | MG for 150 s: the water reaches the lower edge | 30x80 of 30 m | breaks | -16.36 | -16.36 | 0.1 | 97 |
+| MG-far | MG with the pool 25 cells from the upper end, for 40 s | 30x80 of 30 m | holds | -0.00 | -0.00 | 0.1 | 27 |
+| MG-far+limiter3 | MG with the pool 25 cells from the upper end, for 40 s+limiter3 | 30x80 of 30 m | holds | +0.00 | +0.00 | 0.0 | 109 |

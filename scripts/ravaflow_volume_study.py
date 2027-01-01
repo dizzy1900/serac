@@ -971,6 +971,85 @@ def _register_dam() -> None:
 _register_dam()
 
 
+def _register_valley() -> None:
+    """A valley without a cliff: sides of 30 %, falling 5 %, a pool on its axis (G of the plan).
+
+    80 x 30 cells of 30 m. The sides go on rising to the edge of the grid, 135 m above the axis,
+    and the water is still 300 m from the lower end when the run stops.
+    """
+    x = (np.arange(80) + 0.5) * 30.0
+    y = (np.arange(30) + 0.5) * 30.0 - 450.0
+    along, across = np.meshgrid(x, y)
+    bed = 0.05 * (x[-1] - along) + 0.3 * np.abs(across)
+    pool = np.where(
+        (along > 200.0) & (along < 800.0), np.maximum(0.0, 24.0 - 0.3 * np.abs(across)), 0.0
+    )
+    friction: dict[str, str | None] = {"friction": "1.7183580,1.7183580,-800"}
+    add(
+        Case(
+            "MG",
+            "a valley with sides of 30 % and no cliff, no rim, nothing near the edge",
+            bed,
+            pool,
+            dx=30.0,
+            end_s=60.0,
+            options=friction,
+        )
+    )
+    rimmed_bed, rimmed_pool = with_rim(bed, pool)
+    add(
+        Case(
+            "MG-rim",
+            "MG inside the plan's rim of 2 cells",
+            rimmed_bed,
+            rimmed_pool,
+            dx=30.0,
+            end_s=60.0,
+            options=friction,
+        )
+    )
+    add(
+        Case(
+            "MG-long",
+            "MG for 150 s: the water reaches the lower edge",
+            bed,
+            pool,
+            dx=30.0,
+            end_s=150.0,
+            options=friction,
+        )
+    )
+
+
+_register_valley()
+
+
+def _register_valley_far() -> None:
+    """The valley again with its pool 25 cells from the upper end, so that no edge is near."""
+    x = (np.arange(80) + 0.5) * 30.0
+    y = (np.arange(30) + 0.5) * 30.0 - 450.0
+    along, across = np.meshgrid(x, y)
+    bed = 0.05 * (x[-1] - along) + 0.3 * np.abs(across)
+    deep = np.maximum(0.0, 24.0 - 0.3 * np.abs(across))
+    far = np.where((along > 750.0) & (along < 1350.0), deep, 0.0)
+    friction: dict[str, str | None] = {"friction": "1.7183580,1.7183580,-800"}
+    for tag, options in (("", friction), ("+limiter3", friction | {"limiter": "3"})):
+        add(
+            Case(
+                f"MG-far{tag}",
+                f"MG with the pool 25 cells from the upper end, for 40 s{tag}",
+                bed,
+                far,
+                dx=30.0,
+                end_s=40.0,
+                options=options,
+            )
+        )
+
+
+_register_valley_far()
+
+
 DEPTHS_KEPT = (
     "K4-against",
     "K4-against-wide-rim",
