@@ -498,7 +498,9 @@ def report(work: Path) -> dict[str, Any]:
         failed += "failed" in row["result"]
 
     def arrivals(part: str, **options: Any) -> list[float | None]:
-        result = stored(work, job(part, part.removesuffix("s"), **options))["result"]
+        result = stored(work, job(part, "strip" if part == "strips" else "across", **options))[
+            "result"
+        ]
         found: list[float | None] = result.get("arrival_s", [])
         return found
 

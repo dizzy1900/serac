@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import sys
@@ -229,3 +230,28 @@ def test_one_station_is_judged_as_the_plan_says() -> None:
     assert study.judge(None, 1000.0, 0.01, ground, TABLE)["counts"].startswith("no: the forecast")
     assert study.judge(900.0, None, None, ground, TABLE)["counts"].endswith("the solver does")
     assert "moves" in study.judge(900.0, 1000.0, 0.08, ground, TABLE)["counts"]
+
+
+def test_the_record_holds_the_counts_of_its_own_stations() -> None:
+    record = json.loads(study.RECORD.read_text())
+    assert record["runs_that_failed"] == 0
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for name, valley in record["valleys"].items():
+        for run, stations in valley["runs"].items():
+            cells = run.split(" m")[0]
+            for i, one in enumerate(stations):
+                if name.startswith("strip"):
+                    has_pass = "R" in valley["made_of"]["order"][: i + 1]
+                    where = "along the grid, " + ("with a pass" if has_pass else "without a pass")
+                else:
+                    width = study.true_width_class(valley["made_of"], float(cells), i)
+                    along = one["angle_deg"] == 0.0
+                    where = (
+                        f"a valley with sides, along the grid, {width}"
+                        if along
+                        else f"across the grid, {width}"
+                    )
+                groups.setdefault(f"{where}; {cells} m", []).append(one)
+    assert set(groups) == set(record["summary"])
+    for name, stations in groups.items():
+        assert study.summary(stations) == record["summary"][name]
