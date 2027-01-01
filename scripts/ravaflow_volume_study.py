@@ -17,6 +17,7 @@ reviewed it.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import shlex
@@ -176,7 +177,7 @@ def case(make: Callable[[], Case]) -> Callable[[], Case]:
 
 
 def add(one: Case) -> None:
-    CASES[one.name] = lambda: one
+    CASES[one.name] = lambda: copy.deepcopy(one)
 
 
 def _register() -> None:
@@ -642,7 +643,7 @@ def down_the_bed(bed: F64, depth: F64) -> tuple[F64, F64]:
 
 def _register_trials() -> None:
     def base(name: str) -> Case:
-        return CASES[name]()
+        return copy.deepcopy(CASES[name]())
 
     for name in ("MD", "MD-wide-rim", "MB-wide-rim"):
         for tag, (words, options) in OPTION_TRIALS.items():
