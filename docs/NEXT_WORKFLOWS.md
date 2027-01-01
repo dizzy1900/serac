@@ -29,10 +29,12 @@ part 1 of L0 (ADR-0023).
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
 | 4 | A specialist's review and the source outlines, then the benchmark | none for now | nobody. The owner's answers of 31 December 2026: no reviewer (Q1) and nobody for the outlines (Q9), **for now**. The benchmark stands still |
-| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
+| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | at work in draft pull request 64, which registered the plan: do not start a second one. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
+
+**After 7 January 2027:** try the unattended live feed at real servers, by the written trial in [`docs/UNATTENDED_FEED.md`](UNATTENDED_FEED.md) (gap 274). It takes four days on a Linux computer, which somebody has to provide, and it must wait until the week of measurement has ended. It needs nothing from the workflows above.
 
 ## Before any of them
 
@@ -62,12 +64,12 @@ part 1 of L0 (ADR-0023).
 **Why.** The registered plan (`reports/runout_v2/PREREGISTRATION.md`) runs its 640 main members at 60 m and only 32 at 30 m. At 60 m, flow over drops arrives 7 to 46 % early in tests, on seven beds with the grid at four places on each,
 against an independent scheme; at 30 m, 4 to 22 %. But the plan stops at 40 core-hours.
 
-1. On a machine doing nothing else, run `uv run python scripts/runout_compiled_report.py`. It writes a record for v0.7.0 into `reports/runout/`. The committed one, `reports/runout/compiled_v0.6.0.json`, is of the version before.
-2. That is one member with one friction, for four simulated hours, and without the recorder that every member of the ensemble carries. So also time five library
+1. **A bed has to be accepted first** (workflow 3). Every command of this plan that runs the solver on the corridor refuses until then, and so do the older cost reports, `scripts/runout_compiled_report.py` among them.
+2. What is on record is one member with one friction, for four simulated hours with v0.6.0 (`reports/runout/compiled_v0.6.0.json`), and without the recorder that every member of the ensemble carries. So, on a machine doing nothing else, time five library
    members across the plan's range of friction, each to the plan's six hours, at both grids, one at a time:
 
    ```bash
-   uv run python scripts/runout_timing_sweep.py measure --work DIR
+   uv run python scripts/runout_bed_runs.py timing --bed NAME --work DIR
    ```
 
    `DIR` is a folder outside the repository. Stop it at any time: the same command goes on where it was, and `--minutes 60` starts no further run after an hour. It keeps
@@ -79,7 +81,8 @@ against an independent scheme; at 30 m, 4 to 22 %. But the plan stops at 40 core
    uv run python scripts/runout_timing_sweep.py report --work DIR
    ```
 
-   It writes `timing_sweep_v<solver version>.json` into `reports/runout/`, with each plan against the stop at 40 core-hours, and the share of the members that could run at 30 m within it.
+   Until then there is an estimate for each bed and grid: `uv run python scripts/runout_bed_runs.py estimate`, explained in [`docs/FROM_ANSWER_TO_RUN.md`](FROM_ANSWER_TO_RUN.md#time-and-disk).
+   The report writes `timing_sweep_v<solver version>.json` into `reports/runout/`, with each plan against the stop at 40 core-hours, and the share of the members that could run at 30 m within it.
    It also sets the plan's own figures for storage against its cap of 512 MB: every plan with main members at 30 m is above it, unless the pilot finds smaller members than the plan assumes.
    The design has **884 runs**: section 5.5 of the plan says 852, and amendment 1 added the 32 of `bed_alt`. What may be added later, a larger library or a second verification block, is listed apart.
 
@@ -116,14 +119,13 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 - it fails nine of its own rules at 60 m, and one more at 30 m (at 30 m alone: four), among them the old limits on the length and depth of a cut. A channel's size depends on the grid as much as before;
 - a pass of L11 was expected and is weak evidence;
 - it runs at the level of pits that are too deep, and cuts 61 cells at 30 m that all three sources show. With patches spared that SRTM agrees with, it fails L11 at 30 m;
-- the solver has never run on it. **That check needs the owner's leave**, because it is a run on the corridor: `scripts/runout_bed_report.py short --bed patch-breach`, about 300 simulated seconds, no arrival reported.
+- the solver has never run on it, and on `lower-of-two` only twice, for 300 s at 60 m with v0.6.0. **That check needs the owner's acceptance of the bed**, because it is a run on the corridor: `scripts/runout_bed_runs.py stability --bed NAME`, 300 simulated seconds twice, no arrival reported. It refuses before.
 
 **What is left, in order:**
 
 1. The owner decides whether `lower-of-two` or `patch-breach` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
-2. If yes, first write an amendment to the plan that names the new bed, before any member runs. Then make the launcher build it: `tree_bed` and `BED_SHA256` in
-   `src/serac/models/runout/bed_check.py` still mean today's bed. `scripts/runout_bed_l11.py` shows how to build the new one, on the whole AOI grid. The hash at 60 m was
-   `6fd8eeea28accc5d3e2546d9dd2483fa3b69a5e95a7121db15943cb889af3307` for `lower-of-two` and `5cf3d9144a184432b299ce87ba04d4741df9c4b91fa16e04a673d29006dda3e2` for `patch-breach`, on a Mac (`bed_sha256` in `l11.json`).
+2. If yes, follow [`docs/FROM_ANSWER_TO_RUN.md`](FROM_ANSWER_TO_RUN.md). The launcher can build both beds by name and checks their hashes, and the amendment for each is drafted in `reports/runout_v2/drafts/`.
+   The amendment and the constant `IN_FORCE` in `src/serac/models/runout/bed_choice.py` go into one commit. The owner's entry in `owner_decisions.json` is a second act. With one or two of the three, nothing runs.
 3. If neither, what is left is option C: measured river levels (gap 98). Do not adjust either bed until it passes more rules: both designs say that they get one attempt.
 
 **Done when** the owner has named a bed that meets L11 at both grids, and its failed rules are written down.
@@ -136,7 +138,7 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 24 of the 38 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 24 of the 38 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. What can be shown about them on made-up beds is in `reports/runout/L2_EVIDENCE.md` (gaps 252 to 254), with a draft of a changed rule in ADR-0038, proposed; neither is an answer to Q5, and two of the three written arguments could not be given. Whether the solver can be mended of those faults was tried on made-up beds (`reports/runout/SOLVER_MEND.md`, ADR-0040, proposed; gaps 262 to 266): nothing tried mends any of them at 60 or 30 m cells, pools and drops lie in the cell size and the slab at least in how a bed is made, no solver version came of it, and the one mend with evidence behind it, a fall's speed by its energy, is not built. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
 | L4 | the compiled and the plain step compared on at least eight members, with the two commands below. Not measured yet. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's four answers, below. L6 holds since 31 December: the owner chose 10 to 200 million m³ (Q6), and the two public estimates outside it are named as left out |
 | L11 | workflow 3 |
@@ -178,10 +180,10 @@ There is no override, and there must not be one.
 - `iou_and_mae_stay_promotion_criteria`: do the old overlap and arrival-error gates stay as conditions for promotion? `true` or `false`.
 - `release_volume_m3`: the lowest and highest volume, as `[low, high]`. It must equal the range in the design, now 10 to 200 million m³ (`[1.0e7, 2.0e8]`), as the owner chose. Another range changes the design, so it needs an
   amendment first.
-- `bed`: may this bed carry the ensemble (section 3)? The hash must be `BED_SHA256` in `bed_check.py`, so an answer about another bed does not count.
+- `bed`: may this bed carry the ensemble (section 3)? The hash must be `BED_SHA256` in `bed_choice.py`, that of the 60 m bed in force, so an answer about another bed does not count.
 
 Then: `launch-v2` for each block, commit the library's table **before** the verification block runs, and `assemble-v2`.
-Then count **test A** of amendment 18, once: do the bounds of the four volume classes hold, and are the classes needed? No code counts it yet (gap 234).
+Then count **test A** of amendment 18, once: do the bounds of the four volume classes hold, and are the classes needed? The code is `judge` in `src/serac/models/runout/class_trial.py`; nothing calls it, and it runs once, after the calibration report (gap 234).
 **Done when** the library passes its verification. A library that fails twice is refused for good. Then take the three `*_solver_version_matches`
 names off CI's list, as far as they are met.
 
@@ -210,7 +212,7 @@ names off CI's list, as far as they are met.
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
-G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them again. It mends most of both, and neither condition is met yet.
+Pull request 40 (solver v0.7.0, merged) worked on G8 and G5: do not start that work again. It mends most of both, and neither condition is met.
 
 ## 6. Build and test the next force inversion (M2)
 

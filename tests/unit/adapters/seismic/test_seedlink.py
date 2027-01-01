@@ -598,7 +598,13 @@ def _listen(
             raise TimeIsUpError
         return RingClient(rings[server])
 
-    feed = SeedLinkFeed(",".join(rings), client_factory=factory, clock=clock, chance=lambda: 0.0)
+    feed = SeedLinkFeed(
+        ",".join(rings),
+        client_factory=factory,
+        clock=clock,
+        chance=lambda: 0.0,
+        beside=lambda _look: None,  # looks at other servers: test_feed_unattended.py
+    )
     feed.subscribe(sncls or [KKN, EVN])
     got: dict[str, list[int]] = {}
 

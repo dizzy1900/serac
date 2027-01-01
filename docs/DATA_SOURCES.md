@@ -508,5 +508,5 @@ or fails; it never synthesises discharges.
 | Credentials | none |
 | Adapter | none: fetched by hand (adapter name `arrival_time_search`); `scripts/arrival_times.py` checks the table |
 | Ledger source | `source_document` |
-| Ledger state | 39 rows, all `listed`, 2026-12-31. Two more documents were already in the ledger from the Chamoli record |
-| Known gaps | the search stopped at its download limit; most sources do not say whether a distance follows the river; no person has checked a row (`docs/ARRIVAL_TIMES.md`, `RELEASE_STATUS.md` known gaps 229 to 233) |
+| Ledger state | 45 rows, all `listed`, 2026-12-31 (6 of them from the second search). Two more documents were already in the ledger from the Chamoli record |
+| Known gaps | neither search is complete and many named sources did not open; most sources do not say whether a distance follows the river; no person has checked a row (`docs/ARRIVAL_TIMES.md`, `RELEASE_STATUS.md` known gaps 229 to 233 and 259 to 261) |

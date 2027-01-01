@@ -2,7 +2,7 @@
  "generator": "scripts/runout_bed_l11.py",
  "definition": {
   "path": "src/serac/models/runout/bed_check.py",
-  "sha256": "50bcb134d5968ba33782bd0805ef4dbf93b70a72add85a9df4689a0a3b8a4b6f",
+  "sha256": "78c2c4a5e418e84ff9c80e56ab15b520e9c9153079edd0c54de4284944dc8d8a",
   "edge_fill_max_m3": 500000.0,
   "river_fill_max_m": 10.0,
   "river_half_width_m": 90.0

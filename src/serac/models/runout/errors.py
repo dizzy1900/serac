@@ -9,3 +9,7 @@ from __future__ import annotations
 
 class SolverVersionMismatchError(ValueError):
     """Stored results and the solver in this tree are different models."""
+
+
+class SurrogateOutOfBoundsError(ValueError):
+    """The retired v0 surrogate gives a time that the forecast contract cannot hold."""

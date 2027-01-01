@@ -21,7 +21,6 @@ from typer.testing import CliRunner
 from serac.adapters.seismic import seedlink
 from serac.adapters.seismic.feed_memory import (
     BEAT_S,
-    TOO_OLD_S,
     FeedMemory,
     FeedMemoryError,
     StreamMemory,
@@ -322,7 +321,7 @@ def test_a_foreign_or_damaged_file_is_refused_and_left_as_it_is(
     fresh.close()
 
 
-def test_a_file_for_other_servers_or_streams_from_the_future_or_too_old_is_refused(
+def test_a_file_for_other_servers_or_streams_or_from_the_future_is_refused(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "feed"
@@ -339,8 +338,6 @@ def test_a_file_for_other_servers_or_streams_from_the_future_or_too_old_is_refus
         open_memory(path, T0, streams=[KKN.key])
     with pytest.raises(FeedMemoryError, match="a clock is wrong"):
         open_memory(path, T0 - timedelta(hours=1))
-    with pytest.raises(FeedMemoryError, match=r"too old.* 2\.0 days"):
-        open_memory(path, T0 + timedelta(seconds=2 * TOO_OLD_S))
     memory = open_memory(path, T0 + timedelta(hours=1))
     assert memory.recalled is not None and memory.recalled.streams[KKN.key].records == 1
     memory.close()
@@ -449,7 +446,7 @@ def test_the_operator_learns_whether_the_feed_lives(tmp_path: Path) -> None:
     busy = now - timedelta(seconds=4 * BEAT_S)
     memory.beat(now, connected=True, server="a:1", last_error=None, handing_since=busy)
     code, said = ask(path)
-    assert code == 4 and "HANGS on one record" in said
+    assert code == 4 and "HANGS on one record since" in said
     memory.beat(now, connected=True, server="a:1", last_error=None)
     memory.close(now)
     code, said = ask(path)

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from enum import StrEnum
-from typing import Final, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -20,6 +20,7 @@ from serac.domain.common import (
     FieldNote,
     GeometryQuality,
     Range,
+    RangeUnit,
     RecordMeta,
     Slug,
     SourceRef,
@@ -27,9 +28,11 @@ from serac.domain.common import (
 from serac.domain.events import AssetType
 from serac.domain.geometry import Geometry, LineString, MultiPolygon, Point, Polygon
 
-EXPOSED_ASSET_CONTRACT_VERSION: Final = "0.2.0"
+EXPOSED_ASSET_CONTRACT_VERSION: Final = "0.3.0"
 """0.2.0 adds `replacement_value` and `replacement_value_note`, both optional. Records written
-before it carry no version and still validate."""
+before it carry no version and still validate.
+0.3.0: `capacity_mw` is in MW and `population` in persons in the schema too, and neither is
+negative."""
 
 Bbox4326 = tuple[float, float, float, float]
 """`(west, south, east, north)` in degrees."""
@@ -226,15 +229,19 @@ class ExposedAsset(BaseModel):
 
     model_config = DOMAIN_CONFIG
 
-    contract_version: Literal["0.2.0"] = EXPOSED_ASSET_CONTRACT_VERSION
+    contract_version: Literal["0.2.0", "0.3.0"] = EXPOSED_ASSET_CONTRACT_VERSION
     id: Slug
     aoi_id: Slug
     name: str = Field(min_length=1)
     asset_type: AssetType
     status: AssetStatus
     geometry: Geometry
-    capacity_mw: Range | None = Field(default=None, description="Hydropower plants only")
-    population: Range | None = Field(default=None, description="Settlements only")
+    capacity_mw: Annotated[Range, RangeUnit("MW", minimum=0)] | None = Field(
+        default=None, description="Hydropower plants only"
+    )
+    population: Annotated[Range, RangeUnit("persons", minimum=0)] | None = Field(
+        default=None, description="Settlements only"
+    )
     replacement_value: SourcedValue | None = Field(
         default=None, description="Published cost of the whole asset; null when none was found"
     )
@@ -254,18 +261,10 @@ class ExposedAsset(BaseModel):
     @model_validator(mode="after")
     def _consistency(self) -> Self:
         problems: list[str] = []
-        if self.capacity_mw is not None:
-            if self.asset_type != AssetType.hydropower_plant:
-                problems.append(
-                    f"capacity_mw: only valid for hydropower_plant, not {self.asset_type}"
-                )
-            if self.capacity_mw.unit != "MW":
-                problems.append(f"capacity_mw.unit must be 'MW', got {self.capacity_mw.unit!r}")
-        if self.population is not None:
-            if self.asset_type != AssetType.settlement:
-                problems.append(f"population: only valid for settlement, not {self.asset_type}")
-            if self.population.unit != "persons":
-                problems.append(f"population.unit must be 'persons', got {self.population.unit!r}")
+        if self.capacity_mw is not None and self.asset_type != AssetType.hydropower_plant:
+            problems.append(f"capacity_mw: only valid for hydropower_plant, not {self.asset_type}")
+        if self.population is not None and self.asset_type != AssetType.settlement:
+            problems.append(f"population: only valid for settlement, not {self.asset_type}")
         if self.replacement_value is not None and self.replacement_value_note is not None:
             problems.append("replacement_value_note: only for an asset without replacement_value")
         if problems:

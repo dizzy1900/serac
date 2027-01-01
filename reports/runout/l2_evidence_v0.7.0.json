@@ -1,0 +1,6754 @@
+{
+ "provenance": "simulated",
+ "generated_at": "2027-01-01T07:36:55+00:00",
+ "generated_by": "scripts/runout_l2_evidence.py and scripts/runout_l2_evidence_report.py",
+ "plan": "reports/runout/L2_EVIDENCE_PLAN.md",
+ "solver": "serac-swe-voellmy v0.7.0",
+ "solver_source_sha256": "26292f6f19b6f61560820f537fc1dac01bc1b2800ef1e940260fbd70bfac44ae",
+ "what_it_is": "Evidence for question Q5 of docs/OWNER_DECISIONS.md, on made-up beds. Not r.avaflow. No Langtang arrival or reach was read or used. AI agents made it; no person has reviewed it.",
+ "units": "errors are fractions of the reference arrival (0.01 is one point); minus is early",
+ "runs": 867,
+ "processor_minutes": 14.3917,
+ "4.1 class A, from the stored record": {
+  "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": {
+   "60 m": {
+    "whole_error": -0.1674,
+    "fault_part_by_the_control": -0.1196,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_front_follows_a_channel_carved_through_faces[EED]": {
+   "60 m": {
+    "whole_error": 0.0787,
+    "fault_part_by_the_control": 0.0802,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.1379,
+    "fault_part_by_the_control": 0.1364,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_front_follows_a_channel_carved_through_faces[EEEED]": {
+   "60 m": {
+    "whole_error": 0.1165,
+    "fault_part_by_the_control": 0.118,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.241,
+    "fault_part_by_the_control": 0.2395,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_v13_discharge_over_a_sill[20.0]": {
+   "60 m": {
+    "whole_error": 0.0714,
+    "fault_part_by_the_control": 0.1408,
+    "outcome": "hidden",
+    "hidden_by": 0.0694
+   },
+   "30 m": {
+    "whole_error": 0.0883,
+    "fault_part_by_the_control": 0.1275,
+    "outcome": "hidden",
+    "hidden_by": 0.0392
+   }
+  },
+  "test_v13_discharge_over_a_sill[10.0]": {
+   "60 m": {
+    "whole_error": 0.0714,
+    "fault_part_by_the_control": 0.1408,
+    "outcome": "hidden",
+    "hidden_by": 0.0694
+   },
+   "30 m": {
+    "whole_error": 0.0883,
+    "fault_part_by_the_control": 0.1275,
+    "outcome": "hidden",
+    "hidden_by": 0.0392
+   }
+  },
+  "test_v13_discharge_over_a_sill[5.0]": {
+   "60 m": {
+    "whole_error": 0.0714,
+    "fault_part_by_the_control": 0.1408,
+    "outcome": "hidden",
+    "hidden_by": 0.0694
+   },
+   "30 m": {
+    "whole_error": 0.0883,
+    "fault_part_by_the_control": 0.1275,
+    "outcome": "hidden",
+    "hidden_by": 0.0392
+   }
+  },
+  "test_v13_discharge_over_a_sill[2.5]": {
+   "60 m": {
+    "whole_error": 0.0714,
+    "fault_part_by_the_control": 0.1408,
+    "outcome": "hidden",
+    "hidden_by": 0.0694
+   },
+   "30 m": {
+    "whole_error": 0.0883,
+    "fault_part_by_the_control": 0.1275,
+    "outcome": "hidden",
+    "hidden_by": 0.0392
+   }
+  },
+  "test_v13_discharge_over_a_sill_does_not_fall_under_refinement": {
+   "60 m": {
+    "whole_error": 0.0714,
+    "fault_part_by_the_control": 0.1408,
+    "outcome": "hidden",
+    "hidden_by": 0.0694
+   },
+   "30 m": {
+    "whole_error": 0.0883,
+    "fault_part_by_the_control": 0.1275,
+    "outcome": "hidden",
+    "hidden_by": 0.0392
+   }
+  },
+  "test_flow_down_a_flight_of_flats_arrives_on_time[12 m every 600 m-60.0]": {
+   "60 m": {
+    "whole_error": -0.1409,
+    "fault_part_by_the_control": -0.1424,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.0732,
+    "fault_part_by_the_control": -0.0755,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_flow_down_a_flight_of_flats_arrives_on_time[4 m every 240 m-60.0]": {
+   "60 m": {
+    "whole_error": -0.192,
+    "fault_part_by_the_control": -0.1925,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.0726,
+    "fault_part_by_the_control": -0.0741,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[0.0-60.0]": {
+   "60 m": {
+    "whole_error": -0.4207,
+    "fault_part_by_the_control": -0.3521,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.1851,
+    "fault_part_by_the_control": -0.1614,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[20.0-60.0]": {
+   "60 m": {
+    "whole_error": -0.3483,
+    "fault_part_by_the_control": -0.3293,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.1629,
+    "fault_part_by_the_control": -0.1531,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_dam_holds_a_pond_at_four_fifths_of_its_height[45.0-60.0]": {
+   "60 m": {
+    "whole_error": -0.3095,
+    "fault_part_by_the_control": -0.2874,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.1318,
+    "fault_part_by_the_control": -0.1233,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_diagonal_wall_one_cell_thick_holds_water": {
+   "60 m": {
+    "whole_error": -0.8115,
+    "fault_part_by_the_control": -0.7696,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.8086,
+    "fault_part_by_the_control": -0.7716,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_flow_down_higher_drops_arrives_on_time[30 m every 600 m-467.0]": {
+   "60 m": {
+    "whole_error": -0.2364,
+    "fault_part_by_the_control": -0.2552,
+    "outcome": "hidden",
+    "hidden_by": 0.0188
+   },
+   "30 m": {
+    "whole_error": -0.1441,
+    "fault_part_by_the_control": -0.1591,
+    "outcome": "hidden",
+    "hidden_by": 0.015
+   }
+  },
+  "test_flow_down_higher_drops_arrives_on_time[60 m every 600 m-526.0]": {
+   "60 m": {
+    "whole_error": -0.4335,
+    "fault_part_by_the_control": -0.4638,
+    "outcome": "hidden",
+    "hidden_by": 0.0303
+   },
+   "30 m": {
+    "whole_error": -0.2203,
+    "fault_part_by_the_control": -0.2437,
+    "outcome": "hidden",
+    "hidden_by": 0.0234
+   }
+  },
+  "test_flow_down_higher_drops_arrives_on_time[100 m every 900 m-866.0]": {
+   "60 m": {
+    "whole_error": -0.4654,
+    "fault_part_by_the_control": -0.4973,
+    "outcome": "hidden",
+    "hidden_by": 0.0319
+   },
+   "30 m": {
+    "whole_error": -0.2365,
+    "fault_part_by_the_control": -0.2621,
+    "outcome": "hidden",
+    "hidden_by": 0.0256
+   }
+  },
+  "test_a_side_branch_does_not_hold_up_the_valley[3]": {
+   "60 m": {
+    "whole_error": 0.1785,
+    "fault_part_by_the_control": 0.0767,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.1597,
+    "fault_part_by_the_control": 0.066,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_a_side_branch_does_not_hold_up_the_valley[14]": {
+   "60 m": {
+    "whole_error": 0.5807,
+    "fault_part_by_the_control": 0.4269,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.3379,
+    "fault_part_by_the_control": 0.1874,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "test_water_crosses_pools_in_a_diagonal_channel_on_time[high-2 m every 250 m]": {
+   "60 m": {
+    "whole_error": -0.4335,
+    "fault_part_by_the_control": -0.3543,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  }
+ },
+ "4.2 climbs and run-up along the grid": {
+  "test_climbing_an_even_slope_never_adds_energy[0.1]": {
+   "60 m": {
+    "reference_s": 44.1276,
+    "reference_uncertainty": 0.0104,
+    "arrival_s": 47.462,
+    "error_of_the_control": 0.0826,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0009,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.0756,
+    "fault_part": {
+     "1 control": -0.007,
+     "2 finer grid": 0.0191,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0104,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.0756
+   },
+   "30 m": {
+    "reference_s": 44.1276,
+    "reference_uncertainty": 0.0104,
+    "arrival_s": 47.0635,
+    "error_of_the_control": 0.0818,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0005,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.0665,
+    "fault_part": {
+     "1 control": -0.0152,
+     "2 finer grid": 0.0111,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "bounded only by the rest",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": true,
+    "nothing_is": 0.0104,
+    "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign",
+    "whole_error_in_the_stored_record": 0.0665
+   },
+   "pass_near_the_top": {
+    "1.05 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      79.9754,
+      81.9581,
+      78.8207
+     ],
+     "60 m": {
+      "effect": 0.0559
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": 0.0619
+     },
+     "30 m": {
+      "effect": 0.0161
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": 0.0206
+     },
+     "15 m": {
+      "effect": -0.0188
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.0144
+     },
+     "7.5 m": {
+      "effect": -0.038
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.0347
+     }
+    },
+    "1.1 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      87.8208,
+      90.7271,
+      86.6141
+     ],
+     "60 m": {
+      "effect": 0.033
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": 0.0382
+     },
+     "30 m": {
+      "effect": -0.0093
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": -0.0036
+     },
+     "15 m": {
+      "effect": -0.0457
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.041
+     },
+     "7.5 m": {
+      "effect": -0.0667
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.0616
+     }
+    },
+    "1.15 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      100.6796,
+      106.4375,
+      99.2608
+     ],
+     "60 m": {
+      "effect": -0.0141
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": -0.007
+     },
+     "30 m": {
+      "effect": -0.0641
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": -0.0589
+     },
+     "15 m": {
+      "effect": -0.1031
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.0974
+     },
+     "7.5 m": {
+      "effect": -0.1252
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.1197
+     }
+    }
+   }
+  },
+  "test_climbing_an_even_slope_never_adds_energy[0.2]": {
+   "60 m": {
+    "reference_s": 39.2862,
+    "reference_uncertainty": 0.011,
+    "arrival_s": 42.5501,
+    "error_of_the_control": 0.0791,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0009,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.0831,
+    "fault_part": {
+     "1 control": 0.004,
+     "2 finer grid": 0.0378,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.011,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.0831
+   },
+   "30 m": {
+    "reference_s": 39.2862,
+    "reference_uncertainty": 0.011,
+    "arrival_s": 41.7918,
+    "error_of_the_control": 0.0825,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0005,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.0638,
+    "fault_part": {
+     "1 control": -0.0188,
+     "2 finer grid": 0.0157,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "bounded only by the rest",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": true,
+    "nothing_is": 0.011,
+    "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign",
+    "whole_error_in_the_stored_record": 0.0638
+   },
+   "pass_near_the_top": {
+    "1.05 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      71.2696,
+      75.8915,
+      69.5462
+     ],
+     "60 m": {
+      "effect": 0.0331
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": 0.0568
+     },
+     "30 m": {
+      "effect": -0.0401
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": -0.022
+     },
+     "15 m": {
+      "effect": -0.0765
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.0568
+     },
+     "7.5 m": {
+      "effect": -0.0993
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.0835
+     }
+    },
+    "1.1 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      84.7327,
+      93.7215,
+      81.014
+     ],
+     "60 m": {
+      "effect": -0.059
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": -0.0327
+     },
+     "30 m": {
+      "effect": -0.1338
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": -0.1122
+     },
+     "15 m": {
+      "effect": -0.1681
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.1475
+     },
+     "7.5 m": {
+      "effect": -0.1927
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.1739
+     }
+    },
+    "1.15 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      320.6858,
+      336.5449,
+      311.9882
+     ],
+     "60 m": {
+      "effect": -0.7181
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": -0.705
+     },
+     "30 m": {
+      "effect": -0.7499
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": -0.7417
+     },
+     "15 m": {
+      "effect": -0.7625
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.7547
+     },
+     "7.5 m": {
+      "effect": -0.7698
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.7637
+     }
+    }
+   }
+  },
+  "test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]": {
+   "60 m": {
+    "reference_s": 31.2608,
+    "reference_uncertainty": 0.011,
+    "arrival_s": 35.8496,
+    "error_of_the_control": 0.1181,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0017,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.1468,
+    "fault_part": {
+     "1 control": 0.0287,
+     "2 finer grid": 0.0753,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.011,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.1468
+   },
+   "30 m": {
+    "reference_s": 31.2608,
+    "reference_uncertainty": 0.011,
+    "arrival_s": 34.9112,
+    "error_of_the_control": 0.1186,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": 0.0092,
+     "put_into_the_reference": 0.0092
+    },
+    "whole_error": 0.1168,
+    "fault_part": {
+     "1 control": -0.0019,
+     "2 finer grid": 0.0454,
+     "3 size of the fault in the reference": -0.0052
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.011,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.1168
+   }
+  },
+  "test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]": {
+   "60 m": {
+    "reference_s": 30.9161,
+    "reference_uncertainty": 0.017,
+    "arrival_s": 35.3299,
+    "error_of_the_control": 0.1118,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0017,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.1428,
+    "fault_part": {
+     "1 control": 0.031,
+     "2 finer grid": 0.1057,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.017,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.1428
+   },
+   "30 m": {
+    "reference_s": 30.9161,
+    "reference_uncertainty": 0.017,
+    "arrival_s": 34.2643,
+    "error_of_the_control": 0.1183,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0009,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.1083,
+    "fault_part": {
+     "1 control": -0.01,
+     "2 finer grid": 0.0649,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.017,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.1083
+   }
+  },
+  "test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]": {
+   "60 m": {
+    "reference_s": 44.5726,
+    "reference_uncertainty": 0.0478,
+    "arrival_s": 48.2359,
+    "error_of_the_control": 0.0935,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0004,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.0822,
+    "fault_part": {
+     "1 control": -0.0113,
+     "2 finer grid": 0.0398,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0478,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.0822
+   },
+   "30 m": {
+    "reference_s": 44.5726,
+    "reference_uncertainty": 0.0478,
+    "arrival_s": 47.8501,
+    "error_of_the_control": 0.0844,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0002,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": 0.0735,
+    "fault_part": {
+     "1 control": -0.0108,
+     "2 finer grid": 0.0399,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0478,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.0735
+   }
+  },
+  "test_run_up_does_not_depend_on_the_cell_size": {
+   "60 m": {
+    "reference_s": 54.6622,
+    "reference_uncertainty": 0.016,
+    "arrival_s": 60.3021,
+    "error_of_the_control": 0.0905,
+    "fault_size": {
+     "share_of_the_velocity_head_that_the_tip_reaches": 0.8985
+    },
+    "whole_error": 0.1032,
+    "fault_part": {
+     "1 control": 0.0127,
+     "2 finer grid": 0.0281,
+     "3 size of the fault in the reference": 0.0589
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.016,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.1032
+   },
+   "30 m": {
+    "reference_s": 54.6622,
+    "reference_uncertainty": 0.016,
+    "arrival_s": 58.5745,
+    "error_of_the_control": 0.0765,
+    "fault_size": {
+     "share_of_the_velocity_head_that_the_tip_reaches": 0.9538
+    },
+    "whole_error": 0.0716,
+    "fault_part": {
+     "1 control": -0.005,
+     "2 finer grid": 0.0106,
+     "3 size of the fault in the reference": 0.0254
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.016,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": 0.0716
+   },
+   "pass_near_the_top": {
+    "1.05 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      84.9014,
+      87.6701,
+      83.5349
+     ],
+     "60 m": {
+      "effect": 0.0798
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": 0.0823
+     },
+     "30 m": {
+      "effect": 0.0226
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": 0.0258
+     },
+     "15 m": {
+      "effect": -0.0179
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.0142
+     },
+     "7.5 m": {
+      "effect": -0.0411
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.0384
+     }
+    },
+    "1.1 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      90.8649,
+      93.993,
+      89.4083
+     ],
+     "60 m": {
+      "effect": 0.0613
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": 0.0651
+     },
+     "30 m": {
+      "effect": 0.0031
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": 0.0064
+     },
+     "15 m": {
+      "effect": -0.0393
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.0372
+     },
+     "7.5 m": {
+      "effect": -0.0625
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.0586
+     }
+    },
+    "1.15 of the head": {
+     "reference": "arrives",
+     "reference_s_at_3.75_7.5_1.875_m": [
+      98.9727,
+      104.42,
+      97.9656
+     ],
+     "60 m": {
+      "effect": 0.0315
+     },
+     "60 m, cos(theta) = 1": {
+      "effect": 0.0363
+     },
+     "30 m": {
+      "effect": -0.0285
+     },
+     "30 m, cos(theta) = 1": {
+      "effect": -0.0255
+     },
+     "15 m": {
+      "effect": -0.0724
+     },
+     "15 m, cos(theta) = 1": {
+      "effect": -0.0698
+     },
+     "7.5 m": {
+      "effect": -0.0965
+     },
+     "7.5 m, cos(theta) = 1": {
+      "effect": -0.0927
+     }
+    }
+   }
+  },
+  "test_a_slow_slug_going_up_a_plane_is_ballistic[15.0]": {
+   "60 m": {
+    "reference_s": 105.3316,
+    "reference_uncertainty": 0.0177,
+    "arrival_s": 87.7038,
+    "error_of_the_control": -0.0478,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0035,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": -0.1674,
+    "fault_part": {
+     "1 control": -0.1195,
+     "2 finer grid": -0.1405,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0177,
+    "verdict": "the whole error bounds the fault",
+    "whole_error_in_the_stored_record": -0.1674
+   },
+   "30 m": {
+    "reference_s": 105.3316,
+    "reference_uncertainty": 0.0177,
+    "arrival_s": 96.9658,
+    "error_of_the_control": -0.1053,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0027,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": -0.0794,
+    "fault_part": {
+     "1 control": 0.0259,
+     "2 finer grid": 0.0071,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "bounded only by the rest",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0177,
+    "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign",
+    "whole_error_in_the_stored_record": -0.0794
+   }
+  }
+ },
+ "4.2 sweep": {
+  "slope 0.05": {
+   "60 m": {
+    "whole_error": 0.0843,
+    "rest_by_the_control": 0.0854,
+    "fault_part_by_the_control": -0.0012,
+    "reference_uncertainty": 0.012,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.07,
+    "rest_by_the_control": 0.0765,
+    "fault_part_by_the_control": -0.0064,
+    "reference_uncertainty": 0.012,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.1": {
+   "60 m": {
+    "whole_error": 0.0756,
+    "rest_by_the_control": 0.0826,
+    "fault_part_by_the_control": -0.007,
+    "reference_uncertainty": 0.0104,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0665,
+    "rest_by_the_control": 0.0818,
+    "fault_part_by_the_control": -0.0152,
+    "reference_uncertainty": 0.0104,
+    "outcome": "bounded only by the rest",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.2": {
+   "60 m": {
+    "whole_error": 0.0831,
+    "rest_by_the_control": 0.0791,
+    "fault_part_by_the_control": 0.004,
+    "reference_uncertainty": 0.0015,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0638,
+    "rest_by_the_control": 0.0825,
+    "fault_part_by_the_control": -0.0188,
+    "reference_uncertainty": 0.0015,
+    "outcome": "bounded only by the rest",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.4": {
+   "60 m": {
+    "whole_error": 0.0975,
+    "rest_by_the_control": 0.0745,
+    "fault_part_by_the_control": 0.023,
+    "reference_uncertainty": 0.0158,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0652,
+    "rest_by_the_control": 0.0849,
+    "fault_part_by_the_control": -0.0196,
+    "reference_uncertainty": 0.0158,
+    "outcome": "bounded only by the rest",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.6": {
+   "60 m": {
+    "whole_error": 0.0799,
+    "rest_by_the_control": 0.0762,
+    "fault_part_by_the_control": 0.0037,
+    "reference_uncertainty": 0.024,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0631,
+    "rest_by_the_control": 0.0833,
+    "fault_part_by_the_control": -0.0203,
+    "reference_uncertainty": 0.024,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 1": {
+   "60 m": {
+    "whole_error": 0.0761,
+    "rest_by_the_control": 0.0744,
+    "fault_part_by_the_control": 0.0018,
+    "reference_uncertainty": 0.0639,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0538,
+    "rest_by_the_control": 0.0836,
+    "fault_part_by_the_control": -0.0299,
+    "reference_uncertainty": 0.0639,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "depth 2.5 m": {
+   "60 m": {
+    "whole_error": 0.0307,
+    "rest_by_the_control": 0.038,
+    "fault_part_by_the_control": -0.0073,
+    "reference_uncertainty": 0.0182,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0251,
+    "rest_by_the_control": 0.0452,
+    "fault_part_by_the_control": -0.0201,
+    "reference_uncertainty": 0.0182,
+    "outcome": "bounded only by the rest",
+    "hidden_by": 0.0
+   }
+  },
+  "depth 10 m": {
+   "60 m": {
+    "whole_error": 0.1253,
+    "rest_by_the_control": 0.1197,
+    "fault_part_by_the_control": 0.0056,
+    "reference_uncertainty": 0.0063,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.1099,
+    "rest_by_the_control": 0.1199,
+    "fault_part_by_the_control": -0.01,
+    "reference_uncertainty": 0.0063,
+    "outcome": "bounded only by the rest",
+    "hidden_by": 0.0
+   }
+  },
+  "depth 20 m": {
+   "60 m": {
+    "whole_error": 0.1731,
+    "rest_by_the_control": 0.1613,
+    "fault_part_by_the_control": 0.0118,
+    "reference_uncertainty": 0.002,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.1472,
+    "rest_by_the_control": 0.1466,
+    "fault_part_by_the_control": 0.0005,
+    "reference_uncertainty": 0.002,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "speed 20 m/s": {
+   "60 m": {
+    "whole_error": 0.1308,
+    "rest_by_the_control": 0.0994,
+    "fault_part_by_the_control": 0.0314,
+    "reference_uncertainty": 0.0169,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0692,
+    "rest_by_the_control": 0.0736,
+    "fault_part_by_the_control": -0.0044,
+    "reference_uncertainty": 0.0169,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "speed 30 m/s": {
+   "60 m": {
+    "whole_error": 0.1168,
+    "rest_by_the_control": 0.0888,
+    "fault_part_by_the_control": 0.0279,
+    "reference_uncertainty": 0.0122,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0711,
+    "rest_by_the_control": 0.0825,
+    "fault_part_by_the_control": -0.0114,
+    "reference_uncertainty": 0.0122,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "speed 60 m/s": {
+   "60 m": {
+    "whole_error": 0.0442,
+    "rest_by_the_control": 0.0523,
+    "fault_part_by_the_control": -0.0081,
+    "reference_uncertainty": 0.013,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0531,
+    "rest_by_the_control": 0.0674,
+    "fault_part_by_the_control": -0.0143,
+    "reference_uncertainty": 0.013,
+    "outcome": "bounded only by the rest",
+    "hidden_by": 0.0
+   }
+  },
+  "mu 0.005, xi 30000": {
+   "60 m": {
+    "whole_error": 0.0715,
+    "rest_by_the_control": 0.0316,
+    "fault_part_by_the_control": 0.0399,
+    "reference_uncertainty": 0.0061,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0479,
+    "rest_by_the_control": 0.0347,
+    "fault_part_by_the_control": 0.0132,
+    "reference_uncertainty": 0.0061,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "mu 0.01, xi 10000": {
+   "60 m": {
+    "whole_error": 0.0624,
+    "rest_by_the_control": 0.0151,
+    "fault_part_by_the_control": 0.0473,
+    "reference_uncertainty": 0.0121,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0257,
+    "rest_by_the_control": 0.0196,
+    "fault_part_by_the_control": 0.0061,
+    "reference_uncertainty": 0.0121,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "mu 0.02, xi 10000": {
+   "60 m": {
+    "whole_error": 0.1052,
+    "rest_by_the_control": 0.0196,
+    "fault_part_by_the_control": 0.0856,
+    "reference_uncertainty": 0.0192,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0288,
+    "rest_by_the_control": 0.0221,
+    "fault_part_by_the_control": 0.0067,
+    "reference_uncertainty": 0.0192,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.6, mu 0.005, xi 30000": {
+   "60 m": {
+    "whole_error": 0.0693,
+    "rest_by_the_control": 0.0309,
+    "fault_part_by_the_control": 0.0384,
+    "reference_uncertainty": 0.0295,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0466,
+    "rest_by_the_control": 0.0376,
+    "fault_part_by_the_control": 0.009,
+    "reference_uncertainty": 0.0295,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.6, mu 0.01, xi 10000": {
+   "60 m": {
+    "whole_error": 0.0571,
+    "rest_by_the_control": 0.0155,
+    "fault_part_by_the_control": 0.0417,
+    "reference_uncertainty": 0.0533,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0208,
+    "rest_by_the_control": 0.0214,
+    "fault_part_by_the_control": -0.0006,
+    "reference_uncertainty": 0.0533,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.6, mu 0.02, xi 10000": {
+   "60 m": {
+    "whole_error": 0.0926,
+    "rest_by_the_control": 0.0177,
+    "fault_part_by_the_control": 0.075,
+    "reference_uncertainty": 0.0861,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0193,
+    "rest_by_the_control": 0.0242,
+    "fault_part_by_the_control": -0.0049,
+    "reference_uncertainty": 0.0861,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 0.4, 2.5 m, 30 m/s, mu 0.01": {
+   "60 m": {
+    "outcome": "no number",
+    "arrives": {
+     "reference": false,
+     "solver": false,
+     "reference with nothing to climb": true,
+     "solver with nothing to climb": true
+    }
+   },
+   "30 m": {
+    "outcome": "no number",
+    "arrives": {
+     "reference": false,
+     "solver": false,
+     "reference with nothing to climb": true,
+     "solver with nothing to climb": true
+    }
+   }
+  },
+  "slope 0.1, 10 m, 20 m/s, mu 0.005": {
+   "60 m": {
+    "whole_error": 0.1312,
+    "rest_by_the_control": 0.1044,
+    "fault_part_by_the_control": 0.0268,
+    "reference_uncertainty": 0.0068,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": 0.0807,
+    "rest_by_the_control": 0.0714,
+    "fault_part_by_the_control": 0.0093,
+    "reference_uncertainty": 0.0068,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  },
+  "slope 1, 2.5 m, 60 m/s": {
+   "60 m": {
+    "whole_error": -0.0113,
+    "rest_by_the_control": 0.0222,
+    "fault_part_by_the_control": -0.0335,
+    "reference_uncertainty": 0.0503,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   },
+   "30 m": {
+    "whole_error": -0.0476,
+    "rest_by_the_control": 0.0359,
+    "fault_part_by_the_control": -0.0835,
+    "reference_uncertainty": 0.0503,
+    "outcome": "adds",
+    "hidden_by": 0.0
+   }
+  }
+ },
+ "4.3 channels not along the grid": {
+  "test_run_up_along_a_diagonal_channel_lifts_the_centre_of_mass_as_on_a_plane[0.1]": {
+   "60 m": {
+    "reference_s": 53.0091,
+    "reference_uncertainty": 0.0157,
+    "error_of_the_control": -0.074,
+    "fault_size": {
+     "share_of_the_velocity_head_that_the_centre_of_mass_reaches": 0.861
+    },
+    "whole_error": -0.0633,
+    "fault_part": {
+     "1 control": 0.0108,
+     "2 finer grid": 0.0152,
+     "3 size of the fault in the reference": 0.0839
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "hidden"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0157,
+    "verdict": "hidden: the whole error understates the fault's part by 2.1 points",
+    "whole_error_in_the_stored_record": -0.0633
+   },
+   "30 m": {
+    "reference_s": 54.0572,
+    "reference_uncertainty": 0.0167,
+    "error_of_the_control": -0.0221,
+    "fault_size": {
+     "share_of_the_velocity_head_that_the_centre_of_mass_reaches": 0.9053
+    },
+    "whole_error": -0.02,
+    "fault_part": {
+     "1 control": 0.0022,
+     "2 finer grid": 0.0024,
+     "3 size of the fault in the reference": 0.0541
+    },
+    "outcome": {
+     "1 control": "adds",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "hidden"
+    },
+    "ways_disagree_about_the_sign": false,
+    "nothing_is": 0.0167,
+    "verdict": "hidden: the whole error understates the fault's part by 3.4 points",
+    "whole_error_in_the_stored_record": -0.02
+   },
+   "sweep": {
+    "slope 5 %": {
+     "60 m": {
+      "reference_s": 60.072,
+      "reference_uncertainty": 0.0144,
+      "error_of_the_control": -0.0621,
+      "fault_size": null,
+      "whole_error": -0.0584,
+      "fault_part": {
+       "1 control": 0.0037
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.0144,
+      "verdict": "the whole error bounds the fault"
+     },
+     "30 m": {
+      "reference_s": 61.1349,
+      "reference_uncertainty": 0.0145,
+      "error_of_the_control": -0.0155,
+      "fault_size": null,
+      "whole_error": -0.0119,
+      "fault_part": {
+       "1 control": 0.0036
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.0145,
+      "verdict": "the whole error bounds the fault"
+     }
+    },
+    "slope 10 %": {
+     "60 m": {
+      "reference_s": 53.0091,
+      "reference_uncertainty": 0.0157,
+      "error_of_the_control": -0.074,
+      "fault_size": null,
+      "whole_error": -0.0633,
+      "fault_part": {
+       "1 control": 0.0108
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.0157,
+      "verdict": "the whole error bounds the fault"
+     },
+     "30 m": {
+      "reference_s": 54.0572,
+      "reference_uncertainty": 0.0167,
+      "error_of_the_control": -0.0221,
+      "fault_size": null,
+      "whole_error": -0.02,
+      "fault_part": {
+       "1 control": 0.0022
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.0167,
+      "verdict": "the whole error bounds the fault"
+     }
+    },
+    "slope 20 %": {
+     "60 m": {
+      "reference_s": 49.6489,
+      "reference_uncertainty": 0.0205,
+      "error_of_the_control": -0.0807,
+      "fault_size": null,
+      "whole_error": -0.0566,
+      "fault_part": {
+       "1 control": 0.0241
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.0205,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     },
+     "30 m": {
+      "reference_s": 50.7088,
+      "reference_uncertainty": 0.0215,
+      "error_of_the_control": -0.0257,
+      "fault_size": null,
+      "whole_error": -0.0131,
+      "fault_part": {
+       "1 control": 0.0126
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.0215,
+      "verdict": "the whole error bounds the fault"
+     }
+    }
+   }
+  },
+  "test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]": {
+   "60 m": {
+    "reference_s": 39.2119,
+    "reference_uncertainty": 0.3952,
+    "error_of_the_control": -0.2366,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.0124,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": -0.176,
+    "fault_part": {
+     "1 control": 0.0606,
+     "2 finer grid": -0.1655,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "bounded only by the rest",
+     "2 finer grid": "adds",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": true,
+    "nothing_is": 0.01,
+    "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign",
+    "whole_error_in_the_stored_record": -0.176
+   },
+   "30 m": {
+    "reference_s": 39.2119,
+    "reference_uncertainty": 0.3952,
+    "error_of_the_control": -0.2026,
+    "fault_size": {
+     "energy_rise_in_the_arrival_run": -0.008,
+     "put_into_the_reference": 0.0
+    },
+    "whole_error": -0.1123,
+    "fault_part": {
+     "1 control": 0.0903,
+     "2 finer grid": -0.1483,
+     "3 size of the fault in the reference": 0.0
+    },
+    "outcome": {
+     "1 control": "bounded only by the rest",
+     "2 finer grid": "hidden",
+     "3 size of the fault in the reference": "adds"
+    },
+    "ways_disagree_about_the_sign": true,
+    "nothing_is": 0.01,
+    "verdict": "cannot be excused: the ways disagree about the sign of the fault's part, and one is larger than the whole error",
+    "whole_error_in_the_stored_record": -0.1123
+   },
+   "sweep": {
+    "tread 6 cells, 5 m deep": {
+     "60 m": {
+      "reference_s": 39.2119,
+      "reference_uncertainty": 0.3952,
+      "error_of_the_control": -0.2366,
+      "fault_size": null,
+      "whole_error": -0.176,
+      "fault_part": {
+       "1 control": 0.0606
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     },
+     "30 m": {
+      "reference_s": 39.2119,
+      "reference_uncertainty": 0.3952,
+      "error_of_the_control": -0.2026,
+      "fault_size": null,
+      "whole_error": -0.1123,
+      "fault_part": {
+       "1 control": 0.0903
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     }
+    },
+    "tread 4 cells, 5 m deep": {
+     "60 m": {
+      "reference_s": 39.2119,
+      "reference_uncertainty": 0.3952,
+      "error_of_the_control": -0.2286,
+      "fault_size": null,
+      "whole_error": -0.162,
+      "fault_part": {
+       "1 control": 0.0666
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     },
+     "30 m": {
+      "reference_s": 39.2119,
+      "reference_uncertainty": 0.3952,
+      "error_of_the_control": -0.1832,
+      "fault_size": null,
+      "whole_error": -0.0851,
+      "fault_part": {
+       "1 control": 0.0981
+      },
+      "outcome": {
+       "1 control": "hidden"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "hidden: the whole error understates the fault's part by 1.3 points"
+     }
+    },
+    "tread 8 cells, 5 m deep": {
+     "60 m": {
+      "reference_s": 39.2119,
+      "reference_uncertainty": 0.3952,
+      "error_of_the_control": -0.3168,
+      "fault_size": null,
+      "whole_error": -0.3168,
+      "fault_part": {
+       "1 control": 0.0
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault"
+     },
+     "30 m": {
+      "reference_s": 39.2119,
+      "reference_uncertainty": 0.3952,
+      "error_of_the_control": -0.2964,
+      "fault_size": null,
+      "whole_error": -0.2964,
+      "fault_part": {
+       "1 control": 0.0
+      },
+      "outcome": {
+       "1 control": "adds"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault"
+     }
+    },
+    "tread 6 cells, 2.5 m deep": {
+     "60 m": {
+      "reference_s": 44.3144,
+      "reference_uncertainty": 0.4369,
+      "error_of_the_control": -0.2816,
+      "fault_size": null,
+      "whole_error": -0.2186,
+      "fault_part": {
+       "1 control": 0.063
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     },
+     "30 m": {
+      "reference_s": 44.3144,
+      "reference_uncertainty": 0.4369,
+      "error_of_the_control": -0.2586,
+      "fault_size": null,
+      "whole_error": -0.1676,
+      "fault_part": {
+       "1 control": 0.091
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     }
+    },
+    "tread 6 cells, 10 m deep": {
+     "60 m": {
+      "reference_s": 33.7024,
+      "reference_uncertainty": 0.3412,
+      "error_of_the_control": -0.1596,
+      "fault_size": null,
+      "whole_error": -0.0953,
+      "fault_part": {
+       "1 control": 0.0643
+      },
+      "outcome": {
+       "1 control": "bounded only by the rest"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "the whole error bounds the fault, but only because the rest is larger and of the other sign"
+     },
+     "30 m": {
+      "reference_s": 33.7024,
+      "reference_uncertainty": 0.3412,
+      "error_of_the_control": -0.1162,
+      "fault_size": null,
+      "whole_error": -0.0281,
+      "fault_part": {
+       "1 control": 0.0882
+      },
+      "outcome": {
+       "1 control": "hidden"
+      },
+      "ways_disagree_about_the_sign": false,
+      "nothing_is": 0.01,
+      "verdict": "hidden: the whole error understates the fault's part by 6.0 points"
+     }
+    }
+   }
+  }
+ },
+ "4.4 noise": {
+  "60 m": {
+   "Fr 1, noise 0.02 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0001,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 0.1 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0003,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 0.5 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0008,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 1 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0017,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 0.6, noise 0.1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0004,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 0.6, noise 1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0032,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1.2, noise 0.1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0001,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1.2, noise 1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0014,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 0.1 m, mu 0.005, xi 1000": {
+    "draws": 2,
+    "largest_shift": null,
+    "draws_with_no_arrival_in_one_of_the_two": 2
+   },
+   "Fr 1, noise 1 m, mu 0.005, xi 1000": {
+    "draws": 2,
+    "largest_shift": null,
+    "draws_with_no_arrival_in_one_of_the_two": 2
+   },
+   "arrival_without_noise_s": {
+    "Fr 1": 110.7519,
+    "Fr 0.6": 132.142,
+    "Fr 1.2": 102.7741,
+    "Fr 1, mu 0.005": null
+   }
+  },
+  "30 m": {
+   "Fr 1, noise 0.02 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0001,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 0.1 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0003,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 0.5 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.002,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 1 m, no friction": {
+    "draws": 5,
+    "largest_shift": 0.0035,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 0.6, noise 0.1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0002,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 0.6, noise 1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.004,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1.2, noise 0.1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0006,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1.2, noise 1 m, no friction": {
+    "draws": 2,
+    "largest_shift": 0.0032,
+    "draws_with_no_arrival_in_one_of_the_two": 0
+   },
+   "Fr 1, noise 0.1 m, mu 0.005, xi 1000": {
+    "draws": 2,
+    "largest_shift": null,
+    "draws_with_no_arrival_in_one_of_the_two": 2
+   },
+   "Fr 1, noise 1 m, mu 0.005, xi 1000": {
+    "draws": 2,
+    "largest_shift": null,
+    "draws_with_no_arrival_in_one_of_the_two": 2
+   },
+   "arrival_without_noise_s": {
+    "Fr 1": 105.0756,
+    "Fr 0.6": 124.3063,
+    "Fr 1.2": 97.6877,
+    "Fr 1, mu 0.005": null
+   }
+  }
+ },
+ "4.5 surge into still water": {
+  "plane 34 %, 1 m of still water, noise 1e-12 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 646,
+     "largest_shift": 0.0185,
+     "share_moved_by_more_than_1_percent": 0.0009,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "60": {
+     "places_that_arrive": 646,
+     "largest_shift": 0.0185,
+     "share_moved_by_more_than_1_percent": 0.0009,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 171,
+     "largest_shift": 0.0,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 45,
+     "largest_shift": 0.0,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2435,
+     "largest_shift": 0.4227,
+     "share_moved_by_more_than_1_percent": 0.0195,
+     "places_that_arrive_in_only_one_of_two_runs": 7
+    },
+    "60": {
+     "places_that_arrive": 619,
+     "largest_shift": 0.286,
+     "share_moved_by_more_than_1_percent": 0.0152,
+     "places_that_arrive_in_only_one_of_two_runs": 7
+    },
+    "120": {
+     "places_that_arrive": 162,
+     "largest_shift": 0.0048,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 46,
+     "largest_shift": 0.0002,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  },
+  "plane 34 %, 1 m of still water, noise 1e-09 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 646,
+     "largest_shift": 0.0185,
+     "share_moved_by_more_than_1_percent": 0.0019,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "60": {
+     "places_that_arrive": 646,
+     "largest_shift": 0.0185,
+     "share_moved_by_more_than_1_percent": 0.0019,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 171,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 45,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2435,
+     "largest_shift": 0.4536,
+     "share_moved_by_more_than_1_percent": 0.0562,
+     "places_that_arrive_in_only_one_of_two_runs": 8
+    },
+    "60": {
+     "places_that_arrive": 619,
+     "largest_shift": 0.3032,
+     "share_moved_by_more_than_1_percent": 0.0328,
+     "places_that_arrive_in_only_one_of_two_runs": 6
+    },
+    "120": {
+     "places_that_arrive": 162,
+     "largest_shift": 0.0047,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 46,
+     "largest_shift": 0.0006,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  },
+  "plane 34 %, 1 m of still water, noise 1e-06 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 646,
+     "largest_shift": 0.0484,
+     "share_moved_by_more_than_1_percent": 0.0056,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "60": {
+     "places_that_arrive": 646,
+     "largest_shift": 0.0484,
+     "share_moved_by_more_than_1_percent": 0.0056,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 171,
+     "largest_shift": 0.0042,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 45,
+     "largest_shift": 0.0024,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2435,
+     "largest_shift": 0.6139,
+     "share_moved_by_more_than_1_percent": 0.0576,
+     "places_that_arrive_in_only_one_of_two_runs": 10
+    },
+    "60": {
+     "places_that_arrive": 619,
+     "largest_shift": 0.2857,
+     "share_moved_by_more_than_1_percent": 0.0343,
+     "places_that_arrive_in_only_one_of_two_runs": 5
+    },
+    "120": {
+     "places_that_arrive": 162,
+     "largest_shift": 0.0089,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 46,
+     "largest_shift": 0.0007,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  },
+  "plane 10 %, 1 m of still water, noise 1e-12 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 720,
+     "largest_shift": 0.1566,
+     "share_moved_by_more_than_1_percent": 0.0642,
+     "places_that_arrive_in_only_one_of_two_runs": 1
+    },
+    "60": {
+     "places_that_arrive": 720,
+     "largest_shift": 0.1566,
+     "share_moved_by_more_than_1_percent": 0.0642,
+     "places_that_arrive_in_only_one_of_two_runs": 1
+    },
+    "120": {
+     "places_that_arrive": 178,
+     "largest_shift": 0.0781,
+     "share_moved_by_more_than_1_percent": 0.0281,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 48,
+     "largest_shift": 0.0446,
+     "share_moved_by_more_than_1_percent": 0.0417,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2844,
+     "largest_shift": 0.1001,
+     "share_moved_by_more_than_1_percent": 0.0195,
+     "places_that_arrive_in_only_one_of_two_runs": 8
+    },
+    "60": {
+     "places_that_arrive": 711,
+     "largest_shift": 0.0606,
+     "share_moved_by_more_than_1_percent": 0.0281,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 176,
+     "largest_shift": 0.0376,
+     "share_moved_by_more_than_1_percent": 0.033,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 49,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  },
+  "plane 20 %, 1 m of still water, noise 1e-12 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 680,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "60": {
+     "places_that_arrive": 680,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 177,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 48,
+     "largest_shift": 0.0001,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2626,
+     "largest_shift": 0.2657,
+     "share_moved_by_more_than_1_percent": 0.0539,
+     "places_that_arrive_in_only_one_of_two_runs": 8
+    },
+    "60": {
+     "places_that_arrive": 659,
+     "largest_shift": 0.2268,
+     "share_moved_by_more_than_1_percent": 0.0556,
+     "places_that_arrive_in_only_one_of_two_runs": 1
+    },
+    "120": {
+     "places_that_arrive": 170,
+     "largest_shift": 0.0041,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 46,
+     "largest_shift": 0.0017,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  },
+  "plane 34 %, 0.5 m of still water, noise 1e-12 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 616,
+     "largest_shift": 0.0395,
+     "share_moved_by_more_than_1_percent": 0.0013,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "60": {
+     "places_that_arrive": 616,
+     "largest_shift": 0.0395,
+     "share_moved_by_more_than_1_percent": 0.0013,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 161,
+     "largest_shift": 0.021,
+     "share_moved_by_more_than_1_percent": 0.0025,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 41,
+     "largest_shift": 0.0135,
+     "share_moved_by_more_than_1_percent": 0.0146,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2229,
+     "largest_shift": 0.3488,
+     "share_moved_by_more_than_1_percent": 0.0128,
+     "places_that_arrive_in_only_one_of_two_runs": 13
+    },
+    "60": {
+     "places_that_arrive": 577,
+     "largest_shift": 0.0095,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "120": {
+     "places_that_arrive": 149,
+     "largest_shift": 0.0002,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 39,
+     "largest_shift": 0.0558,
+     "share_moved_by_more_than_1_percent": 0.0308,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  },
+  "plane 34 %, 2 m of still water, noise 1e-12 m": {
+   "60 m": {
+    "0": {
+     "places_that_arrive": 687,
+     "largest_shift": 0.1508,
+     "share_moved_by_more_than_1_percent": 0.007,
+     "places_that_arrive_in_only_one_of_two_runs": 1
+    },
+    "60": {
+     "places_that_arrive": 687,
+     "largest_shift": 0.1508,
+     "share_moved_by_more_than_1_percent": 0.007,
+     "places_that_arrive_in_only_one_of_two_runs": 1
+    },
+    "120": {
+     "places_that_arrive": 175,
+     "largest_shift": 0.0076,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 49,
+     "largest_shift": 0.0012,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   },
+   "30 m": {
+    "0": {
+     "places_that_arrive": 2650,
+     "largest_shift": 0.3726,
+     "share_moved_by_more_than_1_percent": 0.0614,
+     "places_that_arrive_in_only_one_of_two_runs": 7
+    },
+    "60": {
+     "places_that_arrive": 667,
+     "largest_shift": 0.2165,
+     "share_moved_by_more_than_1_percent": 0.0576,
+     "places_that_arrive_in_only_one_of_two_runs": 2
+    },
+    "120": {
+     "places_that_arrive": 171,
+     "largest_shift": 0.008,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    },
+    "240": {
+     "places_that_arrive": 48,
+     "largest_shift": 0.0038,
+     "share_moved_by_more_than_1_percent": 0.0,
+     "places_that_arrive_in_only_one_of_two_runs": 0
+    }
+   }
+  }
+ },
+ "4.6 the first pool": {
+  "arrival_s": {
+   "60 m": {
+    "reference_s": 680.9892,
+    "reference_at_7.5_m_s": 679.3662,
+    "reference_uncertainty": 0.0024,
+    "reference_without_waves_s": 308.938,
+    "places_of_the_grid": {
+     "0": {
+      "arrival_s": 385.7709,
+      "whole_error": -0.4335,
+      "error_of_the_control": -0.0792,
+      "fault_part_by_the_control": -0.3543,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.4521,
+      "fault_part_by_the_finer_grid": -0.3708
+     },
+     "0.25": {
+      "arrival_s": 362.5187,
+      "whole_error": -0.4677,
+      "error_of_the_control": -0.0904,
+      "fault_part_by_the_control": -0.3773,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.4851,
+      "fault_part_by_the_finer_grid": -0.3927
+     },
+     "0.5": {
+      "arrival_s": 449.1617,
+      "whole_error": -0.3404,
+      "error_of_the_control": -0.0647,
+      "fault_part_by_the_control": -0.2757,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.3621,
+      "fault_part_by_the_finer_grid": -0.2953
+     },
+     "0.75": {
+      "arrival_s": 425.6154,
+      "whole_error": -0.375,
+      "error_of_the_control": -0.0759,
+      "fault_part_by_the_control": -0.2991,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.3955,
+      "fault_part_by_the_finer_grid": -0.3176
+     }
+    },
+    "the_same_floor_along_the_grid": {
+     "arrival_s": 610.5405,
+     "whole_error": -0.1035
+    },
+    "this_solver_along_the_grid_at_7.5_m_s": 704.1109
+   },
+   "30 m": {
+    "reference_s": 680.9892,
+    "reference_at_7.5_m_s": 679.3662,
+    "reference_uncertainty": 0.0024,
+    "reference_without_waves_s": 308.938,
+    "places_of_the_grid": {
+     "0": {
+      "arrival_s": 681.0223,
+      "whole_error": 0.0,
+      "error_of_the_control": -0.0459,
+      "fault_part_by_the_control": 0.0459,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0328,
+      "fault_part_by_the_finer_grid": 0.0152
+     },
+     "0.25": {
+      "arrival_s": 647.535,
+      "whole_error": -0.0491,
+      "error_of_the_control": -0.0443,
+      "fault_part_by_the_control": -0.0048,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0804,
+      "fault_part_by_the_finer_grid": -0.0339
+     },
+     "0.5": {
+      "arrival_s": 631.0502,
+      "whole_error": -0.0733,
+      "error_of_the_control": -0.05,
+      "fault_part_by_the_control": -0.0234,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.1038,
+      "fault_part_by_the_finer_grid": -0.0517
+     },
+     "0.75": {
+      "arrival_s": 672.7589,
+      "whole_error": -0.0121,
+      "error_of_the_control": -0.04,
+      "fault_part_by_the_control": 0.0279,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0445,
+      "fault_part_by_the_finer_grid": -0.0023
+     }
+    },
+    "the_same_floor_along_the_grid": {
+     "arrival_s": 693.8832,
+     "whole_error": 0.0189
+    },
+    "this_solver_along_the_grid_at_7.5_m_s": 704.1109
+   }
+  },
+  "by_the_rule_of_the_test_s": {
+   "60 m": {
+    "reference_s": 680.1249,
+    "reference_at_7.5_m_s": 680.9418,
+    "reference_uncertainty": 0.0012,
+    "reference_without_waves_s": 308.8066,
+    "places_of_the_grid": {
+     "0": {
+      "arrival_s": 389.097,
+      "whole_error": -0.4279,
+      "error_of_the_control": -0.0685,
+      "fault_part_by_the_control": -0.3594,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.4473,
+      "fault_part_by_the_finer_grid": -0.3757
+     },
+     "0.25": {
+      "arrival_s": 358.09,
+      "whole_error": -0.4735,
+      "error_of_the_control": -0.0917,
+      "fault_part_by_the_control": -0.3818,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.4914,
+      "fault_part_by_the_finer_grid": -0.3966
+     },
+     "0.5": {
+      "arrival_s": 460.5141,
+      "whole_error": -0.3229,
+      "error_of_the_control": -0.0521,
+      "fault_part_by_the_control": -0.2708,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.3459,
+      "fault_part_by_the_finer_grid": -0.2906
+     },
+     "0.75": {
+      "arrival_s": 426.1761,
+      "whole_error": -0.3734,
+      "error_of_the_control": -0.0757,
+      "fault_part_by_the_control": -0.2977,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.3947,
+      "fault_part_by_the_finer_grid": -0.3158
+     }
+    },
+    "the_same_floor_along_the_grid": {
+     "arrival_s": 622.645,
+     "whole_error": -0.0845
+    },
+    "this_solver_along_the_grid_at_7.5_m_s": 704.0312
+   },
+   "30 m": {
+    "reference_s": 680.1249,
+    "reference_at_7.5_m_s": 680.9418,
+    "reference_uncertainty": 0.0012,
+    "reference_without_waves_s": 308.8066,
+    "places_of_the_grid": {
+     "0": {
+      "arrival_s": 688.9736,
+      "whole_error": 0.013,
+      "error_of_the_control": -0.0411,
+      "fault_part_by_the_control": 0.0541,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0214,
+      "fault_part_by_the_finer_grid": 0.023
+     },
+     "0.25": {
+      "arrival_s": 653.8478,
+      "whole_error": -0.0386,
+      "error_of_the_control": -0.0457,
+      "fault_part_by_the_control": 0.0071,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0713,
+      "fault_part_by_the_finer_grid": -0.0224
+     },
+     "0.5": {
+      "arrival_s": 637.5861,
+      "whole_error": -0.0625,
+      "error_of_the_control": -0.0457,
+      "fault_part_by_the_control": -0.0168,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0944,
+      "fault_part_by_the_finer_grid": -0.0455
+     },
+     "0.75": {
+      "arrival_s": 675.7525,
+      "whole_error": -0.0064,
+      "error_of_the_control": -0.0411,
+      "fault_part_by_the_control": 0.0347,
+      "against_this_solver_along_the_grid_at_7.5_m": -0.0402,
+      "fault_part_by_the_finer_grid": 0.0042
+     }
+    },
+    "the_same_floor_along_the_grid": {
+     "arrival_s": 689.4196,
+     "whole_error": 0.0137
+    },
+    "this_solver_along_the_grid_at_7.5_m_s": 704.0312
+   }
+  }
+ },
+ "5.1 slab edges": {
+  "sweep": {
+   "face 2 m, slope 0 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 0.0,
+     "this solver at 3.75 m": 11.25
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 71.25,
+    "independent_scheme_upper_end_moves_m": 101.25,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": -0.1875
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": -0.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 2 m, slope 10 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 15.0,
+     "this solver at 3.75 m": 11.25
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 71.25,
+    "independent_scheme_upper_end_moves_m": 7.5,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.25,
+      "this solver at 3.75 m": -0.1875
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.5,
+      "this solver at 3.75 m": -0.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 2 m, slope 20 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 22.5,
+     "this solver at 3.75 m": 15.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 71.25,
+    "independent_scheme_upper_end_moves_m": 3.75,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.375,
+      "this solver at 3.75 m": -0.25
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.75,
+      "this solver at 3.75 m": -0.5
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 2 m, slope 28 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 75.0,
+     "this solver at 3.75 m": 75.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 101.25,
+    "independent_scheme_upper_end_moves_m": 3.75,
+    "60 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.75,
+      "this solver at 3.75 m": 1.75
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 11.5974,
+      "this solver at 3.75 m": 11.5974
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 90.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.5,
+      "this solver at 3.75 m": 0.5
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 1.9219,
+      "this solver at 3.75 m": 1.9219
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 5 m, slope 0 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 30.0,
+     "this solver at 3.75 m": 18.75
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 90.0,
+    "independent_scheme_upper_end_moves_m": 116.25,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.5,
+      "this solver at 3.75 m": -0.3125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -1.0,
+      "this solver at 3.75 m": -0.625
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 5 m, slope 10 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 30.0,
+     "this solver at 3.75 m": 22.5
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 90.0,
+    "independent_scheme_upper_end_moves_m": 22.5,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.5,
+      "this solver at 3.75 m": -0.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -1.0,
+      "this solver at 3.75 m": -0.75
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 5 m, slope 20 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 45.0,
+     "this solver at 3.75 m": 45.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 97.5,
+    "independent_scheme_upper_end_moves_m": 11.25,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.75,
+      "this solver at 3.75 m": -0.75
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 90.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.5,
+      "this solver at 3.75 m": 1.5
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 8.8771,
+      "this solver at 3.75 m": 8.8771
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 5 m, slope 28 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 195.0,
+     "this solver at 3.75 m": 198.75
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 221.25,
+    "independent_scheme_upper_end_moves_m": 7.5,
+    "60 m": {
+     "slump_m": 240.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.75,
+      "this solver at 3.75 m": 0.6875
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 3.8516,
+      "this solver at 3.75 m": 3.5306
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 210.0,
+     "slump_in_cells": 7.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.5,
+      "this solver at 3.75 m": 0.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.312,
+      "this solver at 3.75 m": 0.234
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 10 m, slope 0 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 37.5,
+     "this solver at 3.75 m": 30.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 108.75,
+    "independent_scheme_upper_end_moves_m": 135.0,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.625,
+      "this solver at 3.75 m": -0.5
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 90.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.75,
+      "this solver at 3.75 m": 2.0
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 15.1034,
+      "this solver at 3.75 m": 19.8816
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 10 m, slope 10 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 45.0,
+     "this solver at 3.75 m": 48.75
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 112.5,
+    "independent_scheme_upper_end_moves_m": 45.0,
+    "60 m": {
+     "slump_m": 0.0,
+     "slump_in_cells": 0.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.75,
+      "this solver at 3.75 m": -0.8125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 90.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.5,
+      "this solver at 3.75 m": 1.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 20.0204,
+      "this solver at 3.75 m": 16.0765
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 10 m, slope 20 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 90.0,
+     "this solver at 3.75 m": 97.5
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 142.5,
+    "independent_scheme_upper_end_moves_m": 22.5,
+    "60 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.5,
+      "this solver at 3.75 m": 1.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 33.5304,
+      "this solver at 3.75 m": 26.1291
+     },
+     "enough_for_an_arrival": true,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 120.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.0,
+      "this solver at 3.75 m": 0.75
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 3.7401,
+      "this solver at 3.75 m": 2.8129
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 10 m, slope 28 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 397.5,
+     "this solver at 3.75 m": 401.25
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 423.75,
+    "independent_scheme_upper_end_moves_m": 15.0,
+    "60 m": {
+     "slump_m": 420.0,
+     "slump_in_cells": 7.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.375,
+      "this solver at 3.75 m": 0.3125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 1.0255,
+      "this solver at 3.75 m": 0.8546
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 390.0,
+     "slump_in_cells": 13.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.25,
+      "this solver at 3.75 m": -0.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0547,
+      "this solver at 3.75 m": 0.0456
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 20 m, slope 0 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 60.0,
+     "this solver at 3.75 m": 71.25
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 138.75,
+    "independent_scheme_upper_end_moves_m": 165.0,
+    "60 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 2.0,
+      "this solver at 3.75 m": 1.8125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 79.5258,
+      "this solver at 3.75 m": 65.191
+     },
+     "enough_for_an_arrival": true,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 120.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 2.0,
+      "this solver at 3.75 m": 1.625
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 25.1694,
+      "this solver at 3.75 m": 16.5909
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 20 m, slope 10 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 97.5,
+     "this solver at 3.75 m": 105.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 165.0,
+    "independent_scheme_upper_end_moves_m": 78.75,
+    "60 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.375,
+      "this solver at 3.75 m": 1.25
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 64.3073,
+      "this solver at 3.75 m": 48.5319
+     },
+     "enough_for_an_arrival": true,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 120.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.75,
+      "this solver at 3.75 m": 0.5
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 7.1707,
+      "this solver at 3.75 m": 4.9566
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 20 m, slope 20 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 195.0,
+     "this solver at 3.75 m": 198.75
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 247.5,
+    "independent_scheme_upper_end_moves_m": 45.0,
+    "60 m": {
+     "slump_m": 240.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.75,
+      "this solver at 3.75 m": 0.6875
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 10.4905,
+      "this solver at 3.75 m": 9.6326
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 6.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.5,
+      "this solver at 3.75 m": -0.625
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 20 m, slope 28 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 802.5,
+     "this solver at 3.75 m": 806.25
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 832.5,
+    "independent_scheme_upper_end_moves_m": 33.75,
+    "60 m": {
+     "slump_m": 780.0,
+     "slump_in_cells": 13.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.375,
+      "this solver at 3.75 m": -0.4375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.2047,
+      "this solver at 3.75 m": 0.1843
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 780.0,
+     "slump_in_cells": 26.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.75,
+      "this solver at 3.75 m": -0.875
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.1301,
+      "this solver at 3.75 m": 0.0651
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 40 m, slope 0 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 142.5,
+     "this solver at 3.75 m": 150.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 213.75,
+    "independent_scheme_upper_end_moves_m": 240.0,
+    "60 m": {
+     "slump_m": 240.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.625,
+      "this solver at 3.75 m": 1.5
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 66.3641,
+      "this solver at 3.75 m": 54.9261
+     },
+     "enough_for_an_arrival": true,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 150.0,
+     "slump_in_cells": 5.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.25,
+      "this solver at 3.75 m": 0.0
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 1.6778,
+      "this solver at 3.75 m": 0.2076
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 40 m, slope 10 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 210.0,
+     "this solver at 3.75 m": 217.5
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 277.5,
+    "independent_scheme_upper_end_moves_m": 127.5,
+    "60 m": {
+     "slump_m": 300.0,
+     "slump_in_cells": 5.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.5,
+      "this solver at 3.75 m": 1.375
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 19.8171,
+      "this solver at 3.75 m": 15.3869
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 6.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -1.0,
+      "this solver at 3.75 m": -1.25
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 40 m, slope 20 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 405.0,
+     "this solver at 3.75 m": 408.75
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 457.5,
+    "independent_scheme_upper_end_moves_m": 90.0,
+    "60 m": {
+     "slump_m": 360.0,
+     "slump_in_cells": 6.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.75,
+      "this solver at 3.75 m": -0.8125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 390.0,
+     "slump_in_cells": 13.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -0.5,
+      "this solver at 3.75 m": -0.625
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 40 m, slope 28 %, mu 0.3": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 1620.0,
+     "this solver at 3.75 m": 1623.75
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 1653.75,
+    "independent_scheme_upper_end_moves_m": 78.75,
+    "60 m": {
+     "slump_m": 1560.0,
+     "slump_in_cells": 26.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -1.0,
+      "this solver at 3.75 m": -1.0625
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 1590.0,
+     "slump_in_cells": 53.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": -1.0,
+      "this solver at 3.75 m": -1.125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 5 m, slope 10 %, mu 0.15": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 82.5,
+     "this solver at 3.75 m": 86.25
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 123.75,
+    "independent_scheme_upper_end_moves_m": 22.5,
+    "60 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 3.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.625,
+      "this solver at 3.75 m": 1.5625
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 26.4319,
+      "this solver at 3.75 m": 24.1976
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 120.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.25,
+      "this solver at 3.75 m": 1.125
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 3.503,
+      "this solver at 3.75 m": 2.3338
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   },
+   "face 10 m, slope 10 %, mu 0.15": {
+    "right_slump_m": {
+     "this solver at 7.5 m": 180.0,
+     "this solver at 3.75 m": 180.0
+    },
+    "the_fine_references_still_change_after_half_an_hour": null,
+    "independent_scheme_front_travel_m": 217.5,
+    "independent_scheme_upper_end_moves_m": 45.0,
+    "60 m": {
+     "slump_m": 240.0,
+     "slump_in_cells": 4.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 1.0,
+      "this solver at 3.75 m": 1.0
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 4.6194,
+      "this solver at 3.75 m": 4.6194
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    },
+    "30 m": {
+     "slump_m": 180.0,
+     "slump_in_cells": 6.0,
+     "beyond_the_right_slump_in_cells": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "volume_beyond_the_right_edge_m2": {
+      "this solver at 7.5 m": 0.0,
+      "this solver at 3.75 m": 0.0
+     },
+     "enough_for_an_arrival": false,
+     "largest_change_between_half_an_hour_and_six_hours_m": 0.0,
+     "front_moves_after_half_an_hour_m": 0.0
+    }
+   }
+  },
+  "beds_built_to_break_it": {
+   "face 5 m, slope 20 %, mu 0.3, drop +0 m, 1 slab(s)": {
+    "right_slump_ends_m": {
+     "this solver at 7.5 m": 1541.25,
+     "this solver at 3.75 m": 1543.125
+    },
+    "beds": {
+     "drop where the slump ends by this solver at 7.5 m": {
+      "drop_at_m": 1545.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.28,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 123.4691,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 64.5594,
+        "arrives": true,
+        "still_changing_m": 0.0012
+       }
+      }
+     },
+     "drop where the slump ends by this solver at 3.75 m": {
+      "drop_at_m": 1545.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.28,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 123.4691,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 64.5594,
+        "arrives": true,
+        "still_changing_m": 0.0012
+       }
+      }
+     }
+    }
+   },
+   "face 5 m, slope 20 %, mu 0.3, drop -15 m, 1 slab(s)": {
+    "right_slump_ends_m": {
+     "this solver at 7.5 m": 1541.25,
+     "this solver at 3.75 m": 1543.125
+    },
+    "beds": {
+     "drop where the slump ends by this solver at 7.5 m": {
+      "drop_at_m": 1530.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 14.1773,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 149.9865,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 61.6134,
+        "arrives": true,
+        "still_changing_m": 0.0003
+       }
+      }
+     },
+     "drop where the slump ends by this solver at 3.75 m": {
+      "drop_at_m": 1530.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 14.1773,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 149.9865,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 61.6134,
+        "arrives": true,
+        "still_changing_m": 0.0003
+       }
+      }
+     }
+    }
+   },
+   "face 5 m, slope 29 %, mu 0.3, drop +0 m, 1 slab(s)": {
+    "right_slump_ends_m": {
+     "this solver at 7.5 m": 1848.75,
+     "this solver at 3.75 m": 1854.375
+    },
+    "beds": {
+     "drop where the slump ends by this solver at 7.5 m": {
+      "drop_at_m": 1852.5,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.8989,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 67.1481,
+        "arrives": true,
+        "still_changing_m": 0.0074
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 14.4093,
+        "arrives": false,
+        "still_changing_m": 0.0017
+       }
+      }
+     },
+     "drop where the slump ends by this solver at 3.75 m": {
+      "drop_at_m": 1856.25,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.8722,
+        "arrives": false,
+        "still_changing_m": 0.0002
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 71.9361,
+        "arrives": true,
+        "still_changing_m": 0.0074
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 15.4156,
+        "arrives": false,
+        "still_changing_m": 0.0025
+       }
+      }
+     }
+    }
+   },
+   "face 5 m, slope 20 %, mu 0.3, drop +0 m, 4 slab(s)": {
+    "right_slump_ends_m": {
+     "this solver at 7.5 m": 1541.25,
+     "this solver at 3.75 m": 1543.125
+    },
+    "beds": {
+     "drop where the slump ends by this solver at 7.5 m": {
+      "drop_at_m": 1545.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.28,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 123.4691,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 64.5594,
+        "arrives": true,
+        "still_changing_m": 0.0012
+       }
+      }
+     },
+     "drop where the slump ends by this solver at 3.75 m": {
+      "drop_at_m": 1545.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.28,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 123.4691,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 64.5594,
+        "arrives": true,
+        "still_changing_m": 0.0012
+       }
+      }
+     }
+    }
+   },
+   "face 20 m, slope 20 %, mu 0.3, drop +0 m, 1 slab(s)": {
+    "right_slump_ends_m": {
+     "this solver at 7.5 m": 1691.25,
+     "this solver at 3.75 m": 1696.875
+    },
+    "beds": {
+     "drop where the slump ends by this solver at 7.5 m": {
+      "drop_at_m": 1695.0,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.8804,
+        "arrives": false,
+        "still_changing_m": 0.0
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 71.6058,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 5.1201,
+        "arrives": false,
+        "still_changing_m": 0.0011
+       }
+      }
+     },
+     "drop where the slump ends by this solver at 3.75 m": {
+      "drop_at_m": 1698.75,
+      "runs": {
+       "solver at 7.5 m": {
+        "in_the_trough_m2": 0.7787,
+        "arrives": false,
+        "still_changing_m": 0.0001
+       },
+       "solver at 60 m": {
+        "in_the_trough_m2": 65.6386,
+        "arrives": true,
+        "still_changing_m": 0.0013
+       },
+       "solver at 30 m": {
+        "in_the_trough_m2": 5.1189,
+        "arrives": false,
+        "still_changing_m": 0.0011
+       }
+      }
+     }
+    }
+   }
+  },
+  "funnel": {
+   "60 m": {
+    "right_slump_ends_m": 1545.0,
+    "mean_depth_in_the_trough_m": 0.0,
+    "in_the_trough_m2_per_metre_of_its_width": 0.0,
+    "arrives": false
+   },
+   "30 m": {
+    "right_slump_ends_m": 1545.0,
+    "mean_depth_in_the_trough_m": 0.5557,
+    "in_the_trough_m2_per_metre_of_its_width": 33.3401,
+    "arrives": true
+   },
+   "7.5 m": {
+    "right_slump_ends_m": 1545.0,
+    "mean_depth_in_the_trough_m": 0.0059,
+    "in_the_trough_m2_per_metre_of_its_width": 0.7466,
+    "arrives": false
+   }
+  },
+  "a_flow_crosses_the_edge": {
+   "surge 2 m, 60 m cells": {
+    "stations_m": [
+     1650.0,
+     2100.0
+    ],
+    "over_its_own_slump_s": [
+     null,
+     null
+    ],
+    "over_the_slump_of_7.5_m_cells_s": [
+     null,
+     null
+    ],
+    "this_solver_at_7.5_m_s": [
+     null,
+     null
+    ],
+    "front_of_its_own_slump_m": 1650.0,
+    "front_of_the_slump_of_7.5_m_cells_m": 1590.0,
+    "fault_part": [
+     null,
+     null
+    ],
+    "whole_error_against_7.5_m_cells": [
+     null,
+     null
+    ]
+   },
+   "surge 2 m, 30 m cells": {
+    "stations_m": [
+     1650.0,
+     2100.0
+    ],
+    "over_its_own_slump_s": [
+     null,
+     null
+    ],
+    "over_the_slump_of_7.5_m_cells_s": [
+     null,
+     null
+    ],
+    "this_solver_at_7.5_m_s": [
+     null,
+     null
+    ],
+    "front_of_its_own_slump_m": 1605.0,
+    "front_of_the_slump_of_7.5_m_cells_m": 1575.0,
+    "fault_part": [
+     null,
+     null
+    ],
+    "whole_error_against_7.5_m_cells": [
+     null,
+     null
+    ]
+   },
+   "surge 5 m, 60 m cells": {
+    "stations_m": [
+     1650.0,
+     2100.0
+    ],
+    "over_its_own_slump_s": [
+     51.6475,
+     null
+    ],
+    "over_the_slump_of_7.5_m_cells_s": [
+     52.8925,
+     null
+    ],
+    "this_solver_at_7.5_m_s": [
+     42.8264,
+     null
+    ],
+    "front_of_its_own_slump_m": 1650.0,
+    "front_of_the_slump_of_7.5_m_cells_m": 1590.0,
+    "fault_part": [
+     -0.0235,
+     null
+    ],
+    "whole_error_against_7.5_m_cells": [
+     0.206,
+     null
+    ]
+   },
+   "surge 5 m, 30 m cells": {
+    "stations_m": [
+     1650.0,
+     2100.0
+    ],
+    "over_its_own_slump_s": [
+     47.6592,
+     null
+    ],
+    "over_the_slump_of_7.5_m_cells_s": [
+     47.6551,
+     null
+    ],
+    "this_solver_at_7.5_m_s": [
+     42.8264,
+     null
+    ],
+    "front_of_its_own_slump_m": 1605.0,
+    "front_of_the_slump_of_7.5_m_cells_m": 1575.0,
+    "fault_part": [
+     0.0001,
+     null
+    ],
+    "whole_error_against_7.5_m_cells": [
+     0.1128,
+     null
+    ]
+   },
+   "surge 10 m, 60 m cells": {
+    "stations_m": [
+     1650.0,
+     2100.0
+    ],
+    "over_its_own_slump_s": [
+     31.0181,
+     63.254
+    ],
+    "over_the_slump_of_7.5_m_cells_s": [
+     31.2646,
+     62.9031
+    ],
+    "this_solver_at_7.5_m_s": [
+     31.7005,
+     48.4242
+    ],
+    "front_of_its_own_slump_m": 1650.0,
+    "front_of_the_slump_of_7.5_m_cells_m": 1590.0,
+    "fault_part": [
+     -0.0079,
+     0.0056
+    ],
+    "whole_error_against_7.5_m_cells": [
+     -0.0215,
+     0.3062
+    ]
+   },
+   "surge 10 m, 30 m cells": {
+    "stations_m": [
+     1650.0,
+     2100.0
+    ],
+    "over_its_own_slump_s": [
+     32.4341,
+     55.0986
+    ],
+    "over_the_slump_of_7.5_m_cells_s": [
+     32.4386,
+     55.0997
+    ],
+    "this_solver_at_7.5_m_s": [
+     31.7005,
+     48.4242
+    ],
+    "front_of_its_own_slump_m": 1605.0,
+    "front_of_the_slump_of_7.5_m_cells_m": 1575.0,
+    "fault_part": [
+     -0.0001,
+     -0.0
+    ],
+    "whole_error_against_7.5_m_cells": [
+     0.0231,
+     0.1378
+    ]
+   }
+  }
+ },
+ "5.2 the flow that stops": {
+  "the bed of the test": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 155.5743,
+    "front_after_half_an_hour_m": 4275.0,
+    "front_after_six_hours_m": 4275.0,
+    "reach_0.5_m_after_half_an_hour_m": 4185.0,
+    "reach_0.5_m_after_six_hours_m": 4185.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 4501.3206,
+    "of_it_deeper_than_2_cm_m2": 4463.7149,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1489.2151,
+    "volume_that_changes_place_after_half_an_hour_m2": 31.6783,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.1184,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.4095,
+      "at_m": 2655.0,
+      "depth_there_m": 0.0208,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0006,
+      "at_m": 2745.0,
+      "depth_there_m": 7.5529,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0004,
+      "at_m": 2745.0,
+      "depth_there_m": 7.6019,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2745.0,
+      "depth_there_m": 7.6358,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2745.0,
+      "depth_there_m": 7.6427,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 158.2568,
+    "front_after_half_an_hour_m": 4230.0,
+    "front_after_six_hours_m": 4230.0,
+    "reach_0.5_m_after_half_an_hour_m": 4170.0,
+    "reach_0.5_m_after_six_hours_m": 4170.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 5375.0184,
+    "of_it_deeper_than_2_cm_m2": 5336.4109,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1.6988,
+    "volume_that_changes_place_after_half_an_hour_m2": 21.7658,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.1499,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.2761,
+      "at_m": 2670.0,
+      "depth_there_m": 0.0283,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.2434,
+      "at_m": 2670.0,
+      "depth_there_m": 0.027,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2730.0,
+      "depth_there_m": 5.8127,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 2730.0,
+      "depth_there_m": 5.8326,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2730.0,
+      "depth_there_m": 5.8361,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 161.8071,
+    "front_after_half_an_hour_m": 4245.0,
+    "front_after_six_hours_m": 4245.0,
+    "reach_0.5_m_after_half_an_hour_m": 4215.0,
+    "reach_0.5_m_after_six_hours_m": 4215.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 5470.5751,
+    "of_it_deeper_than_2_cm_m2": 5432.0563,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 2872.9523,
+    "volume_that_changes_place_after_half_an_hour_m2": 8.9134,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.0271,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0041,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4612,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0019,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4792,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4862,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4876,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4878,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0
+   }
+  },
+  "steep slope 9 km long": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 397.5812,
+    "front_after_half_an_hour_m": 9945.0,
+    "front_after_six_hours_m": 9945.0,
+    "reach_0.5_m_after_half_an_hour_m": 9855.0,
+    "reach_0.5_m_after_six_hours_m": 9855.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 7723.862,
+    "of_it_deeper_than_2_cm_m2": 7667.3946,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1967.0785,
+    "volume_that_changes_place_after_half_an_hour_m2": 737.7575,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 1.5547,
+    "largest_change_anywhere_m": 1.5547,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 3.2428,
+      "at_m": 8505.0,
+      "depth_there_m": 0.2156,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 1.5685,
+      "at_m": 8505.0,
+      "depth_there_m": 0.0502,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0009,
+      "at_m": 8685.0,
+      "depth_there_m": 5.544,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0002,
+      "at_m": 8685.0,
+      "depth_there_m": 5.5903,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 8685.0,
+      "depth_there_m": 5.5986,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 393.919,
+    "front_after_half_an_hour_m": 9870.0,
+    "front_after_six_hours_m": 9870.0,
+    "reach_0.5_m_after_half_an_hour_m": 9810.0,
+    "reach_0.5_m_after_six_hours_m": 9810.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 7633.4034,
+    "of_it_deeper_than_2_cm_m2": 7572.0053,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 9369.4278,
+    "volume_that_changes_place_after_half_an_hour_m2": 512.213,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.7887,
+    "largest_change_anywhere_m": 1.4885,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 3.214,
+      "at_m": 8550.0,
+      "depth_there_m": 0.2126,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 1.544,
+      "at_m": 8550.0,
+      "depth_there_m": 0.0488,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0008,
+      "at_m": 8670.0,
+      "depth_there_m": 5.081,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0001,
+      "at_m": 8670.0,
+      "depth_there_m": 5.1048,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 8670.0,
+      "depth_there_m": 5.1075,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 720.1128,
+    "front_after_half_an_hour_m": 9855.0,
+    "front_after_six_hours_m": 9855.0,
+    "reach_0.5_m_after_half_an_hour_m": 9825.0,
+    "reach_0.5_m_after_six_hours_m": 9825.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 7708.234,
+    "of_it_deeper_than_2_cm_m2": 7641.5834,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 3273.5232,
+    "volume_that_changes_place_after_half_an_hour_m2": 457.7283,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.5211,
+    "largest_change_anywhere_m": 0.6001,
+    "cells_that_pass_0.5_m_after_half_an_hour": 1,
+    "furthest_of_them_m": 8625.0,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 3.1784,
+      "at_m": 8565.0,
+      "depth_there_m": 0.2061,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 1.5198,
+      "at_m": 8595.0,
+      "depth_there_m": 0.0531,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0019,
+      "at_m": 8625.0,
+      "depth_there_m": 0.6841,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0001,
+      "at_m": 8625.0,
+      "depth_there_m": 0.6875,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 8625.0,
+      "depth_there_m": 0.6878,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   }
+  },
+  "brink at the foot": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 159.7511,
+    "front_after_half_an_hour_m": 4365.0,
+    "front_after_six_hours_m": 4365.0,
+    "reach_0.5_m_after_half_an_hour_m": 4365.0,
+    "reach_0.5_m_after_six_hours_m": 4365.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 44.5034,
+    "of_it_deeper_than_2_cm_m2": 0.0,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 0.0,
+    "volume_that_changes_place_after_half_an_hour_m2": 31.3591,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.3484,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 162.1596,
+    "front_after_half_an_hour_m": 4350.0,
+    "front_after_six_hours_m": 4350.0,
+    "reach_0.5_m_after_half_an_hour_m": 4290.0,
+    "reach_0.5_m_after_six_hours_m": 4290.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 45.688,
+    "of_it_deeper_than_2_cm_m2": 1.4015,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1.4015,
+    "volume_that_changes_place_after_half_an_hour_m2": 21.8725,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.3645,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 164.7046,
+    "front_after_half_an_hour_m": 4365.0,
+    "front_after_six_hours_m": 4365.0,
+    "reach_0.5_m_after_half_an_hour_m": 4335.0,
+    "reach_0.5_m_after_six_hours_m": 4335.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 44.7766,
+    "of_it_deeper_than_2_cm_m2": 0.0,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 0.0,
+    "volume_that_changes_place_after_half_an_hour_m2": 9.7593,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.3253,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 15.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0,
+      "at_m": 15.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0,
+      "at_m": 15.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 15.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 15.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   }
+  },
+  "mu 0.055": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 568.621,
+    "front_after_half_an_hour_m": 6435.0,
+    "front_after_six_hours_m": 6435.0,
+    "reach_0.5_m_after_half_an_hour_m": 6255.0,
+    "reach_0.5_m_after_six_hours_m": 6255.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 266.947,
+    "of_it_deeper_than_2_cm_m2": 224.6716,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 0.0,
+    "volume_that_changes_place_after_half_an_hour_m2": 31.7323,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.1041,
+    "largest_change_anywhere_m": 0.1041,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.001,
+      "at_m": 2925.0,
+      "depth_there_m": 2.5326,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2925.0,
+      "depth_there_m": 2.529,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2925.0,
+      "depth_there_m": 2.5387,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 578.6075,
+    "front_after_half_an_hour_m": 6450.0,
+    "front_after_six_hours_m": 6450.0,
+    "reach_0.5_m_after_half_an_hour_m": 6330.0,
+    "reach_0.5_m_after_six_hours_m": 6330.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 594.9404,
+    "of_it_deeper_than_2_cm_m2": 552.1137,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 0.0,
+    "volume_that_changes_place_after_half_an_hour_m2": 19.8359,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.0708,
+    "largest_change_anywhere_m": 0.2166,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0021,
+      "at_m": 2910.0,
+      "depth_there_m": 0.3555,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0003,
+      "at_m": 2910.0,
+      "depth_there_m": 0.3529,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2910.0,
+      "depth_there_m": 0.3574,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 702.6191,
+    "front_after_half_an_hour_m": 6435.0,
+    "front_after_six_hours_m": 6435.0,
+    "reach_0.5_m_after_half_an_hour_m": 6315.0,
+    "reach_0.5_m_after_six_hours_m": 6315.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 655.0546,
+    "of_it_deeper_than_2_cm_m2": 612.1129,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 73.543,
+    "volume_that_changes_place_after_half_an_hour_m2": 8.4483,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.0352,
+    "largest_change_anywhere_m": 0.0352,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0018,
+      "at_m": 2925.0,
+      "depth_there_m": 2.4514,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0008,
+      "at_m": 2925.0,
+      "depth_there_m": 2.4425,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0,
+      "at_m": 15.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 2925.0,
+      "depth_there_m": 2.4494,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2925.0,
+      "depth_there_m": 2.4506,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   }
+  },
+  "release of 60 m": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 175.7199,
+    "front_after_half_an_hour_m": 5355.0,
+    "front_after_six_hours_m": 5355.0,
+    "reach_0.5_m_after_half_an_hour_m": 5265.0,
+    "reach_0.5_m_after_six_hours_m": 5265.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 9057.8186,
+    "of_it_deeper_than_2_cm_m2": 9020.0073,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 0.0,
+    "volume_that_changes_place_after_half_an_hour_m2": 30.6786,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.1476,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 45.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0024,
+      "at_m": 2565.0,
+      "depth_there_m": 2.0104,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0016,
+      "at_m": 2565.0,
+      "depth_there_m": 2.0585,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0003,
+      "at_m": 2565.0,
+      "depth_there_m": 2.0901,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2565.0,
+      "depth_there_m": 2.0967,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 178.444,
+    "front_after_half_an_hour_m": 5370.0,
+    "front_after_six_hours_m": 5370.0,
+    "reach_0.5_m_after_half_an_hour_m": 5310.0,
+    "reach_0.5_m_after_six_hours_m": 5310.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 10671.0772,
+    "of_it_deeper_than_2_cm_m2": 10633.4514,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1149.5231,
+    "volume_that_changes_place_after_half_an_hour_m2": 74.7353,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.8147,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0054,
+      "at_m": 2550.0,
+      "depth_there_m": 1.1689,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2550.0,
+      "depth_there_m": 0.9545,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2550.0,
+      "depth_there_m": 0.9576,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 182.0108,
+    "front_after_half_an_hour_m": 5355.0,
+    "front_after_six_hours_m": 5355.0,
+    "reach_0.5_m_after_half_an_hour_m": 5325.0,
+    "reach_0.5_m_after_six_hours_m": 5325.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 10848.5218,
+    "of_it_deeper_than_2_cm_m2": 10810.4871,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 5045.7131,
+    "volume_that_changes_place_after_half_an_hour_m2": 9.1327,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.0204,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.1425,
+      "at_m": 2535.0,
+      "depth_there_m": 0.0509,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0841,
+      "at_m": 2535.0,
+      "depth_there_m": 0.0461,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0089,
+      "at_m": 2535.0,
+      "depth_there_m": 0.0395,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0009,
+      "at_m": 2535.0,
+      "depth_there_m": 0.0401,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2535.0,
+      "depth_there_m": 0.0402,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0
+   }
+  },
+  "hollow": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 183.1891,
+    "front_after_half_an_hour_m": 4455.0,
+    "front_after_six_hours_m": 4455.0,
+    "reach_0.5_m_after_half_an_hour_m": 4365.0,
+    "reach_0.5_m_after_six_hours_m": 4365.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 4332.5346,
+    "of_it_deeper_than_2_cm_m2": 4293.2386,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 621.0819,
+    "volume_that_changes_place_after_half_an_hour_m2": 31.2922,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.1159,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0004,
+      "at_m": 2745.0,
+      "depth_there_m": 6.9009,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0006,
+      "at_m": 2745.0,
+      "depth_there_m": 6.9278,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0004,
+      "at_m": 2745.0,
+      "depth_there_m": 6.9766,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2745.0,
+      "depth_there_m": 7.01,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2745.0,
+      "depth_there_m": 7.0168,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 184.7816,
+    "front_after_half_an_hour_m": 4470.0,
+    "front_after_six_hours_m": 4470.0,
+    "reach_0.5_m_after_half_an_hour_m": 4410.0,
+    "reach_0.5_m_after_six_hours_m": 4410.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 5326.5432,
+    "of_it_deeper_than_2_cm_m2": 5287.9797,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 2116.1816,
+    "volume_that_changes_place_after_half_an_hour_m2": 105.2906,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.7218,
+    "largest_change_anywhere_m": 0.7218,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.2935,
+      "at_m": 2670.0,
+      "depth_there_m": 0.0268,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 30.0,
+      "depth_there_m": 0.0,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 186.2724,
+    "front_after_half_an_hour_m": 4425.0,
+    "front_after_six_hours_m": 4425.0,
+    "reach_0.5_m_after_half_an_hour_m": 4395.0,
+    "reach_0.5_m_after_six_hours_m": 4395.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 5338.7724,
+    "of_it_deeper_than_2_cm_m2": 5300.2412,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 2801.0555,
+    "volume_that_changes_place_after_half_an_hour_m2": 8.8832,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.0271,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0059,
+      "at_m": 2685.0,
+      "depth_there_m": 1.062,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0026,
+      "at_m": 2685.0,
+      "depth_there_m": 1.0799,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0003,
+      "at_m": 2685.0,
+      "depth_there_m": 1.0867,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 2685.0,
+      "depth_there_m": 1.088,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2685.0,
+      "depth_there_m": 1.0883,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0
+   }
+  },
+  "brink at the front": {
+   "90 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 155.5743,
+    "front_after_half_an_hour_m": 4275.0,
+    "front_after_six_hours_m": 4275.0,
+    "reach_0.5_m_after_half_an_hour_m": 4185.0,
+    "reach_0.5_m_after_six_hours_m": 4185.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 4501.3206,
+    "of_it_deeper_than_2_cm_m2": 4463.7149,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1489.2151,
+    "volume_that_changes_place_after_half_an_hour_m2": 31.6783,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": true,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.1184,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.4095,
+      "at_m": 2655.0,
+      "depth_there_m": 0.0208,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0006,
+      "at_m": 2745.0,
+      "depth_there_m": 7.5529,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0004,
+      "at_m": 2745.0,
+      "depth_there_m": 7.6019,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0001,
+      "at_m": 2745.0,
+      "depth_there_m": 7.6358,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2745.0,
+      "depth_there_m": 7.6427,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0,
+    "brink_at_m": 4410.0,
+    "in_the_trough_after_half_an_hour_m2": 0.0,
+    "in_the_trough_after_six_hours_m2": 0.0
+   },
+   "60 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 158.2568,
+    "front_after_half_an_hour_m": 4230.0,
+    "front_after_six_hours_m": 4230.0,
+    "reach_0.5_m_after_half_an_hour_m": 4170.0,
+    "reach_0.5_m_after_six_hours_m": 4170.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 5375.0184,
+    "of_it_deeper_than_2_cm_m2": 5336.4109,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 1.6988,
+    "volume_that_changes_place_after_half_an_hour_m2": 21.8058,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.0007,
+    "largest_change_anywhere_m": 0.1499,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.2761,
+      "at_m": 2670.0,
+      "depth_there_m": 0.0283,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.2434,
+      "at_m": 2670.0,
+      "depth_there_m": 0.027,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2730.0,
+      "depth_there_m": 5.8127,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 2730.0,
+      "depth_there_m": 5.8326,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2730.0,
+      "depth_there_m": 5.8361,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": 0.0,
+    "brink_at_m": 4320.0,
+    "in_the_trough_after_half_an_hour_m2": 0.1706,
+    "in_the_trough_after_six_hours_m2": 0.2106
+   },
+   "30 m": {
+    "the_deposit_below_the_foot_stops_moving_at_s": 161.8071,
+    "front_after_half_an_hour_m": 4245.0,
+    "front_after_six_hours_m": 4245.0,
+    "reach_0.5_m_after_half_an_hour_m": 4215.0,
+    "reach_0.5_m_after_six_hours_m": 4215.0,
+    "film_on_the_steep_slope_after_half_an_hour_m2": 5470.5751,
+    "of_it_deeper_than_2_cm_m2": 5432.0563,
+    "water_whose_surface_is_steeper_than_friction_holds_m2": 2872.9523,
+    "volume_that_changes_place_after_half_an_hour_m2": 8.9149,
+    "deposit_below_the_foot_equal_at_half_an_hour_and_six_hours": false,
+    "largest_change_below_the_foot_m": 0.0,
+    "largest_change_anywhere_m": 0.0271,
+    "cells_that_pass_0.5_m_after_half_an_hour": 0,
+    "furthest_of_them_m": null,
+    "fastest_cell": [
+     {
+      "after_s": 1800.0,
+      "speed_m_s": 0.0041,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4612,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 3600.0,
+      "speed_m_s": 0.0019,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4792,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 7200.0,
+      "speed_m_s": 0.0002,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4862,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 14400.0,
+      "speed_m_s": 0.0,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4876,
+      "fastest_below_the_foot_m_s": 0.0
+     },
+     {
+      "after_s": 21600.0,
+      "speed_m_s": 0.0,
+      "at_m": 2685.0,
+      "depth_there_m": 1.4878,
+      "fastest_below_the_foot_m_s": 0.0
+     }
+    ],
+    "mass_error": -0.0,
+    "brink_at_m": 4290.0,
+    "in_the_trough_after_half_an_hour_m2": 0.0016,
+    "in_the_trough_after_six_hours_m2": 0.0031
+   }
+  }
+ },
+ "6 the second pool": {
+  "candidates_in_the_order_of_the_plan": {
+   "the test's station": {
+    "station_m": 3060.0,
+    "reference_at_3.75_m_s": null,
+    "reference_at_7.5_m_s": null,
+    "counts": false,
+    "greatest_depth_of_the_reference_within_120_m": 4.4136,
+    "least_of_the_greatest_depths_within_120_m": 0.2444
+   },
+   "hollow downstream": {
+    "station_m": 3164.5,
+    "reference_at_3.75_m_s": 1502.3181,
+    "reference_at_7.5_m_s": 1500.2329,
+    "counts": true,
+    "greatest_depth_of_the_reference_within_120_m": 4.4136,
+    "least_of_the_greatest_depths_within_120_m": 0.2253
+   },
+   "hollow upstream": {
+    "station_m": 2764.5,
+    "reference_at_3.75_m_s": 801.8409,
+    "reference_at_7.5_m_s": 797.1411,
+    "counts": true,
+    "greatest_depth_of_the_reference_within_120_m": 4.8731,
+    "least_of_the_greatest_depths_within_120_m": 0.5806
+   },
+   "1 wave upstream": {
+    "station_m": 2660.0,
+    "reference_at_3.75_m_s": 819.905,
+    "reference_at_7.5_m_s": 838.4263,
+    "counts": true,
+    "greatest_depth_of_the_reference_within_120_m": 4.8731,
+    "least_of_the_greatest_depths_within_120_m": 0.4456
+   },
+   "2 waves upstream": {
+    "station_m": 2260.0,
+    "reference_at_3.75_m_s": 381.5181,
+    "reference_at_7.5_m_s": 379.9379,
+    "counts": true,
+    "greatest_depth_of_the_reference_within_120_m": 5.412,
+    "least_of_the_greatest_depths_within_120_m": 0.7016
+   },
+   "3 waves upstream": {
+    "station_m": 1860.0,
+    "reference_at_3.75_m_s": 187.389,
+    "reference_at_7.5_m_s": 189.7815,
+    "counts": true,
+    "greatest_depth_of_the_reference_within_120_m": 6.071,
+    "least_of_the_greatest_depths_within_120_m": 1.0604
+   },
+   "4 waves upstream": {
+    "station_m": 1460.0,
+    "reference_at_3.75_m_s": 67.7036,
+    "reference_at_7.5_m_s": 67.804,
+    "counts": true,
+    "greatest_depth_of_the_reference_within_120_m": 6.9198,
+    "least_of_the_greatest_depths_within_120_m": 1.7386
+   }
+  },
+  "taken": "hollow downstream",
+  "reference_is_0.5_m_deep_as_far_as_m": 3601.875,
+  "at_each_station_that_counts": {
+   "hollow downstream": {
+    "60 m": {
+     "reference_s": 1502.3181,
+     "reference_at_7.5_m_s": 1500.2329,
+     "reference_uncertainty": 0.0014,
+     "reference_without_waves_s": 327.4994,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 883.8587,
+       "whole_error": -0.4117,
+       "error_of_the_control": -0.0795,
+       "fault_part_by_the_control": -0.3322
+      },
+      "0.25": {
+       "arrival_s": 835.3338,
+       "whole_error": -0.444,
+       "error_of_the_control": -0.0795,
+       "fault_part_by_the_control": -0.3645
+      },
+      "0.5": {
+       "arrival_s": 894.8105,
+       "whole_error": -0.4044,
+       "error_of_the_control": -0.0795,
+       "fault_part_by_the_control": -0.3249
+      },
+      "0.75": {
+       "arrival_s": 794.3253,
+       "whole_error": -0.4713,
+       "error_of_the_control": -0.0795,
+       "fault_part_by_the_control": -0.3918
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 809.4927,
+      "whole_error": -0.4612
+     }
+    },
+    "30 m": {
+     "reference_s": 1502.3181,
+     "reference_at_7.5_m_s": 1500.2329,
+     "reference_uncertainty": 0.0014,
+     "reference_without_waves_s": 327.4994,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 1096.0447,
+       "whole_error": -0.2704,
+       "error_of_the_control": -0.046,
+       "fault_part_by_the_control": -0.2244
+      },
+      "0.25": {
+       "arrival_s": 1096.1708,
+       "whole_error": -0.2703,
+       "error_of_the_control": -0.046,
+       "fault_part_by_the_control": -0.2243
+      },
+      "0.5": {
+       "arrival_s": 1049.8188,
+       "whole_error": -0.3012,
+       "error_of_the_control": -0.046,
+       "fault_part_by_the_control": -0.2552
+      },
+      "0.75": {
+       "arrival_s": 1059.24,
+       "whole_error": -0.2949,
+       "error_of_the_control": -0.046,
+       "fault_part_by_the_control": -0.2489
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 1126.7823,
+      "whole_error": -0.25
+     }
+    }
+   },
+   "hollow upstream": {
+    "60 m": {
+     "reference_s": 801.8409,
+     "reference_at_7.5_m_s": 797.1411,
+     "reference_uncertainty": 0.0059,
+     "reference_without_waves_s": 257.927,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 590.2251,
+       "whole_error": -0.2639,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.1847
+      },
+      "0.25": {
+       "arrival_s": 579.737,
+       "whole_error": -0.277,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.1978
+      },
+      "0.5": {
+       "arrival_s": 616.9461,
+       "whole_error": -0.2306,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.1514
+      },
+      "0.75": {
+       "arrival_s": 544.8277,
+       "whole_error": -0.3205,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.2413
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 564.215,
+      "whole_error": -0.2964
+     }
+    },
+    "30 m": {
+     "reference_s": 801.8409,
+     "reference_at_7.5_m_s": 797.1411,
+     "reference_uncertainty": 0.0059,
+     "reference_without_waves_s": 257.927,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 708.4361,
+       "whole_error": -0.1165,
+       "error_of_the_control": -0.0454,
+       "fault_part_by_the_control": -0.0711
+      },
+      "0.25": {
+       "arrival_s": 707.4319,
+       "whole_error": -0.1177,
+       "error_of_the_control": -0.0454,
+       "fault_part_by_the_control": -0.0724
+      },
+      "0.5": {
+       "arrival_s": 667.8607,
+       "whole_error": -0.1671,
+       "error_of_the_control": -0.0454,
+       "fault_part_by_the_control": -0.1217
+      },
+      "0.75": {
+       "arrival_s": 694.6952,
+       "whole_error": -0.1336,
+       "error_of_the_control": -0.0454,
+       "fault_part_by_the_control": -0.0883
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 742.2398,
+      "whole_error": -0.0743
+     }
+    }
+   },
+   "1 wave upstream": {
+    "60 m": {
+     "reference_s": 819.905,
+     "reference_at_7.5_m_s": 838.4263,
+     "reference_uncertainty": 0.0226,
+     "reference_without_waves_s": 240.45,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 545.4805,
+       "whole_error": -0.3347,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.2555
+      },
+      "0.25": {
+       "arrival_s": 528.1978,
+       "whole_error": -0.3558,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.2766
+      },
+      "0.5": {
+       "arrival_s": 558.4516,
+       "whole_error": -0.3189,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.2397
+      },
+      "0.75": {
+       "arrival_s": 488.8245,
+       "whole_error": -0.4038,
+       "error_of_the_control": -0.0792,
+       "fault_part_by_the_control": -0.3246
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 512.5985,
+      "whole_error": -0.3748
+     }
+    },
+    "30 m": {
+     "reference_s": 819.905,
+     "reference_at_7.5_m_s": 838.4263,
+     "reference_uncertainty": 0.0226,
+     "reference_without_waves_s": 240.45,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 634.9895,
+       "whole_error": -0.2255,
+       "error_of_the_control": -0.0452,
+       "fault_part_by_the_control": -0.1804
+      },
+      "0.25": {
+       "arrival_s": 635.8545,
+       "whole_error": -0.2245,
+       "error_of_the_control": -0.0452,
+       "fault_part_by_the_control": -0.1793
+      },
+      "0.5": {
+       "arrival_s": 595.341,
+       "whole_error": -0.2739,
+       "error_of_the_control": -0.0452,
+       "fault_part_by_the_control": -0.2287
+      },
+      "0.75": {
+       "arrival_s": 623.2744,
+       "whole_error": -0.2398,
+       "error_of_the_control": -0.0452,
+       "fault_part_by_the_control": -0.1947
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 702.3465,
+      "whole_error": -0.1434
+     }
+    }
+   },
+   "2 waves upstream": {
+    "60 m": {
+     "reference_s": 381.5181,
+     "reference_at_7.5_m_s": 379.9379,
+     "reference_uncertainty": 0.0041,
+     "reference_without_waves_s": 176.6218,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 334.6283,
+       "whole_error": -0.1229,
+       "error_of_the_control": -0.0808,
+       "fault_part_by_the_control": -0.0421
+      },
+      "0.25": {
+       "arrival_s": 293.0888,
+       "whole_error": -0.2318,
+       "error_of_the_control": -0.0808,
+       "fault_part_by_the_control": -0.151
+      },
+      "0.5": {
+       "arrival_s": 342.1141,
+       "whole_error": -0.1033,
+       "error_of_the_control": -0.0808,
+       "fault_part_by_the_control": -0.0225
+      },
+      "0.75": {
+       "arrival_s": 282.3158,
+       "whole_error": -0.26,
+       "error_of_the_control": -0.0808,
+       "fault_part_by_the_control": -0.1793
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 316.7427,
+      "whole_error": -0.1698
+     }
+    },
+    "30 m": {
+     "reference_s": 381.5181,
+     "reference_at_7.5_m_s": 379.9379,
+     "reference_uncertainty": 0.0041,
+     "reference_without_waves_s": 176.6218,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 365.2394,
+       "whole_error": -0.0427,
+       "error_of_the_control": -0.0448,
+       "fault_part_by_the_control": 0.0021
+      },
+      "0.25": {
+       "arrival_s": 380.2112,
+       "whole_error": -0.0034,
+       "error_of_the_control": -0.0448,
+       "fault_part_by_the_control": 0.0413
+      },
+      "0.5": {
+       "arrival_s": 351.3332,
+       "whole_error": -0.0791,
+       "error_of_the_control": -0.0448,
+       "fault_part_by_the_control": -0.0344
+      },
+      "0.75": {
+       "arrival_s": 360.292,
+       "whole_error": -0.0556,
+       "error_of_the_control": -0.0448,
+       "fault_part_by_the_control": -0.0109
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 385.2754,
+      "whole_error": 0.0098
+     }
+    }
+   },
+   "3 waves upstream": {
+    "60 m": {
+     "reference_s": 187.389,
+     "reference_at_7.5_m_s": 189.7815,
+     "reference_uncertainty": 0.0128,
+     "reference_without_waves_s": 119.8247,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 155.0569,
+       "whole_error": -0.1725,
+       "error_of_the_control": -0.1011,
+       "fault_part_by_the_control": -0.0714
+      },
+      "0.25": {
+       "arrival_s": 136.7638,
+       "whole_error": -0.2702,
+       "error_of_the_control": -0.1011,
+       "fault_part_by_the_control": -0.169
+      },
+      "0.5": {
+       "arrival_s": 146.1491,
+       "whole_error": -0.2201,
+       "error_of_the_control": -0.1011,
+       "fault_part_by_the_control": -0.1189
+      },
+      "0.75": {
+       "arrival_s": 133.4468,
+       "whole_error": -0.2879,
+       "error_of_the_control": -0.1011,
+       "fault_part_by_the_control": -0.1867
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 147.0624,
+      "whole_error": -0.2152
+     }
+    },
+    "30 m": {
+     "reference_s": 187.389,
+     "reference_at_7.5_m_s": 189.7815,
+     "reference_uncertainty": 0.0128,
+     "reference_without_waves_s": 119.8247,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 166.8475,
+       "whole_error": -0.1096,
+       "error_of_the_control": -0.0578,
+       "fault_part_by_the_control": -0.0518
+      },
+      "0.25": {
+       "arrival_s": 171.2541,
+       "whole_error": -0.0861,
+       "error_of_the_control": -0.0578,
+       "fault_part_by_the_control": -0.0283
+      },
+      "0.5": {
+       "arrival_s": 155.6983,
+       "whole_error": -0.1691,
+       "error_of_the_control": -0.0578,
+       "fault_part_by_the_control": -0.1113
+      },
+      "0.75": {
+       "arrival_s": 164.3292,
+       "whole_error": -0.1231,
+       "error_of_the_control": -0.0578,
+       "fault_part_by_the_control": -0.0652
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 185.6353,
+      "whole_error": -0.0094
+     }
+    }
+   },
+   "4 waves upstream": {
+    "60 m": {
+     "reference_s": 67.7036,
+     "reference_at_7.5_m_s": 67.804,
+     "reference_uncertainty": 0.0015,
+     "reference_without_waves_s": 64.9889,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 64.671,
+       "whole_error": -0.0448,
+       "error_of_the_control": -0.129,
+       "fault_part_by_the_control": 0.0842
+      },
+      "0.25": {
+       "arrival_s": 59.811,
+       "whole_error": -0.1166,
+       "error_of_the_control": -0.129,
+       "fault_part_by_the_control": 0.0124
+      },
+      "0.5": {
+       "arrival_s": 63.0242,
+       "whole_error": -0.0691,
+       "error_of_the_control": -0.129,
+       "fault_part_by_the_control": 0.0599
+      },
+      "0.75": {
+       "arrival_s": 57.2381,
+       "whole_error": -0.1546,
+       "error_of_the_control": -0.129,
+       "fault_part_by_the_control": -0.0256
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 64.7632,
+      "whole_error": -0.0434
+     }
+    },
+    "30 m": {
+     "reference_s": 67.7036,
+     "reference_at_7.5_m_s": 67.804,
+     "reference_uncertainty": 0.0015,
+     "reference_without_waves_s": 64.9889,
+     "places_of_the_grid": {
+      "0": {
+       "arrival_s": 62.9769,
+       "whole_error": -0.0698,
+       "error_of_the_control": -0.0753,
+       "fault_part_by_the_control": 0.0055
+      },
+      "0.25": {
+       "arrival_s": 64.2711,
+       "whole_error": -0.0507,
+       "error_of_the_control": -0.0753,
+       "fault_part_by_the_control": 0.0246
+      },
+      "0.5": {
+       "arrival_s": 64.6018,
+       "whole_error": -0.0458,
+       "error_of_the_control": -0.0753,
+       "fault_part_by_the_control": 0.0295
+      },
+      "0.75": {
+       "arrival_s": 70.1879,
+       "whole_error": 0.0367,
+       "error_of_the_control": -0.0753,
+       "fault_part_by_the_control": 0.112
+      }
+     },
+     "the_same_floor_along_the_grid": {
+      "arrival_s": 68.1357,
+      "whole_error": 0.0064
+     }
+    }
+   }
+  },
+  "by_the_rule_of_the_test_at_the_test's_station": {
+   "60 m": {
+    "reference_s": 1213.1033,
+    "reference_at_7.5_m_s": 1211.5715,
+    "reference_uncertainty": 0.0013,
+    "reference_without_waves_s": 308.8066,
+    "places_of_the_grid": {
+     "0": {
+      "arrival_s": 803.5049,
+      "whole_error": -0.3376,
+      "error_of_the_control": -0.0685,
+      "fault_part_by_the_control": -0.2692
+     },
+     "0.25": {
+      "arrival_s": 754.9975,
+      "whole_error": -0.3776,
+      "error_of_the_control": -0.0685,
+      "fault_part_by_the_control": -0.3091
+     },
+     "0.5": {
+      "arrival_s": 814.4789,
+      "whole_error": -0.3286,
+      "error_of_the_control": -0.0685,
+      "fault_part_by_the_control": -0.2601
+     },
+     "0.75": {
+      "arrival_s": 721.7756,
+      "whole_error": -0.405,
+      "error_of_the_control": -0.0685,
+      "fault_part_by_the_control": -0.3365
+     }
+    },
+    "the_same_floor_along_the_grid": {
+     "arrival_s": 749.9077,
+     "whole_error": -0.3818
+    }
+   },
+   "30 m": {
+    "reference_s": 1213.1033,
+    "reference_at_7.5_m_s": 1211.5715,
+    "reference_uncertainty": 0.0013,
+    "reference_without_waves_s": 308.8066,
+    "places_of_the_grid": {
+     "0": {
+      "arrival_s": 957.0135,
+      "whole_error": -0.2111,
+      "error_of_the_control": -0.0411,
+      "fault_part_by_the_control": -0.17
+     },
+     "0.25": {
+      "arrival_s": 953.9897,
+      "whole_error": -0.2136,
+      "error_of_the_control": -0.0411,
+      "fault_part_by_the_control": -0.1725
+     },
+     "0.5": {
+      "arrival_s": 914.9704,
+      "whole_error": -0.2458,
+      "error_of_the_control": -0.0411,
+      "fault_part_by_the_control": -0.2046
+     },
+     "0.75": {
+      "arrival_s": 931.9386,
+      "whole_error": -0.2318,
+      "error_of_the_control": -0.0411,
+      "fault_part_by_the_control": -0.1906
+     }
+    },
+    "the_same_floor_along_the_grid": {
+     "arrival_s": 983.544,
+     "whole_error": -0.1892
+    }
+   }
+  }
+ },
+ "7 creep": {
+  "reading 1, held layers": {
+   "surface at 0.5 of what friction holds, mu 0.1": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.5 of what friction holds, mu 0.3": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.5 of what friction holds, mu 0.5": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.95 of what friction holds, mu 0.1": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.95 of what friction holds, mu 0.3": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.95 of what friction holds, mu 0.5": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.99 of what friction holds, mu 0.1": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.99 of what friction holds, mu 0.3": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   },
+   "surface at 0.99 of what friction holds, mu 0.5": {
+    "60 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "30 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    },
+    "15 m": {
+     "front_travel_in_cells": 0.0,
+     "front_travel_after_half_an_hour_in_cells": 0.0,
+     "largest_change_of_depth_m": 0.0,
+     "centre_travel_m": 0.0
+    }
+   }
+  },
+  "a held layer that a flow runs into": {
+   "60 m": {
+    "front_travel_in_cells": 0.0,
+    "front_travel_after_half_an_hour_in_cells": 0.0,
+    "largest_change_after_half_an_hour_m": 0.0
+   },
+   "30 m": {
+    "front_travel_in_cells": 0.0,
+    "front_travel_after_half_an_hour_in_cells": 0.0,
+    "largest_change_after_half_an_hour_m": 0.0
+   },
+   "15 m": {
+    "front_travel_in_cells": 0.0,
+    "front_travel_after_half_an_hour_in_cells": 0.0,
+    "largest_change_after_half_an_hour_m": 0.0
+   }
+  },
+  "the independent scheme on a held layer": {
+   "front_travel_in_half_an_hour_m": 75.0,
+   "front_travel_in_six_hours_m": 195.0
+  },
+  "slabs": {
+   "slab of 2 m": {
+    "right_slump_m": 22.5,
+    "60 m": {
+     "reading 2, cells from the start": 0.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": -0.375,
+     "what_a_solver_without_fault_would_give_for_reading_2": 0.375
+    },
+    "30 m": {
+     "reading 2, cells from the start": 0.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": -0.75,
+     "what_a_solver_without_fault_would_give_for_reading_2": 0.75
+    },
+    "15 m": {
+     "reading 2, cells from the start": 2.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 0.5,
+     "what_a_solver_without_fault_would_give_for_reading_2": 1.5
+    }
+   },
+   "slab of 5 m": {
+    "right_slump_m": 45.0,
+    "60 m": {
+     "reading 2, cells from the start": 0.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": -0.75,
+     "what_a_solver_without_fault_would_give_for_reading_2": 0.75
+    },
+    "30 m": {
+     "reading 2, cells from the start": 3.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 1.5,
+     "what_a_solver_without_fault_would_give_for_reading_2": 1.5
+    },
+    "15 m": {
+     "reading 2, cells from the start": 4.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 1.0,
+     "what_a_solver_without_fault_would_give_for_reading_2": 3.0
+    }
+   },
+   "slab of 10 m": {
+    "right_slump_m": 90.0,
+    "60 m": {
+     "reading 2, cells from the start": 3.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 1.5,
+     "what_a_solver_without_fault_would_give_for_reading_2": 1.5
+    },
+    "30 m": {
+     "reading 2, cells from the start": 4.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 1.0,
+     "what_a_solver_without_fault_would_give_for_reading_2": 3.0
+    },
+    "15 m": {
+     "reading 2, cells from the start": 6.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 0.0,
+     "what_a_solver_without_fault_would_give_for_reading_2": 6.0
+    }
+   },
+   "slab of 20 m": {
+    "right_slump_m": 195.0,
+    "60 m": {
+     "reading 2, cells from the start": 4.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 0.75,
+     "what_a_solver_without_fault_would_give_for_reading_2": 3.25
+    },
+    "30 m": {
+     "reading 2, cells from the start": 6.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": -0.5,
+     "what_a_solver_without_fault_would_give_for_reading_2": 6.5
+    },
+    "15 m": {
+     "reading 2, cells from the start": 13.0,
+     "reading 3, cells from half an hour on": 0.0,
+     "reading 4, cells beyond the right slump": 0.0,
+     "what_a_solver_without_fault_would_give_for_reading_2": 13.0
+    }
+   }
+  }
+ },
+ "8 a valley with several faults": {
+  "DSPE, low friction": {
+   "60 m": {
+    "reference_s": [
+     245.7012,
+     1026.97,
+     1763.1848,
+     2251.3009
+    ],
+    "reference_at_7.5_m_s": [
+     245.0201,
+     1021.3666,
+     1753.9948,
+     2240.797
+    ],
+    "arrival_s": [
+     247.5146,
+     894.7458,
+     1474.3923,
+     1930.7235
+    ],
+    "whole_error_s": [
+     1.8134,
+     -132.2242,
+     -288.7925,
+     -320.5774
+    ],
+    "whole_error": [
+     0.0074,
+     -0.1288,
+     -0.1638,
+     -0.1424
+    ],
+    "error_of_the_even_valley_s": [
+     4.6412,
+     9.3993,
+     10.9508,
+     13.8085
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "DEEE": [
+      -2.8278,
+      -25.8282,
+      -31.4095,
+      -40.0172
+     ],
+     "ESEE": [
+      0.0,
+      -25.4777,
+      -27.564,
+      -33.2138
+     ],
+     "EEPE": [
+      0.0,
+      -1.0383,
+      -51.7706,
+      -60.823
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     1.8134,
+     -42.945,
+     -99.7933,
+     -120.2456
+    ],
+    "sum_of_the_separate_errors": [
+     0.0074,
+     -0.0418,
+     -0.0566,
+     -0.0534
+    ],
+    "whole_less_sum_at_the_last_station": -0.089,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.0951,
+      -0.2522,
+      -0.2275,
+      -0.2179
+     ],
+     "even_valley": [
+      -0.0426,
+      -0.0279,
+      -0.0341,
+      -0.0369
+     ]
+    }
+   },
+   "30 m": {
+    "reference_s": [
+     245.7012,
+     1026.97,
+     1763.1848,
+     2251.3009
+    ],
+    "reference_at_7.5_m_s": [
+     245.0201,
+     1021.3666,
+     1753.9948,
+     2240.797
+    ],
+    "arrival_s": [
+     246.1647,
+     940.733,
+     1636.8919,
+     2113.9188
+    ],
+    "whole_error_s": [
+     0.4635,
+     -86.237,
+     -126.293,
+     -137.3821
+    ],
+    "whole_error": [
+     0.0019,
+     -0.084,
+     -0.0716,
+     -0.061
+    ],
+    "error_of_the_even_valley_s": [
+     3.7336,
+     6.9417,
+     8.2346,
+     10.6113
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "DEEE": [
+      -3.2701,
+      -15.9972,
+      -19.603,
+      -24.364
+     ],
+     "ESEE": [
+      0.0,
+      -16.6519,
+      -16.1061,
+      -18.5498
+     ],
+     "EEPE": [
+      0.0,
+      -0.639,
+      -7.6877,
+      -4.7062
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     0.4635,
+     -26.3464,
+     -35.1622,
+     -37.0088
+    ],
+    "sum_of_the_separate_errors": [
+     0.0019,
+     -0.0257,
+     -0.0199,
+     -0.0164
+    ],
+    "whole_less_sum_at_the_last_station": -0.0446,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.074,
+      -0.1091,
+      -0.0768,
+      -0.078
+     ],
+     "even_valley": [
+      -0.0126,
+      -0.0055,
+      -0.0102,
+      -0.0116
+     ]
+    }
+   }
+  },
+  "PDES, low friction": {
+   "60 m": {
+    "reference_s": [
+     196.5062,
+     644.8562,
+     1034.8688,
+     1692.9124
+    ],
+    "reference_at_7.5_m_s": [
+     196.3839,
+     643.3143,
+     1032.5166,
+     1687.8307
+    ],
+    "arrival_s": [
+     178.3689,
+     579.6781,
+     946.5208,
+     1499.1662
+    ],
+    "whole_error_s": [
+     -18.1373,
+     -65.1781,
+     -88.348,
+     -193.7463
+    ],
+    "whole_error": [
+     -0.0923,
+     -0.1011,
+     -0.0854,
+     -0.1144
+    ],
+    "error_of_the_even_valley_s": [
+     4.6412,
+     9.3993,
+     10.9508,
+     13.8085
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "PEEE": [
+      -21.377,
+      -52.0489,
+      -56.6504,
+      -60.9649
+     ],
+     "EDEE": [
+      -0.3068,
+      -17.9121,
+      -28.9032,
+      -38.425
+     ],
+     "EEES": [
+      0.0,
+      0.0,
+      0.0,
+      -28.9109
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -17.0426,
+     -60.5616,
+     -74.6028,
+     -114.4924
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0867,
+     -0.0939,
+     -0.0721,
+     -0.0676
+    ],
+    "whole_less_sum_at_the_last_station": -0.0468,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.0426,
+      -0.1733,
+      -0.1512,
+      -0.1983
+     ],
+     "even_valley": [
+      -0.0426,
+      -0.0279,
+      -0.0341,
+      -0.0369
+     ]
+    }
+   },
+   "30 m": {
+    "reference_s": [
+     196.5062,
+     644.8562,
+     1034.8688,
+     1692.9124
+    ],
+    "reference_at_7.5_m_s": [
+     196.3839,
+     643.3143,
+     1032.5166,
+     1687.8307
+    ],
+    "arrival_s": [
+     192.9411,
+     639.0954,
+     1018.1142,
+     1618.292
+    ],
+    "whole_error_s": [
+     -3.5651,
+     -5.7608,
+     -16.7546,
+     -74.6204
+    ],
+    "whole_error": [
+     -0.0181,
+     -0.0089,
+     -0.0162,
+     -0.0441
+    ],
+    "error_of_the_even_valley_s": [
+     3.7336,
+     6.9417,
+     8.2346,
+     10.6113
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "PEEE": [
+      -6.8647,
+      -6.3826,
+      -3.9646,
+      -4.2069
+     ],
+     "EDEE": [
+      -0.1996,
+      -9.9376,
+      -16.3516,
+      -21.4335
+     ],
+     "EEES": [
+      0.0,
+      0.0,
+      0.0,
+      -18.4096
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -3.3306,
+     -9.3785,
+     -12.0817,
+     -33.4386
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0169,
+     -0.0145,
+     -0.0117,
+     -0.0198
+    ],
+    "whole_less_sum_at_the_last_station": -0.0243,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.0391,
+      -0.116,
+      -0.0948,
+      -0.1259
+     ],
+     "even_valley": [
+      -0.0126,
+      -0.0055,
+      -0.0102,
+      -0.0116
+     ]
+    }
+   }
+  },
+  "SEDP, low friction": {
+   "60 m": {
+    "reference_s": [
+     209.3471,
+     478.2348,
+     1006.7891,
+     1583.999
+    ],
+    "reference_at_7.5_m_s": [
+     208.8764,
+     477.5617,
+     1002.734,
+     1578.7352
+    ],
+    "arrival_s": [
+     200.9143,
+     458.9251,
+     935.3178,
+     1412.1782
+    ],
+    "whole_error_s": [
+     -8.4329,
+     -19.3097,
+     -71.4713,
+     -171.8208
+    ],
+    "whole_error": [
+     -0.0403,
+     -0.0404,
+     -0.071,
+     -0.1085
+    ],
+    "error_of_the_even_valley_s": [
+     4.6412,
+     9.3993,
+     10.9508,
+     13.8085
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "SEEE": [
+      -13.0741,
+      -27.4917,
+      -29.4166,
+      -35.1265
+     ],
+     "EEDE": [
+      0.0,
+      -0.7444,
+      -15.8977,
+      -32.9315
+     ],
+     "EEEP": [
+      0.0,
+      0.0,
+      -1.3986,
+      -55.3262
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -8.4329,
+     -18.8368,
+     -35.762,
+     -109.5757
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0403,
+     -0.0394,
+     -0.0355,
+     -0.0692
+    ],
+    "whole_less_sum_at_the_last_station": -0.0393,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.1272,
+      -0.1311,
+      -0.2075,
+      -0.1833
+     ],
+     "even_valley": [
+      -0.0426,
+      -0.0279,
+      -0.0341,
+      -0.0369
+     ]
+    }
+   },
+   "30 m": {
+    "reference_s": [
+     209.3471,
+     478.2348,
+     1006.7891,
+     1583.999
+    ],
+    "reference_at_7.5_m_s": [
+     208.8764,
+     477.5617,
+     1002.734,
+     1578.7352
+    ],
+    "arrival_s": [
+     203.6999,
+     467.8265,
+     965.2566,
+     1513.1637
+    ],
+    "whole_error_s": [
+     -5.6473,
+     -10.4083,
+     -41.5325,
+     -70.8352
+    ],
+    "whole_error": [
+     -0.027,
+     -0.0218,
+     -0.0413,
+     -0.0447
+    ],
+    "error_of_the_even_valley_s": [
+     3.7336,
+     6.9417,
+     8.2346,
+     10.6113
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "SEEE": [
+      -9.3809,
+      -16.5796,
+      -16.0161,
+      -18.9734
+     ],
+     "EEDE": [
+      0.0,
+      -0.4655,
+      -8.4934,
+      -18.9063
+     ],
+     "EEEP": [
+      0.0,
+      0.0,
+      -0.8388,
+      -7.755
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -5.6473,
+     -10.1034,
+     -17.1137,
+     -35.0233
+    ],
+    "sum_of_the_separate_errors": [
+     -0.027,
+     -0.0211,
+     -0.017,
+     -0.0221
+    ],
+    "whole_less_sum_at_the_last_station": -0.0226,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      0.04,
+      0.0405,
+      -0.0198,
+      -0.0079
+     ],
+     "even_valley": [
+      -0.0126,
+      -0.0055,
+      -0.0102,
+      -0.0116
+     ]
+    }
+   }
+  },
+  "DSPE, high friction": {
+   "60 m": {
+    "reference_s": [
+     437.8257,
+     1543.4454,
+     2583.1404,
+     3322.6028
+    ],
+    "reference_at_7.5_m_s": [
+     435.3017,
+     1533.6488,
+     2568.7622,
+     3305.5984
+    ],
+    "arrival_s": [
+     405.8485,
+     1279.3722,
+     2012.7818,
+     2657.1712
+    ],
+    "whole_error_s": [
+     -31.9772,
+     -264.0732,
+     -570.3587,
+     -665.4316
+    ],
+    "whole_error": [
+     -0.073,
+     -0.1711,
+     -0.2208,
+     -0.2003
+    ],
+    "error_of_the_even_valley_s": [
+     0.3802,
+     -0.7714,
+     -0.5434,
+     -0.8677
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "DEEE": [
+      -32.3575,
+      -69.9202,
+      -94.3253,
+      -117.4598
+     ],
+     "ESEE": [
+      0.0,
+      -34.3425,
+      -44.4882,
+      -54.5247
+     ],
+     "EEPE": [
+      0.0,
+      -3.1079,
+      -58.6033,
+      -74.0055
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -31.9772,
+     -108.1419,
+     -197.9602,
+     -246.8577
+    ],
+    "sum_of_the_separate_errors": [
+     -0.073,
+     -0.0701,
+     -0.0766,
+     -0.0743
+    ],
+    "whole_less_sum_at_the_last_station": -0.126,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.2789,
+      -0.33,
+      -0.3085,
+      -0.3136
+     ],
+     "even_valley": [
+      -0.1175,
+      -0.1177,
+      -0.1212,
+      -0.1263
+     ]
+    }
+   },
+   "30 m": {
+    "reference_s": [
+     437.8257,
+     1543.4454,
+     2583.1404,
+     3322.6028
+    ],
+    "reference_at_7.5_m_s": [
+     435.3017,
+     1533.6488,
+     2568.7622,
+     3305.5984
+    ],
+    "arrival_s": [
+     417.7768,
+     1387.2719,
+     2308.9399,
+     3007.7703
+    ],
+    "whole_error_s": [
+     -20.0489,
+     -156.1735,
+     -274.2005,
+     -314.8326
+    ],
+    "whole_error": [
+     -0.0458,
+     -0.1012,
+     -0.1062,
+     -0.0948
+    ],
+    "error_of_the_even_valley_s": [
+     2.4441,
+     2.9718,
+     4.6412,
+     5.9519
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "DEEE": [
+      -22.493,
+      -36.0932,
+      -48.1683,
+      -59.8197
+     ],
+     "ESEE": [
+      0.0,
+      -21.0347,
+      -27.2663,
+      -33.6982
+     ],
+     "EEPE": [
+      0.0,
+      -1.5124,
+      -13.4003,
+      -14.9114
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -20.0489,
+     -55.6686,
+     -84.1938,
+     -102.4774
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0458,
+     -0.0361,
+     -0.0326,
+     -0.0308
+    ],
+    "whole_less_sum_at_the_last_station": -0.0639,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.1932,
+      -0.1632,
+      -0.1373,
+      -0.15
+     ],
+     "even_valley": [
+      -0.0517,
+      -0.0554,
+      -0.0579,
+      -0.0617
+     ]
+    }
+   }
+  },
+  "PDES, high friction": {
+   "60 m": {
+    "reference_s": [
+     287.7221,
+     924.1295,
+     1494.5951,
+     2427.9026
+    ],
+    "reference_at_7.5_m_s": [
+     287.4541,
+     921.6703,
+     1491.0034,
+     2419.9593
+    ],
+    "arrival_s": [
+     253.3628,
+     814.135,
+     1328.8491,
+     2066.9071
+    ],
+    "whole_error_s": [
+     -34.3594,
+     -109.9945,
+     -165.7461,
+     -360.9956
+    ],
+    "whole_error": [
+     -0.1194,
+     -0.119,
+     -0.1109,
+     -0.1487
+    ],
+    "error_of_the_even_valley_s": [
+     0.3802,
+     -0.7714,
+     -0.5434,
+     -0.8677
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "PEEE": [
+      -32.7505,
+      -54.4993,
+      -71.1319,
+      -88.3589
+     ],
+     "EDEE": [
+      -1.2779,
+      -26.6267,
+      -55.4315,
+      -71.5102
+     ],
+     "EEES": [
+      0.0,
+      0.0,
+      0.0,
+      -49.5937
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -33.6481,
+     -81.8973,
+     -127.1068,
+     -210.3306
+    ],
+    "sum_of_the_separate_errors": [
+     -0.1169,
+     -0.0886,
+     -0.085,
+     -0.0866
+    ],
+    "whole_less_sum_at_the_last_station": -0.0621,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.098,
+      -0.1976,
+      -0.2135,
+      -0.2597
+     ],
+     "even_valley": [
+      -0.1175,
+      -0.1177,
+      -0.1212,
+      -0.1263
+     ]
+    }
+   },
+   "30 m": {
+    "reference_s": [
+     287.7221,
+     924.1295,
+     1494.5951,
+     2427.9026
+    ],
+    "reference_at_7.5_m_s": [
+     287.4541,
+     921.6703,
+     1491.0034,
+     2419.9593
+    ],
+    "arrival_s": [
+     282.7644,
+     894.3849,
+     1447.1529,
+     2280.6805
+    ],
+    "whole_error_s": [
+     -4.9578,
+     -29.7446,
+     -47.4422,
+     -147.2222
+    ],
+    "whole_error": [
+     -0.0172,
+     -0.0322,
+     -0.0317,
+     -0.0606
+    ],
+    "error_of_the_even_valley_s": [
+     2.4441,
+     2.9718,
+     4.6412,
+     5.9519
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "PEEE": [
+      -7.3154,
+      -8.2877,
+      -11.7318,
+      -16.3008
+     ],
+     "EDEE": [
+      -0.6193,
+      -16.8007,
+      -28.1807,
+      -35.8272
+     ],
+     "EEES": [
+      0.0,
+      0.0,
+      0.0,
+      -30.7035
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -5.4905,
+     -22.1166,
+     -35.2714,
+     -76.8796
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0191,
+     -0.0239,
+     -0.0236,
+     -0.0317
+    ],
+    "whole_less_sum_at_the_last_station": -0.029,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.0697,
+      -0.1253,
+      -0.1297,
+      -0.1611
+     ],
+     "even_valley": [
+      -0.0517,
+      -0.0554,
+      -0.0579,
+      -0.0617
+     ]
+    }
+   }
+  },
+  "SEDP, high friction": {
+   "60 m": {
+    "reference_s": [
+     314.8963,
+     708.2576,
+     1471.9427,
+     2279.9516
+    ],
+    "reference_at_7.5_m_s": [
+     314.3584,
+     709.7882,
+     1470.1395,
+     2274.4497
+    ],
+    "arrival_s": [
+     290.1198,
+     667.1773,
+     1346.7982,
+     1962.7989
+    ],
+    "whole_error_s": [
+     -24.7765,
+     -41.0804,
+     -125.1445,
+     -317.1527
+    ],
+    "whole_error": [
+     -0.0787,
+     -0.058,
+     -0.085,
+     -0.1391
+    ],
+    "error_of_the_even_valley_s": [
+     0.3802,
+     -0.7714,
+     -0.5434,
+     -0.8677
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "SEEE": [
+      -25.1567,
+      -36.6263,
+      -45.7224,
+      -55.4811
+     ],
+     "EEDE": [
+      0.0,
+      -2.4875,
+      -32.6443,
+      -62.9308
+     ],
+     "EEEP": [
+      0.0,
+      0.0,
+      -4.1072,
+      -69.9261
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -24.7765,
+     -39.8851,
+     -83.0173,
+     -189.2058
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0787,
+     -0.0563,
+     -0.0564,
+     -0.083
+    ],
+    "whole_less_sum_at_the_last_station": -0.0561,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.2045,
+      -0.1919,
+      -0.2452,
+      -0.2326
+     ],
+     "even_valley": [
+      -0.1175,
+      -0.1177,
+      -0.1212,
+      -0.1263
+     ]
+    }
+   },
+   "30 m": {
+    "reference_s": [
+     314.8963,
+     708.2576,
+     1471.9427,
+     2279.9516
+    ],
+    "reference_at_7.5_m_s": [
+     314.3584,
+     709.7882,
+     1470.1395,
+     2274.4497
+    ],
+    "arrival_s": [
+     300.7476,
+     686.9386,
+     1400.0088,
+     2145.5333
+    ],
+    "whole_error_s": [
+     -14.1486,
+     -21.3191,
+     -71.9339,
+     -134.4183
+    ],
+    "whole_error": [
+     -0.0449,
+     -0.0301,
+     -0.0489,
+     -0.059
+    ],
+    "error_of_the_even_valley_s": [
+     2.4441,
+     2.9718,
+     4.6412,
+     5.9519
+    ],
+    "each_stretch_alone_less_the_even_valley_s": {
+     "SEEE": [
+      -16.5927,
+      -22.6299,
+      -28.4253,
+      -34.7616
+     ],
+     "EEDE": [
+      0.0,
+      -1.0853,
+      -19.6984,
+      -31.8716
+     ],
+     "EEEP": [
+      0.0,
+      0.0,
+      -2.0181,
+      -16.7382
+     ]
+    },
+    "sum_of_the_separate_errors_s": [
+     -14.1486,
+     -20.7434,
+     -45.5006,
+     -77.4195
+    ],
+    "sum_of_the_separate_errors": [
+     -0.0449,
+     -0.0293,
+     -0.0309,
+     -0.034
+    ],
+    "whole_less_sum_at_the_last_station": -0.025,
+    "adds_up": false,
+    "in_a_channel_at_45_degrees": {
+     "whole_error": [
+      -0.0249,
+      -0.0227,
+      -0.0646,
+      -0.0613
+     ],
+     "even_valley": [
+      -0.0517,
+      -0.0554,
+      -0.0579,
+      -0.0617
+     ]
+    }
+   }
+  }
+ }
+}

@@ -189,6 +189,15 @@ def git(repo: Path, *arguments: str) -> str | None:
     return done.stdout.decode("utf-8") if done.returncode == 0 else None
 
 
+def is_committed(repo: Path, path: Path) -> bool:
+    """Whether git holds the file exactly as it stands in the working tree."""
+    relative = path.relative_to(repo).as_posix()
+    return (
+        git(repo, "ls-files", "--error-unmatch", relative) is not None
+        and git(repo, "diff", "--quiet", "HEAD", "--", relative) is not None
+    )
+
+
 def _outcomes_at(repo: Path, commit: str, directory: str) -> list[str]:
     """Evidence in a commit that members had been run by then."""
     found = [
