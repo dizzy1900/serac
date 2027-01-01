@@ -7,7 +7,37 @@
         "arrival_time_min": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "best": {
+                  "maximum": 360.0,
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "min"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "maximum": 360.0,
+                  "minimum": 0
+                },
+                "low": {
+                  "maximum": 360.0,
+                  "minimum": 0
+                },
+                "unit": {
+                  "const": "min"
+                }
+              }
             },
             {
               "type": "null"
@@ -72,7 +102,34 @@
         "flow_depth_m": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "m"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                }
+              }
             },
             {
               "type": "null"
@@ -83,13 +140,32 @@
         "lead_time_min": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "min"
+                      }
+                    }
+                  }
+                },
+                "unit": {
+                  "const": "min"
+                }
+              }
             },
             {
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The forecast's own lead time at this place, else the one the scenario states, which is the caller's and has no limit"
         },
         "replacement_value": {
           "anyOf": [
@@ -377,7 +453,34 @@
         "expected_fatalities": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Range"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Range"
+                }
+              ],
+              "properties": {
+                "best": {
+                  "minimum": 0
+                },
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "persons"
+                      }
+                    }
+                  }
+                },
+                "high": {
+                  "minimum": 0
+                },
+                "low": {
+                  "minimum": 0
+                },
+                "unit": {
+                  "const": "persons"
+                }
+              }
             },
             {
               "type": "null"
@@ -428,10 +531,11 @@
       "type": "string"
     },
     "contract_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "enum": [
         "0.1.0",
-        "0.2.0"
+        "0.2.0",
+        "0.3.0"
       ],
       "title": "Contract Version",
       "type": "string"
@@ -439,7 +543,34 @@
     "lives_in_warned_zone": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "unit": {
+                    "const": "persons"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "persons"
+            }
+          }
         },
         {
           "type": "null"

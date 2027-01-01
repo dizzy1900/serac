@@ -532,7 +532,34 @@
     "capacity_mw": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "unit": {
+                    "const": "MW"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "MW"
+            }
+          }
         },
         {
           "type": "null"
@@ -542,8 +569,11 @@
       "description": "Hydropower plants only"
     },
     "contract_version": {
-      "const": "0.2.0",
-      "default": "0.2.0",
+      "default": "0.3.0",
+      "enum": [
+        "0.2.0",
+        "0.3.0"
+      ],
       "title": "Contract Version",
       "type": "string"
     },
@@ -601,7 +631,34 @@
     "population": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Range"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Range"
+            }
+          ],
+          "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "unit": {
+                    "const": "persons"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
+            "low": {
+              "minimum": 0
+            },
+            "unit": {
+              "const": "persons"
+            }
+          }
         },
         {
           "type": "null"

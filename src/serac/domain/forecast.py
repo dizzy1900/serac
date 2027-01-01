@@ -19,10 +19,20 @@ from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_val
 from serac.domain.common import DOMAIN_CONFIG, SEMVER_PATTERN, Range, RangeUnit, Slug
 from serac.domain.geometry import MultiPolygon, Point, Polygon
 
-FORECAST_CONTRACT_VERSION = "0.4.0"
+FORECAST_CONTRACT_VERSION = "0.5.0"
 """0.3.0: every range's unit is enforced, and arrivals cannot precede what they follow.
 0.4.0: two optional lists, `transect_reach` and `volume_classes`. Each key is left out while it is
-unused, so a reader of the 0.3.0 schema still accepts such a message."""
+unused, so a reader of the 0.3.0 schema still accepts such a message.
+0.5.0: depths, discharges and dam sizes are not negative, and no arrival or lead time is later
+than `LONGEST_SIMULATION_MIN`. An older message that breaks one of these is refused
+now; it is still a message of its own version, and its own schema reads it
+(`contracts/README.md`)."""
+
+LONGEST_SIMULATION_MIN = 360.0
+"""The length, in minutes, of the longest simulation serac runs: six hours, the horizon of the
+runout design (`design_v2.HORIZON_S`, which a test compares with this). No forecast can know of an
+arrival later than that, so none may give one. It says nothing of when a real flow arrives: a later
+arrival is not forecast, and is left out. It does not bound the time a dam stands."""
 
 
 def _unused(value: object) -> bool:
@@ -64,11 +74,17 @@ class TransectArrival(BaseModel):
     model_config = DOMAIN_CONFIG
 
     transect_id: Slug
-    arrival_time_min: Annotated[Range, RangeUnit("min", minimum=0)]
-    peak_stage_m: Annotated[Range, RangeUnit("m")] | None = None
-    peak_discharge_m3s: Annotated[Range, RangeUnit("m3s")] | None = None
-    lead_time_min: Annotated[Range, RangeUnit("min")] | None = Field(
-        default=None, description="Minutes between the first alert and arrival"
+    arrival_time_min: Annotated[
+        Range, RangeUnit("min", minimum=0, maximum=LONGEST_SIMULATION_MIN)
+    ] = Field(description="Not later than the simulations run: six hours, or `horizon_min`")
+    peak_stage_m: Annotated[Range, RangeUnit("m", minimum=0)] | None = None
+    peak_discharge_m3s: Annotated[Range, RangeUnit("m3s", minimum=0)] | None = None
+    lead_time_min: Annotated[Range, RangeUnit("min", maximum=LONGEST_SIMULATION_MIN)] | None = (
+        Field(
+            default=None,
+            description="Minutes between the first alert and arrival. Negative where the flow "
+            "is there before the alert",
+        )
     )
 
 
@@ -83,8 +99,10 @@ class SecondarySurge(BaseModel):
 
     origin_chainage_km: float = Field(ge=0, allow_inf_nan=False)
     transect_id: Slug
-    arrival_after_breach_min: Annotated[Range, RangeUnit("min", minimum=0)]
-    peak_discharge_m3s: Annotated[Range, RangeUnit("m3s")] | None = None
+    arrival_after_breach_min: Annotated[
+        Range, RangeUnit("min", minimum=0, maximum=LONGEST_SIMULATION_MIN)
+    ] = Field(description="At most six hours: serac forecasts nothing further out")
+    peak_discharge_m3s: Annotated[Range, RangeUnit("m3s", minimum=0)] | None = None
     label: str = Field(min_length=1, description="e.g. 'cascade rules v0'")
 
 
@@ -95,9 +113,14 @@ class DammingEstimate(BaseModel):
 
     probability: Annotated[Range, RangeUnit("probability", minimum=0, maximum=1)]
     dam_location: Point | None = None
-    dam_height_m: Annotated[Range, RangeUnit("m")] | None = None
-    lake_volume_m3: Annotated[Range, RangeUnit("m3")] | None = None
-    breach_time_after_formation_min: Annotated[Range, RangeUnit("min", minimum=0)] | None = None
+    dam_height_m: Annotated[Range, RangeUnit("m", minimum=0)] | None = None
+    lake_volume_m3: Annotated[Range, RangeUnit("m3", minimum=0)] | None = None
+    breach_time_after_formation_min: Annotated[Range, RangeUnit("min", minimum=0)] | None = Field(
+        default=None,
+        description="Null when the breach is not dated, which never means that the dam holds. It "
+        "has no upper limit: nothing serac runs says when a dam breaks, and a dam can stand for "
+        "months. An alert that warns of the surge stays in force as long as this says.",
+    )
     secondary_surges: list[SecondarySurge] = Field(default_factory=list)
 
 
@@ -120,6 +143,7 @@ class TransectReach(BaseModel):
     )
     horizon_min: float = Field(
         gt=0,
+        le=LONGEST_SIMULATION_MIN,
         allow_inf_nan=False,
         description="Length of the simulations, in minutes after `origin_time_utc`. Nothing is "
         "said about an arrival after it.",
@@ -161,7 +185,7 @@ class TransectReach(BaseModel):
 
 
 def _arrival_mismatch(arrivals: list[TransectArrival], reach: list[TransectReach]) -> list[str]:
-    """An arrival is given exactly where at least one run arrived."""
+    """An arrival is given exactly where at least one run arrived, and within its runs' length."""
     given = {a.transect_id for a in arrivals}
     arrived = {r.transect_id for r in reach if r.runs_arrived > 0}
     problems: list[str] = []
@@ -169,6 +193,13 @@ def _arrival_mismatch(arrivals: list[TransectArrival], reach: list[TransectReach
         problems.append(f"an arrival is given where no run arrived: {extra}")
     if missing := sorted(arrived - given):
         problems.append(f"runs arrived and no arrival is given: {missing}")
+    horizons = {r.transect_id: r.horizon_min for r in reach}
+    if late := sorted(
+        a.transect_id
+        for a in arrivals
+        if a.transect_id in horizons and a.arrival_time_min.high > horizons[a.transect_id]
+    ):
+        problems.append(f"an arrival is later than the horizon of the simulations: {late}")
     return problems
 
 

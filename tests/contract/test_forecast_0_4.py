@@ -104,7 +104,7 @@ def test_an_unused_field_leaves_no_key_and_a_reader_of_0_3_0_accepts_the_message
     old: Draft202012Validator, new: Draft202012Validator
 ) -> None:
     forecast = CascadeForecast.model_validate(unused())
-    assert forecast.contract_version == FORECAST_CONTRACT_VERSION == "0.4.0"
+    assert forecast.contract_version == FORECAST_CONTRACT_VERSION == "0.5.0"
     dumps: list[dict[str, Any]] = [
         json.loads(forecast.model_dump_json()),
         json.loads(forecast.model_dump_json(indent=2, by_alias=True)),
@@ -202,7 +202,10 @@ def _set(*path: str | int, to: Any) -> Callable[[dict[str, Any]], None]:
             _set("volume_classes", 0, "transect_arrivals", 1, "transect_id", to=PLACES[0]),
             "repeated",
         ),
-        (_set("volume_classes", 0, "transect_reach", 0, "horizon_min", to=9.0), "other places or"),
+        (
+            _set("volume_classes", 0, "transect_reach", 0, "horizon_min", to=359.0),
+            "other places or",
+        ),
         (_set("volume_classes", 0, "transect_reach", to=None), "exactly when it used runs"),
         (_set("volume_classes", 0, to=_silent(shortfalls=[])), "must say why"),
         (_set("volume_classes", 0, "class_number", to=3), "volume not known"),

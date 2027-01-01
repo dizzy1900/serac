@@ -32,7 +32,7 @@ from serac.domain.common import (
     iter_source_ref_ids,
 )
 
-EVENT_CONTRACT_VERSION = "0.2.0"
+EVENT_CONTRACT_VERSION = "0.3.0"
 """0.2.0: every range's unit is enforced. A record written at 0.1.0 still validates."""
 
 

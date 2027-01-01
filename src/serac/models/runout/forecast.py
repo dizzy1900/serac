@@ -387,6 +387,15 @@ class RunoutSurrogate:
                 continue
             arrival = prediction.transect_arrival_q[j]
             stage = prediction.transect_stage_q[j]
+            # The v0 heads were never shown to stay above zero (gap 78). A depth below zero is no
+            # depth: the stage is left out, not cut off at zero, and the arrival says so.
+            impossible = bool(np.min(stage) < 0.0)
+            no_stage = (
+                " No stage is given: a quantile of this model's stage is below zero, which no "
+                "depth is."
+                if impossible
+                else ""
+            )
             out.append(
                 TransectArrival(
                     transect_id=transect_id,
@@ -398,10 +407,10 @@ class RunoutSurrogate:
                         notes=(
                             "Minutes after origin_time_utc. The release is emplaced at rest at "
                             "the channel head, so this is biased late by the unmodelled fall "
-                            "from the detachment."
+                            "from the detachment." + no_stage
                         ),
                     ),
-                    peak_stage_m=_range(stage[0], stage[1], stage[2], "m"),
+                    peak_stage_m=None if impossible else _range(stage[0], stage[1], stage[2], "m"),
                     peak_discharge_m3s=None,
                     lead_time_min=None,
                 )

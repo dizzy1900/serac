@@ -239,11 +239,19 @@ class RangeUnit:
     def __get_pydantic_json_schema__(
         self, schema: CoreSchema, handler: GetJsonSchemaHandler
     ) -> JsonSchemaValue:
-        properties: dict[str, Any] = {"unit": {"const": self.unit}}
+        # An estimate is a figure of the same quantity: `Range` holds it to the same unit.
+        properties: dict[str, Any] = {
+            "unit": {"const": self.unit},
+            "estimates": {"items": {"properties": {"unit": {"const": self.unit}}}},
+        }
+        limits: dict[str, float] = {}
         if self.minimum is not None:
-            properties["low"] = {"minimum": self.minimum}
+            limits["minimum"] = self.minimum
         if self.maximum is not None:
-            properties["high"] = {"maximum": self.maximum}
+            limits["maximum"] = self.maximum
+        if limits:
+            # `low <= best <= high` is the model's rule, so each of the three is inside them.
+            properties.update({key: dict(limits) for key in ("low", "high", "best")})
         return {"allOf": [handler(schema)], "properties": properties}
 
 
