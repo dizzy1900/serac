@@ -1904,12 +1904,14 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`reports/arrival_times/PLAN.md`). Not for planning: no person has checked the times. Langtang was left out.
 
-229. **No time band can be given for any kind of flow, at any distance.** The rule asks for six valleys of one kind in one stretch of distance; the best has four, and beyond 25 km there are at most three. What exists beyond 25 km is a list of cases,
+229. **No time band can be given for any kind of flow, at any distance.** The rule asks for six valleys of one kind in one stretch of distance; the best has four, also after a second search (debris flows and lahars, 25 to 60 km). What exists beyond 25 km is a list of cases,
     most of them slower than the 13.7 m/s that `docs/VALLEY_ALARM.md` takes as slowest. The cells of its table beyond 25 km stay empty.
-230. **The one cell that passes the rule should not be used.** All kinds together, 60 to 100 km: 2.0 to 18.9 m/s from six valleys, the smallest number allowed, 9.7 times wide where the limit is 10. It mixes lakes, lahars, a dam break and a fall of rock and ice, and
+230. **The one cell that passes the rule should not be used.** All kinds together, 60 to 100 km: 2.2 to 16.1 m/s from seven valleys, 7.3 times wide where the limit is 10. It mixes lakes, lahars, a dam break and a fall of rock and ice, and
     whether they may be mixed could not be tested. Without witnesses, or without distances of unstated kind, too few valleys are left.
 231. **The search ended at its download limit of 200 MB, not because it ran dry.** Unread, among others: the table of lahar travel times in Pierson and others 2014, a USGS report on the Mount St. Helens lahars, an Icelandic handbook on the Skaftá floods. Several publishers refused.
     `looked_at_without_result` in `reports/arrival_times/arrivals.json` lists what was tried.
+    **Partly closed 2026-12-31:** a second search read a list fixed beforehand (`PLAN.md`, "Second search"). What opened was read;
+    much did not open (gap 259). It gave two more places beyond 25 km and no band of one kind.
 232. **Most distances and many starts are weaker than they look.** For three quarters of the places that can serve in a band the source does not say whether its distance follows the river; ±15 % is a judgement of the plan. Starts are often an explosion, an earthquake or a slide into a lake.
     At one landslide dam (Baige 2018) the papers differ by 33 hours on when the outflow began.
 233. **The slow end of the valley study's time band is not the latest possible.** A front of rock and ice in Chile went slower than 13.7 m/s at 27.5 km, just beyond the rule's limit (its source doubts whether it ran without a stop), and the Seti flood itself may have. Its fast end may not be the earliest. Changes to the table of
@@ -1941,3 +1943,17 @@ Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`
 256. **The older v0 commands run on today's bed without any gate.** `serac runout run` and `serac runout study`, with a new folder for their reports, and the scripts for the v0 cascade and range study still build the filled bed through `corridor_terrain`, whatever bed is in force, and can run the present solver on it. They write arrivals and reaches. They belong to the retired ensemble and feed no forecast of v2. The reports of cost and stability did the same and refuse now. Somebody could still take their output for a run on the accepted bed.
 257. **The hashes of the two candidate beds were only ever made on Macs.** They came out the same when the beds were built again on 2026-12-31, there and on a second Mac with the same kind of processor and nearly the same system, at 60 m and 30 m. Another platform or another version of the libraries may resample the elevation models differently in the last digit. The bed is then refused, which is safe, and the run has to move back or the plan has to name another hash. Nobody has built them on Linux or another processor.
 258. **The whole chain was never tried on a conditioned bed with real members.** Single members, a stop and a failure were run with the solver on small made-up valleys with cuts, added ground and side outlets. From the library on, the 640 members were made up as well. Time and disk are estimates: at 60 m about 35 core-hours, with a range of 13 to 98, against the plan's stop at 40, and at 30 m about 280, 83 to 854 (`docs/FROM_ANSWER_TO_RUN.md`). Two things rest on people: that the stability run was made and passed before any member, which the launcher does not ask, and that the evidence for L3, L4 and L5 is of the bed in force, because the launcher compares only its solver. Asking for either would change a launch condition.
+
+### Found by the second search for arrival times (numbered from 259)
+
+Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`. Not for planning: no person has checked the times.
+
+259. **Many named sources on past flows did not open.** Publishers refused or asked a browser to prove itself, and some have no open copy:
+    Pierson 1998, Pierson and others 1990 and the National Research Council report on Nevado del Ruiz, Cook and others 2018, both papers
+    of Cenderelli and Wohl, most papers on Kolka 2002, Björnsson 2002. Nothing was worked around. Twice the tool's permission system
+    refused an agent that went on to look for an open copy, and that was not tried another way. A person with a library can read them.
+260. **A second source that agrees can remove a case from the bands.** A witness time printed to the minute gets ±5 minutes, readings are
+    spanned, and a short time then starts below zero. Yungay, the fastest case, was out of the bands that way until the last check took
+    the second reading out on another ground (it was worked out, not observed). The rule was not changed.
+261. **Tables of travel times that mix observed and computed values are left out whole.** Pierson and others 2014, Table 1, and a figure
+    of USGS Professional Paper 1630 do not say which value is which. They may hold several timed lahars; their originals are needed.

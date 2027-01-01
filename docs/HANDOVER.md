@@ -108,7 +108,7 @@ None of them may run the solver on the Langtang corridor, accept a bed, move a l
 
 **The launcher is ready for either bed that meets L11** ([79](https://github.com/dizzy1900/serac/pull/79), gaps 255 to 258). It builds `lower-of-two` and `patch-breach` by name and runs on neither: today's bed stays in force and refused until an amendment, the code and the owner's own entry all name another. `docs/FROM_ANSWER_TO_RUN.md` has the steps after the answer to Q3.
 
-**Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check.
+**Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check. A second search read sources left unread and changed no verdict of a kind ([77](https://github.com/dizzy1900/serac/pull/77), gaps 259 to 261).
 
 The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 

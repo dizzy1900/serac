@@ -16,10 +16,11 @@ Then a sixth river bed was built and judged: 239 to 241 are new.
 Then alerts were locked against the new forecast: 235 and 236 are closed, 234 is partly closed, 249 to 251 are new.
 Then the launcher was made ready for either candidate bed: 255 to 258 are new.
 Then a model along the valley line was tried and not taken up: 204 to 208 are new.
+A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 204 gaps, 24 are closed, 31 partly closed, 138 still true, and 11 cannot be checked from the repository.** Of the 180 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 40 later, and 23 by nobody.
+**Of 207 gaps, 24 are closed, 32 partly closed, 140 still true, and 11 cannot be checked from the repository.** Of the 183 not closed, 81 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 39 later, and 23 by nobody.
 
 ## The ten that matter most
 
@@ -236,8 +237,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 212 | Pools in diagonal channels are crossed far too early; both lists of misses have it now | partly closed | life safety | agent, later |
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
-| 230 | The one band that passes the rule mixes kinds and rests on six valleys | still true | result | nobody: too few events |
-| 231 | The search for arrival times stopped at its download limit; known sources are unread | still true | documents | agent, later |
+| 230 | The one band that passes the rule mixes kinds and rests on seven valleys | still true | result | nobody: too few events |
+| 231 | The first search for arrival times stopped at its limit; a second read what opened | partly closed | documents | outside person |
 | 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
 | 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |
 | 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is coded, not judged | partly closed | result | agent, later |
@@ -254,3 +255,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 256 | The older v0 commands run on today's bed without any gate | still true | result | agent, later |
 | 257 | The hashes of the two candidate beds were only ever made on Macs | still true | running it | agent, later |
 | 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
+| 259 | Many named sources on past flows did not open | still true | documents | outside person |
+| 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
+| 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
