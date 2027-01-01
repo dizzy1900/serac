@@ -31,6 +31,7 @@ import gzip
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import time
 from datetime import UTC, datetime
@@ -58,6 +59,8 @@ ADAPTER = "scripts/river_levels_fetch.py"
 ADAPTER_VERSION = "0.1.0"
 ATL03_LIMIT_BYTES = 150_000_000
 """Below the plan's 250 MB, to leave room for the printed papers within 300 MB in all."""
+MIN_FREE_BYTES = 7_000_000_000
+"""The machine is shared: nothing is written when less than this is free."""
 BELT_M = 90.0
 REACH_M = 150.0
 """A window covers the track wherever it is within this distance of the river line."""
@@ -128,6 +131,9 @@ class Fetcher:
         file = self.repo / path
         if file.exists():
             return file.read_bytes() if keep_plain else gzip.decompress(file.read_bytes())
+        free = shutil.disk_usage(self.repo).free
+        if free < MIN_FREE_BYTES:
+            raise SystemExit(f"stopped: only {free / 1e9:.1f} GB free on this disk")
         for attempt in range(4):
             try:
                 response = self.client.get(url)
