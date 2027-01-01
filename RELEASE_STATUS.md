@@ -1891,16 +1891,32 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
 
 Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`, by a rule fixed first (`reports/arrival_times/PLAN.md`). Not for planning: no person has checked the times. Langtang was left out.
 
-229. **No time band can be given for any kind of flow, at any distance.** The rule asks for six valleys of one kind in one stretch of distance; the best has four, and beyond 25 km there are at most three. What exists beyond 25 km is a list of cases,
+229. **No time band can be given for any kind of flow, at any distance.** The rule asks for six valleys of one kind in one stretch of distance; the best has four, also after a second search (debris flows and lahars, 25 to 60 km). What exists beyond 25 km is a list of cases,
     most of them slower than the 13.7 m/s that `docs/VALLEY_ALARM.md` takes as slowest. The cells of its table beyond 25 km stay empty.
 230. **The one cell that passes the rule should not be used.** All kinds together, 60 to 100 km: 2.0 to 18.9 m/s from six valleys, the smallest number allowed, 9.7 times wide where the limit is 10. It mixes lakes, lahars, a dam break and a fall of rock and ice, and
     whether they may be mixed could not be tested. Without witnesses, or without distances of unstated kind, too few valleys are left.
 231. **The search ended at its download limit of 200 MB, not because it ran dry.** Unread, among others: the table of lahar travel times in Pierson and others 2014, a USGS report on the Mount St. Helens lahars, an Icelandic handbook on the Skaftá floods. Several publishers refused.
     `looked_at_without_result` in `reports/arrival_times/arrivals.json` lists what was tried.
+    **Partly closed 2026-12-31:** a second search read a list fixed beforehand (`PLAN.md`, "Second search"). What opened was read;
+    much did not open (gap 259). It gave one more place beyond 25 km and no band.
 232. **Most distances and many starts are weaker than they look.** For three quarters of the places that can serve in a band the source does not say whether its distance follows the river; ±15 % is a judgement of the plan. Starts are often an explosion, an earthquake or a slide into a lake.
     At one landslide dam (Baige 2018) the papers differ by 33 hours on when the outflow began.
 233. **The slow end of the valley study's time band is not the latest possible.** A front of rock and ice in Chile went slower than 13.7 m/s at 27.5 km, just beyond the rule's limit (its source doubts whether it ran without a stop), and the Seti flood itself may have. Its fast end may not be the earliest. Changes to the table of
     `docs/VALLEY_ALARM.md` are proposed in `docs/ARRIVAL_TIMES.md` and were not made: a person has to check them.
+
+### Found by the second search for arrival times (numbered from 259)
+
+Found 2026-12-31 by AI agents, `docs/ARRIVAL_TIMES.md`. Not for planning: no person has checked the times.
+
+259. **Many named sources on past flows did not open.** Publishers refused or asked a browser to prove itself, and some have no open copy:
+    Pierson 1998, Pierson and others 1990 and the National Research Council report on Nevado del Ruiz, Cook and others 2018, both papers
+    of Cenderelli and Wohl, most papers on Kolka 2002, Björnsson 2002. Nothing was worked around. Twice the tool's permission system
+    refused an agent that went on to look for an open copy, and that was not tried another way. A person with a library can read them.
+260. **A second source that agrees can remove a case from the bands.** A witness time printed to the minute gets ±5 minutes, readings are
+    spanned, and a short time then starts below zero. So Yungay, the fastest case, is out of the bands since a report gave 3 minutes
+    where another gives 2 to 4. The rule was not changed after the fact.
+261. **Tables of travel times that mix observed and computed values are left out whole.** Pierson and others 2014, Table 1, and a figure
+    of USGS Professional Paper 1630 do not say which value is which. They may hold several timed lahars; their originals are needed.
 
 ### Found while building the chance of arrival and the volume classes (numbered from 234)
 

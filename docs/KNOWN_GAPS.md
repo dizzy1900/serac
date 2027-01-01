@@ -13,10 +13,11 @@ After that 211 was closed and 212 partly closed: the figures for flow over drops
 Arrival times of past events were collected that day, too: 229 to 233 are new.
 Then the chance of arrival and four volume classes were built into the forecast: 150 is partly closed, 234 to 237 are new.
 Then a sixth river bed was built and judged: 239 to 241 are new.
+A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 192 gaps, 22 are closed, 30 partly closed, 129 still true, and 11 cannot be checked from the repository.** Of the 170 not closed, 79 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 34 later, and 21 by nobody.
+**Of 195 gaps, 22 are closed, 31 partly closed, 131 still true, and 11 cannot be checked from the repository.** Of the 173 not closed, 79 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 33 later, and 21 by nobody.
 
 ## The ten that matter most
 
@@ -229,7 +230,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 221 | The live feed's restart was tried at no real server, and after a day needs a person | still true | running it | agent, later |
 | 229 | No time band can be given for any kind of flow: too few past events are timed | still true | life safety | agent, later |
 | 230 | The one band that passes the rule mixes kinds and rests on six valleys | still true | result | nobody: too few events |
-| 231 | The search for arrival times stopped at its download limit; known sources are unread | still true | documents | agent, later |
+| 231 | The first search for arrival times stopped at its limit; a second read what opened | partly closed | documents | outside person |
 | 232 | Most distances and many starts of past flows are of an unstated or indirect kind | still true | result | nobody: the sources do not say |
 | 233 | The valley study's slowest speed is not the slowest seen; its table waits for a check | still true | life safety | outside person |
 | 234 | Chance of arrival and volume classes were tried on made-up runs only; test A is not coded | still true | result | agent, later |
@@ -239,3 +240,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
 | 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
 | 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
+| 259 | Many named sources on past flows did not open | still true | documents | outside person |
+| 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
+| 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
