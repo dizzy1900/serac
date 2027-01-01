@@ -313,6 +313,8 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
     rng = np.random.default_rng(20270101)
     seconds: dict[str, Any] = {}
     for cell, found in members.items():
+        if not found:
+            continue
         groups = [[r["processor_s"] for i, r in found.items() if fifth(i) == k] for k in range(5)]
         groups = [g for g in groups if g]
         draws = np.mean(
@@ -438,6 +440,11 @@ def options(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str
             f"{a} m and {b} m": same_money(members, a, b, dearer)
             for a, b, dearer in (("60", "30", 7.0), ("30", "15", 7.0), ("60", "15", 49.0))
         }
+        out["members"]["with_a_library_of_640"] = {
+            f"{a} m and {b} m, {n} pairs": same_money(members, a, b, 7.0, (640, n, 640 - n))
+            for a, b in (("60", "30"), ("30", "15"))
+            for n in (32, 128)
+        }
         out["members"]["processor_s_of_a_member"] = {
             c: statistics.mean(v) for c, v in spent.items()
         }
@@ -493,10 +500,16 @@ BUDGET = 40
 """Fine members that the money would buy."""
 
 
-def same_money(members: dict[str, dict[int, Any]], coarse: str, fine: str, dearer: float) -> Any:
+def same_money(
+    members: dict[str, dict[int, Any]],
+    coarse: str,
+    fine: str,
+    dearer: float,
+    counts: tuple[int, int, int] | None = None,
+) -> Any:
     """Root mean square error over `DRAWS` draws of (1) `BUDGET` fine members alone and (2) fewer
     fine ones, each with its coarse twin, and more coarse ones, for the same money. Right is what
-    all members of the fine grid say. The correction is of the share that has arrived by a time."""
+    all members of the fine grid say. `counts` gives (1), the pairs and the further coarse ones. The correction is of the share that has arrived by a time."""
     indices = sorted(set(members[coarse]) & set(members[fine]))
     last = {
         c: np.array([m[i][-1] if m[i][-1] is not None else np.inf for i in indices], dtype=float)
@@ -519,18 +532,21 @@ def same_money(members: dict[str, dict[int, Any]], coarse: str, fine: str, deare
 
     right = np.array(told(by(f)))
     rng = np.random.default_rng(20270101)
+    alone = BUDGET
     pairs = int(0.6 * BUDGET)
     more = int(BUDGET * dearer - pairs * (dearer + 1.0))
+    if counts is not None:
+        alone, pairs, more = counts
     off: dict[str, list[Any]] = {"fine alone": [], "coarse alone": [], "fine and coarse": []}
     for _ in range(DRAWS):
-        k = rng.integers(0, len(indices), BUDGET)
+        k = rng.integers(0, len(indices), alone)
         off["fine alone"].append(np.array(told(by(f[k]))) - right)
         k, j = rng.integers(0, len(indices), pairs), rng.integers(0, len(indices), more)
         every = np.concatenate([c[k], c[j]])
         off["coarse alone"].append(np.array(told(by(every))) - right)
         off["fine and coarse"].append(np.array(told(by(every) + by(f[k]) - by(c[k]))) - right)
     return {
-        "fine_members_alone": BUDGET,
+        "fine_members_alone": alone,
         "pairs": pairs,
         "further_coarse_members": more,
         "a_fine_member_costs_coarse_ones": dearer,

@@ -44,7 +44,7 @@ import runout_l2_evidence as l2
 
 from serac.models.runout.design_v2 import HORIZON_S, LIBRARY_SEED, member_values
 from serac.models.runout.params import GRAVITY, SolverSettings, VoellmyParameters
-from serac.models.runout.solver import VoellmySolver
+from serac.models.runout.solver import VoellmySolver, _active_window
 from serac.models.runout.solver_kernel import WORK_FIELDS, CompiledWindow, start_spans
 
 F64 = NDArray[np.float64]
@@ -107,17 +107,26 @@ class Blocks:
         self.cut()
 
     def cut(self) -> None:
-        """Blocks with about equally many wet cells."""
-        rows = self.state[0].shape[0]
-        wet = np.cumsum((self.state[0] > 0.0).sum(axis=1)).astype(float)
-        edges = [0]
+        """Blocks with about equally many wet cells, inside the window that the solver would take.
+
+        The window matters for more than speed: a film too thin to count as wet that lies outside
+        it stands still, and inside it moves.
+        """
+        s = self.solver.s
+        found = _active_window(self.state[0], s.dry_depth_m, 2 * s.window_refresh_steps + 4)
+        assert found is not None
+        begin, rows, across = found[0].start, found[0].stop, found[1]
+        wet = np.cumsum((self.state[0][found] > 0.0).sum(axis=1)).astype(float)
+        edges = [begin]
         for k in range(1, self.count):
-            edges.append(int(np.clip(np.searchsorted(wet, wet[-1] * k / self.count), 1, rows - 1)))
+            at = begin + int(np.searchsorted(wet, wet[-1] * k / self.count))
+            # a block thinner than the shared rows could not fill its neighbours'
+            edges.append(int(np.clip(at, edges[-1] + HALO, rows - HALO * (self.count - k))))
         self.edges = [*edges, rows]
-        self.blocks: list[tuple[CompiledWindow, slice, slice, Any]] = []
+        self.blocks: list[tuple[CompiledWindow, tuple[slice, slice], slice, Any]] = []
         for first, last in pairwise(self.edges):
-            top, bottom = max(first - HALO, 0), min(last + HALO, rows)
-            window = (slice(top, bottom), slice(0, self.state[0].shape[1]))
+            top, bottom = max(first - HALO, begin), min(last + HALO, rows)
+            window = (slice(top, bottom), across)
             ground = self.solver._ground(window)
             own = tuple(a[window].copy() for a in self.state)
             shape = own[0].shape
@@ -128,7 +137,8 @@ class Blocks:
                 np.empty((*shape, WORK_FIELDS)),
             )
             bins = None if self.bins is None else self.bins[window]
-            self.blocks.append((kernel, slice(top, bottom), slice(first - top, last - top), bins))
+            own_rows = slice(first - top, last - top)
+            self.blocks.append((kernel, window, own_rows, bins))
 
     def _each(self, what: Callable[[int], Any]) -> list[Any]:
         if self.pool is None:
@@ -156,6 +166,9 @@ class Blocks:
 
     def step(self, limit_s: float) -> float:
         solver, s = self.solver, self.solver.s
+        if self.steps and self.steps % s.window_refresh_steps == 0:
+            self.whole()
+            self.cut()
         fastest = max(self._each(lambda k: self.blocks[k][0].fastest(s.dry_depth_m)))
         dt = solver._cfl_limit(fastest)
         if self.steps == 0:
@@ -186,8 +199,8 @@ class Blocks:
         return dt
 
     def whole(self) -> tuple[F64, ...]:
-        for kernel, rows, own, _ in self.blocks:
-            at = slice(rows.start + own.start, rows.start + own.stop)
+        for kernel, (rows, across), own, _ in self.blocks:
+            at = (slice(rows.start + own.start, rows.start + own.stop), across)
             for whole, part in zip(self.state, kernel.state, strict=True):
                 whole[at] = part[own]
         return self.state
