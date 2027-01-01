@@ -562,6 +562,33 @@ def test_killed_at_every_stage_nothing_is_lost(
     assert log_text.count("signal 9") == len(STAGES) + 1
 
 
+def test_a_stop_that_python_swallows_is_told_again() -> None:
+    """It came while a dead object was cleared up. The feed went on until it was killed."""
+    program = """
+import os, signal, time, weakref
+from serac import cli_stream
+cli_stream.STOP_AGAIN_S = 0.2
+cli_stream.stop_in_order(with_parent=False)
+class Thing: pass
+thing = Thing()
+watcher = weakref.ref(thing, lambda _: (os.kill(os.getpid(), signal.SIGTERM), time.sleep(0.01)))
+del thing
+print("swallowed", flush=True)
+try:
+    time.sleep(5)
+    print("nobody stopped it")
+finally:
+    cli_stream.ending_in_order()
+    time.sleep(0.5)
+    print("ended in order")
+"""
+    done = subprocess.run(
+        [sys.executable, "-c", program], capture_output=True, text=True, timeout=60, check=False
+    )
+    assert done.returncode == 0 and "SystemExit" in done.stderr
+    assert done.stdout.split("\n")[:2] == ["swallowed", "ended in order"]
+
+
 def test_a_second_supervisor_on_one_file_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

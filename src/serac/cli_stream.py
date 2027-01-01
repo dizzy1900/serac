@@ -35,6 +35,7 @@ from serac.adapters.seismic.feed_numbers import (
     ENOUGH_DISK,
     OLD_AFTER_S,
     QUIET_AFTER_S,
+    STOP_AGAIN_S,
     STOP_S,
     STREAM_QUIET_AFTER_S,
 )
@@ -165,10 +166,18 @@ def _say(text: str) -> None:
 def stop_in_order(*, with_parent: bool) -> None:
     """Let SIGTERM end the program as Ctrl-C does, so that the feed can write that it ended. With
     `with_parent` the end of the standard input does the same: a supervisor that was killed must
-    not leave a feed behind that nobody watches and that holds the state file."""
+    not leave a feed behind that nobody watches and that holds the state file.
+
+    Python swallows an exception that is raised while it clears up a dead object, and so it may
+    swallow this one. Until `ending_in_order` is called it is therefore raised again and again."""
+
+    def again(*_: object) -> None:
+        raise SystemExit(0)
 
     def stop(*_: object) -> None:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGALRM, again)
+        signal.setitimer(signal.ITIMER_REAL, STOP_AGAIN_S, STOP_AGAIN_S)
         raise SystemExit(0)
 
     signal.signal(signal.SIGTERM, stop)
@@ -185,6 +194,11 @@ def stop_in_order(*, with_parent: bool) -> None:
 
     if with_parent:
         threading.Thread(target=end_with_parent, name="feed-parent", daemon=True).start()
+
+
+def ending_in_order() -> None:
+    """The feed has begun to end, and nothing may disturb it now."""
+    signal.setitimer(signal.ITIMER_REAL, 0)
 
 
 @run_app.command("seedlink")
@@ -338,12 +352,17 @@ def run_seedlink(
 
     threading.Thread(target=say_status, name="feed-status", daemon=True).start()
     try:
-        with feed_speaks(Teller(message_bus, "feed"), lambda: feed.status().newest_sample):
+        with feed_speaks(
+            Teller(message_bus, "feed"),
+            lambda: feed.status().newest_sample,
+            lambda: feed.status().lost_later,
+        ):
             summary = SeedLinkIngestor(feed, message_bus).run(sncls, max_chunks=max_chunks)
     except (BusError, FeedFileBlockedError) as exc:
         _say(f"serac stream run seedlink: STOPS, nothing is listening: {exc}")
         raise typer.Exit(BLOCKED) from exc
     finally:
+        ending_in_order()
         ended.set()
         with contextlib.suppress(Exception):  # must not hide why the feed ended
             message_bus.close()
@@ -584,7 +603,7 @@ def feed_status(
     if life.lost_later:
         typer.echo(
             f"  THE BUS LOST {life.lost_later} records that it had accepted. They were asked for "
-            "again; what no server had is in the gaps"
+            "again or are counted as gaps"
         )
     if code:
         raise typer.Exit(code)

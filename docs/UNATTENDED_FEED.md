@@ -48,6 +48,7 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code, and b
 - **A look at the first server costs a second connection for ten minutes,** to another server than the one in use. Breaking off to try would make the feed deaf on purpose, each time.
 - **The limit stops the supervisor for good.** A program that dies 40 times in three hours has a fault that the 41st start will not mend, and each start burdens a server.
 - **Giving up, a hole and a wait are said on the error output at once,** and again every ten minutes while they last.
+- **A stop that Python swallowed.** Until later that day a feed that was told to stop at an unlucky moment went on until it was killed after 20 seconds, and its file did not say that it had stopped. It is now told again every 3 seconds until it begins to end.
 - **Who reads the bus** could not tell a quiet hour from a dead feed. Since later on 1 January 2027 the feed and each stage after it put signs of life on it: [`SILENCE.md`](SILENCE.md). `feed-status` asks about the feed alone and says more about it; `serac stream chain-status` asks about the whole chain.
 
 Every number here is a guess of an AI agent, unless the file that holds them all says where it was measured: `src/serac/adapters/seismic/feed_numbers.py`.
