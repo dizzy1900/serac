@@ -362,3 +362,52 @@ against it is that a statement needs two days.
 
 This was found by the test and not by any data. It makes readings possible; which bed that favours
 is not known.
+
+---
+
+# Amendment 2 (1 January 2027, before any height of a finer model was read)
+
+The text above is kept as written. Where the two differ, this holds.
+
+**Seen since Amendment 1:** the search reports and `SOURCES.md`; the floors of the beds, recomputed
+to list the judged places; the preview pictures laid on those places. **Still no height of any finer
+model had been fetched or read, and none is held.** A second AI agent was asked to refute the work.
+It ran the coded rules on ground that it made up and found holes in them
+(`RESULTS.md` section 10). This amendment mends them. Every change makes a verdict harder to reach
+or turns a wrong verdict into `null`, except A2.4's second half, which lets a long local fault
+count against a bed; that one works the same way in both directions and for both beds.
+
+- **A2.1. Seen needs the whole belt.** Section 6 asked for valid cells near the lowest cell and near
+  the mapped line. A channel that lies elsewhere in the 90 m belt and is wholly a gap was ignored,
+  and a bench beside it was read as the floor. Now the floor counts as seen in a 60 m piece only if,
+  in addition, **at least nine tenths of the unit's cells in that piece of the belt are valid.**
+- **A2.2. The 30 m mean uses supported cells only.** One wrong low cell could pull the `coarse`
+  reading down and make a sound bed "too high".
+- **A2.3. Too high on some days and too deep on others is `null`:** the witnesses disagree.
+- **A2.4. How much of a place a witness must read.** Section 7 asked for three pieces. On a stretch
+  of several kilometres two days could each read 180 m, far apart, and speak for the whole. Now a
+  unit is a witness at a place only if it has a reading in **at least half of the place's 60 m
+  pieces** (and in three, where the place has six or more). And because a median over a long
+  stretch hides a fault of kilometres: a unit also says "too high" (or "too deep") at a place when
+  **five neighbouring pieces in a row** are each too high (each too deep) by the rule for one
+  piece. Such a unit does not say "agrees".
+- **A2.5. Level water is not a false barrier.** Section 5 says that a lake behind a real dam shows
+  no rise; section 8 had no guard for it. Now: if, in any unit that counts, two neighbouring seen
+  pieces inside the place differ by less than 0.5 m, the barrier is `unknown`, with that reason.
+  A river in this corridor falls more than that in 60 m nearly everywhere; where it does not, the
+  rule costs a verdict and gives no wrong one.
+- **A2.6. A unit counts at a barrier only if it saw the floor in half of the place's pieces**
+  (A2.4's number). "Away from mapped works" stays as written. It cannot be applied yet: the
+  committed map extract holds no works. Until it can, a barrier called real carries that note.
+- **A2.7. The copy test works on small windows.** Section 6 took one spread over at least 100 cells
+  of a belt, so a fill of just the gap at the floor, a small part of the belt, would have passed.
+  Now the spread of unit minus source is taken in every window of 10 by 10 cells (80 m) that lies
+  within 90 m of the river line and has at least 50 valid cells; a window with a spread under 0.5 m
+  against GLO-30, SRTM, AW3D30 **or ASTER GDEM** is dropped, and a unit with any such window is
+  marked. ASTER GDEM had been left out.
+- **A correction to Amendment 1.** It says that a wrong patch of several cells "passed the old rule
+  too". Three wrong cells in a line failed the old rule and pass the new one. So Amendment 1 does
+  loosen the rule for such a patch. A2.1, A2.2 and the two days are what stand against it.
+
+Coded and tested on made-up ground: A2.1 to A2.6 without the works. Not coded: A2.7, like the rest
+of the copy test. No second agent has tried to refute this amendment.

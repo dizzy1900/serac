@@ -29,10 +29,12 @@ What the run did produce:
 
 1. the list of what exists, with licence, size and access, also of what is useless;
 2. from public preview pictures, **where the 8 m strips have data near each judged place and on how
-   many days**: an upper bound on what an account would add (section 3);
+   many days** (section 3). It holds no height and is no evidence about a bed;
 3. a command that fetches the 8 m windows and the original laser data once the owner has a token
    (section 6), with a dry run, a size limit and offline tests;
-4. the plan's rules as tested code, so that the reading is fixed before a height arrives.
+4. the reading rules of the plan as tested code (sections 6 to 8, with two amendments). **Not
+   coded:** the copy test, the flag for mapped works, the choice of open ground for the tie, and
+   the part that lays real windows on the river (section 6 below).
 
 ## 2. What was done, in order
 
@@ -44,122 +46,136 @@ What the run did produce:
 | then | **the plan was committed (`09cb71f`)**. Nothing had been laid on the river and no height was held |
 | after the plan | the preview pictures of the 30 files whose outline touches the river line were fetched (11 MB) and their position checked against shading computed from GLO-30 |
 | after the plan | the rules were coded and tried on a made-up valley. That showed that one rule could never be met in a steep gorge; **Amendment 1** of the plan changed it (3 close neighbours to 2) before any height was read |
-| after the plan | the two searches came back. `SOURCES.md` was written |
+| after the plan | the two searches came back. `SOURCES.md` was written. When the plan was committed the agent knew of the 8 m models and their guides only; the open product NepalDTM and the lidar scans came with the search reports afterwards. The repository cannot show that: it shows only that `SOURCES.md` was committed after the plan |
 | after the plan | today's bed, `patch-breach` and `lower-of-two` were recomputed from unchanged code at 60 and 30 m to read their floors. **All six fingerprints match those on record** (`reports/runout_bed/l11.json`). From them alone the 115 places were listed ([`places.json`](places.json)) |
-| last | the previews were laid on the places (section 3) |
+| then | the previews were laid on the places (section 3) |
+| last | another agent tried to refute the work (section 10). **Amendment 2** of the plan mends the holes it found in the rules, still before any height was read, and the account command was mended |
 
 **The earlier results were known** to the agent from the start: which bed the river levels lean
 towards, and where. The plan says so in its section 2.
 
-## 3. Where the 8 m strips have data: an upper bound from preview pictures
+## 3. Where the 8 m strips have data, from preview pictures
 
-**Read this section as "how much an account could add", not as evidence about a bed.** A preview is
-a small shaded picture. It holds no height. One pixel is about 53 m wide for a strip and 162 m for
-the mosaic, so a gap at the floor of a gorge does not show in it. The figures say that a strip has
-data *around* a place. Whether it saw the floor is not known, and the plan expects gaps exactly at
-the false walls (its section 5).
+**Read this section as "what an account might add", not as evidence about a bed.** A preview is a
+small shaded picture. It holds no height. One pixel is about 53 m wide for a strip and 162 m for the
+mosaic, so a gap at the floor of a gorge does not show in it. The figures say that a strip has data
+*around* a place. Whether it saw the floor is not known, and the plan expects gaps exactly at the
+false walls (its section 5).
 
 How the figures were made ([`coverage.json`](coverage.json), [`coverage_by_km.csv`](coverage_by_km.csv)):
 
 - a pixel of value 0 counts as a gap; pixels within 250 m of the river line are counted;
-- a strip "has data" at a place if at least half of those pixels are not gaps. **That half was
-  chosen after the plan**, for this summary only; the shares themselves are in `coverage.json`;
-- strips of the same day count as one day;
-- "outside December to March" matters because the plan does not take a rise seen on winter days
-  only as a barrier: it may be snow.
+- **two counts of days are given.** "Any data": at least one such pixel of a strip is not a gap.
+  Only this one is an upper bound on the days an account could add. "Half or more": at least half
+  of them are not gaps; a threshold **chosen after the plan**, for this summary only. A first
+  version of this report gave the second count alone and called it an upper bound, which it is not;
+  the refuting agent found that (section 10);
+- strips of the same day count as one day, and the mosaic is never counted as a day;
+- "outside winter" means outside December to March. The plan does not take a rise seen on winter
+  days only as a barrier: it may be snow.
 
 The check of the pictures' position ([`preview_check.json`](preview_check.json)): the shading of
-each picture was compared with shading from GLO-30, as laid and shifted by one pixel each way. 27 of
-30 fit best as laid (correlation 0.31 to 0.91; the mosaic 0.91). **Three do not**: the strip of
-2014-10-15 and the two cross-track strips of May 2015 fit best one pixel away, and weakly (0.13 to
-0.31). They are counted all the same, because the figures are upper bounds. Without them 34 of the
-115 places lose one day; no place in the three tables below loses a year.
+each picture was compared with shading from GLO-30, as laid and shifted by up to four pixels each
+way. 27 of 30 fit best as laid (correlation 0.34 to 0.91; the mosaic 0.91). **Three do not**: the
+strip of 2014-10-15 and the two cross-track strips of 2015-05-03 and 2015-05-24 fit best one pixel
+away, and weakly (0.13 to 0.31). They are counted all the same. Without them 34 of the 115 places
+lose one day of the "half or more" count; none of the 115 loses a year.
 
 ### The nine suspected barriers
 
-| Place | Mosaic pixels with data | Strips whose outline reaches it | Days with data | of them outside December to March | Years |
+| Place | Mosaic pixels with data | Strips whose outline reaches it | Days with any data (outside winter) | Days with data in half the pixels or more (outside winter) | Years with any data |
 |---|---|---|---|---|---|
-| barrier km 5.7 | 100 % | 10 | 7 | 4 | 2015, 2016 |
-| barrier km 11.1 | 100 % | 9 | 6 | 3 | 2015, 2016 |
-| barrier km 11.9 | 100 % | 9 | 5 | 2 | 2015, 2016 |
-| barrier km 15.2 | 91 % | 5 | 3 | 1 | 2015, 2016 |
-| barrier km 24.3 | 91 % | 7 | 3 | 0 | 2015, 2016 |
-| barrier km 35.1 | 100 % | 5 | 3 | 0 | 2015, 2016 |
-| barrier km 36.3 | 100 % | 5 | 3 | 0 | 2015, 2016 |
-| barrier km 38.8 | 91 % | 6 | 3 | 0 | 2015, 2016 |
-| barrier km 42.3 | 100 % | 6 | 4 | 2 | 2014, 2015 |
+| barrier km 5.7 | 100 % | 10 | 7 (4) | 7 (4) | 2015, 2016 |
+| barrier km 11.1 | 100 % | 9 | 8 (5) | 6 (3) | 2015, 2016 |
+| barrier km 11.9 | 100 % | 9 | 7 (4) | 5 (2) | 2015, 2016 |
+| barrier km 15.2 | 91 % | 5 | 4 (2) | 3 (1) | 2015, 2016 |
+| barrier km 24.3 | 91 % | 7 | 5 (2) | 3 (0) | 2015, 2016 |
+| barrier km 35.1 | 100 % | 5 | 5 (1) | 3 (0) | 2015, 2016 |
+| barrier km 36.3 | 100 % | 5 | 4 (1) | 3 (0) | 2015, 2016 |
+| barrier km 38.8 | 91 % | 6 | 5 (1) | 3 (0) | 2015, 2016 |
+| barrier km 42.3 | 100 % | 6 | 6 (3) | 4 (2) | 2014, 2015 |
 
 ### The four deciding places
 
-| Place | Mosaic pixels with data | Strips whose outline reaches it | Days with data | of them outside December to March | Years |
+| Place | Mosaic pixels with data | Strips whose outline reaches it | Days with any data (outside winter) | Days with data in half the pixels or more (outside winter) | Years with any data |
 |---|---|---|---|---|---|
-| km 12.3 to 14.2 | 94 % | 7 | 4 | 1 | 2015, 2016 |
-| km 17.1 to 18.3 | 100 % | 5 | 4 | 2 | 2015, 2016 |
-| km 21.9 to 23.2 | 100 % | 8 | 3 | 0 | 2015, 2016 |
-| km 50.7 to 51.3 | 100 % | 6 | 5 | 3 | 2014, 2015, 2016 |
+| km 12.3 to 14.2 | 94 % | 7 | 6 (3) | 4 (1) | 2015, 2016 |
+| km 17.1 to 18.3 | 100 % | 5 | 5 (3) | 4 (2) | 2015, 2016 |
+| km 21.9 to 23.2 | 100 % | 8 | 6 (3) | 3 (0) | 2015, 2016 |
+| km 50.7 to 51.3 | 100 % | 6 | 5 (3) | 5 (3) | 2014, 2015, 2016 |
 
 ### Where the floors of `patch-breach` and `lower-of-two` differ by more than 15 m
 
-| Place | Largest difference (m) | Mosaic pixels with data | Strips whose outline reaches it | Days with data | of them outside December to March | Years |
+| Place | Largest difference (m) | Mosaic pixels with data | Strips whose outline reaches it | Days with any data (outside winter) | Days with data in half the pixels or more (outside winter) | Years with any data |
 |---|---|---|---|---|---|---|
-| km 0.12 to 0.3 | 32.2 | 100 % | 12 | 11 | 8 | 2015, 2016 |
-| km 0.48 to 0.96 | 84.6 | 100 % | 12 | 10 | 7 | 2015, 2016 |
-| km 4.32 to 4.56 | 20.0 | 100 % | 11 | 7 | 5 | 2015, 2016 |
-| km 4.74 to 5.52 | 70.0 | 100 % | 11 | 7 | 4 | 2015, 2016 |
-| km 5.94 to 6.78 | 141.2 | 100 % | 10 | 7 | 4 | 2015, 2016 |
-| km 6.96 to 7.14 | 26.9 | 100 % | 10 | 8 | 5 | 2015, 2016 |
-| km 7.56 to 7.8 | 20.3 | 100 % | 9 | 6 | 4 | 2015 |
-| km 9.48 to 10.08 | 39.7 | 100 % | 9 | 5 | 2 | 2015, 2016 |
-| km 10.62 to 10.92 | 63.7 | 100 % | 9 | 5 | 2 | 2015, 2016 |
-| km 11.16 to 12.78 | 37.9 | 100 % | 9 | 5 | 2 | 2015, 2016 |
-| km 13.44 to 16.02 | 72.9 | 96 % | 5 | 3 | 1 | 2015, 2016 |
-| km 19.68 to 19.86 | 19.7 | 100 % | 7 | 4 | 2 | 2015, 2016 |
-| km 22.86 to 23.04 | 29.7 | 100 % | 8 | 3 | 0 | 2015, 2016 |
-| km 23.28 to 23.52 | 16.3 | 100 % | 8 | 3 | 0 | 2015, 2016 |
-| km 38.88 to 39.72 | 21.0 | 100 % | 6 | 3 | 0 | 2015, 2016 |
-| km 41.64 to 43.5 | 28.4 | 100 % | 6 | 4 | 2 | 2014, 2015 |
-| km 48.18 to 48.36 | 15.9 | 100 % | 5 | 3 | 2 | 2014, 2015 |
+| km 0.12 to 0.3 | 32.2 | 100 % | 12 | 12 (8) | 11 (8) | 2015, 2016 |
+| km 0.48 to 0.96 | 84.6 | 100 % | 12 | 12 (8) | 10 (7) | 2015, 2016 |
+| km 4.32 to 4.56 | 20.0 | 100 % | 11 | 8 (5) | 7 (5) | 2015, 2016 |
+| km 4.74 to 5.52 | 70.0 | 100 % | 11 | 8 (5) | 7 (4) | 2015, 2016 |
+| km 5.94 to 6.78 | 141.2 | 100 % | 10 | 9 (6) | 7 (4) | 2015, 2016 |
+| km 6.96 to 7.14 | 26.9 | 100 % | 10 | 8 (5) | 8 (5) | 2015, 2016 |
+| km 7.56 to 7.8 | 20.3 | 100 % | 9 | 8 (5) | 6 (4) | 2015, 2016 |
+| km 9.48 to 10.08 | 39.7 | 100 % | 9 | 8 (5) | 5 (2) | 2015, 2016 |
+| km 10.62 to 10.92 | 63.7 | 100 % | 9 | 8 (5) | 5 (2) | 2015, 2016 |
+| km 11.16 to 12.78 | 37.9 | 100 % | 9 | 8 (5) | 5 (2) | 2015, 2016 |
+| km 13.44 to 16.02 | 72.9 | 96 % | 5 | 5 (3) | 3 (1) | 2015, 2016 |
+| km 19.68 to 19.86 | 19.7 | 100 % | 7 | 5 (3) | 4 (2) | 2015, 2016 |
+| km 22.86 to 23.04 | 29.7 | 100 % | 8 | 3 (0) | 3 (0) | 2015, 2016 |
+| km 23.28 to 23.52 | 16.3 | 100 % | 8 | 4 (1) | 3 (0) | 2015, 2016 |
+| km 38.88 to 39.72 | 21.0 | 100 % | 6 | 5 (1) | 3 (0) | 2015, 2016 |
+| km 41.64 to 43.5 | 28.4 | 100 % | 6 | 6 (3) | 4 (2) | 2014, 2015 |
+| km 48.18 to 48.36 | 15.9 | 100 % | 5 | 4 (2) | 3 (2) | 2014, 2015, 2016 |
 
-### The deepest cuts of `patch-breach`
+### The ten deepest cuts of `patch-breach`
 
-46 stretches; days with data: least 2, most 11; with 2 or more days 46; with 2 or more days outside winter 25; in 2 or more years 46.
+46 stretches are cut more than 14.1 m below today's floor. Days with any data: 3 to 12; days with data in half the pixels or more: 2 to 11. 16 of the 46 have fewer than two days outside winter with any data. All are in [`coverage.json`](coverage.json).
 
-| Place | Deepest below today's floor (m) | Mosaic pixels with data | Strips whose outline reaches it | Days with data | of them outside December to March | Years |
+| Place | Deepest below today's floor (m) | Mosaic pixels with data | Strips whose outline reaches it | Days with any data (outside winter) | Days with data in half the pixels or more (outside winter) | Years with any data |
 |---|---|---|---|---|---|---|
-| km 11.88 to 14.22 | 87.3 | 95 % | 7 | 4 | 1 | 2015, 2016 |
-| km 33.78 to 36.54 | 57.3 | 100 % | 5 | 3 | 0 | 2015, 2016 |
-| km 40.62 to 43.26 | 56.8 | 100 % | 6 | 4 | 2 | 2014, 2015 |
-| km 5.58 to 6.72 | 51.0 | 100 % | 10 | 7 | 4 | 2015, 2016 |
-| km 17.22 to 18.54 | 48.5 | 100 % | 5 | 4 | 2 | 2015, 2016 |
-| km 9.06 to 11.58 | 46.5 | 100 % | 9 | 5 | 2 | 2015, 2016 |
-| km 14.82 to 16.32 | 46.5 | 97 % | 5 | 3 | 1 | 2015, 2016 |
-| km 4.68 to 4.92 | 41.0 | 100 % | 11 | 7 | 5 | 2015, 2016 |
+| km 11.88 to 14.22 | 87.3 | 95 % | 7 | 6 (3) | 4 (1) | 2015, 2016 |
+| km 33.78 to 36.54 | 57.3 | 100 % | 5 | 5 (1) | 3 (0) | 2015, 2016 |
+| km 40.62 to 43.26 | 56.8 | 100 % | 6 | 6 (3) | 4 (2) | 2014, 2015 |
+| km 5.58 to 6.72 | 51.0 | 100 % | 10 | 9 (6) | 7 (4) | 2015, 2016 |
+| km 17.22 to 18.54 | 48.5 | 100 % | 5 | 5 (3) | 4 (2) | 2015, 2016 |
+| km 9.06 to 11.58 | 46.5 | 100 % | 9 | 8 (5) | 5 (2) | 2015, 2016 |
+| km 14.82 to 16.32 | 46.5 | 97 % | 5 | 5 (3) | 3 (1) | 2015, 2016 |
+| km 4.68 to 4.92 | 41.0 | 100 % | 11 | 8 (5) | 7 (5) | 2015, 2016 |
+| km 31.38 to 32.16 | 40.5 | 100 % | 5 | 5 (1) | 4 (1) | 2015, 2016 |
+| km 24.18 to 24.72 | 36.5 | 90 % | 7 | 5 (2) | 4 (1) | 2015, 2016 |
 
-### The deepest cuts of `lower-of-two`
+### The ten deepest cuts of `lower-of-two`
 
-39 stretches; days with data: least 2, most 10; with 2 or more days 39; with 2 or more days outside winter 23; in 2 or more years 39.
+39 stretches are cut more than 14.1 m below today's floor. Days with any data: 3 to 12; days with data in half the pixels or more: 2 to 10. 14 of the 39 have fewer than two days outside winter with any data. All are in [`coverage.json`](coverage.json).
 
-| Place | Deepest below today's floor (m) | Mosaic pixels with data | Strips whose outline reaches it | Days with data | of them outside December to March | Years |
+| Place | Deepest below today's floor (m) | Mosaic pixels with data | Strips whose outline reaches it | Days with any data (outside winter) | Days with data in half the pixels or more (outside winter) | Years with any data |
 |---|---|---|---|---|---|---|
-| km 3.9 to 7.8 | 144.5 | 100 % | 11 | 7 | 4 | 2015, 2016 |
-| km 8.82 to 16.5 | 129.0 | 97 % | 9 | 5 | 2 | 2015, 2016 |
-| km 0.18 to 1.98 | 94.2 | 100 % | 14 | 10 | 7 | 2015, 2016 |
-| km 37.92 to 44.58 | 79.0 | 98 % | 7 | 5 | 2 | 2014, 2015, 2016 |
-| km 33.78 to 36.54 | 57.3 | 100 % | 5 | 3 | 0 | 2015, 2016 |
-| km 17.22 to 19.26 | 46.4 | 100 % | 6 | 4 | 2 | 2015, 2016 |
-| km 20.88 to 23.46 | 42.5 | 100 % | 8 | 3 | 0 | 2015, 2016 |
-| km 31.44 to 32.16 | 40.5 | 100 % | 5 | 3 | 0 | 2015, 2016 |
+| km 3.9 to 7.8 | 144.5 | 100 % | 11 | 9 (6) | 7 (4) | 2015, 2016 |
+| km 8.82 to 16.5 | 129.0 | 97 % | 9 | 8 (5) | 5 (2) | 2015, 2016 |
+| km 0.18 to 1.98 | 94.2 | 100 % | 14 | 12 (8) | 10 (7) | 2015, 2016 |
+| km 37.92 to 44.58 | 79.0 | 98 % | 7 | 7 (3) | 5 (2) | 2014, 2015, 2016 |
+| km 33.78 to 36.54 | 57.3 | 100 % | 5 | 5 (1) | 3 (0) | 2015, 2016 |
+| km 17.22 to 19.26 | 46.4 | 100 % | 6 | 5 (3) | 4 (2) | 2015, 2016 |
+| km 20.88 to 23.46 | 42.5 | 100 % | 8 | 6 (3) | 3 (0) | 2015, 2016 |
+| km 31.44 to 32.16 | 40.5 | 100 % | 5 | 5 (1) | 3 (0) | 2015, 2016 |
+| km 24.18 to 24.72 | 36.5 | 90 % | 7 | 5 (2) | 4 (1) | 2015, 2016 |
+| km 37.38 to 37.68 | 34.3 | 100 % | 5 | 3 (0) | 3 (0) | 2015, 2016 |
 
 What this says, and no more:
 
-- **Every judged place has strips with data on at least two days**, in two different years
-  (one stretch, km 7.6 to 7.8, in 2015 only). So the plan's need for two witnesses is not ruled out
-  anywhere by missing strips.
-- **At four of the nine barriers (km 24.3, 35.1, 36.3 and 38.8) every day with data lies in
-  December to March.** There the plan could call a barrier false (the floor falls through on two
-  days), but could not call it real: a rise seen in winter only may be snow.
-- From km 12 to km 44, where the beds differ and the walls are suspected, there are 3 to 5 days.
-  That is thin. One strip with a gap at the river leaves one day fewer.
+- **Every judged place has strips with some data on at least three days,** in two different years
+  or more. So the plan's need for two days is not ruled out
+  anywhere by missing strips. After Amendment 2 a day counts at a place only if it reads half of
+  its 60 m pieces, which these pictures cannot show.
+- **At three of the nine barriers (km 35.1, 36.3 and 38.8) only one day outside winter has any
+  data**, the cross-track strip of 2015-05-24, in 10 to 39 % of the pixels; it is one of the three
+  whose position could not be confirmed. At km 24.3 there are two such days, both under half. At
+  these four the evidence for a *real* barrier would be thin: a rise seen on winter days only may
+  be snow. A first version of this report said that all days there lie in winter and that a
+  barrier could not be called real; that was wrong (section 10).
+- Where the two beds differ most, at km 5.9 to 6.8 (141 m) and km 0.5 to 1.0 (85 m), there are 9
+  and 12 days with any data (7 and 10 with data in half the pixels).
+- Between km 12 and km 44 the judged places have 3 to 6 days with any data, and 2 to 5 with data
+  in half the pixels. That is thin. One strip with a gap at the river leaves one day fewer.
 - Below km 71 some kilometres have one day only.
 
 ### All 100 kilometres
@@ -203,14 +219,15 @@ not:
 |---|---|
 | Without the token | it refuses, exit 2, before any request (run once for real, and tested) |
 | `--dry-run` | asks only NASA's public catalogue, reads no token, writes nothing. Run once for real on 1 January 2027, it said: 8 m windows, 134 requests from 30 files of 2009-03-16 to 2016-11-24, about 283 MB; original ICESat-2 photons, 168 passes of 2018-10-30 to 2026-08-13, about 336 MB (a guess; the whole files are 617 GB and are not loaded); GEDI, 193 passes of 2019-04-22 to 2025-06-16, about 39 MB (a guess) |
-| The token | is sent to two NASA hosts only, never printed, never written, and a redirect to the login page stops the run |
-| Size | a limit of 400 MB by default, shared between the three kinds; a file that would cross its share is dropped |
+| The token | is sent to two NASA hosts only, and a redirect to the login page stops the run. It is taken out of everything the command says and of every note it writes to the ledger; a token with a space or a line break in it is refused. **As first written, a failed request could carry the token into a ledger note** (section 10); that is mended and tested. The command has written no ledger row with a token in it: it never had one |
+| Size | a limit of 400 MB by default, shared between the three kinds. A laser file that would cross its kind's share is dropped after part of it has arrived; those bytes are reported. Elevation windows are reckoned at 4 bytes a cell before they are read. **The default does not load everything:** by the dry run 94 of the 134 windows (the dated strips newest first; the oldest strips and the mosaic are left out) and 70 of the 168 ICESat-2 passes. `--limit-mb 700` would be needed for all |
 | Dates | nothing dated on or after 26 August 2026 is asked for or kept |
-| Tests | 11, offline, on made-up answers (`tests/fixtures/synthetic/bed_evidence/`, `provenance: synthetic`) |
+| Tests | 19, offline, on made-up answers (`tests/fixtures/synthetic/bed_evidence/`, `provenance: synthetic`) |
 | **Never run with a token** | so nothing here shows that NASA's services answer as the made-up answers do. The first real run may fail |
 
 **Not written:** the part of `scripts/bed_evidence_report.py` that lays fetched windows on the river
-(geoid, the tie on open ground, the copy test). It could not be tried without real windows; the
+(geoid, the choice of open ground for the tie, the refusal of a unit shifted sideways, the copy
+test, the flag for mapped works). It could not be tried without real windows; the
 `heights` stage stops and says so if it finds any. The rules it must call are written and tested.
 The plan also leaves the reading of GEDI to an amendment. Gap 291.
 
@@ -219,8 +236,9 @@ What the owner has to do is in `docs/BED_EVIDENCE.md`.
 ## 7. Limits kept
 
 - R3a and every limit of the bed design are untouched. R3a was not evaluated again.
-- The plan's numbers were not moved, with one exception made before any height was read
-  (Amendment 1), found on made-up ground.
+- The plan was amended twice, both times before any height was read and both on made-up ground:
+  Amendment 1 (a rule that could never be met in a gorge) and Amendment 2 (holes found by the
+  refuting agent). R3a's 5 m and 15 m were not touched.
 - Written to disk: about 165 MB, of which 154 MB were deleted again. Free disk stayed above 8 GB.
 - At most two processes, all at the lowest priority; the bed read waited six minutes for the
   machine's load to fall below 14.
@@ -246,3 +264,39 @@ login. The ledger is append-only, so the rows stay.
 
 ## 10. Refutation by another agent
 
+One fresh AI agent (model `opus`) was given the plan, the diff and the rules of this run, and was
+asked to refute the result. It changed nothing itself. **The headline survived: no height was
+compared, every place is `null`, no bed is recommended.** Much else did not. What it found, and what
+was done:
+
+| # | Found | How it knew | What was done |
+|---|---|---|---|
+| 1 | **The token could be written into the ledger**, which is committed to git: the note of a failed request was stored without taking the token out, and held part of the server's answer. A token with a line break in it could also have been printed in an error | ran it against a made-up service that repeats the header | mended: every ledger note is cleaned, the server's text is no longer kept, a token with a space, a break or a quote is refused before any request. Four new tests. No real token ever existed in this run |
+| 2 | **"Upper bound" was wrong.** The day counts needed half the pixels, so at 83 of 115 places more days have some data than were reported; and "all days lie in winter" at four barriers did not follow | computed from `coverage.json` | section 3 now gives both counts, and the sentences on the four barriers are corrected here, in `docs/BED_EVIDENCE.md` and under Q3 |
+| 3 | The block under Q3 said "3 to 5 days where the beds differ most"; the largest differences have 9 and 12 days, and two cuts between km 12 and 44 have 2 | this report's own tables | corrected in all three places |
+| 4 | **A correct bed could be called too deep while the floor was hidden**: a gap elsewhere in the 90 m belt was ignored | ran a made-up slot beside a bench | Amendment 2: the floor counts as seen only if nine tenths of the belt's cells are valid. Tested |
+| 5 | **A real dam with a lake behind it was called "false"**: level water shows no rise | ran it | Amendment 2: level water in a place gives `unknown`. Tested |
+| 6 | A barrier could be called real from a strip with two seen pieces; "away from mapped works" is coded nowhere | ran it; read the code | Amendment 2: a strip counts at a barrier only with half the pieces seen. **The works rule is still not coded**: the committed map extract holds no works. Listed in gap 291 |
+| 7 | **A verdict on a long stretch could rest on 180 m**, and a bed 80 m too deep along 3 km of 7.7 km still "agreed", hidden by the median | ran it | Amendment 2: a witness must read half the pieces of a place, and five neighbouring pieces that are each too high, or each too deep, count against a bed whatever the median says. Tested |
+| 8 | One wrong cell could make a bed "too high" through the 30 m mean | ran it | Amendment 2: the 30 m mean uses only cells with support. Tested |
+| 9 | Two days "too high" and two days "too deep" gave "against: too high" | ran it | Amendment 2 and code: that is `null`, the witnesses disagree. Tested |
+| 10 | **The copy test would miss a fill of just the gap at the floor** (it takes one spread over a whole belt), and it leaves out ASTER GDEM | calculation; the test is not coded | Amendment 2 rewrites it for small windows and adds ASTER GDEM. **Still not coded** |
+| 11 | A download that broke off left a cut file, which the next run took as complete | ran it | mended: a file gets its name only when whole. Tested |
+| 12 | The size limit was looser than stated: dropped bytes were not counted, the run goes on to the next kind, a server that ignores a range request would have been read whole | ran it; read the code | the text now says what the limit does; dropped bytes are reported; that request no longer reads a body. The reckoning of windows at 4 bytes a cell stays, and is stated |
+| 13 | The owner was told "about 283 MB" of windows, but the default loads about 200 MB, mosaic first, and drops the oldest strips | replayed the held catalogue | the strips now load first and the mosaic last; `docs/BED_EVIDENCE.md` says what the default leaves out |
+| 14 | Smaller errors: eight deepest cuts printed where the plan says ten; a correlation of 0.31 given for the wrong group; "one pixel each way" where the code tries four; "three tables" where there are five; "the plan's rules as tested code" said too much; "one pixel is wider than the gorge" holds for the mosaic only; Amendment 1 said it loosens nothing, and it does loosen the rule for three wrong cells in a line; the order "rule before product" cannot be shown from git | reading | each corrected where it stood; Amendment 2 corrects the sentence of Amendment 1 |
+
+**What it tried to refute and could not:** the sign and frame of the geoid conversion in the plan
+(no code applies it yet); that the 8 m models are not filled, by their guides; that leaving NepalDTM
+out follows the plan as written; double counting of one day, in the rules and in the preview counts;
+that a gap at the river or a missing far side gives "too deep"; that the plan was committed before
+the first preview was fetched (48 seconds, by the ledger) and Amendment 1 before the results; the
+figures of the first three tables against the stored files; that the token goes to two hosts only;
+and it found no sentence that recommends a bed.
+
+**What it did not check:** the live services; the pages and licences of the sources that were not
+the 8 m models; the bed fingerprints; whether value 0 in a preview means no data; the two tables of
+deepest cuts row by row; whether strips in the gorge have enough open ground to be tied.
+
+**Not checked by anybody after these corrections:** Amendment 2 and the mended code were tested by
+the agent that wrote them, on made-up ground. No second agent has tried to refute them.

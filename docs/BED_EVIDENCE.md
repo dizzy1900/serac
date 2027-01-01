@@ -42,14 +42,16 @@ recommended.**
 NASA publishes a small shaded picture of each file without a login. A picture holds no height. It
 shows only where a file has data at all. Laid on the river:
 
-- at every one of the 115 places that the plan judges, strips have data on at least two different
-  days. So an account would probably give the two independent looks that the plan asks for;
-- between km 12 and km 44, where the beds differ and the barriers are suspected, there are only 3 to
-  5 such days;
-- at four of the nine barriers (km 24.3, 35.1, 36.3, 38.8) all of those days are in winter. There
-  the strips could show that a wall is false, but not that it is real: snow can look like a wall.
+- at every one of the 115 places that the plan judges, strips have some data on at least three
+  different days. So an account may give the two independent looks that the plan asks for;
+- where the two beds differ most (km 5.9 to 6.8 and km 0.5 to 1.0) there are 9 and 12 such days.
+  Between km 12 and km 44, where most barriers are suspected, there are 3 to 6;
+- at three of the nine barriers (km 35.1, 36.3, 38.8) only one of those days is outside winter, and
+  that strip has data in a small part of the place; at km 24.3 there are two. Snow can look like a
+  wall, so evidence for a *real* wall would be thin there.
 
-**These are upper bounds.** One pixel of a picture is wider than the gorge. Whether a strip saw the
+**These figures are the most that an account could add, not what it will add.** One pixel of a
+picture is 53 m wide for a strip and 162 m for the mosaic; a gorge floor can be narrower. Whether a strip saw the
 floor of the gorge, and not a gap or a shadow, is not known until the data are read. The makers
 say that pictures were first laid onto an older 30 m model; where that model is wrong by a hundred
 metres the method may fail and leave a gap. That would be at the very places in question.
@@ -97,9 +99,11 @@ fail and need a fix by an agent.
    The first line lets you paste the token without showing it. The second says what would be loaded
    and how large it is, and needs no token. The third loads it: windows of the 8 m strips along the
    river (about 283 MB by the dry run), and the original laser data of ICESat-2 and GEDI cut to the
-   river (about 375 MB, a guess). It stops at 400 MB unless you pass `--limit-mb`; the computer had
-   about 8 GB free on 1 January. It never prints the token, sends it only to two NASA hosts, and asks
-   for nothing dated on or after 26 August 2026.
+   river (about 375 MB, a guess). **With its default limit of 400 MB it loads only part:** by the dry
+   run 94 of the 134 windows, the dated strips newest first, so the oldest strips and the mosaic are
+   left out, and 70 of the 168 laser passes. `--limit-mb 700` would load all; the computer had about
+   8 GB free on 1 January. The command takes the token out of everything it says and writes, sends it
+   only to two NASA hosts, and asks for nothing dated on or after 26 August 2026.
 5. **Then an agent has to finish the reading.** The part that lays the fetched windows on the river
    is not written, because it could not be tried without real data. The rules it must follow are
    fixed in the plan and are tested. You can delete the token on the profile page afterwards.
@@ -138,5 +142,9 @@ None of these is answered here.
   Plateau, and Zenodo's own search, which was down. Something may exist that was not found.
 - Where each source has data comes from its stated outline or from small pictures, not from the data.
 - Licences were read on public pages. One licence page did not answer.
-- A second AI agent tried to refute this work; what it found is in the results, section 10.
+- A second AI agent tried to refute this work. The result above held. It found faults in the rules
+  for reading the data, in the command (as first written, a failed request could have carried the
+  token into a file that is committed) and in this page's figures on days. They were corrected
+  before any data were read; the corrections themselves were checked only by the agent that made
+  them ([results, section 10](../reports/bed_evidence/RESULTS.md)).
 - **Unknown, as before:** the true level of the river bed in the gorges.

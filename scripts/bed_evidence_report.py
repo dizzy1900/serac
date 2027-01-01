@@ -35,6 +35,7 @@ import json
 import sys
 import warnings
 from collections import defaultdict
+from itertools import pairwise
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -61,6 +62,10 @@ SUPPORT_M = 3.0
 SEEN_NEAR_M = 24.0
 INNER_M = 30.0
 INNER_SHARE = 0.8
+BELT_SHARE = 0.9
+"""PLAN.md Amendment 2: a gap anywhere in the belt may hide the channel."""
+RUN_BINS = 5
+FLAT_M = 0.5
 SIDE_RISE_M = 3.0
 COARSE_M = 30.0
 COARSE_SHARE = 0.75
@@ -137,7 +142,7 @@ def coarse_floor(
     30 m cell holds.
     """
     total: dict[tuple[int, int], list[float]] = defaultdict(list)
-    ok = np.isfinite(z)
+    ok = supported(z)  # Amendment 2: a lone wrong cell must not pull a 30 m mean down
     for c, r, value in zip(col[ok], row[ok], z[ok], strict=True):
         total[(int(c), int(r))].append(float(value))
     need = COARSE_SHARE * full
@@ -179,6 +184,7 @@ def read_bins(
         whole = around.size == (2 * reach + 1) ** 2 and bool(around.all())
         inner = here & (np.abs(n) < INNER_M)
         inner_share = float(finite[inner].mean()) if inner.any() else 0.0
+        belt_share = float(finite[here].mean())
         higher = here & finite & (z >= fine + SIDE_RISE_M)
         both = bool((higher & (n < n[r, c])).any() and (higher & (n > n[r, c])).any())
         out.append(
@@ -189,7 +195,10 @@ def read_bins(
                 "coarse": round(coarse_low[int(b)], 2) if int(b) in coarse_low else None,
                 "offset_m": round(float(n[r, c]), 1),
                 "inner_share": round(inner_share, 2),
-                "seen": bool(whole and inner_share >= INNER_SHARE and both),
+                "belt_share": round(belt_share, 2),
+                "seen": bool(
+                    whole and inner_share >= INNER_SHARE and belt_share >= BELT_SHARE and both
+                ),
             }
         )
     return out
@@ -208,8 +217,18 @@ def judge_bin(reading: dict[str, Any], bed: float, unit_spread: float) -> str | 
 
 
 def needed_bins(place_bins: int) -> int:
-    """A witness needs a reading in 3 bins, or in half the bins of a place with fewer than 6."""
-    return 3 if place_bins >= 6 else max(1, -(-place_bins // 2))
+    """A witness needs a reading in half the bins of a place, and in 3 where it has 6 or more.
+
+    Amendment 2: half the bins for every place. The plan's 3 let two days that read 180 m each,
+    kilometres apart, speak for a stretch of 7 km.
+    """
+    return max(3 if place_bins >= 6 else 1, -(-place_bins // 2))
+
+
+def has_run(rows: list[dict[str, Any]], marks: list[bool]) -> bool:
+    """Whether `RUN_BINS` neighbouring bins in a row are all marked (Amendment 2)."""
+    marked = {r["bin"] for r, m in zip(rows, marks, strict=True) if m}
+    return any(all(b + k in marked for k in range(RUN_BINS)) for b in marked)
 
 
 def witness(
@@ -230,10 +249,15 @@ def witness(
         "bed_minus_coarse_m": round(float(np.median(high)), 1) if len(high) >= need else None,
         "fine_minus_bed_m": round(float(np.median(deep)), 1) if len(deep) >= need else None,
     }
+    each = [judge_bin(r, float(floor[r["bin"]]), unit_spread) for r in rows]
     value = out["bed_minus_coarse_m"]
-    out["too_high"] = value is not None and value > LIMIT_M
+    out["too_high"] = (value is not None and value > LIMIT_M) or has_run(
+        rows, [e == "too_high" for e in each]
+    )
     depth = out["fine_minus_bed_m"]
-    out["too_deep"] = depth is not None and depth > LIMIT_M + 3.0 * unit_spread
+    out["too_deep"] = (depth is not None and depth > LIMIT_M + 3.0 * unit_spread) or has_run(
+        rows, [e == "too_deep" for e in each]
+    )
     out["within"] = bool(
         len(seen_high) >= need
         and float(np.median(seen_high)) <= LIMIT_M
@@ -271,6 +295,8 @@ def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     seen_within = [d for d, v in by_day.items() if v["within"]]
     high = [d for d, v in by_day.items() if v["too_high"]]
     deep = [d for d, v in by_day.items() if v["too_deep"]]
+    if high and deep:
+        return None, "the witnesses disagree: too high on one day and too deep on another"
     if len(high) >= 2 and not seen_within:
         return "against: too high", ""
     if len(deep) >= 2 and not seen_within:
@@ -297,8 +323,13 @@ def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any
     for r in rows:
         lowest = min(lowest, r["fine"])
         climb = max(climb, r["fine"] - lowest)
+    level = any(
+        b["bin"] - a["bin"] == 1 and abs(b["fine"] - a["fine"]) < FLAT_M for a, b in pairwise(rows)
+    )
     return {
         "seen_bins": len(rows),
+        "enough": len(rows) >= needed_bins(total),
+        "level_water": level,
         "bins": total,
         "right_through": len(rows) >= 0.8 * total and not pair,
         "rise_m": round(float(climb), 1) if rows else None,
@@ -309,9 +340,15 @@ def verdict_barrier(
     units: dict[str, dict[str, Any]], days: dict[str, str | None]
 ) -> tuple[str, str]:
     """`false`, `real` or `unknown` with its reason, from each unit's rise (PLAN section 8)."""
-    dated = {u: v for u, v in units.items() if days[u] is not None and v["rise_m"] is not None}
+    dated = {
+        u: v
+        for u, v in units.items()
+        if days[u] is not None and v["rise_m"] is not None and v["enough"]
+    }
     if not dated:
         return "unknown", "no strip saw the floor here"
+    if any(v["level_water"] for v in dated.values()):
+        return "unknown", "level water: it may be a lake behind a real dam, which shows no rise"
     flat = {days[u] for u, v in dated.items() if v["right_through"] and v["rise_m"] <= AGREE_M}
     steep = {days[u] for u, v in dated.items() if v["rise_m"] >= LIMIT_M}
     if len(flat) >= 2 and not steep:
@@ -553,6 +590,7 @@ def stage_coverage(args: argparse.Namespace) -> None:
                 "strips_reaching": len(strips),
                 "strips_with_data": sum(share >= HAS_DATA_SHARE for _, share in strips),
                 "days_with_data": days,
+                "days_with_any_data": sorted({d for d, share in strips if share > 0}),
                 "years_with_data": sorted({d[:4] for d in days}),
             }
         )

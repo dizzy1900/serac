@@ -14,14 +14,19 @@ says how the owner gets a token and which licence pages have to be accepted.
 What is loaded, each file with a row in `data/manifest.jsonl`:
 
 - `hma8m`  windows of the High Mountain Asia 8 m elevation models (NSIDC) along the river: the
-           mosaic tiles first, then the single strips, newest first;
+           dated strips, newest first, and the mosaic tiles last, because only dated strips can be
+           witnesses (`reports/bed_evidence/PLAN.md` section 7);
 - `atl03`  the original ICESat-2 photons inside a belt along the river, cut on NASA's side by the
            Harmony service, so that no whole file of several gigabytes is loaded;
 - `gedi`   the ground heights of the GEDI laser (L2A) inside the same belt, cut the same way.
 
 Only data acquired **before 26 August 2026** are asked for, and a file whose name carries a later
-date is refused. The size limit (`--limit-mb`, default 400) is kept by counting the bytes as they
-arrive: a file that would cross it is dropped and the run stops.
+date is refused. The size limit (`--limit-mb`, default 400) is shared between the three kinds. For
+the laser files the bytes are counted as they arrive, and a file that would cross its kind's share
+is dropped; the bytes received of it are reported and not kept. For the elevation windows the
+size is 4 bytes a cell, reckoned before the window is read. When a kind reaches its share the run
+goes on to the next kind. **With the default limit not everything is loaded:** the dry run says
+what is left out.
 
 **This command has never run against the live services with a token.** An AI agent wrote it
 without an account; the requests follow NASA's public documentation, and the offline tests use
@@ -320,7 +325,7 @@ def hma_items(repo: Path, client: httpx.Client) -> list[Item]:
     to_lonlat = Transformer.from_crs(EPSG, 4326, always_xy=True).transform
     parts = pieces(repo)
     items: list[Item] = []
-    for short_name, concept in HMA.items():
+    for short_name, concept in sorted(HMA.items(), key=lambda kv: kv[0].endswith("MOS")):
         _, entries = cmr_granules(client, f"collection_concept_id={concept}")
         rows = []
         for entry in entries:
@@ -444,6 +449,7 @@ class Loader:
         self._token = token
         self.limit = limit
         self.spent = 0
+        self.dropped = 0
         self.client = httpx.Client(
             headers={"User-Agent": USER_AGENT},
             timeout=300,
@@ -496,15 +502,19 @@ class Loader:
                 if response.status_code != 200:
                     raise httpx.HTTPError(f"download answered {response.status_code}")
                 digest, size = hashlib.sha256(), 0
-                with path.open("wb") as handle:
-                    for chunk in response.iter_bytes(1 << 16):
-                        size += len(chunk)
-                        if size > allowed:
-                            handle.close()
-                            path.unlink()
-                            raise LimitReachedError("the size limit would be crossed")
-                        digest.update(chunk)
-                        handle.write(chunk)
+                part = path.with_name(path.name + ".part")
+                try:
+                    with part.open("wb") as handle:
+                        for chunk in response.iter_bytes(1 << 16):
+                            size += len(chunk)
+                            if size > allowed:
+                                self.dropped += size
+                                raise LimitReachedError("the size limit would be crossed")
+                            digest.update(chunk)
+                            handle.write(chunk)
+                    part.replace(path)
+                finally:
+                    part.unlink(missing_ok=True)
                 self.spent += size
                 return size, digest.hexdigest()
         raise RefusedError("too many redirects")
@@ -513,6 +523,8 @@ class Loader:
         from serac.domain.manifest import DataSource, ManifestEntry, Provenance
 
         licence = LICENCE_HMA if item.kind == "hma8m" else str(LASER[item.kind]["licence"])
+        if "notes" in fields:
+            fields["notes"] = redact(str(fields["notes"]), self._token)[:500]
         self.ledger.append(
             ManifestEntry(
                 source=DataSource.source_document,
@@ -548,7 +560,7 @@ def harmony_job(
         files={"shape": ("belt.geojson", json.dumps(shape).encode(), "application/geo+json")},
     )
     if response.status_code != 200:
-        raise httpx.HTTPError(f"Harmony answered {response.status_code}: {response.text[:300]}")
+        raise httpx.HTTPError(f"Harmony answered {response.status_code}")
     job = response.json()
     job_id = job["jobID"]
     for _ in range(POLL_LIMIT):
@@ -582,7 +594,7 @@ def load_laser(load: Loader, kind: str, items: list[Item], allowed: int) -> None
                 product_level=str(spec["level"]),
                 status=ManifestStatus.failed,
                 params={"year": year},
-                notes=redact(str(error), None)[:500],
+                notes=str(error),
             )
             continue
         load.say(f"{kind} {year}: {len(links)} result files")
@@ -617,7 +629,8 @@ def open_remote(load: Loader, url: str) -> Any:
 
     if load.run.open_raster is not None:
         return load.run.open_raster(url)
-    response = load.client.request("GET", url, headers={"Range": "bytes=0-0"})
+    with load.client.stream("GET", url, headers={"Range": "bytes=0-0"}) as response:
+        pass  # the status and the redirect are enough; a body is never read
     target = url
     if response.status_code in (301, 302, 303, 307, 308) and response.next_request is not None:
         target = str(response.next_request.url)
@@ -667,7 +680,7 @@ def _load_hma_files(load: Loader, by_file: dict[str, list[Item]], start: int, al
                 product_level=parts[0].detail["product"],
                 status=ManifestStatus.failed,
                 params={"granule": granule},
-                notes=redact(str(error), None)[:500],
+                notes=str(error),
             )
             continue
         with source:
@@ -747,7 +760,10 @@ def fetch(run: Run, token: str, kinds: tuple[str, ...], limit: int) -> int:
         return 1
     finally:
         load.client.close()
-    load.say(f"Loaded {load.spent / 1e6:.1f} MB of {limit / 1e6:.0f} MB allowed.")
+    load.say(
+        f"Kept {load.spent / 1e6:.1f} MB of {limit / 1e6:.0f} MB allowed. Received and dropped "
+        f"because a file would have crossed its share: {load.dropped / 1e6:.1f} MB."
+    )
     return 0
 
 
@@ -778,6 +794,12 @@ def main(argv: list[str] | None = None, run: Run | None = None) -> int:
         run.say("Dry run: nothing was loaded, nothing was written, and no token was read.")
         return 0
     token = os.environ.get(ENV_TOKEN, "").strip()
+    if token and not re.fullmatch(r"[A-Za-z0-9._~+/=-]+", token):
+        run.say(
+            f"REFUSED: {ENV_TOKEN} holds a space, a line break or another sign that no token "
+            "has. Nothing was asked for. Paste the token again, alone."
+        )
+        return 2
     if not token:
         run.say(
             f"REFUSED: the environment variable {ENV_TOKEN} is not set. Nothing was asked for "

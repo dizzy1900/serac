@@ -295,3 +295,86 @@ def test_redaction_removes_token_and_signed_queries(tool: ModuleType) -> None:
     out = tool.redact(text, TOKEN)
     assert TOKEN not in out and SIGNATURE not in out
     assert f"https://{ELSEWHERE}/a/b.h5?[query removed]" in out
+
+
+class Echoing(Services):
+    """A service that refuses and repeats the Authorization header in its answer."""
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        if request.url.host == "harmony.earthdata.nasa.gov" and request.method == "POST":
+            self.seen.append(request)
+            return httpx.Response(401, text=f"bad header {request.headers.get('authorization')}")
+        return super().__call__(request)
+
+
+def test_a_service_that_repeats_the_token_does_not_get_it_into_the_ledger(
+    tool: ModuleType, repo: Path, answers: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Found by the refuting agent: the note of a failed row was written without redaction."""
+    monkeypatch.setenv(tool.ENV_TOKEN, TOKEN)
+    code, said = go(tool, repo, Echoing(answers), "--what", "atl03")
+    assert code == 0
+    rows = (repo / "data/manifest.jsonl").read_text()
+    assert '"status":"failed"' in rows.replace(" ", "")
+    assert TOKEN not in said + written(repo)
+
+
+@pytest.mark.parametrize("bad", ["abc\ndef", "abc def", 'abc"def', "Bearer\tabc"])
+def test_a_token_with_a_break_or_a_space_is_refused_and_not_repeated(
+    tool: ModuleType, repo: Path, answers: dict[str, Any], monkeypatch: pytest.MonkeyPatch, bad: str
+) -> None:
+    monkeypatch.setenv(tool.ENV_TOKEN, bad)
+    services = Services(answers)
+    code, said = go(tool, repo, services, "--what", "atl03")
+    assert code == 2 and "REFUSED" in said
+    assert not services.seen
+    assert bad not in said and "abc" not in said
+
+
+def test_redaction_reaches_a_ledger_note(tool: ModuleType, repo: Path) -> None:
+    said: list[str] = []
+    run = tool.Run(repo=repo, say=said.append, transport=httpx.MockTransport(lambda r: None))
+    load = tool.Loader(run, TOKEN, 1_000_000)
+    item = tool.Item(
+        kind="atl03", name="x", day="2020-01-01", url="https://e.test/a", bytes_guess=1, exact=False
+    )
+    from serac.domain.manifest import ManifestStatus
+
+    load.row(item, status=ManifestStatus.failed, notes=f"header Bearer {TOKEN} was refused")
+    load.client.close()
+    assert TOKEN not in (repo / "data/manifest.jsonl").read_text()
+
+
+def test_a_broken_download_leaves_no_file_behind(
+    tool: ModuleType, repo: Path, answers: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Found by the refuting agent: a cut-off file was taken as complete by the next run."""
+
+    class Breaks(httpx.SyncByteStream):
+        def __iter__(self) -> Any:
+            yield b"x" * 500
+            raise httpx.ReadError("the line dropped")
+
+    class Dropping(Services):
+        def __call__(self, request: httpx.Request) -> httpx.Response:
+            if request.url.host == ELSEWHERE:
+                self.seen.append(request)
+                return httpx.Response(200, stream=Breaks())
+            return super().__call__(request)
+
+    monkeypatch.setenv(tool.ENV_TOKEN, TOKEN)
+    go(tool, repo, Dropping(answers), "--what", "atl03")
+    raw = repo / tool.RAW
+    assert not [p for p in raw.rglob("*") if p.is_file()]
+
+
+def test_dropped_bytes_are_reported(
+    tool: ModuleType, repo: Path, answers: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(tool.ENV_TOKEN, TOKEN)
+    services = Services(answers, body=b"x" * 700_000)
+    code, said = go(tool, repo, services, "--what", "atl03", "--limit-mb", "1")
+    assert code == 0
+    assert "Kept 0.7 MB of 1 MB allowed" in said
+    assert "dropped because a file would have crossed its share: 0." in said
+    assert "crossed its share: 0.0 MB" not in said

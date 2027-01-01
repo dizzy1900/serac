@@ -163,7 +163,8 @@ def test_a_place_with_too_few_bins_has_no_witness(report: ModuleType) -> None:
     rows = readings(report, z, s, n)
     floor = np.full(report.BINS, 2990.0)
     assert report.witness(rows, floor, 0, 10, 1.0) is None
-    assert report.needed_bins(11) == 3 and report.needed_bins(3) == 2 and report.needed_bins(1) == 1
+    assert report.needed_bins(11) == 6 and report.needed_bins(3) == 2 and report.needed_bins(1) == 1
+    assert report.needed_bins(128) == 64 and report.needed_bins(6) == 3
 
 
 def barrier(report: ModuleType, height: float, gap: bool = False) -> dict[str, Any]:
@@ -264,3 +265,59 @@ def test_with_no_window_every_place_is_null_and_no_bed_is_recommended(
     row = found["places"][0]
     assert row["barrier"]["verdict"] == "unknown"
     assert all(row[b]["verdict"] is None and row[b]["reason"] for b in report.BEDS)
+
+
+# --- Amendment 2 of the plan: holes that the refuting agent found, on made-up ground -------------
+
+
+def test_a_gap_elsewhere_in_the_belt_means_the_floor_was_not_seen(report: ModuleType) -> None:
+    """A slot beside the mapped line, wholly a gap, must not leave a bench read as the floor."""
+    z, s, n = valley(wall=0.05)
+    z[:, 26:30] = np.nan
+    rows = readings(report, z, s, n)
+    assert rows and not any(r["seen"] for r in rows)
+    floor = np.full(report.BINS, 2900.0)
+    assert all(report.judge_bin(r, floor[r["bin"]], 1.0) != "too_deep" for r in rows)
+
+
+def test_a_lone_low_cell_does_not_pull_a_coarse_mean_down(report: ModuleType) -> None:
+    z = np.full((8, 8), 100.0)
+    col, row = np.indices(z.shape)[1] // 4, np.indices(z.shape)[0] // 4
+    clean = report.coarse_floor(z, col, row, 16.0)
+    z[1, 1] = -200.0
+    assert report.coarse_floor(z, col, row, 16.0) == clean
+
+
+def test_too_high_on_one_day_and_too_deep_on_another_is_no_verdict(report: ModuleType) -> None:
+    high = {"too_high": True, "too_deep": False, "within": False, "seen_bins": 5}
+    deep = {"too_high": False, "too_deep": True, "within": False, "seen_bins": 5}
+    by_day = {"2015-01-01": high, "2015-02-01": high, "2016-01-01": deep, "2016-02-01": deep}
+    assert report.verdict_bed(by_day)[0] is None
+
+
+def test_a_bed_wrong_along_300_m_is_not_hidden_by_the_median(report: ModuleType) -> None:
+    z, s, n = valley()
+    rows = readings(report, z, s, n)
+    floor = np.array([3000.0 - 0.02 * (b + 0.5) * 60.0 for b in range(report.BINS)])
+    floor[3:8] -= 80.0
+    found = report.witness(rows, floor, 1, 17, 1.0)
+    assert found is not None and found["too_deep"] and not found["within"]
+    assert abs(found["fine_minus_bed_m"]) < 5.0
+
+
+def test_level_water_is_not_a_false_barrier(report: ModuleType) -> None:
+    """A lake behind a real dam is flat to the crest: no rise, and still a dam."""
+    z, s, n = valley()
+    z[40:75, :] = z[75, :]
+    lake = report.rise(readings(report, z, s, n), 4, 14)
+    assert lake["right_through"] and lake["rise_m"] <= 1.0 and lake["level_water"]
+    days = {"a": "2015-05-08", "b": "2016-04-28"}
+    verdict, why = report.verdict_barrier({"a": lake, "b": lake}, days)
+    assert verdict == "unknown" and "lake" in why
+
+
+def test_a_unit_with_two_seen_bins_says_nothing_about_a_barrier(report: ModuleType) -> None:
+    thin = {"seen_bins": 2, "enough": False, "level_water": False, "bins": 11}
+    thin |= {"right_through": False, "rise_m": 40.0}
+    days = {"a": "2015-05-08", "b": "2016-04-28"}
+    assert report.verdict_barrier({"a": thin, "b": thin}, days)[0] == "unknown"
