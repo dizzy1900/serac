@@ -348,9 +348,7 @@ def main() -> None:
     if not photons and not gedi:
         raise SystemExit("no original laser file is held: scripts/bed_evidence_earthdata.py first")
     floors = dict(
-        np.load(
-            lib.need(args.work / "river_level_floors.npz", "scripts/river_levels_report.py floors")
-        )
+        np.load(lib.need(args.work / "river_level_floors.npz", "scripts/bed_evidence_answer.py"))
     )
     frame, to_utm, _, works = levels.setting(repo)
     geoid = lib.Geoid.of(repo)
@@ -372,7 +370,10 @@ def main() -> None:
         "original_photon_files": len(photons),
         "levels_from_them": len(original),
         "river_levels_again": found,
-        "recommendation": levels.combined(found),
+        "what_the_river_levels_plan_alone_would_say": levels.combined(found),
+        "recommended_bed": None,
+        "why_no_bed_is_recommended": "PLAN.md section 9 asks for more than that finding: two "
+        "thirds of the places seen, and nothing against the bed there.",
         "gedi_shots_by_day": dict(by_day),
         "gedi": [
             {

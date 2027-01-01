@@ -325,3 +325,60 @@ def test_a_hole_in_the_model_is_not_a_wall(report: ModuleType) -> None:
     verdict, why = report.verdict_barrier({"a": hole, "b": hole}, days)
     assert verdict == "unknown" and "hole" in why
     assert not barrier(report, 25.0)["from_a_hole"]
+
+
+def line(
+    heights: list[float], *, first: int = 0, width: list[float] | None = None
+) -> list[dict[str, Any]]:
+    """Seen floor readings, one for each 60 m, as the second refuting agent built them."""
+    wide = width or [25.0] * len(heights)
+    return [
+        {"bin": first + k, "fine": z, "coarse": z + 4.0, "seen": True, "width_m": w}
+        for k, (z, w) in enumerate(zip(heights, wide, strict=True))
+    ]
+
+
+TWO = {"a": "2015-09-26", "b": "2016-11-06"}
+
+
+def test_a_lake_that_lies_mostly_above_the_place_is_not_called_false(report: ModuleType) -> None:
+    """A dam of 25 m at the upper end of the place: inside it the floor only falls."""
+    natural = [1000.0 - 1.8 * k for k in range(40)]
+    crest = natural[17] + 25.0
+    z = [max(v, crest) if k <= 17 else v for k, v in enumerate(natural)]
+    found = report.rise(line(z), 15, 24)
+    assert found["rise_m"] < 5.0 and found["level_water"]
+    assert report.verdict_barrier({"a": found, "b": found}, TWO)[0] == "unknown"
+    plain = report.rise(line(natural), 15, 24)
+    assert report.verdict_barrier({"a": plain, "b": plain}, TWO)[0] == "false"
+    unseen = report.rise(line(natural[14:], first=14), 15, 24)
+    said, why = report.verdict_barrier({"a": unseen, "b": unseen}, TWO)
+    assert said == "unknown" and "above was not seen" in why
+
+
+def test_a_short_lake_on_a_steep_river_is_not_called_false(report: ModuleType) -> None:
+    natural = [1000.0 - 6.0 * k for k in range(40)]
+    z = [max(v, natural[20] + 15.0) if k <= 20 else v for k, v in enumerate(natural)]
+    found = report.rise(line(z), 15, 24)
+    assert found["rise_m"] < 5.0 and found["level_water"]
+
+
+@pytest.mark.parametrize("length", [2, 5, 8])
+def test_a_long_hole_is_neither_a_wall_nor_a_level_of_the_river(
+    report: ModuleType, length: int
+) -> None:
+    z = [1000.0 - 1.8 * k for k in range(60)]
+    for k in range(20, 20 + length):
+        z[k] -= 40.0
+    found = report.rise(line(z), 18, 29)
+    assert found["rise_m"] > 30.0 and found["from_a_hole"]
+    assert report.in_holes(line(z)) == set(range(20, 20 + length))
+    assert report.in_holes(line([1000.0 - 1.8 * k for k in range(60)])) == set()
+
+
+def test_a_floor_raised_where_the_valley_narrows_is_not_a_wall(report: ModuleType) -> None:
+    z = [1000.0 - 1.8 * k + (20.0 if k >= 20 else 0.0) for k in range(40)]
+    slot = report.rise(line(z, width=[25.0] * 20 + [14.0] * 20), 15, 24)
+    assert report.verdict_barrier({"a": slot, "b": slot}, TWO)[0] == "unknown"
+    fill = report.rise(line(z, width=[25.0] * 20 + [60.0] * 20), 15, 24)
+    assert report.verdict_barrier({"a": fill, "b": fill}, TWO)[0] == "real"

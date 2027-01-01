@@ -188,6 +188,22 @@ def test_a_unit_that_cannot_be_tied_is_refused(lib: Any, valley: Any) -> None:
     assert not lib.tie_unit([w], one_place)["tied"]
 
 
+def test_a_leaning_strip_is_dropped_where_no_open_ground_checks_it(lib: Any, valley: Any) -> None:
+    """Found by the second refuting agent: the far piece had no open ground and was believed."""
+    from dataclasses import replace
+
+    ground, _ = valley.reference()
+    lean = valley.ground8 + 20.0 * np.clip(valley.s8 / 4000.0 - 0.5, 0.0, 1.0)
+    near = strip_window(lib, valley, np.where(valley.s8 < 2500.0, lean, np.nan))
+    far = strip_window(lib, valley, np.where(valley.s8 > 3800.0, lean, np.nan))
+    far = replace(far, km_from=5.0)
+    scarce = replace(ground, flm=np.where(
+        (ground.s > 2500.0) & (ground.slopes()[2] < 10.0), 5, ground.flm
+    ))  # fmt: skip
+    got = lib.tie_unit([near, far], scarce)
+    assert not got["tied"] or abs(got["left_over_by_5_km"][1]) > lib.SLOPES_AGREE_M
+
+
 def test_the_laser_ties_where_it_has_thirty_points(lib: Any, valley: Any) -> None:
     from dataclasses import replace
 
@@ -260,6 +276,38 @@ def test_resampling_by_hand(lib: Any) -> None:
     assert np.isnan(r.at(np.array([1.0]), np.array([59.0]), "bilinear", epsg=EPSG)).all()
 
 
+@pytest.mark.parametrize("how", ["lanczos", "spline", "b-spline"])
+def test_a_fill_by_other_ways_of_resampling_is_found(lib: Any, valley: Any, how: str) -> None:
+    _, rasters = valley.reference()
+    belt, fill = np.abs(valley.n8) < 90.0, np.abs(valley.n8) < 16.0
+    honest = valley.strip(0, rasters, up=0.0)
+    drawn = rasters["glo30"].at(*valley.fine, how, epsg=EPSG)
+    w = strip_window(lib, valley, np.where(fill, drawn, honest))
+    found, _ = lib.copied_cells(w, valley.s8, valley.n8, rasters, [(0.0, 0.0)], epsg=EPSG)
+    inside = np.isfinite(drawn) & fill & belt
+    assert found[inside].mean() > 0.9
+
+
+def test_lanczos_against_gdal(lib: Any) -> None:
+    from rasterio.warp import Resampling, reproject
+
+    rng = np.random.default_rng(4)
+    z = rng.normal(1000.0, 30.0, (40, 40))
+    out = np.zeros((60, 60))
+    at = {"src_transform": from_origin(0.0, 1200.0, 30.0, 30.0), "src_crs": f"EPSG:{EPSG}",
+          "dst_transform": from_origin(300.0, 900.0, 8.0, 8.0),
+          "dst_crs": f"EPSG:{EPSG}"}  # fmt: skip
+    x, y = np.meshgrid(304.0 + 8.0 * np.arange(60), 896.0 - 8.0 * np.arange(60))
+    raster = lib.Raster(z, 0.0, 1200.0, 30.0, 30.0, EPSG)
+    for how, gdal in (
+        ("lanczos", Resampling.lanczos),
+        ("b-spline", Resampling.cubic_spline),
+        ("cubic", Resampling.cubic),
+    ):
+        reproject(z, out, resampling=gdal, **at)
+        assert np.abs(raster.at(x, y, how, epsg=EPSG) - out).max() < 0.05, how
+
+
 # --- works ----------------------------------------------------------------------------------------
 
 
@@ -312,6 +360,21 @@ def test_a_rise_at_a_mapped_work_is_not_a_real_barrier(lib: Any) -> None:
     ]
     assert lib.judge_barrier(through, place, bridge)["verdict"] == "false"
     assert lib.judge_barrier(through, place, dam)["verdict"] == "unknown"
+
+
+def test_grids_that_differ_give_no_verdict(lib: Any) -> None:
+    fall = [1000.0 - 3.0 * b for b in range(20)]
+    units = [
+        lib.Unit(d, d, {"tied": True}, [row(b, z) for b, z in enumerate(fall)])
+        for d in ("2014-10-15", "2015-11-03")
+    ]
+    true = np.asarray(fall)
+    floors = {"x_60": true, "x_30": true + 40.0}
+    found = lib.judge_bed(
+        units, floors, "x", {"km_from": 0.3, "km_to": 0.9}, lib.flag_works([], 20, 60.0)
+    )
+    assert found["verdict"] is None
+    assert found["reason"] == "at 60 m: agrees; at 30 m: against: too high"
 
 
 # --- the whole path -------------------------------------------------------------------------------

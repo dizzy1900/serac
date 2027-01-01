@@ -65,6 +65,12 @@ BELT_SHARE = 0.9
 """PLAN.md Amendment 2: a gap anywhere in the belt may hide the channel."""
 RUN_BINS = 5
 HOLE_BINS = 3
+ABOVE_BINS = 10
+"""600 m: how far up the river of a place or a rise the floor is looked at (Amendment 3)."""
+WIDTH_SLICE_M = 20.0
+WIDTH_UP_M = 10.0
+NARROWER = 0.8
+LEVEL_SHARE = 0.25
 FLAT_BINS = 4
 FLAT_M = 2.5
 """PLAN.md Amendment 3: level water is four pieces in a row within 2.5 m, not two within 0.5 m."""
@@ -152,6 +158,16 @@ def coarse_floor(
     return {key: float(np.mean(v)) for key, v in total.items() if len(v) >= need}
 
 
+def floor_width(z: np.ndarray, s: np.ndarray, cell_m: float) -> float:
+    """How wide the valley is 10 m above its floor: the middle of slices of 20 m of river."""
+    wide = []
+    for k in np.unique(s // WIDTH_SLICE_M):
+        here = z[s // WIDTH_SLICE_M == k]
+        if here.size:
+            wide.append(float((here <= here.min() + WIDTH_UP_M).sum()) * cell_m**2 / WIDTH_SLICE_M)
+    return float(np.median(wide))
+
+
 def read_bins(
     z: np.ndarray,
     s: np.ndarray,
@@ -197,6 +213,7 @@ def read_bins(
                 "fine": round(fine, 2),
                 "coarse": round(coarse_low[int(b)], 2) if int(b) in coarse_low else None,
                 "offset_m": round(float(n[r, c]), 1),
+                "width_m": round(floor_width(z[pick], s[pick], cell_m), 1),
                 "inner_share": round(inner_share, 2),
                 "belt_share": round(belt_share, 2),
                 "seen": bool(
@@ -326,12 +343,59 @@ def climbs_out_of_a_hole(
 ) -> bool:
     """Whether a rise starts from a hole and not from ordinary river floor (Amendment 3).
 
-    Up the river of a wall the floor comes down gently. Up the river of a wrong match it drops
-    into the hole: by half the rise or more, within 180 m. With nothing seen there, nobody knows,
-    and the rise is not believed either.
+    Up the river of a wall the floor comes down gently. A wrong match has an edge: somewhere in
+    the 600 m above the foot the floor drops by half the rise or more within 180 m. With nothing
+    seen just above the foot nobody knows, and the rise is not believed either.
     """
-    above = [r["fine"] for r in readings if r["seen"] and 0 < foot["bin"] - r["bin"] <= HOLE_BINS]
-    return not above or max(above) - foot["fine"] >= 0.5 * climb
+    seen = {r["bin"]: r["fine"] for r in readings if r["seen"]}
+    foot_bin = foot["bin"]
+    if not any(foot_bin - k in seen for k in range(1, HOLE_BINS + 1)):
+        return True
+    return any(
+        seen[b - k] - seen[b] >= 0.5 * climb
+        for b in range(foot_bin - ABOVE_BINS, foot_bin + 1)
+        for k in range(1, HOLE_BINS + 1)
+        if b in seen and b - k in seen
+    )
+
+
+def in_holes(readings: list[dict[str, Any]]) -> set[int]:
+    """Pieces that lie in a hole of the model: 15 m or more below the floor further down the
+    river, within 600 m, and entered over an edge. They say nothing about a bed."""
+
+    def trapped(rows: list[dict[str, Any]]) -> set[int]:
+        out = set()
+        for r in rows:
+            later = [q["fine"] for q in rows if 0 < q["bin"] - r["bin"] <= ABOVE_BINS]
+            climb = max(later, default=-np.inf) - r["fine"]
+            if climb >= LIMIT_M and climbs_out_of_a_hole(rows, r, climb):
+                out.add(int(r["bin"]))
+        return out
+
+    seen = {r["bin"] for r in readings if r["seen"]}
+    every = trapped([{**r, "seen": True} for r in readings])
+    return trapped([r for r in readings if r["seen"]]) | (every - seen)
+
+
+def level_water(rows: list[dict[str, Any]]) -> bool:
+    """Whether the floor lies level somewhere, as a lake behind a dam does (Amendment 3).
+
+    Either 240 m within 2.5 m, or any stretch that falls by less than a quarter of what the
+    river falls there on the whole, where that is 5 m short or more.
+    """
+    if len(rows) < 2 or rows[-1]["bin"] == rows[0]["bin"]:
+        return False
+    fall = (rows[0]["fine"] - rows[-1]["fine"]) / (rows[-1]["bin"] - rows[0]["bin"])
+    for i, a in enumerate(rows):
+        for b in rows[i + 1 :]:
+            steps = b["bin"] - a["bin"]
+            part = [r["fine"] for r in rows if a["bin"] <= r["bin"] <= b["bin"]]
+            if steps >= FLAT_BINS - 1 and max(part) - min(part) < FLAT_M:
+                return True
+            usual, found = fall * steps, a["fine"] - b["fine"]
+            if found <= LEVEL_SHARE * usual and usual - found >= AGREE_M:
+                return True
+    return False
 
 
 def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any]:
@@ -343,22 +407,30 @@ def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any
     total = last - first + 1
     missing = [b for b in range(first, last + 1) if b not in have]
     pair = any(b + 1 in missing for b in missing)
+    upstream = sorted(
+        (r for r in readings if first - ABOVE_BINS <= r["bin"] < first and r["seen"]),
+        key=lambda r: r["bin"],
+    )
     climb, low = 0.0, None
-    foot = None
+    foot = top = None
     for r in rows:
         if low is None or r["fine"] < low["fine"]:
             low = r
         if r["fine"] - low["fine"] > climb:
-            climb, foot = r["fine"] - low["fine"], low
-    level = any(
-        d[-1]["bin"] - d[0]["bin"] == FLAT_BINS - 1
-        and max(r["fine"] for r in d) - min(r["fine"] for r in d) < FLAT_M
-        for d in (rows[i : i + FLAT_BINS] for i in range(len(rows) - FLAT_BINS + 1))
+            climb, foot, top = r["fine"] - low["fine"], low, r
+    narrower = (
+        foot is not None
+        and top is not None
+        and top.get("width_m") is not None
+        and foot.get("width_m") is not None
+        and top["width_m"] < NARROWER * foot["width_m"]
     )
     return {
         "seen_bins": len(rows),
         "enough": len(rows) >= needed_bins(total),
-        "level_water": level,
+        "level_water": level_water([*upstream, *rows]),
+        "above_seen": len(upstream) >= 0.5 * min(ABOVE_BINS, first),
+        "valley_narrows": narrower,
         "from_a_hole": foot is not None and climbs_out_of_a_hole(readings, foot, climb),
         "bins": total,
         "right_through": len(rows) >= 0.8 * total and not pair,
@@ -382,10 +454,17 @@ def verdict_barrier(
     if flat and any(v["level_water"] for v in dated.values()):
         return "unknown", "level water: it may be a lake behind a real dam, which shows no rise"
     if len(flat) >= 2 and not steep:
+        clear = {days[u] for u, v in dated.items() if days[u] in flat and v["above_seen"]}
+        if len(clear) < 2:
+            return "unknown", "the river above was not seen: a lake behind a real dam may lie there"
         return "false", ""
     believed = {
-        days[u] for u, v in dated.items() if v["rise_m"] >= LIMIT_M and not v["from_a_hole"]
+        days[u]
+        for u, v in dated.items()
+        if v["rise_m"] >= LIMIT_M and not v["from_a_hole"] and not v["valley_narrows"]
     }
+    if steep and not flat and not believed and any(v["valley_narrows"] for v in dated.values()):
+        return "unknown", "the floor rises where the valley narrows: smoothing may have raised it"
     if steep and not flat and not believed:
         return "unknown", "the rise starts from a hole in the model, not from the river's floor"
     years = {str(d)[:4] for d in believed}

@@ -255,9 +255,9 @@ def filled(
     return strip
 
 
-def pit(z: F64, s: F64, n: F64, *_: Any) -> F64:
-    """A wrong match: the same hole, 40 m deep and 100 m long, on every day."""
-    return np.where((np.abs(s - MIDDLE) < 50.0) & (np.abs(n - 30.0) < 25.0), z - 40.0, z)
+def pit(z: F64, s: F64, n: F64, *_: Any, half: float = 50.0) -> F64:
+    """A wrong match: the same hole, 40 m deep, on every day."""
+    return np.where((np.abs(s - MIDDLE) < half) & (np.abs(n - 30.0) < 25.0), z - 40.0, z)
 
 
 def tilted(z: F64, s: F64, n: F64, x: F64, y: F64, *_: Any) -> F64:
@@ -265,30 +265,47 @@ def tilted(z: F64, s: F64, n: F64, x: F64, y: F64, *_: Any) -> F64:
     return z + 10.0 * ((NORTH - y) / LENGTH_M - 0.5)
 
 
-def snow(z: F64, s: F64, n: F64, *_: Any) -> F64:
+def rough(z: F64, rng: Any) -> F64:
+    """A surface with a strip's noise on it. A perfectly even one would pass for a copy."""
+    return z + np.asarray(rng.normal(0.0, 0.4, z.shape))
+
+
+def snow(z: F64, s: F64, n: F64, *more: Any) -> F64:
     """Two metres everywhere near the river, and an avalanche cone 45 m high across it."""
     low = TOP_M - FALL * s + hump(s, 45.0)
-    return np.where(np.abs(n) < 250.0, np.maximum(z + 2.0, low), z)
+    return np.where(np.abs(n) < 250.0, np.maximum(z + 2.0, rough(low, more[-1])), z)
 
 
-def lake(z: F64, s: F64, n: F64) -> F64:
-    """A real dam 25 m high with water up to its crest."""
-    crest = TOP_M - FALL * MIDDLE + 25.0
-    dam = TOP_M - FALL * s + hump(s, 25.0, 120.0)
+def lake(z: F64, s: F64, n: F64, up: float = 0.0) -> F64:
+    """A real dam 25 m high with water up to its crest, `up` metres above the listed place."""
+    crest = TOP_M - FALL * (MIDDLE - up) + 25.0
+    dam = TOP_M - FALL * s + hump(s + up, 25.0, 120.0)
     z = np.maximum(z, dam)
-    return np.where(s < MIDDLE, np.maximum(z, crest), z)
+    return np.where(s < MIDDLE - up, np.maximum(z, crest), z)
 
 
-def bridge(z: F64, s: F64, n: F64, *_: Any) -> F64:
+def slot_begins(z: F64, s: F64, n: F64) -> F64:
+    """Walls of 76 degrees from the middle of the place on; the river itself falls evenly."""
+    return np.where(s > MIDDLE, TOP_M - FALL * s + np.minimum(4.0 * np.abs(n), 200.0), z)
+
+
+def smoothed(z: F64, s: F64, n: F64, *more: Any) -> F64:
+    """A strip whose matching averaged over some cells, as a 30 m model does on a larger scale."""
+    from scipy.ndimage import gaussian_filter
+
+    return rough(np.asarray(gaussian_filter(z, 1.0, mode="nearest")), more[-1])
+
+
+def bridge(z: F64, s: F64, n: F64, *more: Any) -> F64:
     """A deck 10 m wide and 40 m above the river, from wall to wall."""
     deck = TOP_M - FALL * MIDDLE + 40.0
-    return np.where(np.abs(s - MIDDLE) < 6.0, np.maximum(z, deck), z)
+    return np.where(np.abs(s - MIDDLE) < 6.0, np.maximum(z, rough(deck + 0 * z, more[-1])), z)
 
 
-def broad_bridge(z: F64, s: F64, n: F64, *_: Any) -> F64:
+def broad_bridge(z: F64, s: F64, n: F64, *more: Any) -> F64:
     """A deck that covers a whole 60 m piece of the river."""
     deck = TOP_M - FALL * MIDDLE + 40.0
-    return np.where(np.abs(s - MIDDLE) < 62.0, np.maximum(z, deck), z)
+    return np.where(np.abs(s - MIDDLE) < 62.0, np.maximum(z, rough(deck + 0 * z, more[-1])), z)
 
 
 def wall(z: F64, s: F64, n: F64, height: float = 45.0) -> F64:
@@ -325,6 +342,15 @@ def cases() -> list[Case]:
         Case("gap 24 m wide, bed 60 m too high", "too high", bed_error=60.0, strip=gap),
         Case("a hole 40 m deep by a wrong match", "right", strip=pit),
         Case("a hole 40 m deep by a wrong match, barrier", "false", "barrier", strip=pit),
+        Case("the same hole, 260 m long", "right", strip=partial(pit, half=130.0)),
+        Case("the same hole, 260 m long, barrier", "false", "barrier",
+             strip=partial(pit, half=130.0)),
+        Case("the same hole, 320 m long", "right", strip=partial(pit, half=160.0)),
+        Case("the same hole, 320 m long, barrier", "false", "barrier",
+             strip=partial(pit, half=160.0)),
+        Case("a narrow slot begins, strips smoothed", "right", shape=slot_begins, strip=smoothed),
+        Case("a narrow slot begins, strips smoothed, barrier", "false", "barrier",
+             shape=slot_begins, strip=smoothed),
         Case("strips that lean by 10 m", "right", strip=tilted),
         Case("gap 24 m wide at the floor, barrier", "false", "barrier", strip=gap),
         *(Case(f"gap filled from {n}", "false", "barrier", strip=f) for n, f in fills),
@@ -339,6 +365,10 @@ def cases() -> list[Case]:
              days=WINTER_AND_MAY),
         Case("avalanche snow, winter days, bed", "right", strip=snow, days=WINTER),
         Case("lake behind a real dam", "real", "barrier", shape=lake),
+        Case("lake, the dam 120 m above the listed place", "real", "barrier",
+             shape=partial(lake, up=120.0)),
+        Case("lake, the dam 180 m above the listed place", "real", "barrier",
+             shape=partial(lake, up=180.0)),
         Case("lake behind a real dam, bed cut through it", "too deep", shape=lake,
              bed_error=-25.0),
         Case("bridge 12 m wide", "false", "barrier", strip=bridge),

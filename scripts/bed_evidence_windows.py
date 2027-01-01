@@ -43,6 +43,7 @@ LASER_NEAR_M = 50.0
 CANOPY_MAX_M = 2.0
 FIT_SLOPES_DEG = (10.0, 40.0)
 TIE_KM_MIN = 3
+TIE_REACH_M = 2000.0
 FIT_MIN = 200
 SCAN_OFF_M = 3.0
 SCAN_SPREAD_M = 1.0
@@ -50,6 +51,7 @@ SLOPES_AGREE_M = 5.0
 LOCAL_MIN = 60
 COPY_BOX = 10
 COPY_BOX_VALID = 50
+HOWS = ("nearest", "bilinear", "cubic", "lanczos", "spline", "b-spline")
 LINK_M = 0.05
 LINK_CELLS = 12
 FLOOR_M = 16.0
@@ -337,7 +339,10 @@ def tie_unit(windows: list[Window], ground: Ground) -> dict[str, Any]:
     if not out["tied"]:
         return out
     why = None
-    if out["tied_by"] == "radar" and out["river_km_with_open_ground"] < TIE_KM_MIN:
+    reach = float(np.ptp(np.percentile(where, [5, 95]))) if where.size else 0.0
+    if out["tied_by"] == "radar" and (
+        out["river_km_with_open_ground"] < TIE_KM_MIN or reach < TIE_REACH_M
+    ):
         why = "the open ground lies in fewer than 3 km of river: one wrong terrace could set it"
     elif fit is None:
         why = "the sideways shift cannot be measured"
@@ -352,6 +357,11 @@ def tie_unit(windows: list[Window], ground: Ground) -> dict[str, Any]:
         piece = b[where // 5000.0 == k]
         if piece.size >= LOCAL_MIN:
             local[int(k)] = round(float(np.median(piece)) - out["shift_m"], 2)
+    for w in windows:  # where open ground is scarce the slopes say whether the unit leans
+        k = int(w.km_from // 5)
+        if k not in local:
+            here = sideways_fit([w], ground)
+            local[k] = None if here is None else round(here["up_m"] - out["shift_m"], 2)
     out["left_over_by_5_km"] = local
     return out
 
@@ -361,7 +371,7 @@ def tie_unit(windows: list[Window], ground: Ground) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class Raster:
-    """A raw 30 m model on its own grid, to be brought to any cell in the three usual ways."""
+    """A raw 30 m model on its own grid, to be brought to any cell in the usual ways."""
 
     z: F64
     west: float
@@ -377,15 +387,34 @@ class Raster:
             x, y = Transformer.from_crs(epsg, self.epsg, always_xy=True).transform(x, y)
         col = (np.asarray(x) - self.west) / self.step_x - 0.5
         row = (self.north - np.asarray(y)) / self.step_y - 0.5
+        if how in ("b-spline", "spline"):
+            return self._spline(row, col, smooth=how == "b-spline")
         if how == "nearest":
             return self._take(np.floor(row + 0.5), np.floor(col + 0.5))
         r0, c0 = np.floor(row), np.floor(col)
         out = np.zeros(row.shape)
         for i, wr in enumerate(_weights(row - r0, how)):
             for j, wc in enumerate(_weights(col - c0, how)):
-                k = 1 if how == "cubic" else 0
+                k = {"cubic": 1, "lanczos": 2}.get(how, 0)
                 out = out + wr * wc * self._take(r0 + i - k, c0 + j - k)
         return out
+
+    def _spline(self, row: F64, col: F64, *, smooth: bool) -> F64:
+        """A cubic spline through the cells, or GDAL's `cubicspline`, which smooths them."""
+        from scipy.ndimage import map_coordinates, spline_filter
+
+        if not row.size:
+            return np.zeros(row.shape)
+        pad = 12
+        rows = slice(max(0, int(row.min()) - pad), int(row.max()) + pad)
+        cols = slice(max(0, int(col.min()) - pad), int(col.max()) + pad)
+        part = self.z[rows, cols]
+        if part.size == 0 or not np.isfinite(part).all():
+            return np.full(row.shape, np.nan)
+        knots = part if smooth else spline_filter(part, order=3, mode="mirror")
+        at = [row - rows.start, col - cols.start]
+        out = map_coordinates(knots, at, order=3, prefilter=False, mode="constant", cval=np.nan)
+        return np.asarray(out, dtype=np.float64)
 
     def _take(self, row: F64, col: F64) -> F64:
         r, c = row.astype(np.int64), col.astype(np.int64)
@@ -394,7 +423,11 @@ class Raster:
 
 
 def _weights(t: F64, how: str) -> list[F64]:
-    """Bilinear, or the cubic convolution of GDAL (a = -0.5)."""
+    """Bilinear, Lanczos over six cells, or the cubic convolution of GDAL (a = -0.5)."""
+    if how == "lanczos":
+        raw = [np.sinc(t - k) * np.sinc((t - k) / 3.0) for k in range(-2, 4)]
+        total = np.sum(raw, axis=0)
+        return [w / total for w in raw]
     if how == "bilinear":
         return [1.0 - t, t]
     return [
@@ -561,7 +594,7 @@ def copied_cells(
     for name, source in sources.items():
         hit = np.zeros(z.shape, dtype=bool)
         for dx, dy in offsets:
-            for how in ("nearest", "bilinear", "cubic"):
+            for how in HOWS:
                 d = z - source.at(w.x[box] - dx, w.y[box] - dy, how, epsg=epsg)
                 hit |= even_boxes(d) | even_patches(d)
         hit |= floor_patches(w, s, n, source, "cubic", epsg=epsg)[box]
@@ -679,8 +712,10 @@ def read_unit(
     if fit["sideways_m"] >= 1.0:
         offsets.append((fit["east_m"], fit["north_m"]))
     for w in windows:
-        if abs(unit.tie["left_over_by_5_km"].get(int(w.km_from // 5), 0.0)) > SLOPES_AGREE_M:
-            unit.copies.append({"km_from": w.km_from, "dropped": "over 5 m off on open ground"})
+        off = 0.0 if scan else unit.tie["left_over_by_5_km"][int(w.km_from // 5)]
+        if off is None or abs(off) > SLOPES_AGREE_M:
+            why = "its height cannot be checked here" if off is None else "over 5 m off here"
+            unit.copies.append({"km_from": w.km_from, "dropped": why})
             continue
         s, n = along_river(w, frame, tree)
         copied, note = copied_cells(w, s, n, sources, offsets, epsg=epsg)
@@ -735,6 +770,11 @@ def judge_bed(
     first, last = bins_of(place)
     days = {u.name: u.day for u in units}
     out: dict[str, Any] = {}
+    holes = {}
+    for u in units:
+        holes[u.name] = np.zeros_like(works.dam)
+        around = [r for r in u.readings if first - 30 <= r["bin"] <= last + 30]
+        holes[u.name][sorted(rules.in_holes(around))] = True
     for grid in rules.GRIDS:
         floor = floors[f"{bed}_{grid}"]
         for label, flagged in (
@@ -744,7 +784,11 @@ def judge_bed(
             found = {}
             for u in units:
                 value = rules.witness(
-                    without(u.readings, flagged), floor, first, last, u.tie.get("spread_m", 0.0)
+                    without(u.readings, flagged | holes[u.name]),
+                    floor,
+                    first,
+                    last,
+                    u.tie.get("spread_m", 0.0),
                 )
                 if value is not None:
                     found[u.name] = value
@@ -778,7 +822,13 @@ def judge_barrier(units: list[Unit], place: dict[str, Any], works: Works) -> dic
     verdict, reason = said["no works"]
     if said["no dam"][0] == "false":
         verdict, reason = said["no dam"]  # a bridge deck only raises: falling through stands
-    return {"verdict": verdict, "reason": reason, "units": found["no dam"]}
+    out = {"verdict": verdict, "reason": reason, "units": found["no dam"]}
+    if verdict == "real":
+        out["look_at_it"] = (
+            "A roof or deck over 120 m of river that no map shows, or a snow cone that lasts all "
+            "year, looks the same. A person should look at a picture of this place."
+        )
+    return out
 
 
 def judge(
@@ -837,7 +887,9 @@ def real_ground(repo: Path, work: Path, geoid: Geoid) -> Ground:
     levels = rules.script(repo, "river_levels_report")
     report = rules.script(repo, "runout_bed_report")
     grid, _, _ = report.grid_and_frame(repo, 30.0, corridor_window=False)
-    file = need(work / "layers_30.npz", "scripts/runout_bed_report.py layers --res 30")
+    file = need(
+        work / "layers_30.npz", "scripts/bed_evidence_answer.py, which runs every step in order"
+    )
     layers = np.load(file)
     rows = []
     to_utm = Transformer.from_crs(4326, rules.EPSG, always_xy=True)
@@ -902,7 +954,8 @@ def run(
     floors = dict(
         np.load(
             need(
-                args.work / "bed_evidence_floors.npz", "scripts/bed_evidence_report.py beds, first"
+                args.work / "bed_evidence_floors.npz",
+                "scripts/bed_evidence_answer.py, which runs every step in order",
             )
         )
     )

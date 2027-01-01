@@ -88,15 +88,23 @@ class Services:
             )
         if host == "harmony.earthdata.nasa.gov" and path.startswith("/jobs/"):
             self.polls += 1
-            year = path.rsplit("-", 1)[-1]
+            year = path[-4:]
             if self.polls % 2:
-                return httpx.Response(200, json={"jobID": f"job-{year}", "status": "running"})
+                return httpx.Response(
+                    200,
+                    json={"jobID": f"00000000-aaaa-4bbb-8ccc-00000000{year}", "status": "running"},
+                )
             links = [
                 {"rel": "data", "href": f"https://harmony.earthdata.nasa.gov/service-results/{n}"}
                 for n in self.results.get(year, [])
             ]
             return httpx.Response(
-                200, json={"jobID": f"job-{year}", "status": "successful", "links": links}
+                200,
+                json={
+                    "jobID": f"00000000-aaaa-4bbb-8ccc-00000000{year}",
+                    "status": "successful",
+                    "links": links,
+                },
             )
         if host == "harmony.earthdata.nasa.gov" and path.startswith("/service-results/"):
             return httpx.Response(
@@ -313,7 +321,7 @@ def test_a_service_that_repeats_the_token_does_not_get_it_into_the_ledger(
     """Found by the refuting agent: the note of a failed row was written without redaction."""
     monkeypatch.setenv(tool.ENV_TOKEN, TOKEN)
     code, said = go(tool, repo, Echoing(answers), "--what", "atl03")
-    assert code == 0
+    assert code == 1  # nothing came, and the command says so
     rows = (repo / "data/manifest.jsonl").read_text()
     assert '"status":"failed"' in rows.replace(" ", "")
     assert TOKEN not in said + written(repo)
@@ -378,3 +386,68 @@ def test_dropped_bytes_are_reported(
     assert "Kept 0.7 MB of 1 MB allowed" in said
     assert "dropped because a file would have crossed its share: 0." in said
     assert "crossed its share: 0.0 MB" not in said
+
+
+def disguises(token: str) -> dict[str, str]:
+    import base64
+    from urllib.parse import quote
+
+    header = f"Bearer {token}"
+    return {
+        "as it is": token,
+        "in an address": quote(token, safe=""),
+        "base64": base64.b64encode(token.encode()).decode(),
+        "header in base64": base64.b64encode(header.encode()).decode(),
+        "upper case": token.upper(),
+        "in two parts": f"{token[:12]} {token[12:]}",
+    }
+
+
+@pytest.mark.parametrize("form", sorted(disguises("x" * 20)))
+@pytest.mark.parametrize("where", ["message", "job number", "link"])
+def test_no_form_of_an_echoed_token_is_written_or_said(
+    tool: ModuleType,
+    repo: Path,
+    answers: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    form: str,
+    where: str,
+) -> None:
+    """Found by the second refuting agent: the job's own words went into the ledger."""
+    token = "fake+made/up==tok.en-0123456789"
+    echo = disguises(token)[form]
+    good = "00000000-aaaa-4bbb-8ccc-000000000001"
+
+    def service(request: httpx.Request) -> httpx.Response:
+        if request.url.host != "harmony.earthdata.nasa.gov":
+            return plain(request)
+        if request.url.path.startswith("/service-results/"):
+            return httpx.Response(200, content=b"x" * 10)
+        link = f"https://harmony.earthdata.nasa.gov/service-results/{echo}/ATL03_20200101_{echo}.h5"
+        job: dict[str, Any] = {"jobID": good, "status": "failed", "message": f"no: {echo}"}
+        if where == "job number":
+            job["jobID"] = echo
+        if where == "link":
+            job |= {"status": "successful", "links": [{"rel": "data", "href": link}]}
+        return httpx.Response(200, json=job)
+
+    plain = Services(answers)
+    monkeypatch.setenv(tool.ENV_TOKEN, token)
+    _, said = go(tool, repo, service, "--what", "atl03")  # type: ignore[arg-type]
+    left = (said + written(repo)).lower()
+    for part in {echo, *echo.split(" ")}:
+        assert part.lower() not in left
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "https://harmony.earthdata.nasa.gov:8443/x",
+        "http://harmony.earthdata.nasa.gov/x",
+        "https://harmony.earthdata.nasa.gov.example.invalid/x",
+    ],
+)
+def test_the_token_stays_away_from_other_ports_and_hosts(tool: ModuleType, address: str) -> None:
+    request = httpx.Request("GET", address)
+    next(tool.BearerForNasaHosts(TOKEN).auth_flow(request))
+    assert "authorization" not in request.headers

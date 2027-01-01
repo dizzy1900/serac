@@ -436,7 +436,7 @@ given there. Everything else makes a verdict harder to reach. R3a and every limi
 - **A3.1. Gaps and frame.** A height at or below 0 m or above 9,000 m over the ellipsoid is a gap,
   whatever the file says. A file that is not a north-up grid of 8 m cells with a stated projection,
   or whose name has no day and is not a mosaic's, is refused. Section 4's conversion stands: height
-  above the ellipsoid **minus** the geoid height, which is minus 51 to minus 38 m here.
+  above the ellipsoid **minus** the geoid height, which is minus 50 to minus 32 m along the river.
 - **A3.2. The tie.** Section 4 asks for 200 open radar cells. Counted from GLO-30's masks inside the
   windows that the account command fetches (1.5 km either side), the strips that end above km 26
   have at most 185, *if they have no gap at all*: 16 of the 29 strips whose outline crosses the river
@@ -444,13 +444,15 @@ given there. Everything else makes a verdict harder to reach. R3a and every limi
   or more. The laser gives no help: 6 points in
   the whole corridor met nearly the same conditions on 1 January, where 30 are asked for. So now
   **60 open cells are enough, if they lie in at least 3 different kilometres of river.** 60 cells in
-  clumps of four with a spread of 5 m still fix a median to about 2 m, against a limit of 15 m. In
+  clumps of four with a spread of 5 m still fix a median to about 2 m, against a limit of 15 m. Nine
+  tenths of them must span at least 2 km of river. In
   exchange two checks are added, and a unit that fails one is not tied:
     - the vertical shift is measured a second time, on slopes of 10 to 40 degrees, together with the
       sideways shift (at least 200 cells). The two may differ by at most 5 m;
     - a unit whose sideways shift cannot be measured is refused.
-  And where a 5 km piece has 60 open cells or more that still stand over 5 m off after the tie (a
-  strip that leans), that piece gives no reading.
+  And each 5 km piece is checked for a strip that leans: by its open cells if it has 60, otherwise
+  by its slopes (200 cells). A piece that still stands over 5 m off after the tie, or that cannot be
+  checked, gives no reading.
 - **A3.3. The sideways shift** is fitted to the east and north gradient of GLO-30 and measured again
   after it is taken off, until nothing is left: a single fit finds too little of a large shift. It is
   still not corrected, and over 16 m still refused. For the tie GLO-30 is brought to 30 m cells
@@ -458,10 +460,10 @@ given there. Everything else makes a verdict harder to reach. R3a and every limi
 - **A3.4. The copy test.** Amendment 2's box of 80 m misses what it was written for: on made-up
   ground it marked 0 to 47 % of a fill 24 m wide at the floor. It stays, and two tests are added:
     - **even patches.** The unit minus a source is taken cell by cell, with the source brought to the
-      cells in three ways (nearest, bilinear, cubic), as laid and moved by the unit's own sideways
-      shift; and, for the cells within 16 m of the line, the cubic one also where it would have to
-      lie to fit best, for each 300 m of river. Where at least 12 neighbouring cells change by no more than 5 cm from one to the next,
-      they repeat that source;
+      cells in six ways (nearest, bilinear, cubic, Lanczos, and two cubic splines), as laid and
+      moved by the unit's own sideways shift; and, for the cells within 16 m of the line, the cubic one also where it would have to
+      lie to fit best, for each 300 m of river. Where at least 12 neighbouring cells change by
+      no more than 5 cm from one to the next, they repeat that source;
     - **straight pieces.** A surface drawn out of coarser cells is straight between them. Where 7 of
       25 cells lie within 3 cm of the line between their neighbours, the patch is not a measurement.
       This needs no source. If more than 5 % of the unit's ground away from the river is like that,
@@ -472,15 +474,26 @@ given there. Everything else makes a verdict harder to reach. R3a and every limi
   again afterwards, and any fill with its own texture.
 - **A3.5. Level water.** Amendment 2 took two neighbouring pieces within 0.5 m as a lake. With noise
   of half a metre ordinary river does that somewhere in nearly every place, and on made-up ground
-  **no barrier could ever be called false.** Now: four neighbouring seen pieces (240 m) within 2.5 m.
-  A lake behind a dam of 15 m is longer than that where the river falls by less than 6 %. Where a
-  river falls by less than about 1.4 % without a lake, a false barrier stays `unknown`. The guard
-  blocks "false" only; level water does not speak against "real".
-  **And a hole is not the foot of a wall.** Section 8 takes the largest climb down the river. A wrong
-  match, a hole 40 m deep and 100 m long on every day, was called a real barrier in every made-up
-  valley. A climb now counts for "real" only if the floor above its foot comes down gently: if, within
-  180 m up the river, the floor drops to the foot by half the climb or more, or if nothing is seen
-  there, the climb is not believed. It still stands against "false".
+  **no barrier could ever be called false.** Now the seen floor is looked at from 600 m above the
+  place to its end. Level water is a stretch of 240 m within 2.5 m, or any stretch that falls by less
+  than a quarter of what the river falls there on the whole, if that leaves 5 m or more missing. And
+  "false" needs, on two days, half of those 600 m seen: a lake could lie there. Where a river falls by
+  less than about 1.4 % without a lake, a false barrier stays `unknown`. A dam whose lake lies wholly
+  outside these limits would still be called false. The guard blocks "false" only.
+- **A3.5a. A climb that is no wall.** Section 8 takes the largest climb of the floor down the river. On
+  made-up ground two other things climb, and were called real in every valley tried. Now a climb does
+  not count for "real" (it still stands against "false"):
+    - **if it starts from a hole.** A wrong match leaves a hole with an edge. If, in the 600 m above
+      the foot, the floor drops by half the climb or more within 180 m, or if nothing is seen just
+      above the foot, the climb is not believed. Pieces inside such a hole also say nothing about a
+      bed. A hole longer than 600 m, or one without an edge, is not recognised;
+    - **if the valley narrows.** A strip is smoothed over some cells, and that lifts the floor of a
+      narrow slot more than that of a wide valley. Debris in a valley makes its floor wider. So at the
+      top of the climb the valley, measured 10 m above the floor, must be at least 0.8 times as wide
+      as at the foot.
+- **What can still be called real and is not:** a roof or deck over 120 m of river or more that no map
+  shows, and a snow cone that lasts all year. The code says so beside every "real". Asking for a
+  longer wall would stop it and would leave every real dam shorter than about 300 m `unknown`.
 - **A3.6. Snow and debris.** "Winter" was December to March. Avalanche snow can lie in a gorge into
   May, and slides of the earthquake of 25 April 2015 lay across streams in May 2015. So "real" for a
   barrier, and "too deep" for a bed, now need at least one of their days from **June to November**.
@@ -494,7 +507,9 @@ given there. Everything else makes a verdict harder to reach. R3a and every limi
   the line flags its own 60 m piece and the two beside it. Flagged pieces give no verdict for a bed
   and no "real"; the finding with them is printed beside. "False" needs pieces away from dams and may
   include bridges, because a deck only raises. A map shows what someone drew: a work that is not on
-  it, or was gone before it was drawn, is not flagged.
+  it, or was gone before it was drawn, is not flagged. The
+  committed extract is of 3 September 2026, a week after the event, and carries no edit times; it
+  can only flag river, never decide anything.
 - **A3.8. Two grids.** Each bed is judged at 60 m and at 30 m. If the two differ the place is `null`
   and both findings are given as the reason.
 
@@ -531,6 +546,10 @@ transmitter, bursts and streaks are marked in `quality_ph`, and may still be cal
   the plan takes the lowest group. The confidence is the higher of the file's classes for land and
   for inland water. The file's own geoid height must agree with the grid used here to 1 m, or the
   run stops. A pass held both ways is one witness, and the original is used (section 12).
+- This changes which photons enter a repeat of R3a with the originals. R3a's limits do not move, but
+  its input is chosen by these lines and not by the service that supplied the photons of 1 January.
+  `laser.json` gives what the river levels plan alone would then say, under that name, and recommends
+  no bed (section 9 asks for more).
 - No margin is added for slope, and no limit moves. Missing signal on a wall is missing, not low.
 
 ## A scan from the ground (gap 292; not fetched)
@@ -539,5 +558,13 @@ transmitter, bursts and streaks are marked in `quality_ph`, and may still be cal
   height and takes the median of all points that have such company, so a lone wrong point gives
   nothing. A cell without them is a gap: scan shadow, or water, which swallows the laser.
 - **A3.14.** The scan was placed by surveyed points, so it is **checked and not shifted**: against the
-  radar's slopes it may stand at most 3 m up or down and 16 m sideways, or it is refused. Then it is
-  read like a strip. It has no day. It is one witness, and by section 7 it decides nothing.
+  radar's slopes it may stand at most 3 m up or down and 16 m sideways, or it is refused. That takes 200 radar cells on slopes more than 300 m from the river: a scan of the
+  gorge alone is refused. Then it is read like a strip. It has no day. It is one witness, and by section 7 it decides nothing.
+
+## How this amendment came about
+
+It was first written and pushed on 1 January 2027. Then a second AI agent tried to refute the code on
+made-up ground and got wrong verdicts out of it. Nine tenths of A3.2's cells over 2 km, the check of
+leaning pieces by slopes, three of the six ways in A3.4, the 600 m and the stretch rule in A3.5, and
+the long holes and the narrowing valley in A3.5a come from that. All of it was written before any
+real height was held. Section 12 of `RESULTS.md` lists what it found.
