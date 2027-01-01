@@ -102,6 +102,10 @@ def git_sha(repo: Path) -> str | None:
     return out.stdout.strip() or None
 
 
+class NoAnswerError(RuntimeError):
+    """The service gave no usable answer; a `failed` ledger row says so."""
+
+
 class Fetcher:
     """One request at a time. Every kept answer gets a ledger row."""
 
@@ -109,7 +113,7 @@ class Fetcher:
         self.repo = repo
         self.ledger = JsonlManifestLedger(repo / "data" / "manifest.jsonl")
         self.client = httpx.Client(
-            headers={"User-Agent": USER_AGENT}, timeout=180, follow_redirects=True
+            headers={"User-Agent": USER_AGENT}, timeout=240, follow_redirects=True
         )
         self.sha = git_sha(repo)
         self.bytes_fetched = 0
@@ -134,19 +138,36 @@ class Fetcher:
         free = shutil.disk_usage(self.repo).free
         if free < MIN_FREE_BYTES:
             raise SystemExit(f"stopped: only {free / 1e9:.1f} GB free on this disk")
-        for attempt in range(4):
+        response = None
+        for attempt in range(3):
             try:
                 response = self.client.get(url)
-                if response.status_code in (429, 500, 502, 503, 504):
-                    raise httpx.HTTPStatusError(
-                        "retry", request=response.request, response=response
-                    )
-                break
-            except (httpx.TransportError, httpx.HTTPStatusError):
-                if attempt == 3:
-                    raise
-                time.sleep(5 * (attempt + 1))
-        response.raise_for_status()
+                if response.status_code not in (429, 500, 502, 503, 504):
+                    break
+            except httpx.TransportError:
+                response = None
+            time.sleep(5 * (attempt + 1))
+        if response is None or response.status_code != 200:
+            status = None if response is None else response.status_code
+            self.ledger.append(
+                ManifestEntry(
+                    source=DataSource.source_document,
+                    product_id=product_id,
+                    product_level=level,
+                    aoi_id=AOI,
+                    url=url,
+                    params={**params, "http_status": status, "attempts": 3},
+                    licence=licence,
+                    licence_source_url=licence_url,
+                    provenance=Provenance.real,
+                    status=ManifestStatus.failed,
+                    adapter=ADAPTER,
+                    adapter_version=ADAPTER_VERSION,
+                    serac_git_sha=self.sha,
+                    notes="No answer in three attempts (time-out or server error): not held.",
+                )
+            )
+            raise NoAnswerError(f"{product_id}: no answer ({status})")
         body = response.content
         stored = body if keep_plain else gzip.compress(body, 6, mtime=0)
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -249,15 +270,19 @@ def stage_atl08(repo: Path) -> None:
                 f"{OA}/{product}?date={row['date']}&{box_query(BOX)}"
                 f"&trackId={row['rgt']}&outputFormat=json"
             )
-            body = fetch.get(
-                url,
-                atl08_path(row, product),
-                product_id=f"river_levels/{product}/{row['date']}_rgt{row['rgt']:04d}",
-                level=f"ICESat-2 {product.upper()} as served by OpenAltimetry",
-                licence=LICENCE_ICESAT2,
-                licence_url=f"{CMR}/collections.umm_json?short_name={product.upper()}&version=007",
-                params={"bbox": BOX, "date": row["date"], "rgt": row["rgt"]},
-            )
+            try:
+                body = fetch.get(
+                    url,
+                    atl08_path(row, product),
+                    product_id=f"river_levels/{product}/{row['date']}_rgt{row['rgt']:04d}",
+                    level=f"ICESat-2 {product.upper()} as served by OpenAltimetry",
+                    licence=LICENCE_ICESAT2,
+                    licence_url=f"{CMR}/collections.umm_json?short_name={product.upper()}&version=007",
+                    params={"bbox": BOX, "date": row["date"], "rgt": row["rgt"]},
+                )
+            except NoAnswerError as error:
+                say(error)
+                continue
             series = json.loads(body).get("series", [])
             count = sum(
                 len(v) for s in series for k, v in s.items() if isinstance(v, list) and k != "beam"
@@ -278,7 +303,11 @@ def stage_windows(repo: Path) -> None:
     to_utm = Transformer.from_crs(4326, EPSG, always_xy=True)
     windows: list[dict[str, Any]] = []
     skipped = {"beam_without_atl08": 0, "no_atl08_within_2km": 0, "pass_without_atl08": 0}
+    skipped["pass_not_answered"] = 0
     for row in load_passes(repo):
+        if not (repo / atl08_path(row)).exists():
+            skipped["pass_not_answered"] += 1
+            continue
         series = json.loads(gzip.decompress((repo / atl08_path(row)).read_bytes()))["series"]
         points = {
             s["beam"]: np.asarray(s["lat_lon_elev_canopy"], dtype=np.float64).reshape(-1, 4)
@@ -387,15 +416,19 @@ def stage_atl03(repo: Path) -> None:
             f"{OA}/atl03?date={w['date']}&{box_query(box)}&trackId={w['rgt']}"
             "&photonConfidence=noise,buffer,low,medium,high&sampling=false&outputFormat=json"
         )
-        body = fetch.get(
-            url,
-            atl03_path(w),
-            product_id=f"river_levels/atl03/{w['date']}_rgt{w['rgt']:04d}_{w['pair']}_{w['k']}",
-            level="ICESat-2 ATL03 photons as served by OpenAltimetry",
-            licence=LICENCE_ICESAT2,
-            licence_url=f"{CMR}/collections.umm_json?short_name=ATL03&version=007",
-            params={"bbox": box, "date": w["date"], "rgt": w["rgt"], "pair": w["pair"]},
-        )
+        try:
+            body = fetch.get(
+                url,
+                atl03_path(w),
+                product_id=f"river_levels/atl03/{w['date']}_rgt{w['rgt']:04d}_{w['pair']}_{w['k']}",
+                level="ICESat-2 ATL03 photons as served by OpenAltimetry",
+                licence=LICENCE_ICESAT2,
+                licence_url=f"{CMR}/collections.umm_json?short_name=ATL03&version=007",
+                params={"bbox": box, "date": w["date"], "rgt": w["rgt"], "pair": w["pair"]},
+            )
+        except NoAnswerError as error:
+            say(error)
+            continue
         if i % 20 == 0:
             say(i, "of", len(windows), w["date"], len(body), "bytes;", held + fetch.bytes_fetched)
     say("fetched now:", fetch.bytes_fetched, "bytes; held before:", held)
@@ -455,8 +488,8 @@ def stage_swot(repo: Path) -> None:
                 licence_url=f"{CMR}/collections.umm_json?short_name=SWOT_L2_HR_RiverSP_D",
                 params={"node_id": node["node_id"], "before": BEFORE},
             )
-        except httpx.HTTPStatusError as error:
-            say("node", node["node_id"], "no answer kept:", error.response.status_code)
+        except NoAnswerError as error:
+            say(error)
         if i % 25 == 0:
             say(i, "of", len(nodes), "nodes")
 

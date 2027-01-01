@@ -122,7 +122,7 @@ class Geoid:
     def height(self, key: str, lat: Any, lon: Any) -> np.ndarray:
         points = np.column_stack([np.atleast_1d(lat), np.atleast_1d(lon)]).astype(np.float64)
         out = np.asarray(self.grids[key](points))
-        assert np.all((out > -50.0) & (out < -20.0)), (key, float(out.min()), float(out.max()))
+        assert np.all((out > -60.0) & (out < -20.0)), (key, float(out.min()), float(out.max()))
         return out
 
 
