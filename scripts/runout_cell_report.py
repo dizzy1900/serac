@@ -509,7 +509,8 @@ def same_money(
 ) -> Any:
     """Root mean square error over `DRAWS` draws of (1) `BUDGET` fine members alone and (2) fewer
     fine ones, each with its coarse twin, and more coarse ones, for the same money. Right is what
-    all members of the fine grid say. `counts` gives (1), the pairs and the further coarse ones. The correction is of the share that has arrived by a time."""
+    all members of the fine grid say. The correction is of the share that has arrived by a time.
+    `counts` gives (1), the pairs and the further coarse ones, without regard to the money."""
     indices = sorted(set(members[coarse]) & set(members[fine]))
     last = {
         c: np.array([m[i][-1] if m[i][-1] is not None else np.inf for i in indices], dtype=float)
@@ -592,10 +593,8 @@ def main() -> None:
         "runs_that_failed": len(failed),
         "processor_minutes_of_the_arrival_runs": round(sum(r["processor_s"] for r in sizes) / 60),
         "single_faults_stored_per_cent": stored_faults(),
-        "valleys_with_several_faults": strips(
-            [r for r in sizes if r["part"] == "valleys"] + [r for r in sizes if r["part"] == "data"]
-        ),
-        "data_or_computing": data_error([r for r in sizes if r["part"] == "data"]),
+        "valleys_with_several_faults": strips(sizes),
+        "data_or_computing": data_error(sizes),
         "valleys_that_cross_the_grid": crossing(sizes),
         "cost": costs(cost, sizes) if cost else None,
         "options": options(tried, sizes) if tried else None,

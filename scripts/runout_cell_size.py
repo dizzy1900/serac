@@ -124,8 +124,8 @@ def strip_of(bed: str) -> Strip:
         return *valley(bed), (*RELEASE_M, depth), mu, xi
     if bed.startswith("W "):
         row = ae.pool_bed(bed[2:])
-        # the hollow at which SOLVER_MEND.md reads this floor
-        stations = [l2.POOL_STATIONS["hollow upstream"]]
+        # the last one is the hollow at which SOLVER_MEND.md reads this floor
+        stations = [l2.POOL_STATIONS[f"hollow {side}"] for side in ("upstream", "downstream")]
     else:
         row = ae.flight_bed(bed[2:])
         stations = [row.station]
