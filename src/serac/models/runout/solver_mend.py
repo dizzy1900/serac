@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -45,8 +46,15 @@ SWITCHES: dict[str, str] = {
     "no bare step": "no face counts as bare: the surface gradient pulls across every drop",
     "velocity slopes": "the velocity has a minmod slope in each cell along the faces' axis",
     "gravity before": "the surface gradient is read from the depth before the fluxes",
+    "surface cosine": "cos(theta) of the ground only as far as the free surface slopes with it",
+    "path cosine": "cos(theta) of the ground along the velocity; built to be refuted",
+    "side friction": "with one of the two above: friction by the area of ground and what it bears",
 }
 """Every switch and what it does. None is on unless `switched` names it."""
+
+COSINES = ("surface cosine", "path cosine")
+"""Switches that take the factor on gravity from the flow and not from the ground alone
+(`reports/runout/SIDE_SLOPE_PLAN.md`, section 6). They hold no number."""
 
 
 @contextmanager
@@ -212,6 +220,134 @@ def _gravity_before(stack: ExitStack) -> None:
     stack.enter_context(_replaced(solver.VoellmySolver, "_surface_gradient", gradient))
 
 
+def bed_slopes(bed: F64, mask: BOOL, dx: float) -> tuple[F64, F64]:
+    """The slopes that `solver._bed_cos_theta` squares, with their signs: along rows, along columns.
+
+    Along each axis the gentler of the two one-sided slopes, zero where they differ in sign or one
+    side is outside the mask. `1 / sqrt(1 + rows^2 + columns^2)` is the solver's `cos(theta)`.
+    """
+    slopes: list[F64] = []
+    for axis in (0, 1):
+        left, right = solver._sides(bed.ndim, axis)
+        rise = np.where(mask[left] & mask[right], (bed[right] - bed[left]) / dx, 0.0)
+        ahead, behind = np.zeros_like(bed), np.zeros_like(bed)
+        ahead[left] = rise
+        behind[right] = rise
+        gentler = np.minimum(np.abs(ahead), np.abs(behind))
+        slopes.append(np.where(ahead * behind > 0.0, np.sign(ahead) * gentler, 0.0))
+    return slopes[0], slopes[1]
+
+
+def surface_slopes(surface: F64, wet: BOOL, dx: float) -> tuple[F64, F64]:
+    """The slope of the free surface along rows and along columns: the mean of the differences to
+    the wet neighbours of a wet cell, so one-sided beside a dry cell, and zero with none."""
+    slopes: list[F64] = []
+    for axis in (0, 1):
+        left, right = solver._sides(surface.ndim, axis)
+        both = wet[left] & wet[right]
+        rise = np.where(both, (surface[right] - surface[left]) / dx, 0.0)
+        total, count = np.zeros_like(surface), np.zeros_like(surface)
+        total[left] += rise
+        total[right] += rise
+        count[left] += both
+        count[right] += both
+        slopes.append(total / np.maximum(count, 1.0))
+    return slopes[0], slopes[1]
+
+
+def flow_cosine(
+    which: str, h: F64, u: F64, v: F64, bed: F64, wet: BOOL, along: tuple[F64, F64], dx: float
+) -> F64:
+    """The factor `k` that stands in place of `cos(theta)`, between the ground's own and 1.
+
+    `along` is `bed_slopes` of the ground. `surface cosine`: `1 / sqrt(1 + q)` with
+    `q = grad s . grad b`, held between 0 and `|grad b|^2`; a level surface gives 1 and a surface
+    parallel to the ground gives the ground's `cos(theta)`. `path cosine`: the slope of the ground
+    along the velocity, and the ground's `cos(theta)` where nothing moves.
+    """
+    rows, columns = along
+    steepest = rows * rows + columns * columns
+    if which == "surface cosine":
+        s_rows, s_columns = surface_slopes(h + bed, wet, dx)
+        q = np.clip(s_rows * rows + s_columns * columns, 0.0, steepest)
+    else:
+        speed = np.hypot(u, v)
+        moving = wet & (speed > 1.0e-9)
+        climb = (v * rows + u * columns) / np.maximum(speed, 1.0e-9)
+        q = np.where(moving, climb * climb, steepest)
+    k: F64 = 1.0 / np.sqrt(1.0 + np.where(wet, q, steepest))
+    return k
+
+
+def _flow_cosine(stack: ExitStack, which: str, side_friction: bool) -> None:
+    """`which` of `COSINES` in the step, and friction by the area of ground if asked for.
+
+    The step reads `cos(theta)` and `g cos(theta)` from what `_ground` hands it, once per window.
+    Here `_ground` notes the window, and `_stage` is handed the factor of the state it starts from.
+    Friction and entrainment get the ground's own `cos(theta)` back, unless `side_friction`.
+    """
+    ground_of, stage_of = solver.VoellmySolver._ground, solver.VoellmySolver._stage
+    friction_of = solver.VoellmySolver._friction
+    entrainment_of = solver.VoellmySolver.entrainment_depth
+
+    def ground(self: Any, window: tuple[slice, slice]) -> Any:
+        made = ground_of(self, window)
+        if not hasattr(self, "_mend_slopes"):
+            # where the solver's own cos(theta) is 1 the ground has no slope: so it is on level
+            # ground, and so a test that sets cos(theta) to 1 everywhere still gets what it asks
+            sloping = self.cos_theta < 1.0
+            self._mend_slopes = tuple(
+                each * sloping for each in bed_slopes(self.bed, self.mask, self.dx)
+            )
+        rows, columns = self._mend_slopes
+        self._mend_here = (self.bed[window], rows[window], columns[window], made.cos_theta)
+        return made
+
+    def stage(self: Any, made: Any, h: F64, hu: F64, hv: F64, *rest: Any) -> Any:
+        bed, rows, columns, _ = self._mend_here
+        u, v = solver._velocity(h, hu, hv, self.s.dry_depth_m)
+        wet = (h > self.s.dry_depth_m) & made.mask
+        k = flow_cosine(which, h, u, v, bed, wet, (rows, columns), self.dx)
+        return stage_of(self, replace(made, cos_theta=k, weight=self.g * k), h, hu, hv, *rest)
+
+    def friction(
+        self: Any, h: F64, u: F64, v: F64, dt: float, cos_theta: F64 | None = None
+    ) -> tuple[F64, F64]:
+        if cos_theta is None or not side_friction:
+            own = None if cos_theta is None else self._mend_here[3]
+            return friction_of(self, h, u, v, dt, own)
+        own = self._mend_here[3]
+        speed = np.hypot(u, v)
+        wet = h > self.s.dry_depth_m
+        left = np.maximum(0.0, speed - dt * self.p.mu * self.g * cos_theta * cos_theta / own)
+        drag = (
+            dt * self.g * (cos_theta / own) / (self.p.xi_m_s2 * np.maximum(h, self.s.dry_depth_m))
+        )
+        slowed = 2.0 * left / (1.0 + np.sqrt(1.0 + 4.0 * drag * left))
+        factor = np.where(wet & (speed > 1e-12), slowed / np.maximum(speed, 1e-12), 0.0)
+        return u * factor, v * factor
+
+    def entrainment(
+        self: Any, h: F64, u: F64, v: F64, erodible: F64, dt: float, cos_theta: F64 | None = None
+    ) -> Any:
+        own = None if cos_theta is None else self._mend_here[3]
+        return entrainment_of(self, h, u, v, erodible, dt, own)
+
+    def celerity(self: Any, h: F64, cos_theta: F64) -> F64:
+        """With `k = 1`, the most it can be: the time step is then on the safe side."""
+        fastest: F64 = np.sqrt(self.g * np.maximum(h, 0.0))
+        return fastest
+
+    for name, function in (
+        ("_ground", ground),
+        ("_stage", stage),
+        ("_friction", friction),
+        ("entrainment_depth", entrainment),
+        ("_celerity", celerity),
+    ):
+        stack.enter_context(_replaced(solver.VoellmySolver, name, function))
+
+
 @contextmanager
 def switched(*names: str) -> Iterator[None]:
     """While the block is open, every `VoellmySolver` takes the reference step with `names` on.
@@ -247,6 +383,13 @@ def switched(*names: str) -> Iterator[None]:
                 _velocity_slopes(stack)
             elif name == "gravity before":
                 _gravity_before(stack)
+            elif name in COSINES:
+                if sum(other in COSINES for other in names) > 1:
+                    raise ValueError("one of the cosines at a time")
+                _flow_cosine(stack, name, "side friction" in names)
+            elif name == "side friction":
+                if not any(other in COSINES for other in names):
+                    raise ValueError("side friction needs 'surface cosine' or 'path cosine'")
             else:
                 raise KeyError(name)
         stack.enter_context(_replaced(solver.VoellmySolver, "__init__", _plain_step(dry_depth_m)))
