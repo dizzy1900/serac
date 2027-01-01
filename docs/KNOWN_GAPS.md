@@ -322,5 +322,5 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 301 | A restarted stage reads back a limited window; a doubled record fires twice; trained one none | still true | life safety | agent, later |
 | 302 | The trial at real servers: server order, no restart of its own program, not all disturbances | still true | running it | agent, later |
 | 312 | The solver met three measured flows; none is like serac's flow, and none validates it | still true | result | agent, later |
-| 313 | On flattening ground the solver stops a debris flow too late; arrivals do not fix its friction | still true | life safety | outside person |
+| 313 | On flattening ground a debris flow comes too early and runs too far; arrivals barely fix friction | still true | life safety | outside person |
 | 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |

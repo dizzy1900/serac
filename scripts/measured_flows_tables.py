@@ -81,10 +81,10 @@ def malpasset() -> None:
     section("transformers", "Malpasset: the three transformers")
     emit(
         "| Cells | Friction | Grid | Dry depth | Arrives at A (measured 100 s) | A to B, arrivals"
-        " (measured 1,140 s) | A to B, to highest level | Agrees | A to C, arrivals"
-        " (measured 1,320 s) | A to C, to highest level | Agrees |"
+        " (measured 1,140 s) | the same with 0.5 m | A to B, to highest level | Agrees | A to C,"
+        " arrivals (measured 1,320 s) | the same with 0.5 m | A to C, to highest level | Agrees |"
     )
-    emit("|---|---|---|---|---|---|---|---|---|---|---|")
+    emit("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for record in runs:
         run = record["run"]
         points = run["points"]
@@ -92,11 +92,14 @@ def malpasset() -> None:
         for to in ("B", "C"):
             want = measured["interval_s"][f"A to {to}"]
             if points[to]["arrival_s"] is None:
-                cells += ["never", "none", "no"]
+                cells += ["never", "none", "none", "no"]
                 continue
             low, high, fine = interval_verdict(points, to, want)
+            deeper = points[to]["arrival_above_0.5m_s"]
+            half = None if deeper is None else deeper - points["A"]["arrival_above_0.5m_s"]
             cells += [
                 f"{low:,.0f} s ({_pct(low, want)})",
+                "never 0.5 m deep" if half is None else f"{half:,.0f} s ({_pct(half, want)})",
                 f"{high:,.0f} s",
                 "yes" if fine else "no",
             ]
@@ -106,19 +109,25 @@ def malpasset() -> None:
             f" | {run.get('dry_depth_m', 0.02):g} m | {_s(points['A']['arrival_s'], 0)} s"
             f" ({_pct(points['A']['arrival_s'], measured['A_s'])}) | " + " | ".join(cells) + " |"
         )
-    section("speed", "Malpasset: speed of the front from A to B, and the time from B to C")
-    emit("| Cells | Friction | Grid | A to B, 6,453 m in a straight line | B to C |")
-    emit("|---|---|---|---|---|")
-    emit("| measured | | | 5.7 m/s | 180 s |")
+    section("speed", "Malpasset: arrival after the break at B and C, and the time from B to C")
+    emit(
+        "| Cells | Friction | Grid | At B by 0.1 m (measured 1,240 s) | At B by 0.5 m"
+        " | At C by 0.1 m (measured 1,420 s) | At C by 0.5 m | B to C by 0.1 m (measured 180 s) |"
+    )
+    emit("|---|---|---|---|---|---|---|---|")
     for record in runs:
         run = record["run"]
         p = run["points"]
-        ab = 6453.0 / (p["B"]["arrival_s"] - p["A"]["arrival_s"])
-        bc = p["C"]["arrival_s"] - p["B"]["arrival_s"]
+        cells = []
+        for to, want in (("B", 1240.0), ("C", 1420.0)):
+            for key in ("arrival_s", "arrival_above_0.5m_s"):
+                got = p[to][key]
+                cells.append("never" if got is None else f"{got:,.0f} s ({_pct(got, want)})")
         emit(
             f"| {run['cell_m']:g} m | K {run['strickler']:g} at {run['at_depth_m']:g} m"
-            f" | {'turned 30°' if run['grid_turned_degrees'] else 'as the map'}"
-            f" | {ab:.1f} m/s | {bc:.0f} s |"
+            f" | {'turned 30°' if run['grid_turned_degrees'] else 'as the map'} | "
+            + " | ".join(cells)
+            + f" | {p['C']['arrival_s'] - p['B']['arrival_s']:.0f} s |"
         )
     section("gauges", "Malpasset: highest depth at the nine gauges of the 1:400 model, in metres")
     names = list(measured["highest_depth_m"])
@@ -143,6 +152,33 @@ def malpasset() -> None:
             f" | {'turned 30°' if run['grid_turned_degrees'] else 'as the map'} | "
             + " | ".join(cells)
             + f" | {good} of {len(names)} |"
+        )
+    section(
+        "gauge_levels",
+        "Malpasset, not in the plan: highest water level at the gauges, model less measured, in metres",
+    )
+    emit("| Cells | Friction | Grid | " + " | ".join(names) + " |")
+    emit("|---|---|---|" + "---|" * len(names))
+    first = runs[0]["run"]["points"]
+    emit(
+        "| **measured level: published depth and the mesh's ground** | | | "
+        + " | ".join(
+            f"**{measured['highest_depth_m'][n] + first[n]['mesh_ground_m']:.1f}**" for n in names
+        )
+        + " |"
+    )
+    for record in runs:
+        run = record["run"]
+        cells = []
+        for n in names:
+            point = run["points"][n]
+            want = measured["highest_depth_m"][n] + point["mesh_ground_m"]
+            cells.append(f"{point['highest_depth_m'] + point['cell_ground_m'] - want:+.1f}")
+        emit(
+            f"| {run['cell_m']:g} m | K {run['strickler']:g} at {run['at_depth_m']:g} m"
+            f" | {'turned 30°' if run['grid_turned_degrees'] else 'as the map'} | "
+            + " | ".join(cells)
+            + " |"
         )
     section("ground", "Malpasset: the ground under each point, cell against mesh, in metres")
     emit("| Cells | Grid | " + " | ".join(["A", "B", "C", *names]) + " |")
@@ -223,12 +259,12 @@ def laboratory() -> None:
 
     section("levels", "Laboratory dam break: water level at 20 places and 15 times (300 values)")
     emit(
-        "| Run | Cells | Within 5 mm or 10 %, all times | The same up to 2 s | Root mean square difference | Largest difference |"
+        "| Run | Cells | Within 5 mm or 10 %, all times | The same up to 2 s | Up to 2 s, only where the measured level has left its first value | Root mean square difference | Largest difference |"
     )
-    emit("|---|---|---|---|---|---|")
+    emit("|---|---|---|---|---|---|---|")
     times = measured["times_s"]
     for run in record["runs"]:
-        good = early = count_early = 0
+        good = early = count_early = moved = count_moved = 0
         squares = 0.0
         worst = 0.0
         for k in range(len(measured["places_m"])):
@@ -242,11 +278,14 @@ def laboratory() -> None:
                 if when <= 2.0:
                     count_early += 1
                     early += fine
+                    if m != measured["levels_m"][k][0]:
+                        count_moved += 1
+                        moved += fine
         n = len(times) * len(measured["places_m"])
         label = "no friction to speak of" if run["xi"] > 1e5 else f"xi {run['xi']:,.0f}"
         emit(
             f"| {label} | {run['cell_m'] * 100:g} cm | {good} of {n} | {early} of {count_early}"
-            f" | {100 * (squares / n) ** 0.5:.1f} cm | {100 * worst:.1f} cm |"
+            f" | {moved} of {count_moved} | {100 * (squares / n) ** 0.5:.1f} cm | {100 * worst:.1f} cm |"
         )
 
 
@@ -347,6 +386,20 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
             for r in record.get("not_in_the_plan_channel_ends_at_82.5_m", [])
         ]
     )
+    judged_runs = list(all_runs)
+    for volume in (8.0, 10.0):  # no model at all: how far does one flow foretell the others?
+        judged_runs.append(
+            (
+                {
+                    "friction": "no model: the measured times of 14 June as the prediction",
+                    "reading": "none",
+                    "cell_m": 0.0,
+                    "volume_m3": volume,
+                    "arrival_s": measured["2016_06_14"][rule],
+                },
+                "",
+            )
+        )
     if not brief:
         section("flume_arrivals", "Flume: model arrivals, and model less measured on each day")
         emit(
@@ -357,8 +410,8 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
         emit("|---|---|---|---|---|---|---|---|---|---|---|")
     totals: dict[tuple[str, str, str], list[int]] = {}
     by_station: dict[tuple[str, str, str], list[list[int]]] = {}
-    for run, extra in all_runs:
-        cell = f"{run['cell_m']:g} m{extra}"
+    for run, extra in judged_runs:
+        cell = f"{run['cell_m']:g} m{extra}" if run["cell_m"] else "none"
         head = f"| {_label(run)} | {run['reading']} | {cell} | {run['volume_m3']:g} m³ |"
         if not brief:
             emit(
@@ -369,6 +422,8 @@ def flume(name: str = "flume.json", brief: bool = False) -> None:
         by_station.setdefault(key, [[0, 0] for _ in STATIONS])
         for day, d in measured.items():
             if d["volume_m3"] != run["volume_m3"]:
+                continue
+            if run["reading"] == "none" and day == "2016_06_14":
                 continue
             cells, good, judged = [], 0, 0
             for k in range(len(STATIONS)):

@@ -4,32 +4,35 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 
 ## Malpasset: the three transformers
 
-| Cells | Friction | Grid | Dry depth | Arrives at A (measured 100 s) | A to B, arrivals (measured 1,140 s) | A to B, to highest level | Agrees | A to C, arrivals (measured 1,320 s) | A to C, to highest level | Agrees |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 30 m | K 30 at 10 m, xi 1,939 | as the map | 0.002 m | 93 s (-7 %) | 1,173 s (+3 %) | 1,987 s | no | 1,218 s (-8 %) | 2,090 s | yes |
-| 30 m | K 40 at 30 m, xi 4,972 | as the map | 0.02 m | 94 s (-6 %) | 929 s (-19 %) | 1,508 s | yes | 945 s (-28 %) | 1,809 s | yes |
-| 60 m | K 40 at 10 m, xi 3,447 | as the map | 0.02 m | 82 s (-18 %) | 911 s (-20 %) | 1,802 s | yes | 1,031 s (-22 %) | 1,856 s | yes |
-| 30 m | K 40 at 10 m, xi 3,447 | as the map | 0.02 m | 94 s (-6 %) | 1,027 s (-10 %) | 1,763 s | yes | 1,039 s (-21 %) | 1,884 s | yes |
-| 60 m | K 30 at 10 m, xi 1,939 | as the map | 0.02 m | 84 s (-16 %) | 1,102 s (-3 %) | 1,998 s | yes | 1,226 s (-7 %) | 2,103 s | yes |
-| 30 m | K 30 at 10 m, xi 1,939 | as the map | 0.02 m | 93 s (-7 %) | 1,172 s (+3 %) | 1,985 s | no | 1,218 s (-8 %) | 2,101 s | yes |
-| 30 m | K 30 at 3 m, xi 1,298 | as the map | 0.02 m | 94 s (-6 %) | 1,276 s (+12 %) | 2,218 s | no | 1,370 s (+4 %) | 2,264 s | no |
-| 60 m | K 30 at 10 m, xi 1,939 | turned 30° | 0.02 m | 84 s (-16 %) | 997 s (-13 %) | 1,992 s | yes | 1,194 s (-10 %) | 1,891 s | yes |
-| 30 m | K 30 at 10 m, xi 1,939 | turned 30° | 0.02 m | 73 s (-27 %) | 1,105 s (-3 %) | 2,042 s | yes | 1,236 s (-6 %) | 2,074 s | yes |
+| Cells | Friction | Grid | Dry depth | Arrives at A (measured 100 s) | A to B, arrivals (measured 1,140 s) | the same with 0.5 m | A to B, to highest level | Agrees | A to C, arrivals (measured 1,320 s) | the same with 0.5 m | A to C, to highest level | Agrees |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 30 m | K 30 at 10 m, xi 1,939 | as the map | 0.002 m | 93 s (-7 %) | 1,173 s (+3 %) | 1,405 s (+23 %) | 1,987 s | no | 1,218 s (-8 %) | 1,222 s (-7 %) | 2,090 s | yes |
+| 30 m | K 40 at 30 m, xi 4,972 | as the map | 0.02 m | 94 s (-6 %) | 929 s (-19 %) | 1,275 s (+12 %) | 1,508 s | yes | 945 s (-28 %) | 922 s (-30 %) | 1,809 s | yes |
+| 60 m | K 40 at 10 m, xi 3,447 | as the map | 0.02 m | 82 s (-18 %) | 911 s (-20 %) | 1,280 s (+12 %) | 1,802 s | yes | 1,031 s (-22 %) | 1,059 s (-20 %) | 1,856 s | yes |
+| 30 m | K 40 at 10 m, xi 3,447 | as the map | 0.02 m | 94 s (-6 %) | 1,027 s (-10 %) | 1,385 s (+22 %) | 1,763 s | yes | 1,039 s (-21 %) | 1,024 s (-22 %) | 1,884 s | yes |
+| 20 m | K 40 at 10 m, xi 3,447 | as the map | 0.02 m | 163 s (+63 %) | 970 s (-15 %) | 1,527 s (+34 %) | 1,654 s | yes | 960 s (-27 %) | 963 s (-27 %) | 1,730 s | yes |
+| 60 m | K 30 at 10 m, xi 1,939 | as the map | 0.02 m | 84 s (-16 %) | 1,102 s (-3 %) | 1,360 s (+19 %) | 1,998 s | yes | 1,226 s (-7 %) | 1,237 s (-6 %) | 2,103 s | yes |
+| 30 m | K 30 at 10 m, xi 1,939 | as the map | 0.02 m | 93 s (-7 %) | 1,172 s (+3 %) | 1,404 s (+23 %) | 1,985 s | no | 1,218 s (-8 %) | 1,222 s (-7 %) | 2,101 s | yes |
+| 20 m | K 30 at 10 m, xi 1,939 | as the map | 0.02 m | 156 s (+56 %) | 1,102 s (-3 %) | 1,340 s (+18 %) | 1,958 s | yes | 1,151 s (-13 %) | 1,154 s (-13 %) | 1,975 s | yes |
+| 30 m | K 30 at 3 m, xi 1,298 | as the map | 0.02 m | 94 s (-6 %) | 1,276 s (+12 %) | 1,459 s (+28 %) | 2,218 s | no | 1,370 s (+4 %) | 1,379 s (+5 %) | 2,264 s | no |
+| 60 m | K 30 at 10 m, xi 1,939 | turned 30° | 0.02 m | 84 s (-16 %) | 997 s (-13 %) | 1,072 s (-6 %) | 1,992 s | yes | 1,194 s (-10 %) | 1,206 s (-9 %) | 1,891 s | yes |
+| 30 m | K 30 at 10 m, xi 1,939 | turned 30° | 0.02 m | 73 s (-27 %) | 1,105 s (-3 %) | 1,290 s (+13 %) | 2,042 s | yes | 1,236 s (-6 %) | 1,223 s (-7 %) | 2,074 s | yes |
 
-## Malpasset: speed of the front from A to B, and the time from B to C
+## Malpasset: arrival after the break at B and C, and the time from B to C
 
-| Cells | Friction | Grid | A to B, 6,453 m in a straight line | B to C |
-|---|---|---|---|---|
-| measured | | | 5.7 m/s | 180 s |
-| 30 m | K 30 at 10 m | as the map | 5.5 m/s | 46 s |
-| 30 m | K 40 at 30 m | as the map | 6.9 m/s | 16 s |
-| 60 m | K 40 at 10 m | as the map | 7.1 m/s | 120 s |
-| 30 m | K 40 at 10 m | as the map | 6.3 m/s | 12 s |
-| 60 m | K 30 at 10 m | as the map | 5.9 m/s | 124 s |
-| 30 m | K 30 at 10 m | as the map | 5.5 m/s | 47 s |
-| 30 m | K 30 at 3 m | as the map | 5.1 m/s | 94 s |
-| 60 m | K 30 at 10 m | turned 30° | 6.5 m/s | 197 s |
-| 30 m | K 30 at 10 m | turned 30° | 5.8 m/s | 130 s |
+| Cells | Friction | Grid | At B by 0.1 m (measured 1,240 s) | At B by 0.5 m | At C by 0.1 m (measured 1,420 s) | At C by 0.5 m | B to C by 0.1 m (measured 180 s) |
+|---|---|---|---|---|---|---|---|
+| 30 m | K 30 at 10 m | as the map | 1,266 s (+2 %) | 1,511 s (+22 %) | 1,312 s (-8 %) | 1,328 s (-6 %) | 46 s |
+| 30 m | K 40 at 30 m | as the map | 1,023 s (-18 %) | 1,407 s (+13 %) | 1,039 s (-27 %) | 1,054 s (-26 %) | 16 s |
+| 60 m | K 40 at 10 m | as the map | 993 s (-20 %) | 1,368 s (+10 %) | 1,114 s (-22 %) | 1,147 s (-19 %) | 120 s |
+| 30 m | K 40 at 10 m | as the map | 1,120 s (-10 %) | 1,510 s (+22 %) | 1,133 s (-20 %) | 1,148 s (-19 %) | 12 s |
+| 20 m | K 40 at 10 m | as the map | 1,134 s (-9 %) | 1,697 s (+37 %) | 1,124 s (-21 %) | 1,134 s (-20 %) | -10 s |
+| 60 m | K 30 at 10 m | as the map | 1,186 s (-4 %) | 1,449 s (+17 %) | 1,310 s (-8 %) | 1,326 s (-7 %) | 124 s |
+| 30 m | K 30 at 10 m | as the map | 1,265 s (+2 %) | 1,511 s (+22 %) | 1,312 s (-8 %) | 1,328 s (-6 %) | 47 s |
+| 20 m | K 30 at 10 m | as the map | 1,258 s (+1 %) | 1,506 s (+21 %) | 1,307 s (-8 %) | 1,319 s (-7 %) | 49 s |
+| 30 m | K 30 at 3 m | as the map | 1,370 s (+10 %) | 1,558 s (+26 %) | 1,463 s (+3 %) | 1,479 s (+4 %) | 94 s |
+| 60 m | K 30 at 10 m | turned 30° | 1,080 s (-13 %) | 1,161 s (-6 %) | 1,277 s (-10 %) | 1,295 s (-9 %) | 197 s |
+| 30 m | K 30 at 10 m | turned 30° | 1,178 s (-5 %) | 1,392 s (+12 %) | 1,309 s (-8 %) | 1,325 s (-7 %) | 130 s |
 
 ## Malpasset: highest depth at the nine gauges of the 1:400 model, in metres
 
@@ -40,11 +43,30 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 | 30 m | K 40 at 30 m | as the map | 37.1 | *21.4* | 21.6 | *19.1* | 13.8 | 7.2 | *5.5* | *10.6* | *4.3* | 4 of 9 |
 | 60 m | K 40 at 10 m | as the map | *30.4* | *21.9* | *18.6* | 14.7 | 13.8 | *6.3* | *5.2* | *8.7* | *4.2* | 2 of 9 |
 | 30 m | K 40 at 10 m | as the map | 37.1 | *21.9* | 21.7 | *19.1* | 13.8 | 8.3 | *5.6* | *10.6* | *4.1* | 4 of 9 |
+| 20 m | K 40 at 10 m | as the map | 38.0 | *21.0* | 22.6 | *20.0* | *16.4* | 7.9 | *5.8* | *13.3* | 4.4 | 4 of 9 |
 | 60 m | K 30 at 10 m | as the map | *30.5* | *22.2* | *18.9* | 14.8 | 13.8 | *6.6* | *5.9* | *8.8* | 4.5 | 3 of 9 |
 | 30 m | K 30 at 10 m | as the map | 37.1 | *22.7* | 21.7 | *18.9* | 13.8 | 8.5 | *6.2* | *10.6* | 4.4 | 5 of 9 |
+| 20 m | K 30 at 10 m | as the map | 38.0 | *22.5* | 22.5 | *19.9* | *16.2* | 8.0 | *6.4* | *13.4* | 4.7 | 4 of 9 |
 | 30 m | K 30 at 3 m | as the map | 37.0 | *23.3* | 22.1 | *18.9* | 13.9 | 9.0 | *7.4* | *10.6* | 4.7 | 5 of 9 |
 | 60 m | K 30 at 10 m | turned 30° | *26.4* | *21.7* | 22.2 | 15.3 | 13.8 | 7.3 | *5.3* | *10.0* | *4.1* | 4 of 9 |
 | 30 m | K 30 at 10 m | turned 30° | 37.4 | *23.3* | 22.1 | *19.0* | *15.7* | 8.2 | *5.6* | *13.2* | 4.7 | 4 of 9 |
+
+## Malpasset, not in the plan: highest water level at the gauges, model less measured, in metres
+
+| Cells | Friction | Grid | S6 | S7 | S8 | S9 | S10 | S11 | S12 | S13 | S14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **measured level: published depth and the mesh's ground** | | | **84.3** | **48.8** | **54.1** | **41.8** | **33.4** | **26.4** | **21.7** | **9.9** | **13.5** |
+| 30 m | K 30 at 10 m | as the map | -1.9 | +8.3 | -2.2 | +6.2 | +3.2 | -1.0 | -3.7 | +6.8 | -0.9 |
+| 30 m | K 40 at 30 m | as the map | -1.8 | +7.0 | -2.3 | +6.3 | +3.1 | -2.3 | -4.4 | +6.8 | -1.0 |
+| 60 m | K 40 at 10 m | as the map | -7.1 | +7.6 | -4.3 | +3.6 | +2.2 | -1.7 | -4.2 | +6.6 | -1.5 |
+| 30 m | K 40 at 10 m | as the map | -1.8 | +7.5 | -2.3 | +6.3 | +3.1 | -1.2 | -4.3 | +6.8 | -1.2 |
+| 20 m | K 40 at 10 m | as the map | -2.0 | +6.3 | -1.6 | +6.8 | +3.8 | -0.8 | -3.9 | +7.2 | -1.1 |
+| 60 m | K 30 at 10 m | as the map | -7.1 | +7.9 | -4.0 | +3.8 | +2.2 | -1.5 | -3.5 | +6.7 | -1.2 |
+| 30 m | K 30 at 10 m | as the map | -1.9 | +8.3 | -2.2 | +6.2 | +3.2 | -1.0 | -3.7 | +6.8 | -0.9 |
+| 20 m | K 30 at 10 m | as the map | -2.0 | +7.8 | -1.6 | +6.7 | +3.7 | -0.7 | -3.3 | +7.4 | -0.8 |
+| 30 m | K 30 at 3 m | as the map | -1.9 | +8.9 | -1.9 | +6.2 | +3.2 | -0.6 | -2.5 | +6.9 | -0.6 |
+| 60 m | K 30 at 10 m | turned 30° | -4.7 | +8.6 | -0.1 | +4.1 | +2.5 | -1.5 | -4.0 | +6.1 | -1.2 |
+| 30 m | K 30 at 10 m | turned 30° | -0.6 | +8.8 | -1.3 | +6.1 | +3.1 | -1.0 | -4.2 | +7.1 | -0.8 |
 
 ## Malpasset: the ground under each point, cell against mesh, in metres
 
@@ -53,6 +75,7 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 | mesh | | 38.5 | 12.8 | 7.2 | 44.0 | 34.2 | 30.1 | 28.9 | 21.6 | 18.1 | 11.6 | 3.1 | 8.1 |
 | 30 m | as the map | 37.1 | 13.0 | 7.1 | 45.4 | 34.3 | 30.1 | 29.0 | 22.8 | 16.9 | 11.8 | 6.1 | 8.2 |
 | 60 m | as the map | 38.4 | 13.2 | 7.2 | 46.7 | 34.5 | 31.2 | 30.7 | 21.8 | 18.4 | 12.3 | 7.7 | 7.8 |
+| 20 m | as the map | 38.7 | 12.6 | 7.1 | 44.3 | 34.1 | 29.9 | 28.5 | 20.9 | 17.7 | 12.0 | 3.8 | 8.0 |
 | 60 m | turned 30° | 39.4 | 12.1 | 7.8 | 53.3 | 35.7 | 31.8 | 30.5 | 22.1 | 17.6 | 12.4 | 6.0 | 8.2 |
 | 30 m | turned 30° | 38.1 | 12.4 | 7.0 | 46.3 | 34.3 | 30.6 | 28.9 | 20.8 | 17.2 | 11.9 | 3.8 | 8.0 |
 
@@ -64,8 +87,10 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 | 30 m | K 40 at 30 m | as the map | 57,597 | 4,775 | 252 | 0.0e+00 | 48.99 |
 | 60 m | K 40 at 10 m | as the map | 14,408 | 2,179 | 22 | 1.5e-16 | 48.87 |
 | 30 m | K 40 at 10 m | as the map | 57,597 | 4,752 | 256 | 3.1e-16 | 48.99 |
+| 20 m | K 40 at 10 m | as the map | 129,636 | 7,417 | 1,073 | -1.5e-16 | 48.98 |
 | 60 m | K 30 at 10 m | as the map | 14,408 | 2,175 | 20 | 0.0e+00 | 48.87 |
 | 30 m | K 30 at 10 m | as the map | 57,597 | 4,705 | 251 | 0.0e+00 | 48.99 |
+| 20 m | K 30 at 10 m | as the map | 129,636 | 7,312 | 830 | 0.0e+00 | 48.98 |
 | 30 m | K 30 at 3 m | as the map | 57,597 | 4,658 | 201 | 3.1e-16 | 48.99 |
 | 60 m | K 30 at 10 m | turned 30° | 14,392 | 2,024 | 16 | 1.5e-16 | 49.18 |
 | 30 m | K 30 at 10 m | turned 30° | 57,609 | 4,581 | 150 | -1.5e-16 | 49.02 |
@@ -94,17 +119,17 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 
 ## Laboratory dam break: water level at 20 places and 15 times (300 values)
 
-| Run | Cells | Within 5 mm or 10 %, all times | The same up to 2 s | Root mean square difference | Largest difference |
-|---|---|---|---|---|---|
-| no friction to speak of | 4 cm | 239 of 300 | 176 of 220 | 1.9 cm | 18.0 cm |
-| no friction to speak of | 2 cm | 223 of 300 | 176 of 220 | 1.9 cm | 14.5 cm |
-| no friction to speak of | 1 cm | 218 of 300 | 175 of 220 | 2.0 cm | 14.6 cm |
-| xi 4,000 | 4 cm | 253 of 300 | 173 of 220 | 1.9 cm | 18.0 cm |
-| xi 4,000 | 2 cm | 252 of 300 | 172 of 220 | 1.9 cm | 14.5 cm |
-| xi 4,000 | 1 cm | 250 of 300 | 170 of 220 | 2.0 cm | 14.6 cm |
-| xi 1,000 | 4 cm | 228 of 300 | 166 of 220 | 1.9 cm | 18.0 cm |
-| xi 1,000 | 2 cm | 233 of 300 | 166 of 220 | 1.9 cm | 14.5 cm |
-| xi 1,000 | 1 cm | 229 of 300 | 161 of 220 | 2.0 cm | 14.6 cm |
+| Run | Cells | Within 5 mm or 10 %, all times | The same up to 2 s | Up to 2 s, only where the measured level has left its first value | Root mean square difference | Largest difference |
+|---|---|---|---|---|---|---|
+| no friction to speak of | 4 cm | 239 of 300 | 176 of 220 | 101 of 140 | 1.9 cm | 18.0 cm |
+| no friction to speak of | 2 cm | 223 of 300 | 176 of 220 | 101 of 140 | 1.9 cm | 14.5 cm |
+| no friction to speak of | 1 cm | 218 of 300 | 175 of 220 | 100 of 140 | 2.0 cm | 14.6 cm |
+| xi 4,000 | 4 cm | 253 of 300 | 173 of 220 | 98 of 140 | 1.9 cm | 18.0 cm |
+| xi 4,000 | 2 cm | 252 of 300 | 172 of 220 | 97 of 140 | 1.9 cm | 14.5 cm |
+| xi 4,000 | 1 cm | 250 of 300 | 170 of 220 | 95 of 140 | 2.0 cm | 14.6 cm |
+| xi 1,000 | 4 cm | 228 of 300 | 166 of 220 | 91 of 140 | 1.9 cm | 18.0 cm |
+| xi 1,000 | 2 cm | 233 of 300 | 166 of 220 | 91 of 140 | 1.9 cm | 14.5 cm |
+| xi 1,000 | 1 cm | 229 of 300 | 161 of 220 | 86 of 140 | 2.0 cm | 14.6 cm |
 
 ## Flume: what was measured
 
@@ -225,6 +250,13 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 | of the slope reading | slope | 0.25 m, channel ends at 82.5 m, not in the plan | 10 m³ | model | 0.43 s | 3.61 s | 6.78 s | 8.28 s | 9.67 s | |
 | of the slope reading | slope | 0.25 m, channel ends at 82.5 m, not in the plan | 10 m³ | 2016-06-22 | -0.39 s | -0.09 s | +0.23 s | -0.34 s | *-2.94 s* | 3 of 4 |
 | of the slope reading | slope | 0.25 m, channel ends at 82.5 m, not in the plan | 10 m³ | 2016-06-23 | *-0.44 s* | -0.21 s | -0.03 s | *-1.14 s* | *-4.08 s* | 2 of 4 |
+| no model: the measured times of 14 June as the prediction | none | none | 8 m³ | model | none s | 3.72 s | 7.15 s | 9.87 s | 18.83 s | |
+| no model: the measured times of 14 June as the prediction | none | none | 8 m³ | 2016-06-15 | flow arrived, model does not | -0.10 s | -0.12 s | *-9.64 s* | model arrives, flow did not | 2 of 4 |
+| no model: the measured times of 14 June as the prediction | none | none | 8 m³ | 2016-06-16 | flow arrived, model does not | -0.10 s | -0.12 s | +0.67 s | model arrives, flow did not | 3 of 4 |
+| no model: the measured times of 14 June as the prediction | none | none | 8 m³ | 2016-06-21 | flow arrived, model does not | -0.24 s | -0.46 s | -2.21 s | model arrives, flow did not | 3 of 4 |
+| no model: the measured times of 14 June as the prediction | none | none | 10 m³ | model | none s | 3.72 s | 7.15 s | 9.87 s | 18.83 s | |
+| no model: the measured times of 14 June as the prediction | none | none | 10 m³ | 2016-06-22 | flow arrived, model does not | +0.03 s | *+0.61 s* | *+1.26 s* | *+6.23 s* | 1 of 4 |
+| no model: the measured times of 14 June as the prediction | none | none | 10 m³ | 2016-06-23 | flow arrived, model does not | -0.09 s | +0.35 s | +0.46 s | *+5.09 s* | 3 of 4 |
 
 ## Flume: judged arrivals that agree, all days of the run's volumes together
 
@@ -241,6 +273,7 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 | of the slope reading | slope | 0.25 m, dry 1 mm, not in the plan | 3 of 3 | 3 of 3 | 3 of 4 | 0 of 4 | 9 of 14 |
 | of the map reading | map | 0.25 m, channel ends at 82.5 m, not in the plan | 5 of 5 | 5 of 5 | 4 of 6 | 0 of 6 | 14 of 22 |
 | of the slope reading | slope | 0.25 m, channel ends at 82.5 m, not in the plan | 5 of 5 | 5 of 5 | 4 of 6 | 0 of 6 | 14 of 22 |
+| no model: the measured times of 14 June as the prediction | none | none | 5 of 5 | 4 of 5 | 3 of 5 | 0 of 5 | 12 of 20 |
 
 ## Flume: highest thickness at right angles to the bed, in centimetres
 
@@ -308,3 +341,4 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 | of the slope reading | slope | 0.25 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
 | of the slope reading | slope | 0.125 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
 | of the slope reading | map | 0.25 m | 3 of 5 | 2 of 5 | 0 of 6 | 0 of 6 | 5 of 22 |
+| no model: the measured times of 14 June as the prediction | none | none | 5 of 5 | 2 of 5 | 1 of 5 | 4 of 5 | 12 of 20 |
