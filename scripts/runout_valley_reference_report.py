@@ -1,0 +1,437 @@
+"""The tables of the valley reference, from its records.
+
+Writes `reports/runout/VALLEY_REFERENCE_TABLES.md` from `valley_reference_v<version>.json`,
+`valley_reference_checks.json` and the stored `oblique_channels_v<version>.json`. It runs nothing.
+**Every bed is made up; no Langtang arrival or reach is read; nothing is r.avaflow.**
+
+    python scripts/runout_valley_reference_report.py
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from serac.models.runout.params import SOLVER_VERSION
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports" / "runout"
+MARK = "0.02"
+LAST = -1
+STEADY = 0.0005
+"""A change between two meshes below this share of the arrival is taken as none."""
+
+HEAD = f"""# Valleys with sides: the tables
+
+Written by `scripts/runout_valley_reference_report.py` from
+`valley_reference_v{SOLVER_VERSION}.json` and `valley_reference_checks.json`; do not edit it by
+hand. What the tables mean, and what they do not show, is in
+[`VALLEY_REFERENCE.md`](VALLEY_REFERENCE.md).
+
+> **Every bed is made up.** Nothing was run on real ground or on any bed of the Langtang corridor,
+> and no Langtang arrival or reach was read or written. The solver is `serac-swe-voellmy`
+> v{SOLVER_VERSION}, as it ships. "Reference" is a second program by an AI agent,
+> `serac.models.runout.valley_reference`, which nothing uses. **No person has reviewed the
+> programs, the records or this page.** It is **NOT r.avaflow**. The stored ensemble is from solver
+> v0.2.0 and plays no part here.
+
+Times are seconds on these made-up valleys. Per cent is against the reference named in the
+heading; minus is early. "none" means that nothing came within the window of the run.
+"""
+
+
+def pct(found: float | None, against: float | None) -> str:
+    if found is None:
+        return "none"
+    if against is None:
+        return "no ref."
+    return f"{100.0 * (found / against - 1.0):+.1f}"
+
+
+def span(values: list[str]) -> str:
+    numbers = [float(v) for v in values if v not in ("none", "no ref.")]
+    missing = sum(v == "none" for v in values)
+    if not numbers:
+        return "none"
+    low, high = min(numbers), max(numbers)
+    text = f"{low:+.1f}" if low == high else f"{low:+.1f} to {high:+.1f}"
+    return text + (f" ({missing} none)" if missing else "")
+
+
+def order_of(coarse: float, middle: float, fine: float) -> tuple[float | None, float]:
+    """The order from three meshes, and the arrival on an endless mesh over the finest, less 1."""
+    first, second = middle - coarse, fine - middle
+    if abs(second) <= STEADY * fine:
+        return None, second / fine
+    if first * second <= 0.0 or abs(second) >= abs(first):
+        return None, math.nan
+    p = math.log2(first / second)
+    return p, second / (2.0**p - 1.0) / fine
+
+
+class Record:
+    def __init__(self) -> None:
+        self.data = json.loads(
+            (REPORTS / f"valley_reference_v{SOLVER_VERSION}.json").read_text(encoding="utf-8")
+        )
+        self.valleys: dict[str, str] = self.data["setup"]["valleys"]
+        self.stations: list[float] = self.data["setup"]["stations_m"]
+        self.reference: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        for run in self.data["reference_runs"]:
+            self.reference.setdefault((run["valley"], run["form"]), []).append(run)
+        for runs in self.reference.values():
+            runs.sort(key=lambda run: -run["across_m"])
+        self.solver = {
+            (run["valley"], run["angle_deg"], run["cells_m"]): run
+            for run in self.data["solver_runs"]
+        }
+        self.square = {
+            (run["valley"], run["across_m"]): run for run in self.data["reference_on_square_cells"]
+        }
+        self.cells = sorted({key[2] for key in self.solver}, reverse=True)
+        self.angles = sorted({key[1] for key in self.solver})
+
+    def finest(self, valley: str, form: str, mark: str = MARK) -> list[float | None]:
+        return list(self.reference[valley, form][-1]["arrival_s"][mark])
+
+    def middle(self, valley: str, form: str) -> dict[str, Any]:
+        return self.reference[valley, form][1]
+
+
+def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
+    lines = [
+        "## 1. The reference on its own three meshes",
+        "",
+        "Arrival (depth 0.02 m) at the four stations on the coarse, middle and fine mesh. "
+        '"Moves" is the change from the middle to the fine mesh, the largest of the four '
+        'stations. "Order" is what the three meshes give at the last station; "left" is how '
+        "far the arrival on an endless mesh would then be from the fine one. A dash for the order "
+        'means that the change was below 0.05 % (then "left" is that change) or that the three '
+        'did not close in on a value (then "left" is "no order"). The last column is '
+        "condition 2 of the plan's section 5 by its letter: moves below 1 %, and an order that "
+        "leaves less than 2 %, at every station.",
+        "",
+        "| Valley | Form | Cells across, m | Coarse | Middle | Fine | Moves, % | Order | Left, % "
+        "| Mass error | Clipped, m3 | Touched a side | Condition 2 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    verdicts: dict[tuple[str, str], bool] = {}
+    for (valley, form), runs in sorted(r.reference.items()):
+        if len(runs) < 3:
+            continue
+        rows = [run["arrival_s"][MARK] for run in runs]
+        moves, lefts, orders = [], [], []
+        for n in range(len(r.stations)):
+            c, m, f = (row[n] for row in rows)
+            moves.append(abs(f / m - 1.0))
+            p, left = order_of(c, m, f)
+            orders.append(p)
+            lefts.append(left)
+        met = max(moves) < 0.01 and all(not math.isnan(v) and abs(v) < 0.02 for v in lefts)
+        verdicts[valley, form] = met
+        left_text = "no order" if math.isnan(lefts[LAST]) else f"{100.0 * lefts[LAST]:+.2f}"
+        lines.append(
+            f"| {valley} | {form} | {', '.join(f'{run["across_m"]:g}' for run in runs)} | "
+            + " | ".join(", ".join(f"{v:.1f}" for v in row) for row in rows)
+            + f" | {100.0 * max(moves):.2f} | "
+            + ("-" if orders[LAST] is None else f"{orders[LAST]:.1f}")
+            + f" | {left_text} | {max(abs(run['mass_error']) for run in runs):.0e} | "
+            f"{max(run['clipped_m3'] for run in runs):g} | "
+            f"{'yes' if any(run['touched_a_side'] for run in runs) else 'no'} | "
+            f"{'met' if met else '**not met**'} |"
+        )
+    return lines, verdicts
+
+
+def factor(r: Record) -> list[str]:
+    lines = [
+        "## 2. The factor on gravity: `ground` against `surface`, both by the reference",
+        "",
+        "How much later `ground` (what the solver means to solve) arrives than `surface` (what "
+        "the derivation of ADR-0042 holds right for the drive), on the fine mesh; and the control "
+        "`valley` against `surface` on the middle mesh. Per cent of the `surface` arrival at the "
+        "four stations.",
+        "",
+        "| Valley | What | `surface`, s at the last station | `ground` against it, % "
+        "| `valley` against it, middle mesh, % |",
+        "|---|---|---|---|---|",
+    ]
+    for valley, what in r.valleys.items():
+        if (valley, "surface") not in r.reference or (valley, "ground") not in r.reference:
+            continue
+        surface, ground = r.finest(valley, "surface"), r.finest(valley, "ground")
+        control = "not run"
+        if (valley, "valley") in r.reference:
+            mid = r.middle(valley, "surface")["arrival_s"][MARK]
+            ctl = r.reference[valley, "valley"][0]["arrival_s"][MARK]
+            control = ", ".join(pct(a, b) for a, b in zip(ctl, mid, strict=True))
+        lines.append(
+            f"| {valley} | {what} | {surface[LAST]:.1f} | "
+            + ", ".join(pct(a, b) for a, b in zip(ground, surface, strict=True))
+            + f" | {control} |"
+        )
+    return lines
+
+
+def cells(r: Record) -> list[str]:
+    lines = [
+        "## 3. The cells: the solver along the grid against `ground`",
+        "",
+        "Both solve the same equations here, so this is the solver's own numerical error. Per "
+        'cent of the reference (`ground`, fine mesh) at the four stations. The rows "second '
+        "program, square cells\" are the reference's own scheme on square cells as coarse as the "
+        "solver's, with the valley line on cell edges as the solver has it at this angle: what a "
+        "plain scheme loses on such cells.",
+        "",
+        "| Valley | Program | " + " | ".join(f"{dx:g} m" for dx in r.cells) + " |",
+        "|---|---|" + "---|" * len(r.cells),
+    ]
+    for valley in r.valleys:
+        if (valley, "ground") not in r.reference:
+            continue
+        ref = r.finest(valley, "ground")
+        row = []
+        for dx in r.cells:
+            run = r.solver.get((valley, 0.0, dx))
+            row.append(
+                "not run"
+                if run is None
+                else ", ".join(pct(a, b) for a, b in zip(run["arrival_s"][MARK], ref, strict=True))
+            )
+        lines.append(f"| {valley} | solver v{SOLVER_VERSION} | " + " | ".join(row) + " |")
+        row = []
+        for dx in r.cells:
+            run = r.square.get((valley, dx))
+            row.append(
+                ""
+                if run is None
+                else ", ".join(pct(a, b) for a, b in zip(run["arrival_s"][MARK], ref, strict=True))
+            )
+        lines.append(f"| {valley} | second program, square cells | " + " | ".join(row) + " |")
+    return lines
+
+
+def angle(r: Record) -> list[str]:
+    lines = [
+        "## 4. The angle: the solver across the grid against itself along the grid",
+        "",
+        "Same cells, same solver; per cent of its own arrival along the grid, the smallest and "
+        'largest of the four stations. "none" counts stations that the flow did not reach '
+        "within the window though it did along the grid.",
+        "",
+        "| Valley | Cells | " + " | ".join(f"{a:g} degrees" for a in r.angles if a) + " |",
+        "|---|---|" + "---|" * (len(r.angles) - 1),
+    ]
+    for valley in r.valleys:
+        for dx in r.cells:
+            base = r.solver.get((valley, 0.0, dx))
+            if base is None or all((valley, a, dx) not in r.solver for a in r.angles if a):
+                continue
+            row = []
+            for a in r.angles:
+                if not a:
+                    continue
+                run = r.solver.get((valley, a, dx))
+                row.append(
+                    "not run"
+                    if run is None
+                    else span(
+                        [
+                            pct(x, y)
+                            for x, y in zip(
+                                run["arrival_s"][MARK], base["arrival_s"][MARK], strict=True
+                            )
+                            if y is not None
+                        ]
+                    )
+                )
+            lines.append(f"| {valley} | {dx:g} m | " + " | ".join(row) + " |")
+    return lines
+
+
+def total(r: Record, form: str, mark: str, title: str, text: str) -> list[str]:
+    lines = [
+        title,
+        "",
+        text,
+        "",
+        "| Valley | Cells | " + " | ".join(f"{a:g} degrees" for a in r.angles) + " |",
+        "|---|---|" + "---|" * len(r.angles),
+    ]
+    for valley in r.valleys:
+        if (valley, form) not in r.reference:
+            continue
+        ref = r.finest(valley, form, mark)
+        for dx in r.cells:
+            row = []
+            for a in r.angles:
+                run = r.solver.get((valley, a, dx))
+                row.append(
+                    ""
+                    if run is None
+                    else span([pct(x, y) for x, y in zip(run["arrival_s"][mark], ref, strict=True)])
+                )
+            lines.append(f"| {valley} | {dx:g} m | " + " | ".join(row) + " |")
+    return lines
+
+
+def sections(r: Record) -> list[str]:
+    lines = [
+        "## 7. The largest section of flow and its speed",
+        "",
+        "The largest volume in a band of 120 m along the line, over 120 m, at the second and the "
+        "last station, and the mean speed in the band at that time: the solver over the reference "
+        "(`ground`, middle mesh), as a ratio. A depth in a cell of 60 m is not a depth in a V, so "
+        'sections are compared. "-" where the flow did not come, or where the largest value '
+        "was still rising when the window ended. The last column is the reference's own largest "
+        "depth in a cell at the last station, in metres.",
+        "",
+        "| Valley | Cells | Angle | Section, 2,700 m | Speed, 2,700 m | Section, 4,500 m "
+        "| Speed, 4,500 m | Reference depth, m |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+
+    def ratio(run: dict[str, Any], ref: dict[str, Any], n: int, what: str) -> str:
+        a, b = run["peaks"][n], ref["peaks"][n]
+        if a["at_the_end_of_the_window"] or b["at_the_end_of_the_window"] or not b[what]:
+            return "-"
+        if run["arrival_s"][MARK][n] is None:
+            return "-"
+        return f"{a[what] / b[what]:.2f}"
+
+    for valley in r.valleys:
+        if (valley, "ground") not in r.reference:
+            continue
+        ref = r.middle(valley, "ground")
+        for dx in r.cells:
+            for a in r.angles:
+                run = r.solver.get((valley, a, dx))
+                if run is None:
+                    continue
+                lines.append(
+                    f"| {valley} | {dx:g} m | {a:g} | {ratio(run, ref, 1, 'section_m2')} | "
+                    f"{ratio(run, ref, 1, 'speed_m_s')} | {ratio(run, ref, 3, 'section_m2')} | "
+                    f"{ratio(run, ref, 3, 'speed_m_s')} | {ref['largest_cell_depth_m'][3]:.1f} |"
+                )
+    return lines
+
+
+def stored(r: Record) -> list[str]:
+    path = REPORTS / f"oblique_channels_v{SOLVER_VERSION}.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))["valleys_arrival_effect"]
+    lines = [
+        "## 8. The stored rows of `SOLVER_ERRORS.md` for these two valleys, read again",
+        "",
+        "The stored record holds each arrival as a ratio to the solver along the grid at 10 m "
+        "cells. That run was made again here by the stored script's own function, for its "
+        "seconds; nothing stored was changed. Each stored arrival is then set against the "
+        "reference at the same place, 4,500 m. The stored arrival is the earliest cell within one "
+        "cell of the station, so it is early by up to a cell's length of travel (about 2 % at "
+        "60 m cells), which the new columns inherit.",
+        "",
+        "| Valley | Cells | Angle | Stored: against the solver at 10 m, % | Against `ground`, % "
+        "| Against `surface`, % |",
+        "|---|---|---|---|---|---|",
+    ]
+    for base in r.data["stored_references"]:
+        valley, seconds = base["valley"], base["solver_along_the_grid_at_10_m_s"]
+        if (valley, "ground") not in r.reference:
+            continue
+        ground, surface = r.finest(valley, "ground")[LAST], r.finest(valley, "surface")[LAST]
+        lines.append(
+            f"| {valley} | 10 m | 0 | the stored reference itself: {seconds:.1f} s | "
+            f"{pct(seconds, ground)} | {pct(seconds, surface)} |"
+        )
+        for row in rows:
+            if row["valley"] != base["stored_name"]:
+                continue
+            found = None if row["effect"] is None else seconds * (1.0 + row["effect"])
+            lines.append(
+                f"| {valley} | {row['cells_m']:g} m | {row['angle_deg']:g} | "
+                + ("none" if row["effect"] is None else f"{100.0 * row['effect']:+.1f}")
+                + f" | {pct(found, ground)} | {pct(found, surface)} |"
+            )
+    return lines
+
+
+def checks() -> list[str]:
+    record = json.loads((REPORTS / "valley_reference_checks.json").read_text(encoding="utf-8"))
+    lines = [
+        "## 9. The second program against cases with known answers",
+        "",
+        "From `valley_reference_checks.json`. The pass marks are those of the plan's section 4.",
+        "",
+        "| | Case | Pass mark | Met |",
+        "|---|---|---|---|",
+    ]
+    for name, check in record["checks"].items():
+        met = check.get("met")
+        lines.append(
+            f"| {name} | {check['case']} | {check['pass_mark']} | "
+            f"{'no mark' if met is None else 'yes' if met else '**no**'} |"
+        )
+    strip = record["checks"].get("T13, added after the plan")
+    if strip:
+        lines += ["", "T13, seconds to the station: "]
+        lines += [
+            f"- {name}: {value:.1f}"
+            for name, value in strip["found"].items()
+            if isinstance(value, float) and "m" in name and "," in name
+        ]
+    return lines
+
+
+def render() -> str:
+    r = Record()
+    first, verdicts = own_meshes(r)
+    held = sorted(f"{valley} `{form}`" for (valley, form), met in verdicts.items() if met)
+    fell = sorted(f"{valley} `{form}`" for (valley, form), met in verdicts.items() if not met)
+    parts = [
+        HEAD.rstrip().split("\n"),
+        [
+            *first,
+            "",
+            f"Condition 2 met: {', '.join(held) or 'none'}. Not met: {', '.join(fell) or 'none'}.",
+        ],
+        factor(r),
+        cells(r),
+        angle(r),
+        total(
+            r,
+            "surface",
+            MARK,
+            "## 5. The whole error: the solver against `surface`",
+            "Cells, angle and factor together: per cent of the reference with the factor that the "
+            "derivation holds right, friction as v0.7.0 has it; the smallest and largest of the "
+            "four stations.",
+        ),
+        total(
+            r,
+            "ground",
+            "0.5",
+            "## 6. The same against `ground`, by a depth of 0.5 m",
+            "The arrival of half a metre of depth in a cell, against the reference's, both with "
+            "the ground's cosine. In a cell of 60 m half a metre is far more water than in a cell "
+            "of the reference, so this measure is hard on coarse cells; it is here to show that "
+            "the lateness is not a thin film ahead of the reference's front.",
+        ),
+        sections(r),
+        stored(r),
+        checks(),
+    ]
+    return "\n\n".join("\n".join(part) for part in parts) + "\n"
+
+
+def main() -> None:
+    path = REPORTS / "VALLEY_REFERENCE_TABLES.md"
+    path.write_text(render(), encoding="utf-8")
+    sys.stdout.write(f"wrote {path.relative_to(ROOT)}\n")
+
+
+if __name__ == "__main__":
+    main()
