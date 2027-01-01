@@ -633,7 +633,8 @@ def test_a_bed_that_cannot_be_measured_stops_it(
 
 
 def test_a_launch_record_naming_another_bed_stops_it(ready: Path) -> None:
-    _rewrite(ready, BED_SHA256, "0" * 64)
+    row = "| Corridor elevation model sha256 | `{}` |"
+    _rewrite(ready, row.format(BED_SHA256), row.format("0" * 64))
     assert _unmet(ready) == {"L11"}
 
 

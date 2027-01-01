@@ -26,6 +26,7 @@ from serac.cli import app
 from serac.models.runout import bed_choice, launch
 from serac.models.runout.bed_check import fingerprint
 from serac.models.runout.bed_choice import (
+    ACCEPTING,
     NAMED_BEDS,
     TODAY,
     BedNotAcceptedError,
@@ -38,7 +39,7 @@ from serac.models.runout.bed_choice import (
     require_accepted_bed,
 )
 from serac.models.runout.design_v2 import DESIGN_V2_DIR
-from serac.models.runout.preregistration import text_problems
+from serac.models.runout.preregistration import _split, text_problems
 
 CANDIDATES = ("lower-of-two", "patch-breach")
 ACTS = ("code", "plan", "owner")
@@ -89,10 +90,24 @@ def _amend(repo: Path, runs: ModuleType, root: Path, name: str) -> None:
 
 
 @pytest.fixture
-def act(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch, runs: ModuleType) -> Any:
+def nobody_chose(tmp_path: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The design as it was before any bed was accepted, whatever has been accepted here since."""
+    monkeypatch.setattr(bed_choice, "IN_FORCE", TODAY)
+    before_launch(repo_root, tmp_path)
+    plan = _plan(tmp_path)
+    before, entries, after = _split(plan.read_text(encoding="utf-8"))
+    kept = itertools.takewhile(lambda entry: not ACCEPTING.search(entry), entries)
+    plan.write_text(before + "".join(kept) + after, encoding="utf-8")
+    return tmp_path
+
+
+@pytest.fixture
+def act(
+    nobody_chose: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch, runs: ModuleType
+) -> Any:
     """`act(name, {"code", "plan", "owner"})`: a repository in which those acts were done."""
     monkeypatch.setattr(bed_choice, "history_problems", lambda repo, directory, text: [])
-    before_launch(repo_root, tmp_path)
+    tmp_path = nobody_chose
 
     def do(name: str, acts: set[str]) -> Path:
         if "code" in acts:
@@ -241,15 +256,14 @@ def test_a_name_that_is_not_on_the_list_is_refused(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("name", CANDIDATES)
 def test_a_draft_becomes_an_amendment_that_the_plan_accepts(
-    tmp_path: Path,
+    nobody_chose: Path,
     repo_root: Path,
     monkeypatch: pytest.MonkeyPatch,
     runs: ModuleType,
     name: str,
 ) -> None:
-    before_launch(repo_root, tmp_path)
-    _amend(tmp_path, runs, repo_root, name)
-    text = _plan(tmp_path).read_text(encoding="utf-8")
+    _amend(nobody_chose, runs, repo_root, name)
+    text = _plan(nobody_chose).read_text(encoding="utf-8")
     assert text_problems(text) == []
     assert accepting_sentence(name) in text
     assert plan_problems(text), "the code still builds today's bed"
