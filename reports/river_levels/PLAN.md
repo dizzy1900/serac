@@ -220,3 +220,37 @@ When the comparison is written, one fresh AI agent gets this plan, the diff and 
 tries to refute the result: a height reference mixed up, a point on a slope or a bridge called river,
 a source that is in truth derived from an elevation model, one witness counted as many, a place passed
 over in silence. What it finds is corrected and listed.
+
+---
+
+# Amendment 1 (31 December 2026, before any photon was turned into a level and before any comparison)
+
+The text above is kept as written. Where the two differ, this holds. **Seen since the plan:** how many
+photons of each confidence class a test window of one pass returns, and that the service cuts a large
+answer down to a sample. No height was compared with anything.
+
+**A1. Noise can fake ground, so the ground rule gets a test.** In the test window most kept photons were
+of low confidence, and by day that class holds background light at the same density as the noise class
+around it. Three such photons within 1.5 m happen by chance. So:
+
+- Photons of every class are fetched, in windows short enough that the service returns all of them.
+- The density of background light is measured per beam and window from the noise-class photons: their
+  number over the height span they cover (1st to 99th percentile) and the length of track.
+- A group of photons within 1.5 m of height in a 10 m piece counts as ground only if it holds at least 3
+  kept photons **and** at least as many as background light alone would give with a chance below 1 in
+  1,000 (Poisson, at the measured density over 1.5 m by 10 m). The lowest such group is the ground.
+- Where a window has fewer than 50 noise photons the density cannot be measured; the rule of 3 then
+  stands alone, and the crossing is marked.
+
+**A2. Which crossings are asked for photons.** Section 10 left out only passes with no ATL08 ground in
+the whole box. To stay within 300 MB, a crossing is asked for only if ATL08 found ground on either
+beam of the pair within 2 km along the track: elsewhere the laser most likely met cloud. Crossings left
+out are counted. Photon files are fetched in order of date, and the script stops at 250 MB; if it
+stops, the report says which dates are missing.
+
+**A3. A check of the height conversion, on open ground and against no bed.** Before any level is read
+at the river: ATL08 ground heights in the corridor's box, converted as in section 4, are compared with
+raw GLO-30 where GLO-30 is its own radar data (not a patch), its stated height error is at most 2 m,
+the ground slopes less than 10 degrees and ATL08 reports less than 2 m of canopy. The median difference must lie within
+2 m of zero. If it does not, the conversion is wrong and the work stops until it is found. The figure
+is reported either way.
