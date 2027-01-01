@@ -276,17 +276,26 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
         )
         for key in sorted(set(joined) & set(whole))
     }
+    both = [key for key in joined if key in whole]
+    off = (
+        sum(joined[k]["processor_s"] for k in both) / sum(whole[k]["processor_s"] for k in both)
+        if both
+        else 1.0
+    )
     members: dict[str, dict[int, dict[str, float]]] = defaultdict(dict)
-    for source in (joined, whole):  # a whole run counts before one put together from pieces
+    how: dict[str, dict[int, str]] = defaultdict(dict)
+    for name, source in (("pieces", joined), ("whole", whole)):  # a whole run counts first
         for (ground, cell, index), r in source.items():
             if ground == "confined":
                 members[cell][index] = {
                     k: float(r[k]) for k in ("processor_s", "in_the_compiled_step_s", "steps")
                 }
+                how[cell][index] = name
     out: dict[str, Any] = {
         "members": {
             c: {
-                str(i): {"mu": round(friction(i), 4)} | {k: round(v, 1) for k, v in r.items()}
+                str(i): {"mu": round(friction(i), 4), "how": how[c][i]}
+                | {k: round(v, 1) for k, v in r.items()}
                 for i, r in sorted(
                     m.items(), key=lambda e: member_values(BLOCKS[0].seed, e[0])["mu"]
                 )
@@ -294,6 +303,7 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
             for c, m in members.items()
         },
         "pieces_over_whole_run": check,
+        "pieces_over_whole_run_together": round(off, 3),
     }
     growth = {}
     shared = {
@@ -311,27 +321,45 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
                 },
             }
     out["growth_when_cells_halve"] = growth
-    worst = max([abs(math.log(v)) for v in check.values()], default=0.0)
+    twice = [k[2] for k in whole if k[:2] == ("confined", "30")]
+    if twice:
+        out["growth_60_to_30_m_whole_runs_only"] = {
+            str(i): round(
+                whole[("confined", "30", i)]["processor_s"]
+                / whole[("confined", "60", i)]["processor_s"],
+                2,
+            )
+            for i in twice
+        }
     rng = np.random.default_rng(20270101)
     seconds: dict[str, Any] = {}
-    for cell, found in members.items():
+    for cell, found in list(members.items()):
         if not found:
             continue
-        groups = [[r["processor_s"] for i, r in found.items() if fifth(i) == k] for k in range(5)]
-        groups = [g for g in groups if g]
-        draws = np.mean(
-            [[np.mean(rng.choice(g, len(g))) for g in groups] for _ in range(RESAMPLES)], axis=1
-        )
-        spread = 0.0 if cell == "60" else worst
-        seconds[cell] = np.array(
-            [
-                np.quantile(draws, 0.025) * math.exp(-spread),
-                np.mean([np.mean(g) for g in groups]),
-                np.quantile(draws, 0.975) * math.exp(spread),
-            ]
-        )
+        # members by pieces are divided by how much too dear the pieces came out where a whole run
+        # could tell; the upper end leaves them as they are, the lower divides by the worst
+        ends = []
+        for by in (max([off, *check.values()]), off, 1.0):
+            told: list[list[float]] = [[] for _ in range(5)]
+            for i, r in found.items():
+                told[fifth(i)].append(r["processor_s"] / (1.0 if how[cell][i] == "whole" else by))
+            groups = [g for g in told if g]
+            draws = np.mean(
+                [[np.mean(rng.choice(g, len(g))) for g in groups] for _ in range(RESAMPLES)],
+                axis=1,
+            )
+            ends.append(
+                (
+                    np.quantile(draws, 0.025),
+                    np.mean([np.mean(g) for g in groups]),
+                    np.quantile(draws, 0.975),
+                )
+            )
+        seconds[cell] = np.array([ends[0][0], ends[1][1], ends[2][2]])
     if "15" in seconds and "30" in seconds:
         step = seconds["15"][1] / seconds["30"][1]
+        # not measured: the growth from 30 to 15 m once more, or 8: four times the cells, twice
+        # the steps
         for cell, below in (("7.5", "15"), ("3.75", "7.5")):
             low, mid, high = seconds[below]
             seconds[cell] = np.array(
@@ -340,6 +368,9 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
     out["seconds_of_a_member_low_central_high"] = {
         c: [round(float(x)) for x in v] for c, v in seconds.items()
     }
+    yards = [r[k] for r in rows for k in ("yardstick_before_s", "yardstick_after_s") if k in r]
+    slower = statistics.median(yards) / QUIET_S if yards else 1.0
+    out["times_as_fast_on_a_quiet_machine"] = round(slower, 2)
     out["all_884_runs_core_hours"] = {}
     for main in CELLS:
         blocks = runs_by_block(main)
@@ -351,10 +382,8 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
             "every_block_at_this_size": [round(float(x), 1) for x in every],
             "with_its_block_of_32_at_half_the_size": [round(float(x), 1) for x in paired],
             "runs": sum(n for _, n, _, _ in blocks),
+            "on_a_quiet_machine": round(float(paired[1]) / slower),
         }
-    yards = [r[k] for r in rows for k in ("yardstick_before_s", "yardstick_after_s") if k in r]
-    if yards:
-        out["times_as_fast_on_a_quiet_machine"] = round(statistics.median(yards) / QUIET_S, 2)
     out["machine"] = {
         "load_average": spread_of([r["load_average"] for r in rows if "load_average" in r]),
         "yardstick_s": spread_of(
@@ -369,7 +398,7 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
     }
     far = defaultdict(list)
     for r in rows:
-        if r.get("how"):
+        if r.get("how") and r["ground"] == "confined":
             far[f"{r['cells_m']:g}"].append(r["share_of_wet_cells_beyond_120_240_480_m"])
     out["share_of_wet_cells_beyond_120_240_480_m_of_the_valley_line"] = {
         c: [round(float(x), 3) for x in np.mean(v, axis=0)] for c, v in far.items()

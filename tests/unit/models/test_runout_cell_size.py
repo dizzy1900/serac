@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -106,3 +109,70 @@ def test_a_coarse_twin_that_says_the_same_makes_few_fine_members_as_good_as_many
     grid = {i: [None, None, None, v] for i, v in enumerate(last)}
     found = report.same_money({"60": grid, "30": grid}, "60", "30", 7.0)
     assert found["fine and coarse"][0] < found["fine alone"][0]
+
+
+# --- the record and the pages --------------------------------------------------------------------
+
+_RECORD = _REPO / "reports" / "runout" / "cell_size_v0.7.0.json"
+_PAGES = (
+    _REPO / "reports" / "runout" / "CELL_SIZE.md",
+    _REPO / "reports" / "runout" / "CELL_SIZE_PLAN.md",
+    _REPO / "docs" / "adr" / "ADR-0041-which-cell-size-for-the-runout-ensemble.md",
+)
+
+
+def _record() -> dict[str, Any]:
+    found: dict[str, Any] = json.loads(_RECORD.read_text(encoding="utf-8"))
+    return found
+
+
+def test_the_record_is_simulated_whole_and_names_no_machine() -> None:
+    record = _record()
+    assert record["provenance"] == "simulated"
+    assert record["runs_that_failed"] == 0
+    assert record["solver"].endswith("v0.7.0")
+    text = _RECORD.read_text(encoding="utf-8")
+    assert "/Users/" not in text and "/home/" not in text and "hostname" not in text
+
+
+def test_the_page_says_what_the_record_says() -> None:
+    record, page = _record(), _PAGES[0].read_text(encoding="utf-8")
+    summary = record["data_or_computing"]["summary"]
+    for cell in report.CELLS:
+        row = summary[f"30 m data, {cell} m cells, all of it"]
+        name = f"| **{'What a user gets: ' if cell == '60' else ''}{cell} m** |"
+        assert f"{name} **{100 * row['median_absolute_log_ratio']:.1f}** |" in page, cell
+    alone = summary["30 m data, the data alone"]
+    assert alone["most_late_per_cent"] < 0.0
+    assert f"**{100 * alone['median_absolute_log_ratio']:.1f}**" in page
+    hours = record["cost"]["all_884_runs_core_hours"]
+    assert f"**{hours['60']['with_its_block_of_32_at_half_the_size'][1]:.0f}**" in page
+    assert f"**{hours['30']['every_block_at_this_size'][1]:.0f}**" in page
+    assert hours["60"]["runs"] == 884
+
+
+def test_finer_cells_than_the_data_gain_nothing_in_the_record() -> None:
+    summary = _record()["data_or_computing"]["summary"]
+    error = {
+        c: summary[f"30 m data, {c} m cells, all of it"]["median_absolute_log_ratio"]
+        for c in report.CELLS
+    }
+    assert error["30"] < error["60"] / 2
+    assert min(error["15"], error["7.5"]) > error["30"]
+
+
+def test_the_cells_of_a_failed_check_are_printed() -> None:
+    """Pieces against whole runs at 30 m: the record keeps how far they were off."""
+    off = _record()["cost"]["pieces_over_whole_run"]
+    assert len(off) == 3
+    assert max(off.values()) > 1.3
+
+
+@pytest.mark.parametrize("page", _PAGES, ids=lambda p: p.name)
+def test_the_pages_say_who_wrote_them_and_claim_nothing_forbidden(page: Path) -> None:
+    text = page.read_text(encoding="utf-8")
+    assert "No person has reviewed" in text
+    assert "proposed" in text.lower()
+    for word in ("calibrat", "tuned", "tuning", "fitted", "best fit", "history match"):
+        assert word not in text.lower(), word
+    assert not re.search(r"@@|TODO", text)

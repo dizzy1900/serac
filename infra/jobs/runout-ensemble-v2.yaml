@@ -1,0 +1,85 @@
+# serac: the 884 registered runs of the new runout ensemble at a 30 m main grid. A proposal.
+# Nothing here was run, rented or paid for. The registered plan has a main grid of 60 m; 30 m needs
+# an amendment and the owner's answer to Q3, Q4 and Q5 (docs/OWNER_DECISIONS.md).
+apiVersion: serac.dev/v0
+kind: BatchJob
+metadata:
+  name: runout-ensemble-v2
+  component: M4
+  status: designed
+  solver: serac-swe-voellmy
+  solver_version: "0.7.0"
+  launch_decision: >-
+    NO-GO as of 2027-01-01. `serac runout launch-v2` refuses until every launch condition holds, and
+    no river bed is accepted. Its budget stop of 40 core-hours would refuse this job too.
+  disclaimer: >-
+    NOT r.avaflow. Costs were measured on a made-up valley with the size of the corridor, on a busy
+    laptop, by an AI agent; no person has reviewed them. No run was made on the corridor.
+
+spec:
+  # Lists every launch condition and starts nothing. The command that runs the blocks is in
+  # docs/FROM_ANSWER_TO_RUN.md and is not given here, because it is refused today.
+  command: ["serac", "runout", "launch-v2", "--check"]
+  parallelism:
+    members: 884
+    array_shards: 111          # 8 members per shard
+    basis: >-
+      Members do not depend on each other, so one process a member and one processor a process. More
+      threads for one member gained nothing worth having (reports/runout/CELL_SIZE.md, section 5).
+      The verification block must wait until the sha256 of the library is committed.
+
+  container:
+    image: "<registry>/serac:<git-sha>"
+    vcpu: 8
+    memory_gib: 32
+    basis: >-
+      Measured: a process of one 30 m member took up to 2.1 GB on a grid of 3.6 million cells. A
+      candidate bed of Q3 has 1.35 times the cells. 8 processes then need about 23 GB. At 15 m a
+      process took 5.4 GB, so run the paired block four at a time.
+
+  storage:
+    total_gib: 2
+    total_basis: "Rasters about 0.57 MB a member by three measured 30 m members, and about 1.8 MB for 32 at 15 m, rounded up. Above the plan's cap of 512 MB."
+    scratch_gib: 20
+    scratch_basis: "Assumed: the image, the elevation crops and one bed for each grid."
+
+  compute:
+    core_hours: {low: 734, central: 815, high: 1110}
+    basis: >-
+      MEASURED on the made-up valley (reports/runout/cell_size_v0.7.0.json): ten members at 30 m,
+      three of them whole and the others by pieces. Hours of one core of an Apple M4 laptop that was about
+      1.5 times slower than when quiet. Main blocks at 30 m, the paired
+      block of 32 at 15 m, half-CFL runs counted double. All blocks at 30 m would be 636. NOT MEASURED: any
+      rented processor, several processes on one machine, and a candidate bed with more cells.
+    core_hours_at_15_m: {low: 5310, central: 5628, high: 7416}
+    core_hours_at_15_m_basis: "The same, by pieces only. Elevation data are 30 m, so this buys no accuracy on them."
+    left_out: >-
+      Building the bed, failed members run again, up to 640 further members if too few arrive, the
+      stability and pilot runs, loading the image, and the time of whoever watches it.
+
+  price:
+    read_on: "2027-01-01"
+    source: "AWS public on-demand price file, EC2, US East (N. Virginia), Linux; published 2026-12-29"
+    usd_per_hour: {m7g.2xlarge: 0.3264, c7g.2xlarge: 0.2900}
+    job_usd: {low: 30, high: 136}
+    job_usd_basis: >-
+      core_hours / 8 processors x the price of m7g.2xlarge. Low: a rented processor as fast as this
+      laptop was. High: three times slower, which is assumed and not measured. Without storage,
+      transfer, tax and idle time, whose prices were not looked up.
+
+  aws:
+    service: Batch
+    compute_environment: EC2
+    instance_types: ["m7g.2xlarge"]
+    instance_basis: >-
+      8 processors and 32 GiB. c7g.2xlarge is cheaper and has 16 GiB, which is too little for 8
+      processes at 30 m.
+
+  preconditions:
+    - "The owner has answered Q3, Q4 and Q5, and agreed to the price: this costs money."
+    - "An amendment of reports/runout_v2/PREREGISTRATION.md is committed before any member runs (ADR-0041 lists what it changes)."
+    - "Five members are timed on the rented machine first, and core_hours here is replaced by what they say."
+
+  notes: >-
+    Do not launch without confirmation: this is a paid job. 30 m cells halve the error of 60 m on
+    made-up beds. They do not make the model validated.

@@ -96,8 +96,16 @@ class Blocks:
     """
 
     def __init__(
-        self, solver: VoellmySolver, h: F64, hu: F64, hv: F64, count: int, bins: Any = None
+        self,
+        solver: VoellmySolver,
+        h: F64,
+        hu: F64,
+        hv: F64,
+        count: int,
+        bins: Any = None,
+        everywhere: bool = False,
     ) -> None:
+        self.everywhere = everywhere  # the whole grid as the window; nested regions start dry
         self.solver, self.count, self.bins = solver, count, bins
         self.state = tuple(np.array(a) for a in (h, hu, hv, solver.erodible0))
         self.pool = ThreadPoolExecutor(count) if count > 1 else None
@@ -113,7 +121,10 @@ class Blocks:
         it stands still, and inside it moves.
         """
         s = self.solver.s
-        found = _active_window(self.state[0], s.dry_depth_m, 2 * s.window_refresh_steps + 4)
+        rows, cols = self.state[0].shape
+        found = (slice(0, rows), slice(0, cols)) if self.everywhere else None
+        if found is None:
+            found = _active_window(self.state[0], s.dry_depth_m, 2 * s.window_refresh_steps + 4)
         assert found is not None
         begin, rows, across = found[0].start, found[0].stop, found[1]
         wet = np.cumsum((self.state[0][found] > 0.0).sum(axis=1)).astype(float)
@@ -166,7 +177,7 @@ class Blocks:
 
     def step(self, limit_s: float) -> float:
         solver, s = self.solver, self.solver.s
-        if self.steps and self.steps % s.window_refresh_steps == 0:
+        if not self.everywhere and self.steps and self.steps % s.window_refresh_steps == 0:
             self.whole()
             self.cut()
         fastest = max(self._each(lambda k: self.blocks[k][0].fastest(s.dry_depth_m)))
@@ -337,7 +348,11 @@ def nested(bed: str, fine: list[tuple[float, float]]) -> dict[str, Any]:
         x = x + start
         h = depth * l2.covered(x, dx, low, high) * np.ones((3, 1))
         solver = plain_solver(z * np.ones((3, 1)), dx, mu, xi)
-        regions.append(Region(a, b, dx, Blocks(solver, h, 0 * h, 0 * h, 1), x, (x > a) & (x < b)))
+        regions.append(
+            Region(
+                a, b, dx, Blocks(solver, h, 0 * h, 0 * h, 1, everywhere=True), x, (x > a) & (x < b)
+            )
+        )
     watches = [ae.Slab((np.arange(round(length / 15.0)) + 0.5) * 15.0, 15.0, s) for s in stations]
     began, cell_steps, t = time.process_time(), 0, 0.0
     start_volume = sum(r.volume(r.own) for r in regions)
