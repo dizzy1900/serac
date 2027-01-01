@@ -24,7 +24,7 @@ import time
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 import typer
 
@@ -70,6 +70,9 @@ from serac.streaming.supervisor import (
     read_note,
     tell_host,
 )
+
+if TYPE_CHECKING:
+    from serac.streaming.trial import Commands, TrialPlan
 
 BusName = Literal["in_memory", "redis"]
 
@@ -970,6 +973,97 @@ def run_cap(
         supervised=supervised,
         beat_fd=beat_fd,
     )
+
+
+TRIAL_NOT_PASSED = 3
+
+
+@app.command("trial")
+def trial(
+    stream: Annotated[
+        list[str], typer.Option("--stream", help="NET.STA.LOC.CHA to listen to (repeatable).")
+    ],
+    server: Annotated[str, typer.Option("--server", help="host:port, or several with commas.")],
+    out: Annotated[Path, typer.Option("--out", help="A new or empty folder for what is recorded.")],
+    duration: Annotated[str, typer.Option("--duration", help="96h, 30m or 90s.")] = "96h",
+    first_kill: Annotated[str, typer.Option("--first-kill")] = "72h",
+    between: Annotated[str, typer.Option("--between", help="From one kill to the next.")] = "30m",
+    ask_every: Annotated[str, typer.Option("--ask-every")] = "60s",
+    repo: RepoOption = Path("."),
+) -> None:
+    """The trial of the whole chain, by docs/CHAIN_TRIAL.md: run feed, detector stage, alert stage
+    and the question for the chain, kill each once, and write a report. Redis has to run
+    (SERAC_REDIS_URL). Every alert is status=Test and nobody is told.
+
+    Exit code 0: passed. 3: not passed, see report.md. 5: refused, nothing was started.
+    """
+    from serac.adapters.seismic.seedlink import SeedLinkFeed, SeedLinkFeedError
+    from serac.streaming import trial as trials
+
+    try:
+        servers = SeedLinkFeed(server).servers
+        for key in stream:
+            Sncl.from_key(key)
+        plan = trials.TrialPlan(
+            streams=tuple(stream),
+            duration_s=trials.parse_duration(duration),
+            first_kill_s=trials.parse_duration(first_kill),
+            between_s=trials.parse_duration(between),
+            ask_every_s=trials.parse_duration(ask_every),
+        )
+        if trials.real_server_too_soon(servers, datetime.now(tz=UTC)):
+            raise ValueError(
+                "no real server before 7 January 2027 19:12 UTC: the week's measurement holds "
+                "the one connection for each"
+            )
+        xsd = repo / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
+        if not xsd.is_file():
+            raise ValueError(f"{xsd} is not there; give --repo")
+        if why := _bus_obstacle("redis"):
+            raise ValueError(why)
+    except (SeedLinkFeedError, ValueError) as exc:
+        _say(f"serac stream trial: REFUSED, nothing was started: {exc}")
+        raise typer.Exit(REFUSED) from exc
+
+    out = out.resolve()
+    py = [sys.executable, "-P", "-m", "serac.cli_stream"]
+    each = [word for key in stream for word in ("--stream", key)]
+    state = str(out / "feed.sqlite")
+    stages = ["--run-dir", str(out), "--repo", str(repo.resolve())]
+    commands = trials.Commands(
+        supervisors={
+            "feed": [*py, "supervise", "--state", state, "--server", ",".join(servers), *each],
+            "detector": [*py, "supervise-stage", "detector", *stages],
+            "cap": [*py, "supervise-stage", "cap", *stages],
+        },
+        ask=[*py, "chain-status", "--json", *each],
+        feed_status=[*py, "feed-status", state],
+    )
+    _run_trial(plan, out, commands, ",".join(servers))
+
+
+def _run_trial(plan: TrialPlan, out: Path, commands: Commands, servers: str) -> None:
+    from serac.streaming import trial as trials
+
+    def end(*_: object) -> None:
+        raise SystemExit(1)  # so that every program it started is ended
+
+    signal.signal(signal.SIGTERM, end)
+
+    def say(text: str) -> None:
+        _say(f"{datetime.now(tz=UTC):%Y-%m-%dT%H:%M:%SZ} trial: {text}")
+
+    bus = _bus("redis", BUS_ANSWER_S)
+    try:
+        report = trials.run(plan, out, commands, bus, say, servers=servers)
+    except ValueError as exc:
+        _say(f"serac stream trial: REFUSED, nothing was started: {exc}")
+        raise typer.Exit(REFUSED) from exc
+    finally:
+        bus.close()
+    typer.echo((out / "report.md").read_text(encoding="utf-8"))
+    if not report.passed:
+        raise typer.Exit(TRIAL_NOT_PASSED)
 
 
 @app.command("golden")
