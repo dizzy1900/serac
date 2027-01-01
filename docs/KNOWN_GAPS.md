@@ -18,10 +18,11 @@ Then the launcher was made ready for either candidate bed: 255 to 258 are new.
 Then a model along the valley line was tried and not taken up: 204 to 208 are new.
 A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
+On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the pages with fresh readers added 278 to 280.
 Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 215 gaps, 24 are closed, 32 partly closed, 148 still true, and 11 cannot be checked from the repository.** Of the 191 not closed, 85 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+**Of 218 gaps, 25 are closed, 33 partly closed, 149 still true, and 11 cannot be checked from the repository.** Of the 193 not closed, 87 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
 28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 24 by nobody.
 
 ## The ten that matter most
@@ -257,7 +258,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 253 | Material at rest has no independent reference; beside a drop the coarse grid moves it | still true | life safety | agent, later |
 | 254 | The solver's separate arrival errors do not add up; ten numbers for L2 understate the fault | still true | life safety | owner Q5 |
 | 255 | The gate on a river bed cannot tell who wrote the owner's answer | still true | result | nobody: git cannot show it |
-| 256 | The older v0 commands run on today's bed without any gate | still true | result | agent, later |
+| 256 | The older v0 commands run on today's bed without any gate | closed | result | done: src/serac/models/runout/retired.py |
 | 257 | The hashes of the two candidate beds were only ever made on Macs | still true | running it | agent, later |
 | 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
 | 259 | Many named sources on past flows did not open | still true | documents | outside person |
@@ -268,3 +269,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 264 | Pools and drops are early on coarse cells; no rule of the step removes it | still true | life safety | owner Q4 |
 | 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
 | 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
+| 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
+| 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
+| 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |

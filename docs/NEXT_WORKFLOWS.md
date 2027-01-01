@@ -29,7 +29,7 @@ part 1 of L0 (ADR-0023).
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
 | 4 | A specialist's review and the source outlines, then the benchmark | none for now | nobody. The owner's answers of 31 December 2026: no reviewer (Q1) and nobody for the outlines (Q9), **for now**. The benchmark stands still |
-| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
+| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | at work in draft pull request 64, which registered the plan: do not start a second one. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
@@ -210,7 +210,7 @@ names off CI's list, as far as they are met.
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
-G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them again. It mends most of both, and neither condition is met yet.
+Pull request 40 (solver v0.7.0, merged) worked on G8 and G5: do not start that work again. It mends most of both, and neither condition is met.
 
 ## 6. Build and test the next force inversion (M2)
 

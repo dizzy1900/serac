@@ -303,3 +303,91 @@ def stale_deferrals(repo_root: Path, doc: str) -> list[str]:
         if not any(path_missing(repo_root, token) for token in repo_paths(claim)):
             offenders.append(claim)
     return offenders
+
+
+# -- links, commands and counts --------------------------------------------------------------------
+
+_FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.MULTILINE | re.DOTALL)
+_SHELL_FENCE = re.compile(r"^```(?:bash|sh|shell|console)\n(.*?)^```", re.MULTILINE | re.DOTALL)
+_LINK = re.compile(r"\]\(([^)\s]+)\)")
+_HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*$")
+
+
+def heading_anchors(doc: str) -> set[str]:
+    """The anchors GitHub makes from the headings of a markdown page."""
+    seen: dict[str, int] = {}
+    anchors: set[str] = set(re.findall(r'<a (?:id|name)="([^"]+)"', doc))
+    for line in _FENCE.sub("", doc).splitlines():
+        if not (match := _HEADING.match(line)):
+            continue
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", match[1]).lower()
+        slug = re.sub(r"[^\w\- ]", "", text.replace("`", "").replace("*", "")).replace(" ", "-")
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(slug if count == 0 else f"{slug}-{count}")
+    return anchors
+
+
+def broken_links(page: Path) -> list[str]:
+    """Relative links of `page` to a file or a heading that is not there."""
+    broken = []
+    for target in _LINK.findall(_FENCE.sub("", page.read_text(encoding="utf-8"))):
+        if re.match(r"[a-z]+:", target):
+            continue
+        name, _, anchor = target.partition("#")
+        other = page.parent / name if name else page
+        if not other.exists() or (
+            anchor
+            and other.suffix == ".md"
+            and anchor not in heading_anchors(other.read_text(encoding="utf-8"))
+        ):
+            broken.append(target)
+    return broken
+
+
+def commands(doc: str, start: str) -> list[list[str]]:
+    """The words of every command beginning `start`, from code spans and shell blocks.
+
+    Prose and other blocks are left alone: a message that begins "serac is" is not a command.
+    """
+    lines = []
+    for block in _SHELL_FENCE.findall(doc):
+        lines += block.replace("\\\n", " ").splitlines()
+    lines += [" ".join(span.split()) for span in re.findall(r"`([^`]+)`", _FENCE.sub("", doc))]
+    found = []
+    for line in lines:
+        words = re.split(r"\s+#|[|;&]", line.strip().removeprefix("$ ").removeprefix("uv run "))[0]
+        if words.startswith(f"{start} "):
+            found.append(words.split()[1:])
+    return found
+
+
+NUMBER_WORDS = (
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+    "twenty",
+)
+
+
+def number_of(word: str) -> int | None:
+    """`14`, `fourteen` or `Fourteen`; None for any other word."""
+    if word.isdigit():
+        return int(word)
+    return NUMBER_WORDS.index(word.lower()) + 1 if word.lower() in NUMBER_WORDS else None
