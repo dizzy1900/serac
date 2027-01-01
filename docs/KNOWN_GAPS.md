@@ -29,10 +29,11 @@ Then it was searched why r.avaflow gains or loses most of its water in the compa
 That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly closed, 284 to 286 are new.
 Then elevation data finer than 30 m were looked for, to test the river beds: none could be read without an account, 290 to 293 are new, and none is closed.
 Later the stages got a supervisor and the chain a trial: 285 is closed, 300 to 302 are new.
+Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 253 gaps, 38 are closed, 33 partly closed, 172 still true, and 10 cannot be checked from the repository.** Of the 215 not closed, 99 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 57 later, and 25 by nobody.
+**Of 256 gaps, 38 are closed, 33 partly closed, 175 still true, and 10 cannot be checked from the repository.** Of the 218 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 59 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -313,6 +314,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 291 | The account command never ran with a token; the part that reads its windows is not written | still true | result | agent, later |
 | 292 | An open laser scan of the gorge was not fetched; the plan cannot read point clouds | still true | result | agent, later |
 | 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner, no question yet |
+| 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner, no question yet |
+| 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
+| 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
 | 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
 | 301 | A restarted stage reads back a limited window; a doubled record fires twice; trained one none | still true | life safety | agent, later |
 | 302 | The trial at real servers: server order, no restart of its own program, not all disturbances | still true | running it | agent, later |

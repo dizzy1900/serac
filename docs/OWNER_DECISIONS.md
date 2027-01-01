@@ -29,7 +29,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q12a** | Do extra runs count towards the benchmark's budget? | Yes | **now** | yes |
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
-| **Q14 to Q19, Q21, Q23** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
+| **Q14 to Q19, Q21, Q23, Q24** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 
 **Words used.** *Ensemble*: 884 registered simulations of the Langtang corridor. A forecast is read from the 640 main ones, and the rest check them. None has been run.
 *Launch condition* (L1 to L11): a rule that must hold before the first one runs. There is no override. *Benchmark*: a test on six past
@@ -425,6 +425,7 @@ Two sources for one place differ by about five minutes. While they do, no model 
 | **Q19** | Build part 1 of the slope inventory? [ADR-0023](adr/ADR-0023-slope-inventory.md) (proposed) | Under 400 MB and a few hours; no money. Its own test will probably end "not settled" | Accept the design, build later | whether relief says anything about Himalayan slopes |
 | **Q21** | Correct item 2 of "never claim" in `CLAUDE.md`? It says that the placeholder detector fires on background noise in both recordings | On Langtang it first fires 45 s after the origin. Correcting costs one sentence; leaving it keeps a known error | Correct it. It is still not a detector | |
 | **Q23** | May the comparison with r.avaflow be given a wider rim and run again? serac's runout solver has never been checked against another program. The comparison was registered and run, and ended as "not done", because 80 of 86 runs of r.avaflow broke its limit on volume. [The cause](../reports/ravaflow_comparison/VOLUME_RESULT.md) is the rim of serac's own grids: it lies where r.avaflow computes nothing | (a) Yes: make the drafted amendment (section 7 there) and run r.avaflow again. No money. The first round took about 20 hours on the Mac mini, and this one would take longer, since its grids are three to ten times as large. (b) No: it stays "not done". (c) Write a new plan with another program, Kestrel first. Against (a): it is a change made after failures were seen, which the plan forbids for settings, and serac's own speeds in every case and r.avaflow's in one have been seen since | (a), after one case of the plan at full size, outside the record, has shown that the volume holds | how wide a rim is enough at full size. Some cases may fail all the same, since water also creeps up walls in r.avaflow |
+| **Q24** | What should a forecast say about the error of its own model? An agent tried to give an honest "not before" time and could not: on made-up valleys the earliest time of a run was usually later than that of the same equations on finer cells, and where a flow only just crosses a rise it can be later without any measured limit ([result](../reports/runout/NOT_BEFORE.md), [ADR-0048](adr/ADR-0048-what-a-forecast-says-about-its-solvers-error.md), proposed) | (a) Add one plain sentence to every forecast: the earliest time shown is not an earliest time for a real flow, which may come sooner and may reach a place that is not shown. (b) The same, and a field that names for each place why no limits can be given, such as "the path crosses a rise". That changes a published contract. (c) Change nothing: every forecast is labelled `unqualified` already | (a) now, and (b) when the contract changes next anyway. Whoever reads the time should not have to know what `unqualified` means | how often a real flow is near such a limit |
 
 ## Left out because they are settled
 
@@ -460,6 +461,7 @@ Q18  Third detector:                   only if it decides within 180 s / plan on
 Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 Q23  Wider rim for r.avaflow:          yes, after one full-size trial / no / another program
+Q24  A forecast about its own error:   one sentence / sentence and a field / nothing
 ```
 
 **Not in the form, because they wait:** Q3 (waits for more evidence; the owner can take it up at any time, in words), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

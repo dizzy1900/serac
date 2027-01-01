@@ -1,0 +1,4198 @@
+{
+ "provenance": "simulated",
+ "generated_by": "scripts/runout_not_before_refuted.py",
+ "plan": "reports/runout/NOT_BEFORE_PLAN.md, section 7",
+ "solver": "serac-swe-voellmy v0.7.0",
+ "what_it_is": "Made-up strips along the grid, without a pass, on which the 'not before' time of serac.models.runout.not_before is later than the reference. Built by a second AI agent to refute the first count. Not r.avaflow. No Langtang arrival or reach was read. No person has reviewed it.",
+ "limits": "Each bed was tuned to fail: the depth of the release was moved until the flow just crosses the sill. They show that the statement can fail and not how often.",
+ "units": "T over reference: 1 is the reference arrival, above 1 is too late",
+ "beds": {
+  "sill of 7 m, fall 0.5 %, depth 34.4 m": {
+   "made_of": {
+    "points": [
+     [
+      0.0,
+      6.0
+     ],
+     [
+      2700.0,
+      -7.5
+     ],
+     [
+      2850.0,
+      -0.5
+     ],
+     [
+      2970.0,
+      -0.5
+     ],
+     [
+      3210.0,
+      -9.5
+     ],
+     [
+      4110.0,
+      -14.0
+     ]
+    ],
+    "stations": [
+     2970.0,
+     3210.0
+    ],
+    "fall": 0.005,
+    "mu": 0.012,
+    "xi": 1300.0,
+    "depth": 34.4,
+    "order": "",
+    "in_the_ranges_of_the_plan": "fall, mu, xi, depth and height are, when the fall is 2 % or more; the shape of the sill and the place of the stations are not"
+   },
+   "reference_s": [
+    157.3957923307478,
+    207.9996213584766
+   ],
+   "reference_at_7.5_m_s": [
+    157.75889102010035,
+    208.55112592273196
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 1243.175902114811,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 4.9768,
+      "S2-max upper over reference": 11.0928,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 20.8397,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 5.9768,
+       "S1-max": 5.0225,
+       "S1-sum": 4.4938,
+       "S1-flat": 2.9241
+      }
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 619.0018899172485,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 1.976,
+      "S2-max upper over reference": 5.5233,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 10.3765,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 2.976,
+       "S1-max": 2.5008,
+       "S1-sum": 2.2376,
+       "S1-flat": 1.456
+      }
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 879.2012055359404,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 3.2269,
+      "S2-max upper over reference": 7.8451,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 14.7383,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 4.2269,
+       "S1-max": 3.552,
+       "S1-sum": 3.1781,
+       "S1-flat": 2.068
+      }
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 305.7753173915289,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.4701,
+      "S2-max upper over reference": 1.9601,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.2834,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.4701,
+       "S1-max": 1.2699,
+       "S1-sum": 1.1329,
+       "S1-flat": 0.3992
+      }
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 312.6980925978843,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.5034,
+      "S2-max upper over reference": 2.0045,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.3351,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.5034,
+       "S1-max": 1.2987,
+       "S1-sum": 1.1586,
+       "S1-flat": 0.4082
+      }
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 323.61193376600454,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.5558,
+      "S2-max upper over reference": 2.0744,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.4166,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.5558,
+       "S1-max": 1.344,
+       "S1-sum": 1.199,
+       "S1-flat": 0.4225
+      }
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": null,
+      "reference_s": 157.3957923307478,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": 321.04683804354397,
+      "reference_s": 207.9996213584766,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.5435,
+      "S2-max upper over reference": 2.058,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.3975,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.5435,
+       "S1-max": 1.3334,
+       "S1-sum": 1.1895,
+       "S1-flat": 0.4191
+      }
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 8,
+    "counted": 3,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 5,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 1.976,
+     "latest": 4.9768
+    },
+    "S0 raw": {
+     "gives_a_time": 3,
+     "gives_none": 0,
+     "too_late": 3,
+     "too_late_strictly": 3,
+     "latest_T_over_reference": 5.9768,
+     "median_T_over_reference": 4.2269,
+     "smallest_T_over_reference": 2.976
+    },
+    "S1-max": {
+     "gives_a_time": 3,
+     "gives_none": 0,
+     "too_late": 3,
+     "too_late_strictly": 3,
+     "latest_T_over_reference": 5.0225,
+     "median_T_over_reference": 3.552,
+     "smallest_T_over_reference": 2.5008
+    },
+    "S1-sum": {
+     "gives_a_time": 3,
+     "gives_none": 0,
+     "too_late": 3,
+     "too_late_strictly": 3,
+     "latest_T_over_reference": 4.4938,
+     "median_T_over_reference": 3.1781,
+     "smallest_T_over_reference": 2.2376
+    },
+    "S1-flat": {
+     "gives_a_time": 3,
+     "gives_none": 0,
+     "too_late": 3,
+     "too_late_strictly": 3,
+     "latest_T_over_reference": 2.9241,
+     "median_T_over_reference": 2.068,
+     "smallest_T_over_reference": 1.456
+    },
+    "S2-max": {
+     "gives_a_band": 3,
+     "no_latest_time": 0,
+     "reference_before_the_band": 3,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.209
+    },
+    "S2-sum": {
+     "gives_a_band": 3,
+     "no_latest_time": 0,
+     "reference_before_the_band": 3,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 4.637
+    },
+    "why_no_time": {}
+   },
+   "summary at 30 m": {
+    "station_runs": 8,
+    "counted": 4,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 4,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.4701,
+     "latest": 0.5558
+    },
+    "S0 raw": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.5558,
+     "median_T_over_reference": 1.5234,
+     "smallest_T_over_reference": 1.4701
+    },
+    "S1-max": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.344,
+     "median_T_over_reference": 1.316,
+     "smallest_T_over_reference": 1.2699
+    },
+    "S1-sum": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.199,
+     "median_T_over_reference": 1.1741,
+     "smallest_T_over_reference": 1.1329
+    },
+    "S1-flat": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.4225,
+     "median_T_over_reference": 0.4136,
+     "smallest_T_over_reference": 0.3992
+    },
+    "S2-max": {
+     "gives_a_band": 4,
+     "no_latest_time": 0,
+     "reference_before_the_band": 4,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.543
+    },
+    "S2-sum": {
+     "gives_a_band": 4,
+     "no_latest_time": 0,
+     "reference_before_the_band": 4,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.016
+    },
+    "why_no_time": {}
+   }
+  },
+  "sill of 7 m, fall 0.5 %, depth 36.1 m": {
+   "made_of": {
+    "points": [
+     [
+      0.0,
+      6.0
+     ],
+     [
+      2700.0,
+      -7.5
+     ],
+     [
+      2850.0,
+      -0.5
+     ],
+     [
+      2970.0,
+      -0.5
+     ],
+     [
+      3210.0,
+      -9.5
+     ],
+     [
+      4110.0,
+      -14.0
+     ]
+    ],
+    "stations": [
+     2970.0,
+     3210.0
+    ],
+    "fall": 0.005,
+    "mu": 0.012,
+    "xi": 1300.0,
+    "depth": 36.1,
+    "order": "",
+    "in_the_ranges_of_the_plan": "fall, mu, xi, depth and height are, when the fall is 2 % or more; the shape of the sill and the place of the stations are not"
+   },
+   "reference_s": [
+    145.91973464543048,
+    184.94904531101838
+   ],
+   "reference_at_7.5_m_s": [
+    146.17992860984663,
+    185.31888279697066
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": 177.3931392316088,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.2157,
+      "S2-max upper over reference": 2.2563,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 4.2388,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2157,
+       "S1-max": 1.0216,
+       "S1-sum": 0.9141,
+       "S1-flat": 0.5948
+      }
+     },
+     {
+      "arrival_s": 304.456963050184,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.6462,
+      "S2-max upper over reference": 3.0552,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.7398,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.6462,
+       "S1-max": 1.3833,
+       "S1-sum": 1.2377,
+       "S1-flat": 0.8054
+      }
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": 188.8030032718072,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.2939,
+      "S2-max upper over reference": 2.4014,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 4.5114,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2939,
+       "S1-max": 1.0873,
+       "S1-sum": 0.9728,
+       "S1-flat": 0.633
+      }
+     },
+     {
+      "arrival_s": 315.18417896621,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.7042,
+      "S2-max upper over reference": 3.1629,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.942,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.7042,
+       "S1-max": 1.4321,
+       "S1-sum": 1.2813,
+       "S1-flat": 0.8337
+      }
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": 198.08133399528114,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.3575,
+      "S2-max upper over reference": 2.5194,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 4.7332,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.3575,
+       "S1-max": 1.1407,
+       "S1-sum": 1.0207,
+       "S1-flat": 0.6641
+      }
+     },
+     {
+      "arrival_s": 305.18227472128325,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.6501,
+      "S2-max upper over reference": 3.0625,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.7534,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.6501,
+       "S1-max": 1.3866,
+       "S1-sum": 1.2407,
+       "S1-flat": 0.8073
+      }
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": 191.33825130092083,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.3113,
+      "S2-max upper over reference": 2.4337,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 4.572,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.3113,
+       "S1-max": 1.1019,
+       "S1-sum": 0.9859,
+       "S1-flat": 0.6415
+      }
+     },
+     {
+      "arrival_s": 313.1181591745029,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.693,
+      "S2-max upper over reference": 3.1422,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.9031,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.693,
+       "S1-max": 1.4227,
+       "S1-sum": 1.2729,
+       "S1-flat": 0.8283
+      }
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": 158.89874451696633,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.0889,
+      "S2-max upper over reference": 1.4519,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6914,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0889,
+       "S1-max": 0.9407,
+       "S1-sum": 0.8392,
+       "S1-flat": 0.2957
+      }
+     },
+     {
+      "arrival_s": 212.187187682646,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.1473,
+      "S2-max upper over reference": 1.5297,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.782,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1473,
+       "S1-max": 0.9911,
+       "S1-sum": 0.8842,
+       "S1-flat": 0.3115
+      }
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": 158.37148403113568,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.0853,
+      "S2-max upper over reference": 1.4471,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6858,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0853,
+       "S1-max": 0.9376,
+       "S1-sum": 0.8364,
+       "S1-flat": 0.2947
+      }
+     },
+     {
+      "arrival_s": 213.65739985378795,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.1552,
+      "S2-max upper over reference": 1.5403,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.7944,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1552,
+       "S1-max": 0.9979,
+       "S1-sum": 0.8903,
+       "S1-flat": 0.3137
+      }
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": 157.85627256200516,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.0818,
+      "S2-max upper over reference": 1.4424,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6803,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0818,
+       "S1-max": 0.9345,
+       "S1-sum": 0.8337,
+       "S1-flat": 0.2938
+      }
+     },
+     {
+      "arrival_s": 212.70001704134813,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.15,
+      "S2-max upper over reference": 1.5334,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.7863,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.15,
+       "S1-max": 0.9935,
+       "S1-sum": 0.8863,
+       "S1-flat": 0.3123
+      }
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": 158.16684144760225,
+      "reference_s": 145.91973464543048,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0018,
+      "error": 0.0839,
+      "S2-max upper over reference": 1.4452,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6836,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0839,
+       "S1-max": 0.9364,
+       "S1-sum": 0.8353,
+       "S1-flat": 0.2943
+      }
+     },
+     {
+      "arrival_s": 211.91486567251908,
+      "reference_s": 184.94904531101838,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.1458,
+      "S2-max upper over reference": 1.5277,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.7797,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1458,
+       "S1-max": 0.9898,
+       "S1-sum": 0.883,
+       "S1-flat": 0.3111
+      }
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 8,
+    "counted": 8,
+    "not_counted": {
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.2157,
+     "latest": 0.7042
+    },
+    "S0 raw": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 1.7042,
+     "median_T_over_reference": 1.5019,
+     "smallest_T_over_reference": 1.2157
+    },
+    "S1-max": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 1.4321,
+     "median_T_over_reference": 1.262,
+     "smallest_T_over_reference": 1.0216
+    },
+    "S1-sum": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 5,
+     "too_late_strictly": 5,
+     "latest_T_over_reference": 1.2813,
+     "median_T_over_reference": 1.1292,
+     "smallest_T_over_reference": 0.9141
+    },
+    "S1-flat": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.8337,
+     "median_T_over_reference": 0.7348,
+     "smallest_T_over_reference": 0.5948
+    },
+    "S2-max": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 8,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.209
+    },
+    "S2-sum": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 5,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 4.637
+    },
+    "why_no_time": {}
+   },
+   "summary at 30 m": {
+    "station_runs": 8,
+    "counted": 8,
+    "not_counted": {
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0818,
+     "latest": 0.1552
+    },
+    "S0 raw": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 1.1552,
+     "median_T_over_reference": 1.1174,
+     "smallest_T_over_reference": 1.0818
+    },
+    "S1-max": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9979,
+     "median_T_over_reference": 0.9652,
+     "smallest_T_over_reference": 0.9345
+    },
+    "S1-sum": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.8903,
+     "median_T_over_reference": 0.8611,
+     "smallest_T_over_reference": 0.8337
+    },
+    "S1-flat": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.3137,
+     "median_T_over_reference": 0.3034,
+     "smallest_T_over_reference": 0.2938
+    },
+    "S2-max": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.543
+    },
+    "S2-sum": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.015
+    },
+    "why_no_time": {}
+   }
+  },
+  "sill of 10 m, fall 2 %, depth 46.4 m": {
+   "made_of": {
+    "points": [
+     [
+      0.0,
+      24.0
+     ],
+     [
+      2700.0,
+      -30.0
+     ],
+     [
+      2850.0,
+      -20.0
+     ],
+     [
+      2970.0,
+      -20.0
+     ],
+     [
+      3210.0,
+      -29.0
+     ],
+     [
+      4110.0,
+      -47.0
+     ]
+    ],
+    "stations": [
+     2970.0,
+     3210.0
+    ],
+    "fall": 0.02,
+    "mu": 0.03,
+    "xi": 1300.0,
+    "depth": 46.4,
+    "order": "",
+    "in_the_ranges_of_the_plan": "fall, mu, xi, depth and height are, when the fall is 2 % or more; the shape of the sill and the place of the stations are not"
+   },
+   "reference_s": [
+    130.31398282543654,
+    197.33038540847767
+   ],
+   "reference_at_7.5_m_s": [
+    130.66378602030852,
+    198.79228943224285
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": null,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": null,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": null,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": null,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": 143.72748163086106,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.1029,
+      "S2-max upper over reference": 1.4706,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.7132,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1029,
+       "S1-max": 0.9528,
+       "S1-sum": 0.85,
+       "S1-flat": 0.2995
+      }
+     },
+     {
+      "arrival_s": 276.6531010209676,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0074,
+      "error": 0.402,
+      "S2-max upper over reference": 1.8693,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.1777,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.402,
+       "S1-max": 1.2111,
+       "S1-sum": 1.0804,
+       "S1-flat": 0.3807
+      }
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": 142.15235851080567,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.0908,
+      "S2-max upper over reference": 1.4545,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6944,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0908,
+       "S1-max": 0.9423,
+       "S1-sum": 0.8407,
+       "S1-flat": 0.2962
+      }
+     },
+     {
+      "arrival_s": 396.8360443698322,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0074,
+      "error": 1.011,
+      "S2-max upper over reference": 2.6814,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 3.1237,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 2.011,
+       "S1-max": 1.7372,
+       "S1-sum": 1.5498,
+       "S1-flat": 0.5461
+      }
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": 143.29355311362426,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.0996,
+      "S2-max upper over reference": 1.4661,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.708,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0996,
+       "S1-max": 0.9499,
+       "S1-sum": 0.8474,
+       "S1-flat": 0.2986
+      }
+     },
+     {
+      "arrival_s": 446.819158148672,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0074,
+      "error": 1.2643,
+      "S2-max upper over reference": 3.0191,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 3.5171,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 2.2643,
+       "S1-max": 1.956,
+       "S1-sum": 1.745,
+       "S1-flat": 0.6149
+      }
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": 143.87820508960354,
+      "reference_s": 130.31398282543654,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0027,
+      "error": 0.1041,
+      "S2-max upper over reference": 1.4721,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.715,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1041,
+       "S1-max": 0.9538,
+       "S1-sum": 0.8509,
+       "S1-flat": 0.2998
+      }
+     },
+     {
+      "arrival_s": 425.09385209834244,
+      "reference_s": 197.33038540847767,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0074,
+      "error": 1.1542,
+      "S2-max upper over reference": 2.8723,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 3.3461,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 2.1542,
+       "S1-max": 1.8609,
+       "S1-sum": 1.6602,
+       "S1-flat": 0.585
+      }
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 8,
+    "counted": 0,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 8,
+     "no: the reference moves": 0
+    }
+   },
+   "summary at 30 m": {
+    "station_runs": 8,
+    "counted": 8,
+    "not_counted": {
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0908,
+     "latest": 1.2643
+    },
+    "S0 raw": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 2.2643,
+     "median_T_over_reference": 1.253,
+     "smallest_T_over_reference": 1.0908
+    },
+    "S1-max": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.956,
+     "median_T_over_reference": 1.0825,
+     "smallest_T_over_reference": 0.9423
+    },
+    "S1-sum": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.745,
+     "median_T_over_reference": 0.9657,
+     "smallest_T_over_reference": 0.8407
+    },
+    "S1-flat": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.6149,
+     "median_T_over_reference": 0.3402,
+     "smallest_T_over_reference": 0.2962
+    },
+    "S2-max": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 4,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.543
+    },
+    "S2-sum": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 4,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.016
+    },
+    "why_no_time": {}
+   }
+  },
+  "sill of 10 m, fall 2 %, depth 48.7 m": {
+   "made_of": {
+    "points": [
+     [
+      0.0,
+      24.0
+     ],
+     [
+      2700.0,
+      -30.0
+     ],
+     [
+      2850.0,
+      -20.0
+     ],
+     [
+      2970.0,
+      -20.0
+     ],
+     [
+      3210.0,
+      -29.0
+     ],
+     [
+      4110.0,
+      -47.0
+     ]
+    ],
+    "stations": [
+     2970.0,
+     3210.0
+    ],
+    "fall": 0.02,
+    "mu": 0.03,
+    "xi": 1300.0,
+    "depth": 48.7,
+    "order": "",
+    "in_the_ranges_of_the_plan": "fall, mu, xi, depth and height are, when the fall is 2 % or more; the shape of the sill and the place of the stations are not"
+   },
+   "reference_s": [
+    119.85321158632345,
+    160.09937316216175
+   ],
+   "reference_at_7.5_m_s": [
+    120.21298043071893,
+    160.7433179563763
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": 130.35255623405774,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.0876,
+      "S2-max upper over reference": 2.0186,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 3.7922,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0876,
+       "S1-max": 0.914,
+       "S1-sum": 0.8177,
+       "S1-flat": 0.5321
+      }
+     },
+     {
+      "arrival_s": 232.05646562398874,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.4495,
+      "S2-max upper over reference": 2.6901,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.0539,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.4495,
+       "S1-max": 1.218,
+       "S1-sum": 1.0898,
+       "S1-flat": 0.7091
+      }
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": 131.11660856452858,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.094,
+      "S2-max upper over reference": 2.0304,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 3.8144,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.094,
+       "S1-max": 0.9193,
+       "S1-sum": 0.8225,
+       "S1-flat": 0.5352
+      }
+     },
+     {
+      "arrival_s": 224.27235874765694,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.4008,
+      "S2-max upper over reference": 2.5999,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 4.8844,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.4008,
+       "S1-max": 1.1772,
+       "S1-sum": 1.0533,
+       "S1-flat": 0.6853
+      }
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": 141.01709303265565,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.1766,
+      "S2-max upper over reference": 2.1837,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 4.1024,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1766,
+       "S1-max": 0.9887,
+       "S1-sum": 0.8846,
+       "S1-flat": 0.5756
+      }
+     },
+     {
+      "arrival_s": 234.25223118203374,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.4632,
+      "S2-max upper over reference": 2.7156,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.1017,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.4632,
+       "S1-max": 1.2296,
+       "S1-sum": 1.1001,
+       "S1-flat": 0.7158
+      }
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": 134.26627708709336,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.1203,
+      "S2-max upper over reference": 2.0792,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 3.9061,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1203,
+       "S1-max": 0.9414,
+       "S1-sum": 0.8423,
+       "S1-flat": 0.5481
+      }
+     },
+     {
+      "arrival_s": 246.1746851928418,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.5376,
+      "S2-max upper over reference": 2.8538,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 5.3614,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.5376,
+       "S1-max": 1.2921,
+       "S1-sum": 1.1561,
+       "S1-flat": 0.7523
+      }
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": 125.10327964050312,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.0438,
+      "S2-max upper over reference": 1.3917,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6213,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0438,
+       "S1-max": 0.9017,
+       "S1-sum": 0.8044,
+       "S1-flat": 0.2834
+      }
+     },
+     {
+      "arrival_s": 183.16170204223044,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.1441,
+      "S2-max upper over reference": 1.5254,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.777,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1441,
+       "S1-max": 0.9883,
+       "S1-sum": 0.8817,
+       "S1-flat": 0.3107
+      }
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": 124.36725777063823,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.0377,
+      "S2-max upper over reference": 1.3836,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6118,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0377,
+       "S1-max": 0.8964,
+       "S1-sum": 0.7997,
+       "S1-flat": 0.2818
+      }
+     },
+     {
+      "arrival_s": 184.02269282200962,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.1494,
+      "S2-max upper over reference": 1.5326,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.7854,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1494,
+       "S1-max": 0.9929,
+       "S1-sum": 0.8858,
+       "S1-flat": 0.3121
+      }
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": 124.55077452370489,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.0392,
+      "S2-max upper over reference": 1.3856,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6142,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0392,
+       "S1-max": 0.8977,
+       "S1-sum": 0.8009,
+       "S1-flat": 0.2822
+      }
+     },
+     {
+      "arrival_s": 185.82207088734657,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.1607,
+      "S2-max upper over reference": 1.5476,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.8028,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1607,
+       "S1-max": 1.0026,
+       "S1-sum": 0.8945,
+       "S1-flat": 0.3152
+      }
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": 125.01234431941289,
+      "reference_s": 119.85321158632345,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.003,
+      "error": 0.043,
+      "S2-max upper over reference": 1.3907,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.6201,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.043,
+       "S1-max": 0.901,
+       "S1-sum": 0.8038,
+       "S1-flat": 0.2832
+      }
+     },
+     {
+      "arrival_s": 185.27023038973502,
+      "reference_s": 160.09937316216175,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.004,
+      "error": 0.1572,
+      "S2-max upper over reference": 1.543,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.7975,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1572,
+       "S1-max": 0.9997,
+       "S1-sum": 0.8918,
+       "S1-flat": 0.3142
+      }
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 8,
+    "counted": 8,
+    "not_counted": {
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0876,
+     "latest": 0.5376
+    },
+    "S0 raw": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 1.5376,
+     "median_T_over_reference": 1.2887,
+     "smallest_T_over_reference": 1.0876
+    },
+    "S1-max": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.2921,
+     "median_T_over_reference": 1.083,
+     "smallest_T_over_reference": 0.914
+    },
+    "S1-sum": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.1561,
+     "median_T_over_reference": 0.9689,
+     "smallest_T_over_reference": 0.8177
+    },
+    "S1-flat": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.7523,
+     "median_T_over_reference": 0.6304,
+     "smallest_T_over_reference": 0.5321
+    },
+    "S2-max": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 4,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.209
+    },
+    "S2-sum": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 4,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 4.637
+    },
+    "why_no_time": {}
+   },
+   "summary at 30 m": {
+    "station_runs": 8,
+    "counted": 8,
+    "not_counted": {
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0377,
+     "latest": 0.1607
+    },
+    "S0 raw": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 1.1607,
+     "median_T_over_reference": 1.0939,
+     "smallest_T_over_reference": 1.0377
+    },
+    "S1-max": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 1,
+     "latest_T_over_reference": 1.0026,
+     "median_T_over_reference": 0.945,
+     "smallest_T_over_reference": 0.8964
+    },
+    "S1-sum": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.8945,
+     "median_T_over_reference": 0.8431,
+     "smallest_T_over_reference": 0.7997
+    },
+    "S1-flat": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.3152,
+     "median_T_over_reference": 0.297,
+     "smallest_T_over_reference": 0.2818
+    },
+    "S2-max": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.544
+    },
+    "S2-sum": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 2.016
+    },
+    "why_no_time": {}
+   }
+  },
+  "drawn shapes, sill of 13 m, depth 75.3 m": {
+   "made_of": {
+    "order": "ESPE",
+    "fall": 0.03,
+    "mu": 0.05,
+    "xi": 1000.0,
+    "depth": 75.3,
+    "stretches": [
+     {
+      "kind": "E",
+      "length": 1200.0
+     },
+     {
+      "kind": "S",
+      "length": 900.0,
+      "sill": 13.0
+     },
+     {
+      "kind": "P",
+      "length": 900.0,
+      "wave": 2.0,
+      "period": 300.0
+     },
+     {
+      "kind": "E",
+      "length": 900.0
+     }
+    ],
+    "in_the_ranges_of_the_plan": "yes, all of it; the depth was tuned"
+   },
+   "reference_s": [
+    53.921635098981454,
+    137.5948052401856,
+    null,
+    null
+   ],
+   "reference_at_7.5_m_s": [
+    54.079985835436794,
+    138.72485762925848,
+    null,
+    null
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": 57.887531514679644,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0735,
+      "S2-max upper over reference": 1.4352,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4352,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0735,
+       "S1-max": 0.9021,
+       "S1-sum": 0.9021,
+       "S1-flat": 0.5252
+      }
+     },
+     {
+      "arrival_s": 173.00748647242256,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0082,
+      "error": 0.2574,
+      "S2-max upper over reference": 2.3336,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2574,
+       "S1-max": 1.0566,
+       "S1-sum": 0.9454,
+       "S1-flat": 0.6152
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": 57.50406850924318,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0664,
+      "S2-max upper over reference": 1.4257,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4257,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0664,
+       "S1-max": 0.8962,
+       "S1-sum": 0.8962,
+       "S1-flat": 0.5217
+      }
+     },
+     {
+      "arrival_s": 161.1454274534232,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0082,
+      "error": 0.1712,
+      "S2-max upper over reference": 2.1736,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1712,
+       "S1-max": 0.9842,
+       "S1-sum": 0.8806,
+       "S1-flat": 0.573
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": 57.28940868342708,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0625,
+      "S2-max upper over reference": 1.4204,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4204,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0625,
+       "S1-max": 0.8928,
+       "S1-sum": 0.8928,
+       "S1-flat": 0.5198
+      }
+     },
+     {
+      "arrival_s": 165.88942719196368,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0082,
+      "error": 0.2056,
+      "S2-max upper over reference": 2.2376,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2056,
+       "S1-max": 1.0131,
+       "S1-sum": 0.9065,
+       "S1-flat": 0.5898
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": 57.33084917706962,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0632,
+      "S2-max upper over reference": 1.4214,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4214,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0632,
+       "S1-max": 0.8935,
+       "S1-sum": 0.8935,
+       "S1-flat": 0.5202
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": 56.50118067398339,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0478,
+      "S2-max upper over reference": 1.1723,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1723,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0478,
+       "S1-max": 0.9192,
+       "S1-sum": 0.9192,
+       "S1-flat": 0.2845
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": 56.338182723051474,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0448,
+      "S2-max upper over reference": 1.169,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.169,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0448,
+       "S1-max": 0.9165,
+       "S1-sum": 0.9165,
+       "S1-flat": 0.2837
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": 56.249956175985574,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0432,
+      "S2-max upper over reference": 1.1671,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1671,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0432,
+       "S1-max": 0.9151,
+       "S1-sum": 0.9151,
+       "S1-flat": 0.2833
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": 56.277351772392876,
+      "reference_s": 53.921635098981454,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0437,
+      "S2-max upper over reference": 1.1677,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1677,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0437,
+       "S1-max": 0.9155,
+       "S1-sum": 0.9155,
+       "S1-flat": 0.2834
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 137.5948052401856,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 16,
+    "counted": 7,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 1,
+     "no: the reference does not arrive": 8,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0625,
+     "latest": 0.2574
+    },
+    "S0 raw": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 7,
+     "too_late_strictly": 7,
+     "latest_T_over_reference": 1.2574,
+     "median_T_over_reference": 1.0735,
+     "smallest_T_over_reference": 1.0625
+    },
+    "S1-max": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 2,
+     "too_late_strictly": 2,
+     "latest_T_over_reference": 1.0566,
+     "median_T_over_reference": 0.9021,
+     "smallest_T_over_reference": 0.8928
+    },
+    "S1-sum": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9454,
+     "median_T_over_reference": 0.8962,
+     "smallest_T_over_reference": 0.8806
+    },
+    "S1-flat": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.6152,
+     "median_T_over_reference": 0.5252,
+     "smallest_T_over_reference": 0.5198
+    },
+    "S2-max": {
+     "gives_a_band": 7,
+     "no_latest_time": 0,
+     "reference_before_the_band": 2,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.591
+    },
+    "S2-sum": {
+     "gives_a_band": 7,
+     "no_latest_time": 3,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.591
+    },
+    "why_no_time": {}
+   },
+   "summary at 30 m": {
+    "station_runs": 16,
+    "counted": 4,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 4,
+     "no: the reference does not arrive": 8,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0432,
+     "latest": 0.0478
+    },
+    "S0 raw": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 4,
+     "too_late_strictly": 4,
+     "latest_T_over_reference": 1.0478,
+     "median_T_over_reference": 1.0442,
+     "smallest_T_over_reference": 1.0432
+    },
+    "S1-max": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9192,
+     "median_T_over_reference": 0.916,
+     "smallest_T_over_reference": 0.9151
+    },
+    "S1-sum": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9192,
+     "median_T_over_reference": 0.916,
+     "smallest_T_over_reference": 0.9151
+    },
+    "S1-flat": {
+     "gives_a_time": 4,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.2845,
+     "median_T_over_reference": 0.2835,
+     "smallest_T_over_reference": 0.2833
+    },
+    "S2-max": {
+     "gives_a_band": 4,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.275
+    },
+    "S2-sum": {
+     "gives_a_band": 4,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.275
+    },
+    "why_no_time": {}
+   }
+  },
+  "drawn shapes, sill of 13 m, depth 76 m": {
+   "made_of": {
+    "order": "ESPE",
+    "fall": 0.03,
+    "mu": 0.05,
+    "xi": 1000.0,
+    "depth": 76.0,
+    "stretches": [
+     {
+      "kind": "E",
+      "length": 1200.0
+     },
+     {
+      "kind": "S",
+      "length": 900.0,
+      "sill": 13.0
+     },
+     {
+      "kind": "P",
+      "length": 900.0,
+      "wave": 2.0,
+      "period": 300.0
+     },
+     {
+      "kind": "E",
+      "length": 900.0
+     }
+    ],
+    "in_the_ranges_of_the_plan": "yes, all of it; the depth was tuned"
+   },
+   "reference_s": [
+    53.47953829441154,
+    133.7091341305415,
+    null,
+    null
+   ],
+   "reference_at_7.5_m_s": [
+    53.63615500090962,
+    134.65507405633198,
+    null,
+    null
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": 57.41021156370441,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0735,
+      "S2-max upper over reference": 1.4352,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4352,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0735,
+       "S1-max": 0.9021,
+       "S1-sum": 0.9021,
+       "S1-flat": 0.5252
+      }
+     },
+     {
+      "arrival_s": 165.19294044730754,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0071,
+      "error": 0.2355,
+      "S2-max upper over reference": 2.293,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2355,
+       "S1-max": 1.0382,
+       "S1-sum": 0.9289,
+       "S1-flat": 0.6044
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": 57.02440983741983,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0663,
+      "S2-max upper over reference": 1.4255,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4255,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0663,
+       "S1-max": 0.896,
+       "S1-sum": 0.896,
+       "S1-flat": 0.5217
+      }
+     },
+     {
+      "arrival_s": 156.07348955825705,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0071,
+      "error": 0.1673,
+      "S2-max upper over reference": 2.1664,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1673,
+       "S1-max": 0.9809,
+       "S1-sum": 0.8776,
+       "S1-flat": 0.5711
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": 56.80337084556814,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0622,
+      "S2-max upper over reference": 1.42,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.42,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0622,
+       "S1-max": 0.8926,
+       "S1-sum": 0.8926,
+       "S1-flat": 0.5196
+      }
+     },
+     {
+      "arrival_s": 159.23970348715196,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0071,
+      "error": 0.1909,
+      "S2-max upper over reference": 2.2104,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1909,
+       "S1-max": 1.0008,
+       "S1-sum": 0.8954,
+       "S1-flat": 0.5827
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": 56.8534933986894,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0631,
+      "S2-max upper over reference": 1.4212,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4212,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0631,
+       "S1-max": 0.8934,
+       "S1-sum": 0.8934,
+       "S1-flat": 0.5201
+      }
+     },
+     {
+      "arrival_s": 169.60313569776187,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0071,
+      "error": 0.2684,
+      "S2-max upper over reference": 2.3542,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2684,
+       "S1-max": 1.0659,
+       "S1-sum": 0.9537,
+       "S1-flat": 0.6206
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": 56.02582190067641,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0476,
+      "S2-max upper over reference": 1.1721,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1721,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0476,
+       "S1-max": 0.919,
+       "S1-sum": 0.919,
+       "S1-flat": 0.2845
+      }
+     },
+     {
+      "arrival_s": 153.4236603837046,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0071,
+      "error": 0.1474,
+      "S2-max upper over reference": 1.5299,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.7011,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1474,
+       "S1-max": 0.9912,
+       "S1-sum": 0.8843,
+       "S1-flat": 0.3116
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": 55.8773684497761,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0448,
+      "S2-max upper over reference": 1.169,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.169,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0448,
+       "S1-max": 0.9165,
+       "S1-sum": 0.9165,
+       "S1-flat": 0.2837
+      }
+     },
+     {
+      "arrival_s": 157.0233213393628,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0071,
+      "error": 0.1744,
+      "S2-max upper over reference": 1.5658,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.7645,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1744,
+       "S1-max": 1.0145,
+       "S1-sum": 0.905,
+       "S1-flat": 0.3189
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": 55.80459966327963,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0435,
+      "S2-max upper over reference": 1.1675,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1675,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0435,
+       "S1-max": 0.9153,
+       "S1-sum": 0.9153,
+       "S1-flat": 0.2834
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": 55.8232312366241,
+      "reference_s": 53.47953829441154,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0029,
+      "error": 0.0438,
+      "S2-max upper over reference": 1.1678,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1678,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0438,
+       "S1-max": 0.9156,
+       "S1-sum": 0.9156,
+       "S1-flat": 0.2834
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 133.7091341305415,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 16,
+    "counted": 8,
+    "not_counted": {
+     "no: the reference does not arrive": 8,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0622,
+     "latest": 0.2684
+    },
+    "S0 raw": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 8,
+     "too_late_strictly": 8,
+     "latest_T_over_reference": 1.2684,
+     "median_T_over_reference": 1.1204,
+     "smallest_T_over_reference": 1.0622
+    },
+    "S1-max": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 2,
+     "too_late_strictly": 3,
+     "latest_T_over_reference": 1.0659,
+     "median_T_over_reference": 0.9415,
+     "smallest_T_over_reference": 0.8926
+    },
+    "S1-sum": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9537,
+     "median_T_over_reference": 0.8957,
+     "smallest_T_over_reference": 0.8776
+    },
+    "S1-flat": {
+     "gives_a_time": 8,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.6206,
+     "median_T_over_reference": 0.5482,
+     "smallest_T_over_reference": 0.5196
+    },
+    "S2-max": {
+     "gives_a_band": 8,
+     "no_latest_time": 0,
+     "reference_before_the_band": 2,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.9
+    },
+    "S2-sum": {
+     "gives_a_band": 8,
+     "no_latest_time": 4,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.591
+    },
+    "why_no_time": {}
+   },
+   "summary at 30 m": {
+    "station_runs": 16,
+    "counted": 6,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 2,
+     "no: the reference does not arrive": 8,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0435,
+     "latest": 0.1744
+    },
+    "S0 raw": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 6,
+     "too_late_strictly": 6,
+     "latest_T_over_reference": 1.1744,
+     "median_T_over_reference": 1.0462,
+     "smallest_T_over_reference": 1.0435
+    },
+    "S1-max": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 1,
+     "too_late_strictly": 1,
+     "latest_T_over_reference": 1.0145,
+     "median_T_over_reference": 0.9178,
+     "smallest_T_over_reference": 0.9153
+    },
+    "S1-sum": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.919,
+     "median_T_over_reference": 0.9154,
+     "smallest_T_over_reference": 0.8843
+    },
+    "S1-flat": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.3189,
+     "median_T_over_reference": 0.2841,
+     "smallest_T_over_reference": 0.2834
+    },
+    "S2-max": {
+     "gives_a_band": 6,
+     "no_latest_time": 0,
+     "reference_before_the_band": 1,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.276
+    },
+    "S2-sum": {
+     "gives_a_band": 6,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.276
+    },
+    "why_no_time": {}
+   }
+  },
+  "drawn shapes, sill of 12 m, depth 59.7 m": {
+   "made_of": {
+    "order": "ESPE",
+    "fall": 0.02,
+    "mu": 0.03,
+    "xi": 1300.0,
+    "depth": 59.7,
+    "stretches": [
+     {
+      "kind": "E",
+      "length": 1500.0
+     },
+     {
+      "kind": "S",
+      "length": 900.0,
+      "sill": 12.0
+     },
+     {
+      "kind": "P",
+      "length": 900.0,
+      "wave": 2.0,
+      "period": 300.0
+     },
+     {
+      "kind": "E",
+      "length": 900.0
+     }
+    ],
+    "in_the_ranges_of_the_plan": "yes, all of it; the depth was tuned"
+   },
+   "reference_s": [
+    75.11164702688447,
+    164.7711525160457,
+    null,
+    null
+   ],
+   "reference_at_7.5_m_s": [
+    75.26517437467602,
+    165.83920363007306,
+    null,
+    null
+   ],
+   "runs": {
+    "60 m, place 0": [
+     {
+      "arrival_s": 79.33786440935171,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0563,
+      "S2-max upper over reference": 1.4121,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4121,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0563,
+       "S1-max": 0.8876,
+       "S1-sum": 0.8876,
+       "S1-flat": 0.5168
+      }
+     },
+     {
+      "arrival_s": 195.0365421862358,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0065,
+      "error": 0.1837,
+      "S2-max upper over reference": 2.1969,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1837,
+       "S1-max": 0.9947,
+       "S1-sum": 0.89,
+       "S1-flat": 0.5791
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.25": [
+     {
+      "arrival_s": 78.84765854945773,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0497,
+      "S2-max upper over reference": 1.4034,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.4034,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0497,
+       "S1-max": 0.8821,
+       "S1-sum": 0.8821,
+       "S1-flat": 0.5136
+      }
+     },
+     {
+      "arrival_s": 191.87672420052843,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0065,
+      "error": 0.1645,
+      "S2-max upper over reference": 2.1613,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1645,
+       "S1-max": 0.9786,
+       "S1-sum": 0.8756,
+       "S1-flat": 0.5697
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.5": [
+     {
+      "arrival_s": 78.55185048123018,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0458,
+      "S2-max upper over reference": 1.3981,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.3981,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0458,
+       "S1-max": 0.8788,
+       "S1-sum": 0.8788,
+       "S1-flat": 0.5116
+      }
+     },
+     {
+      "arrival_s": 189.44547175910407,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0065,
+      "error": 0.1497,
+      "S2-max upper over reference": 2.1339,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": null,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1497,
+       "S1-max": 0.9662,
+       "S1-sum": 0.8645,
+       "S1-flat": 0.5625
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "60 m, place 0.75": [
+     {
+      "arrival_s": 78.62502578448309,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0468,
+      "S2-max upper over reference": 1.3994,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.3994,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0468,
+       "S1-max": 0.8796,
+       "S1-sum": 0.8796,
+       "S1-flat": 0.5121
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0": [
+     {
+      "arrival_s": 77.84563513578965,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0364,
+      "S2-max upper over reference": 1.1595,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1595,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0364,
+       "S1-max": 0.9091,
+       "S1-sum": 0.9091,
+       "S1-flat": 0.2814
+      }
+     },
+     {
+      "arrival_s": 189.34533703543525,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0065,
+      "error": 0.1491,
+      "S2-max upper over reference": 1.5322,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.7051,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.1491,
+       "S1-max": 0.9927,
+       "S1-sum": 0.8856,
+       "S1-flat": 0.312
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.25": [
+     {
+      "arrival_s": 77.68575996481066,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0343,
+      "S2-max upper over reference": 1.1572,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1572,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0343,
+       "S1-max": 0.9073,
+       "S1-sum": 0.9073,
+       "S1-flat": 0.2809
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.5": [
+     {
+      "arrival_s": 77.58711321047065,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.033,
+      "S2-max upper over reference": 1.1557,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1557,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.033,
+       "S1-max": 0.9061,
+       "S1-sum": 0.9061,
+       "S1-flat": 0.2805
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the forecast has no arrival, and the reference arrives"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ],
+    "30 m, place 0.75": [
+     {
+      "arrival_s": 77.61343543651168,
+      "reference_s": 75.11164702688447,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.002,
+      "error": 0.0333,
+      "S2-max upper over reference": 1.1561,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 1.1561,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.0333,
+       "S1-max": 0.9064,
+       "S1-sum": 0.9064,
+       "S1-flat": 0.2806
+      }
+     },
+     {
+      "arrival_s": 198.72305751318456,
+      "reference_s": 164.7711525160457,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "yes",
+      "reference_moves": 0.0065,
+      "error": 0.2061,
+      "S2-max upper over reference": 1.6081,
+      "S2-max has a lower end": true,
+      "reasons": [],
+      "S2-sum upper over reference": 2.8391,
+      "S2-sum has a lower end": true,
+      "T over reference": {
+       "S0 raw": 1.2061,
+       "S1-max": 1.0419,
+       "S1-sum": 0.9295,
+       "S1-flat": 0.3275
+      }
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     },
+     {
+      "arrival_s": null,
+      "reference_s": null,
+      "kinds": [
+       "along the grid",
+       "along the grid, wide",
+       "any path",
+       "drop",
+       "pool or sill"
+      ],
+      "counts": "no: the reference does not arrive"
+     }
+    ]
+   },
+   "summary at 60 m": {
+    "station_runs": 16,
+    "counted": 7,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 1,
+     "no: the reference does not arrive": 8,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.0458,
+     "latest": 0.1837
+    },
+    "S0 raw": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 7,
+     "too_late_strictly": 7,
+     "latest_T_over_reference": 1.1837,
+     "median_T_over_reference": 1.0563,
+     "smallest_T_over_reference": 1.0458
+    },
+    "S1-max": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9947,
+     "median_T_over_reference": 0.8876,
+     "smallest_T_over_reference": 0.8788
+    },
+    "S1-sum": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.89,
+     "median_T_over_reference": 0.8796,
+     "smallest_T_over_reference": 0.8645
+    },
+    "S1-flat": {
+     "gives_a_time": 7,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.5791,
+     "median_T_over_reference": 0.5168,
+     "smallest_T_over_reference": 0.5116
+    },
+    "S2-max": {
+     "gives_a_band": 7,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.591
+    },
+    "S2-sum": {
+     "gives_a_band": 7,
+     "no_latest_time": 3,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.591
+    },
+    "why_no_time": {}
+   },
+   "summary at 30 m": {
+    "station_runs": 16,
+    "counted": 6,
+    "not_counted": {
+     "no: the forecast has no arrival, and the reference arrives": 2,
+     "no: the reference does not arrive": 8,
+     "no: the reference moves": 0
+    },
+    "solver_error": {
+     "earliest": 0.033,
+     "latest": 0.2061
+    },
+    "S0 raw": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 6,
+     "too_late_strictly": 6,
+     "latest_T_over_reference": 1.2061,
+     "median_T_over_reference": 1.0353,
+     "smallest_T_over_reference": 1.033
+    },
+    "S1-max": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 1,
+     "too_late_strictly": 1,
+     "latest_T_over_reference": 1.0419,
+     "median_T_over_reference": 0.9082,
+     "smallest_T_over_reference": 0.9061
+    },
+    "S1-sum": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.9295,
+     "median_T_over_reference": 0.9068,
+     "smallest_T_over_reference": 0.8856
+    },
+    "S1-flat": {
+     "gives_a_time": 6,
+     "gives_none": 0,
+     "too_late": 0,
+     "too_late_strictly": 0,
+     "latest_T_over_reference": 0.3275,
+     "median_T_over_reference": 0.2812,
+     "smallest_T_over_reference": 0.2805
+    },
+    "S2-max": {
+     "gives_a_band": 6,
+     "no_latest_time": 0,
+     "reference_before_the_band": 1,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.275
+    },
+    "S2-sum": {
+     "gives_a_band": 6,
+     "no_latest_time": 0,
+     "reference_before_the_band": 0,
+     "reference_after_the_band": 0,
+     "median_upper_over_lower": 1.275
+    },
+    "why_no_time": {}
+   }
+  }
+ }
+}

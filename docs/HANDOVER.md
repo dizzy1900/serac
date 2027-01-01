@@ -97,12 +97,12 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 **At work since 1 January 2027, 11:43 PST**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one.
 
 - `claude/first-steps`: whether the solver's slow start on steep slopes (gap 218) can be mended, and what it does to arrivals far down a valley (gaps 294 to 296, ADR-0047). It adopts nothing;
-- `claude/not-before`: how a forecast can carry the error of its own solver, and whether an honest "not before" time exists (gaps 297 to 299, ADR-0048). It changes no forecast;
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 1 January 2027:**
 
+- **whether a forecast can carry the error of its own solver** ([94](https://github.com/dizzy1900/serac/pull/94), `reports/runout/NOT_BEFORE.md`, ADR-0048, proposed; gaps 297 to 299). **It cannot today: no "not before" time held on any ground that was tried**, and the earliest time of a run is usually later than that of the same equations on finer cells. The table of every measured arrival error of solver 0.7.0 is `reports/runout/SOLVER_ERRORS.md`, and a test ties it to the records. What a forecast should say about this is the owner's Q24;
 - **finer elevation data for the river beds were looked for** ([97](https://github.com/dizzy1900/serac/pull/97), `docs/BED_EVIDENCE.md`, gaps 290 to 293), because the owner asked for more evidence (Q3). NASA's 8 m models cover the corridor and need a free account that only the owner can make. No height was compared with a bed. One command fetches them with a token; the part that lays them on the river is still to be written;
 - **the services of the listening chain** ([96](https://github.com/dizzy1900/serac/pull/96), `docs/CHAIN_TRIAL.md`, ADR-0049, proposed; gap 285 closed, gaps 300 to 302). The detector stage (a stub) and the alert stage are started again when they die or hang, and `serac stream trial` tries the whole chain for four days with one command, from 7 January 2027 (`scripts/chain_trial.sh`). Tried with made-up servers only;
 - **signs of life along the whole chain**, so that nobody takes a dead feed for a quiet valley ([89](https://github.com/dizzy1900/serac/pull/89), `docs/SILENCE.md`, ADR-0044, proposed; gap 277 closed, 276 partly; gaps 284 to 286). `serac stream chain-status` says whether the chain listens. Two new contracts, `sign-of-life` and `chain-state`; the owner approved their field names. Tried with made-up links and clocks only, and nobody is told of a dead chain unless somebody asks;
@@ -216,7 +216,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 303 and ADR-0050. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 294 to 299 and ADR-0047 and 0048 are held by the branches under "At work". ADR-0046 was not needed and is free. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 303 and ADR-0050. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 294 to 296 and ADR-0047 are held by the branch under "At work". ADR-0046 was not needed and is free. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
