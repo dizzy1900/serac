@@ -51,6 +51,8 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code, and b
 - **A stop that Python swallowed.** Until later that day a feed that was told to stop at an unlucky moment went on until it was killed after 20 seconds, and its file did not say that it had stopped. It is now told again every 3 seconds until it begins to end.
 - **Who reads the bus** could not tell a quiet hour from a dead feed. Since later on 1 January 2027 the feed and each stage after it put signs of life on it: [`SILENCE.md`](SILENCE.md). `feed-status` asks about the feed alone and says more about it; `serac stream chain-status` asks about the whole chain.
 
+The detector stage and the alert stage have the same supervisor since later on 1 January 2027 (`serac stream supervise-stage`, ADR-0049, proposed). The trial of the whole chain, which kills each link once, has rules and a command of its own: [`CHAIN_TRIAL.md`](CHAIN_TRIAL.md). The trial below remains the one for the disturbances of the feed that the command does not make.
+
 Every number here is a guess of an AI agent, unless the file that holds them all says where it was measured: `src/serac/adapters/seismic/feed_numbers.py`.
 
 ## How to use it

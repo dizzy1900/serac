@@ -96,9 +96,9 @@ On the same day a fresh AI agent, given this design and the code only, tried to 
 
 ```bash
 serac stream supervise --stream NK.KKN..BHZ --stream IO.EVN..HHZ --state FILE   # the feed
-serac stream run detector --bus redis                                           # a stub
-serac stream run cap --bus redis                                                # test messages only
+serac stream supervise-stage detector --run-dir DIR                             # a stub
+serac stream supervise-stage cap --run-dir DIR                                  # test messages only
 serac stream chain-status --valley "upper=NK.KKN..BHZ" --valley "lower=NK.KKN..BHZ,IO.EVN..HHZ"
 ```
 
-Nothing starts the detector and the alert stage again if they die: that is left to the host, and `chain-status` says that they are gone. In Python, `serac.streaming.chain.AlertReader` is the reader of point 4; `quiet_since` raises unless quiet was seen.
+Since later on 1 January 2027 the two stages are started again when they die or hang (`supervise-stage`, ADR-0049, proposed), and there are service files for them and for a timer that asks for the chain; none was ever installed. `--write FILE` keeps the answer of `chain-status` in a file, which holds only until its `good_until_utc`. How the whole chain is tried: [`CHAIN_TRIAL.md`](CHAIN_TRIAL.md). In Python, `serac.streaming.chain.AlertReader` is the reader of point 4; `quiet_since` raises unless quiet was seen.
