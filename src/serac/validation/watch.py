@@ -616,7 +616,9 @@ def _name_problems(relative: str, path: Path) -> list[str]:
         # The names in the values too: `{"field": "failure_date_utc"}` says the same thing.
         return problems + forbidden_names(text)
     if path.suffix == ".md":
-        return forbidden_names(text) + undeclared_time_names(text)
+        allowed = REVIEWED_NAMES.get(relative, frozenset())
+        times = [n for n in undeclared_time_names(text) if n not in allowed]
+        return forbidden_names(text) + times
     return ["this check cannot read this kind of file, so nothing shows what it says"]
 
 
