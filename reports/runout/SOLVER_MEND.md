@@ -62,6 +62,9 @@ Each of these was decided after the plan, and each is a weakness.
 10. **The agent that designed the held-back beds saw, for each of them, whether v0.7.0 arrives at 60 and 30 m**, yes or no and
     no time. It says it changed no bed afterwards.
 11. **The timing is of runs that last 0.04 to 2 seconds** on a shared machine. It shows no cost and cannot show a small one.
+12. **Four sentences of the plan were reworded after the runs.** The plan forbade a constant "set to match a result" with a
+    word that a gate of `validate-runout` refuses in every page of `reports/runout/`, and CI failed on it. The meaning is the
+    same; `git log -p reports/runout/SOLVER_MEND_PLAN.md` shows both wordings.
 
 ## 3. P: the pass
 

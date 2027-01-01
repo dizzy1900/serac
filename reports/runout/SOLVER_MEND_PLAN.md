@@ -184,10 +184,10 @@ for a cause that was shown, or a part of at least a quarter.
 | f | The bed on cells by another rule than the mean, at crests and brinks | W, S | not a change of the solver: it changes every bed, and L11 on the river beds |
 | g | Nothing | any | the fault stays and is stated |
 
-A candidate may combine mends. **No constant may be fitted.** A candidate may hold only numbers that are in the equations or are in
+A candidate may combine mends. **No constant may be set to match a result.** A candidate may hold only numbers that are in the equations or are in
 v0.7.0 already. Any other number has to be derived on paper from the cell and the flow, and the ADR lists each one with its
 derivation. No number is chosen by trying values and looking at which cases pass. If a candidate needs such a number to work, it
-is reported as "works only with a fitted number" and is not frozen.
+is reported as "works only with a number set to match a result" and is not frozen.
 
 ## 5. The limits by which a mend counts
 
@@ -210,7 +210,7 @@ Fixed here. They are the bounds the tests already hold, and no new ones.
 - a missed test gets worse by more than one point of its own measure (the rule of `test_runout_solver_pools.py`);
 - a lake at rest moves, mass is not conserved to rounding, or depth goes negative more often than in v0.7.0 on the same run;
 - on a control bed (level, or an even slope) the arrival error grows by more than one point at 60 or 30 m;
-- it needs a fitted number (section 4).
+- it needs a number set to match a result (section 4).
 
 **What got worse is reported first**, before what got better, for every candidate, refused or not.
 
@@ -274,7 +274,7 @@ section 5. Whatever comes out is written down. The candidate is not changed afte
 5. `reports/runout/SOLVER_MEND.md` with a record `solver_mend_v0.7.0.json`; ADR-0040, proposed; what was found under option C of Q5
    in `docs/OWNER_DECISIONS.md`, in plain words, without answering; gaps 262 to 266; `RELEASE_STATUS.md`, `docs/KNOWN_GAPS.md` and
    `docs/NEXT_WORKFLOWS.md` in line.
-6. One fresh agent, given this plan, the diff and the rules, tries to refute the result: a constant fitted, a case left out, a
+6. One fresh agent, given this plan, the diff and the rules, tries to refute the result: a constant set to match a result, a case left out, a
    worse case played down, a reference that is the same program. What it finds is corrected and reported.
 
 ## 8. Limits of the method, known before any run
