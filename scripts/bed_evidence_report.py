@@ -703,8 +703,9 @@ def stage_heights(args: argparse.Namespace) -> None:
     places = json.loads((repo / OUT / "places.json").read_text())["places"]
     if not windows:
         reason = (
-            "no height of a finer model is held: the 8 m models need an Earthdata login, and no "
-            "other independent model finer than 30 m that is open was found (SOURCES.md)"
+            "no height of a finer model is held: the 8 m models need an Earthdata login; the one "
+            "open product made from them fails the plan's date rule; the open lidar scans are "
+            "one witness at most and were not fetched (SOURCES.md)"
         )
         out = {
             "windows_held": 0,

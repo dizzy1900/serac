@@ -1,0 +1,6100 @@
+{
+ "what": "Where the 8 m files have data at all near the river, from their public preview pictures. A preview holds no height. A pixel is about 53 m wide for a strip and 162 m for a mosaic, so a gap at the gorge floor does not show: these are upper bounds on what an account would add, and no verdict.",
+ "near_m": 250.0,
+ "has_data_share": 0.5,
+ "places": [
+  {
+   "id": "barrier km 5.7",
+   "kind": "barrier",
+   "km_from": 5.4,
+   "km_to": 6.0,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 11.1",
+   "kind": "barrier",
+   "km_from": 10.8,
+   "km_to": 11.4,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 6,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 11.9",
+   "kind": "barrier",
+   "km_from": 11.6,
+   "km_to": 12.2,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 15.2",
+   "kind": "barrier",
+   "km_from": 14.9,
+   "km_to": 15.5,
+   "mosaic_share_with_data": 0.91,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 24.3",
+   "kind": "barrier",
+   "km_from": 24.0,
+   "km_to": 24.6,
+   "mosaic_share_with_data": 0.91,
+   "strips_reaching": 7,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 35.1",
+   "kind": "barrier",
+   "km_from": 34.8,
+   "km_to": 35.4,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 36.3",
+   "kind": "barrier",
+   "km_from": 36.0,
+   "km_to": 36.6,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 38.8",
+   "kind": "barrier",
+   "km_from": 38.5,
+   "km_to": 39.1,
+   "mosaic_share_with_data": 0.91,
+   "strips_reaching": 6,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "barrier km 42.3",
+   "kind": "barrier",
+   "km_from": 42.0,
+   "km_to": 42.6,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "km 12.3 to 14.2",
+   "kind": "deciding",
+   "km_from": 12.3,
+   "km_to": 14.2,
+   "mosaic_share_with_data": 0.94,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "km 17.1 to 18.3",
+   "kind": "deciding",
+   "km_from": 17.1,
+   "km_to": 18.3,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "km 21.9 to 23.2",
+   "kind": "deciding",
+   "km_from": 21.9,
+   "km_to": 23.2,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 8,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "km 50.7 to 51.3",
+   "kind": "deciding",
+   "km_from": 50.7,
+   "km_to": 51.3,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 0.12 to 0.3",
+   "kind": "beds differ",
+   "km_from": 0.12,
+   "km_to": 0.3,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 12,
+   "strips_with_data": 11,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-05-03",
+    "2015-05-08",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2015-12-29",
+    "2016-01-07",
+    "2016-11-06"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 0.48 to 0.96",
+   "kind": "beds differ",
+   "km_from": 0.48,
+   "km_to": 0.96,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 12,
+   "strips_with_data": 10,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-05-08",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2015-12-29",
+    "2016-01-07",
+    "2016-11-06"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 4.32 to 4.56",
+   "kind": "beds differ",
+   "km_from": 4.32,
+   "km_to": 4.56,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 11,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 4.74 to 5.52",
+   "kind": "beds differ",
+   "km_from": 4.74,
+   "km_to": 5.52,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 11,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 5.94 to 6.78",
+   "kind": "beds differ",
+   "km_from": 5.94,
+   "km_to": 6.78,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 6.96 to 7.14",
+   "kind": "beds differ",
+   "km_from": 6.96,
+   "km_to": 7.14,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 8,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 7.56 to 7.8",
+   "kind": "beds differ",
+   "km_from": 7.56,
+   "km_to": 7.8,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 6,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14"
+   ],
+   "years_with_data": [
+    "2015"
+   ]
+  },
+  {
+   "id": "beds differ km 9.48 to 10.08",
+   "kind": "beds differ",
+   "km_from": 9.48,
+   "km_to": 10.08,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 10.62 to 10.92",
+   "kind": "beds differ",
+   "km_from": 10.62,
+   "km_to": 10.92,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 11.16 to 12.78",
+   "kind": "beds differ",
+   "km_from": 11.16,
+   "km_to": 12.78,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 13.44 to 16.02",
+   "kind": "beds differ",
+   "km_from": 13.44,
+   "km_to": 16.02,
+   "mosaic_share_with_data": 0.96,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 19.68 to 19.86",
+   "kind": "beds differ",
+   "km_from": 19.68,
+   "km_to": 19.86,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-05-24",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 22.86 to 23.04",
+   "kind": "beds differ",
+   "km_from": 22.86,
+   "km_to": 23.04,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 8,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 23.28 to 23.52",
+   "kind": "beds differ",
+   "km_from": 23.28,
+   "km_to": 23.52,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 8,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 38.88 to 39.72",
+   "kind": "beds differ",
+   "km_from": 38.88,
+   "km_to": 39.72,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "beds differ km 41.64 to 43.5",
+   "kind": "beds differ",
+   "km_from": 41.64,
+   "km_to": 43.5,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "beds differ km 48.18 to 48.36",
+   "kind": "beds differ",
+   "km_from": 48.18,
+   "km_to": 48.36,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 0.18 to 0.6",
+   "kind": "cut of patch-breach",
+   "km_from": 0.18,
+   "km_to": 0.6,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 12,
+   "strips_with_data": 11,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-01-22",
+    "2015-05-08",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2015-12-29",
+    "2016-01-07",
+    "2016-11-06"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 0.9 to 1.98",
+   "kind": "cut of patch-breach",
+   "km_from": 0.9,
+   "km_to": 1.98,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 12,
+   "strips_with_data": 9,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-05-08",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2015-12-29",
+    "2016-01-07",
+    "2016-11-06"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 2.28 to 2.46",
+   "kind": "cut of patch-breach",
+   "km_from": 2.28,
+   "km_to": 2.46,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 12,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-05-08",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 4.44 to 4.62",
+   "kind": "cut of patch-breach",
+   "km_from": 4.44,
+   "km_to": 4.62,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 11,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 4.68 to 4.92",
+   "kind": "cut of patch-breach",
+   "km_from": 4.68,
+   "km_to": 4.92,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 11,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 5.04 to 5.28",
+   "kind": "cut of patch-breach",
+   "km_from": 5.04,
+   "km_to": 5.28,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 5.58 to 6.72",
+   "kind": "cut of patch-breach",
+   "km_from": 5.58,
+   "km_to": 6.72,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 6.9 to 7.62",
+   "kind": "cut of patch-breach",
+   "km_from": 6.9,
+   "km_to": 7.62,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 8,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 8.04 to 8.46",
+   "kind": "cut of patch-breach",
+   "km_from": 8.04,
+   "km_to": 8.46,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 8.76 to 8.94",
+   "kind": "cut of patch-breach",
+   "km_from": 8.76,
+   "km_to": 8.94,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 6,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-05-24",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 9.06 to 11.58",
+   "kind": "cut of patch-breach",
+   "km_from": 9.06,
+   "km_to": 11.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 11.88 to 14.22",
+   "kind": "cut of patch-breach",
+   "km_from": 11.88,
+   "km_to": 14.22,
+   "mosaic_share_with_data": 0.95,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 14.82 to 16.32",
+   "kind": "cut of patch-breach",
+   "km_from": 14.82,
+   "km_to": 16.32,
+   "mosaic_share_with_data": 0.97,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 16.62 to 16.8",
+   "kind": "cut of patch-breach",
+   "km_from": 16.62,
+   "km_to": 16.8,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 17.22 to 18.54",
+   "kind": "cut of patch-breach",
+   "km_from": 17.22,
+   "km_to": 18.54,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 18.78 to 19.26",
+   "kind": "cut of patch-breach",
+   "km_from": 18.78,
+   "km_to": 19.26,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 19.44 to 19.74",
+   "kind": "cut of patch-breach",
+   "km_from": 19.44,
+   "km_to": 19.74,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-05-24",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 20.16 to 20.4",
+   "kind": "cut of patch-breach",
+   "km_from": 20.16,
+   "km_to": 20.4,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-05-24",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 20.88 to 23.22",
+   "kind": "cut of patch-breach",
+   "km_from": 20.88,
+   "km_to": 23.22,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 8,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 24.18 to 24.72",
+   "kind": "cut of patch-breach",
+   "km_from": 24.18,
+   "km_to": 24.72,
+   "mosaic_share_with_data": 0.9,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 24.9 to 25.08",
+   "kind": "cut of patch-breach",
+   "km_from": 24.9,
+   "km_to": 25.08,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 25.74 to 25.98",
+   "kind": "cut of patch-breach",
+   "km_from": 25.74,
+   "km_to": 25.98,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-08",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 26.22 to 26.4",
+   "kind": "cut of patch-breach",
+   "km_from": 26.22,
+   "km_to": 26.4,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 4,
+   "strips_with_data": 2,
+   "days_with_data": [
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 27.06 to 27.24",
+   "kind": "cut of patch-breach",
+   "km_from": 27.06,
+   "km_to": 27.24,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 4,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-05-24",
+    "2015-12-08",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 27.6 to 27.78",
+   "kind": "cut of patch-breach",
+   "km_from": 27.6,
+   "km_to": 27.78,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-12-08",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 28.14 to 28.38",
+   "kind": "cut of patch-breach",
+   "km_from": 28.14,
+   "km_to": 28.38,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-12-08",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 28.92 to 29.64",
+   "kind": "cut of patch-breach",
+   "km_from": 28.92,
+   "km_to": 29.64,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-05-24",
+    "2015-12-08",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 29.88 to 31.08",
+   "kind": "cut of patch-breach",
+   "km_from": 29.88,
+   "km_to": 31.08,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 31.38 to 32.16",
+   "kind": "cut of patch-breach",
+   "km_from": 31.38,
+   "km_to": 32.16,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-05-24",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 32.4 to 32.58",
+   "kind": "cut of patch-breach",
+   "km_from": 32.4,
+   "km_to": 32.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 32.7 to 32.88",
+   "kind": "cut of patch-breach",
+   "km_from": 32.7,
+   "km_to": 32.88,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 33.0 to 33.24",
+   "kind": "cut of patch-breach",
+   "km_from": 33.0,
+   "km_to": 33.24,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 33.78 to 36.54",
+   "kind": "cut of patch-breach",
+   "km_from": 33.78,
+   "km_to": 36.54,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 37.38 to 37.68",
+   "kind": "cut of patch-breach",
+   "km_from": 37.38,
+   "km_to": 37.68,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 38.04 to 39.42",
+   "kind": "cut of patch-breach",
+   "km_from": 38.04,
+   "km_to": 39.42,
+   "mosaic_share_with_data": 0.96,
+   "strips_reaching": 6,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 39.96 to 40.44",
+   "kind": "cut of patch-breach",
+   "km_from": 39.96,
+   "km_to": 40.44,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 40.62 to 43.26",
+   "kind": "cut of patch-breach",
+   "km_from": 40.62,
+   "km_to": 43.26,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 43.56 to 44.1",
+   "kind": "cut of patch-breach",
+   "km_from": 43.56,
+   "km_to": 44.1,
+   "mosaic_share_with_data": 0.8,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-05-24",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 44.34 to 44.52",
+   "kind": "cut of patch-breach",
+   "km_from": 44.34,
+   "km_to": 44.52,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 46.14 to 46.38",
+   "kind": "cut of patch-breach",
+   "km_from": 46.14,
+   "km_to": 46.38,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-05-24",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 47.4 to 47.58",
+   "kind": "cut of patch-breach",
+   "km_from": 47.4,
+   "km_to": 47.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 50.22 to 50.58",
+   "kind": "cut of patch-breach",
+   "km_from": 50.22,
+   "km_to": 50.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 50.82 to 51.3",
+   "kind": "cut of patch-breach",
+   "km_from": 50.82,
+   "km_to": 51.3,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 54.42 to 54.96",
+   "kind": "cut of patch-breach",
+   "km_from": 54.42,
+   "km_to": 54.96,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 59.76 to 59.94",
+   "kind": "cut of patch-breach",
+   "km_from": 59.76,
+   "km_to": 59.94,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2015-12-12",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of patch-breach km 68.16 to 68.34",
+   "kind": "cut of patch-breach",
+   "km_from": 68.16,
+   "km_to": 68.34,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 3,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2014-10-07",
+    "2015-12-12",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 0.18 to 1.98",
+   "kind": "cut of lower-of-two",
+   "km_from": 0.18,
+   "km_to": 1.98,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 14,
+   "strips_with_data": 10,
+   "days_with_data": [
+    "2015-01-21",
+    "2015-05-08",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2015-12-29",
+    "2016-01-07",
+    "2016-11-06"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 3.36 to 3.66",
+   "kind": "cut of lower-of-two",
+   "km_from": 3.36,
+   "km_to": 3.66,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 10,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 3.9 to 7.8",
+   "kind": "cut of lower-of-two",
+   "km_from": 3.9,
+   "km_to": 7.8,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 11,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2015-11-17",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 7.98 to 8.52",
+   "kind": "cut of lower-of-two",
+   "km_from": 7.98,
+   "km_to": 8.52,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 9,
+   "strips_with_data": 7,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-09-26",
+    "2015-10-26",
+    "2015-11-03",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 8.82 to 16.5",
+   "kind": "cut of lower-of-two",
+   "km_from": 8.82,
+   "km_to": 16.5,
+   "mosaic_share_with_data": 0.97,
+   "strips_reaching": 9,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-01-21",
+    "2015-10-26",
+    "2015-11-14",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 17.22 to 19.26",
+   "kind": "cut of lower-of-two",
+   "km_from": 17.22,
+   "km_to": 19.26,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 19.44 to 19.86",
+   "kind": "cut of lower-of-two",
+   "km_from": 19.44,
+   "km_to": 19.86,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-05-24",
+    "2015-09-26",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 20.1 to 20.4",
+   "kind": "cut of lower-of-two",
+   "km_from": 20.1,
+   "km_to": 20.4,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-05-24",
+    "2015-10-26",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 20.88 to 23.46",
+   "kind": "cut of lower-of-two",
+   "km_from": 20.88,
+   "km_to": 23.46,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 8,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 24.18 to 24.72",
+   "kind": "cut of lower-of-two",
+   "km_from": 24.18,
+   "km_to": 24.72,
+   "mosaic_share_with_data": 0.9,
+   "strips_reaching": 7,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-09-26",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 24.9 to 25.08",
+   "kind": "cut of lower-of-two",
+   "km_from": 24.9,
+   "km_to": 25.08,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 25.74 to 25.98",
+   "kind": "cut of lower-of-two",
+   "km_from": 25.74,
+   "km_to": 25.98,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-01-19",
+    "2015-12-08",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 26.22 to 26.4",
+   "kind": "cut of lower-of-two",
+   "km_from": 26.22,
+   "km_to": 26.4,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 4,
+   "strips_with_data": 2,
+   "days_with_data": [
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 27.06 to 27.24",
+   "kind": "cut of lower-of-two",
+   "km_from": 27.06,
+   "km_to": 27.24,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 4,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-05-24",
+    "2015-12-08",
+    "2015-12-21",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 27.6 to 27.78",
+   "kind": "cut of lower-of-two",
+   "km_from": 27.6,
+   "km_to": 27.78,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-12-08",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 28.14 to 28.38",
+   "kind": "cut of lower-of-two",
+   "km_from": 28.14,
+   "km_to": 28.38,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-12-08",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 28.92 to 31.08",
+   "kind": "cut of lower-of-two",
+   "km_from": 28.92,
+   "km_to": 31.08,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2015-12-08",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 31.44 to 32.16",
+   "kind": "cut of lower-of-two",
+   "km_from": 31.44,
+   "km_to": 32.16,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 32.4 to 32.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 32.4,
+   "km_to": 32.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 32.7 to 32.88",
+   "kind": "cut of lower-of-two",
+   "km_from": 32.7,
+   "km_to": 32.88,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 33.0 to 33.24",
+   "kind": "cut of lower-of-two",
+   "km_from": 33.0,
+   "km_to": 33.24,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 33.78 to 36.54",
+   "kind": "cut of lower-of-two",
+   "km_from": 33.78,
+   "km_to": 36.54,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 37.38 to 37.68",
+   "kind": "cut of lower-of-two",
+   "km_from": 37.38,
+   "km_to": 37.68,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 37.92 to 44.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 37.92,
+   "km_to": 44.58,
+   "mosaic_share_with_data": 0.98,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-21",
+    "2015-12-27",
+    "2016-01-07"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 45.0 to 45.24",
+   "kind": "cut of lower-of-two",
+   "km_from": 45.0,
+   "km_to": 45.24,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-05-24",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 45.84 to 46.44",
+   "kind": "cut of lower-of-two",
+   "km_from": 45.84,
+   "km_to": 46.44,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-05-24",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 47.16 to 47.34",
+   "kind": "cut of lower-of-two",
+   "km_from": 47.16,
+   "km_to": 47.34,
+   "mosaic_share_with_data": 0.67,
+   "strips_reaching": 7,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-05-24",
+    "2015-12-21",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 47.4 to 47.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 47.4,
+   "km_to": 47.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 48.18 to 48.42",
+   "kind": "cut of lower-of-two",
+   "km_from": 48.18,
+   "km_to": 48.42,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 48.54 to 48.72",
+   "kind": "cut of lower-of-two",
+   "km_from": 48.54,
+   "km_to": 48.72,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 49.02 to 49.26",
+   "kind": "cut of lower-of-two",
+   "km_from": 49.02,
+   "km_to": 49.26,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 49.5 to 49.98",
+   "kind": "cut of lower-of-two",
+   "km_from": 49.5,
+   "km_to": 49.98,
+   "mosaic_share_with_data": 0.89,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 50.22 to 50.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 50.22,
+   "km_to": 50.58,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 50.82 to 51.3",
+   "kind": "cut of lower-of-two",
+   "km_from": 50.82,
+   "km_to": 51.3,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 52.2 to 52.38",
+   "kind": "cut of lower-of-two",
+   "km_from": 52.2,
+   "km_to": 52.38,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 5,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2014-10-15",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 53.1 to 53.52",
+   "kind": "cut of lower-of-two",
+   "km_from": 53.1,
+   "km_to": 53.52,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 6,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 54.42 to 54.96",
+   "kind": "cut of lower-of-two",
+   "km_from": 54.42,
+   "km_to": 54.96,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2015-12-27",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 59.76 to 59.94",
+   "kind": "cut of lower-of-two",
+   "km_from": 59.76,
+   "km_to": 59.94,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 5,
+   "strips_with_data": 4,
+   "days_with_data": [
+    "2014-10-06",
+    "2014-10-07",
+    "2015-12-12",
+    "2016-01-11"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015",
+    "2016"
+   ]
+  },
+  {
+   "id": "cut of lower-of-two km 68.16 to 68.34",
+   "kind": "cut of lower-of-two",
+   "km_from": 68.16,
+   "km_to": 68.34,
+   "mosaic_share_with_data": 1.0,
+   "strips_reaching": 3,
+   "strips_with_data": 3,
+   "days_with_data": [
+    "2014-10-07",
+    "2015-12-12",
+    "2015-12-27"
+   ],
+   "years_with_data": [
+    "2014",
+    "2015"
+   ]
+  }
+ ],
+ "files": [
+  {
+   "file": "HMA_DEM8m_MOS_20170716_tile-675.tif",
+   "day": null,
+   "pixel_m": 161.6,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 13,
+     "share_with_data": 1.0
+    },
+    "barrier km 11.1": {
+     "pixels": 12,
+     "share_with_data": 1.0
+    },
+    "barrier km 11.9": {
+     "pixels": 11,
+     "share_with_data": 1.0
+    },
+    "barrier km 15.2": {
+     "pixels": 11,
+     "share_with_data": 0.91
+    },
+    "barrier km 24.3": {
+     "pixels": 11,
+     "share_with_data": 0.91
+    },
+    "barrier km 35.1": {
+     "pixels": 12,
+     "share_with_data": 1.0
+    },
+    "barrier km 36.3": {
+     "pixels": 12,
+     "share_with_data": 1.0
+    },
+    "barrier km 38.8": {
+     "pixels": 11,
+     "share_with_data": 0.91
+    },
+    "barrier km 42.3": {
+     "pixels": 11,
+     "share_with_data": 1.0
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 35,
+     "share_with_data": 0.94
+    },
+    "km 17.1 to 18.3": {
+     "pixels": 22,
+     "share_with_data": 1.0
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 24,
+     "share_with_data": 1.0
+    },
+    "km 50.7 to 51.3": {
+     "pixels": 11,
+     "share_with_data": 1.0
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 2,
+     "share_with_data": 1.0
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 10,
+     "share_with_data": 1.0
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 14,
+     "share_with_data": 1.0
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 16,
+     "share_with_data": 1.0
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 11,
+     "share_with_data": 1.0
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 30,
+     "share_with_data": 1.0
+    },
+    "beds differ km 13.44 to 16.02": {
+     "pixels": 50,
+     "share_with_data": 0.96
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 16,
+     "share_with_data": 1.0
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 35,
+     "share_with_data": 1.0
+    },
+    "beds differ km 48.18 to 48.36": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 8,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 23,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 20,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 12,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 49,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 43,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 14.82 to 16.32": {
+     "pixels": 29,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 16.62 to 16.8": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 17.22 to 18.54": {
+     "pixels": 24,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 9,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 10,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 24.9 to 25.08": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 25.74 to 25.98": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 26.22 to 26.4": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 27.06 to 27.24": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 27.6 to 27.78": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 28.14 to 28.38": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 28.92 to 29.64": {
+     "pixels": 14,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 29.88 to 31.08": {
+     "pixels": 21,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 31.38 to 32.16": {
+     "pixels": 14,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 32.4 to 32.58": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 32.7 to 32.88": {
+     "pixels": 2,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 33.0 to 33.24": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 33.78 to 36.54": {
+     "pixels": 52,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 37.38 to 37.68": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 25,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 9,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 48,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 10,
+     "share_with_data": 0.8
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 47.4 to 47.58": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 7,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 10,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 54.42 to 54.96": {
+     "pixels": 10,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 59.76 to 59.94": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 68.16 to 68.34": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 36,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 7,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 69,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 11,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 144,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 38,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 8,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 48,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 10,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 24.9 to 25.08": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 25.74 to 25.98": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 26.22 to 26.4": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 27.06 to 27.24": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 27.6 to 27.78": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 28.14 to 28.38": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 28.92 to 31.08": {
+     "pixels": 40,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 31.44 to 32.16": {
+     "pixels": 13,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 32.4 to 32.58": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 32.7 to 32.88": {
+     "pixels": 2,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 33.0 to 33.24": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 33.78 to 36.54": {
+     "pixels": 52,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 37.38 to 37.68": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 125,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 6,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 9,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 3,
+     "share_with_data": 0.67
+    },
+    "cut of lower-of-two km 47.4 to 47.58": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 48.18 to 48.42": {
+     "pixels": 5,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 48.54 to 48.72": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 49.02 to 49.26": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 49.5 to 49.98": {
+     "pixels": 9,
+     "share_with_data": 0.89
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 7,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 10,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 3,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 8,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 54.42 to 54.96": {
+     "pixels": 10,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 59.76 to 59.94": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 68.16 to 68.34": {
+     "pixels": 4,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20090316_0514_1020010006DC7900_102001000607E100.tif",
+   "day": "2009-03-16",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {}
+  },
+  {
+   "file": "HMA_DEM8m_AT_20100607_0510_1030010005C59900_1030010005962E00.tif",
+   "day": "2010-06-07",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {}
+  },
+  {
+   "file": "HMA_DEM8m_AT_20141006_0458_1040010002389700_10400100022B5100.tif",
+   "day": "2014-10-06",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 42.3": {
+     "pixels": 90,
+     "share_with_data": 0.82
+    },
+    "km 50.7 to 51.3": {
+     "pixels": 108,
+     "share_with_data": 0.91
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 259,
+     "share_with_data": 0.91
+    },
+    "beds differ km 48.18 to 48.36": {
+     "pixels": 32,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 216,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 96,
+     "share_with_data": 0.84
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 36,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 41,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 47.4 to 47.58": {
+     "pixels": 32,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 65,
+     "share_with_data": 0.86
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 88,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 54.42 to 54.96": {
+     "pixels": 96,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 59.76 to 59.94": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 454,
+     "share_with_data": 0.89
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 43,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 105,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 33,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 47.4 to 47.58": {
+     "pixels": 32,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 48.18 to 48.42": {
+     "pixels": 43,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 48.54 to 48.72": {
+     "pixels": 31,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 49.02 to 49.26": {
+     "pixels": 43,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 49.5 to 49.98": {
+     "pixels": 86,
+     "share_with_data": 0.92
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 65,
+     "share_with_data": 0.86
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 88,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 32,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 74,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 54.42 to 54.96": {
+     "pixels": 96,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 59.76 to 59.94": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20141007_0508_10504100117A1800_10504100117A1900.tif",
+   "day": "2014-10-07",
+   "pixel_m": 53.2,
+   "laid_as_outline_says": true,
+   "places": {
+    "km 50.7 to 51.3": {
+     "pixels": 106,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 63,
+     "share_with_data": 0.57
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 84,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 54.42 to 54.96": {
+     "pixels": 97,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 59.76 to 59.94": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 68.16 to 68.34": {
+     "pixels": 34,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 63,
+     "share_with_data": 0.57
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 84,
+     "share_with_data": 0.92
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 75,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 54.42 to 54.96": {
+     "pixels": 97,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 59.76 to 59.94": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 68.16 to 68.34": {
+     "pixels": 34,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20141015_0501_105041001184D300_105041001184D200.tif",
+   "day": "2014-10-15",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": false,
+   "places": {
+    "barrier km 38.8": {
+     "pixels": 1,
+     "share_with_data": 0.0
+    },
+    "barrier km 42.3": {
+     "pixels": 108,
+     "share_with_data": 0.76
+    },
+    "km 50.7 to 51.3": {
+     "pixels": 101,
+     "share_with_data": 0.73
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 69,
+     "share_with_data": 0.0
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 322,
+     "share_with_data": 0.7
+    },
+    "beds differ km 48.18 to 48.36": {
+     "pixels": 33,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 16,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 84,
+     "share_with_data": 0.19
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 451,
+     "share_with_data": 0.76
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 96,
+     "share_with_data": 0.8
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 33,
+     "share_with_data": 0.7
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 43,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 47.4 to 47.58": {
+     "pixels": 31,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 64,
+     "share_with_data": 0.7
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 81,
+     "share_with_data": 0.73
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 906,
+     "share_with_data": 0.6
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 42,
+     "share_with_data": 0.64
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 105,
+     "share_with_data": 0.89
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 33,
+     "share_with_data": 0.88
+    },
+    "cut of lower-of-two km 47.4 to 47.58": {
+     "pixels": 31,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 48.18 to 48.42": {
+     "pixels": 45,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 48.54 to 48.72": {
+     "pixels": 32,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 49.02 to 49.26": {
+     "pixels": 44,
+     "share_with_data": 0.95
+    },
+    "cut of lower-of-two km 49.5 to 49.98": {
+     "pixels": 89,
+     "share_with_data": 0.87
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 64,
+     "share_with_data": 0.7
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 81,
+     "share_with_data": 0.73
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 60,
+     "share_with_data": 0.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150119_0512_105041001213FD00_105041001213FC00.tif",
+   "day": "2015-01-19",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 104,
+     "share_with_data": 0.96
+    },
+    "barrier km 11.1": {
+     "pixels": 105,
+     "share_with_data": 0.89
+    },
+    "barrier km 11.9": {
+     "pixels": 106,
+     "share_with_data": 0.76
+    },
+    "barrier km 15.2": {
+     "pixels": 104,
+     "share_with_data": 0.68
+    },
+    "barrier km 24.3": {
+     "pixels": 106,
+     "share_with_data": 0.91
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 327,
+     "share_with_data": 0.68
+    },
+    "km 17.1 to 18.3": {
+     "pixels": 206,
+     "share_with_data": 0.96
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 230,
+     "share_with_data": 0.93
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 43,
+     "share_with_data": 0.07
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 135,
+     "share_with_data": 0.67
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 142,
+     "share_with_data": 0.88
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 31,
+     "share_with_data": 0.94
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 44,
+     "share_with_data": 0.93
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 112,
+     "share_with_data": 0.81
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 56,
+     "share_with_data": 0.88
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 280,
+     "share_with_data": 0.81
+    },
+    "beds differ km 13.44 to 16.02": {
+     "pixels": 451,
+     "share_with_data": 0.67
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 36,
+     "share_with_data": 0.56
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 34,
+     "share_with_data": 0.79
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 46,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 3,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 26,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 31,
+     "share_with_data": 0.1
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 43,
+     "share_with_data": 0.44
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 43,
+     "share_with_data": 0.79
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 190,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 128,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 75,
+     "share_with_data": 0.83
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 35,
+     "share_with_data": 0.46
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 440,
+     "share_with_data": 0.8
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 400,
+     "share_with_data": 0.7
+    },
+    "cut of patch-breach km 14.82 to 16.32": {
+     "pixels": 269,
+     "share_with_data": 0.64
+    },
+    "cut of patch-breach km 16.62 to 16.8": {
+     "pixels": 32,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 17.22 to 18.54": {
+     "pixels": 229,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 83,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 49,
+     "share_with_data": 0.84
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 43,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 415,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 97,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 24.9 to 25.08": {
+     "pixels": 33,
+     "share_with_data": 0.76
+    },
+    "cut of patch-breach km 25.74 to 25.98": {
+     "pixels": 20,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 3,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 54,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 657,
+     "share_with_data": 0.7
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 95,
+     "share_with_data": 0.84
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 1331,
+     "share_with_data": 0.72
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 351,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 74,
+     "share_with_data": 0.74
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 53,
+     "share_with_data": 0.96
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 456,
+     "share_with_data": 0.92
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 97,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 24.9 to 25.08": {
+     "pixels": 33,
+     "share_with_data": 0.76
+    },
+    "cut of lower-of-two km 25.74 to 25.98": {
+     "pixels": 20,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150121_0453_10400100062AFA00_1040010006520200.tif",
+   "day": "2015-01-21",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 106,
+     "share_with_data": 0.86
+    },
+    "barrier km 11.1": {
+     "pixels": 104,
+     "share_with_data": 0.68
+    },
+    "barrier km 11.9": {
+     "pixels": 104,
+     "share_with_data": 0.55
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 123,
+     "share_with_data": 0.52
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 32,
+     "share_with_data": 0.84
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 83,
+     "share_with_data": 0.9
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 44,
+     "share_with_data": 0.91
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 134,
+     "share_with_data": 0.75
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 142,
+     "share_with_data": 0.74
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 29,
+     "share_with_data": 0.86
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 43,
+     "share_with_data": 0.56
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 111,
+     "share_with_data": 0.74
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 56,
+     "share_with_data": 0.64
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 282,
+     "share_with_data": 0.6
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 75,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 191,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 33,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 33,
+     "share_with_data": 0.85
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 45,
+     "share_with_data": 0.73
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 42,
+     "share_with_data": 0.79
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 191,
+     "share_with_data": 0.75
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 126,
+     "share_with_data": 0.74
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 79,
+     "share_with_data": 0.54
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 35,
+     "share_with_data": 0.71
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 442,
+     "share_with_data": 0.68
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 193,
+     "share_with_data": 0.58
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 315,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 52,
+     "share_with_data": 0.46
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 659,
+     "share_with_data": 0.73
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 94,
+     "share_with_data": 0.56
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 725,
+     "share_with_data": 0.63
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150122_0508_1040010006841E00_10400100060FE200.tif",
+   "day": "2015-01-22",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 13,
+     "share_with_data": 0.46
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 34,
+     "share_with_data": 0.41
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 51,
+     "share_with_data": 0.53
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 60,
+     "share_with_data": 0.45
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150508_0455_104001000BA62E00_104001000B3B2300.tif",
+   "day": "2015-05-08",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 32,
+     "share_with_data": 0.94
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 83,
+     "share_with_data": 0.86
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 21,
+     "share_with_data": 0.0
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 8,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 75,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 188,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 12,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 8,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 314,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 53,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 106,
+     "share_with_data": 0.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150606_0631_102001003FDF9700_102001003E1CFF00.tif",
+   "day": "2015-06-06",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {}
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150926_0513_1050010001863200_1050010001863100.tif",
+   "day": "2015-09-26",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 107,
+     "share_with_data": 0.0
+    },
+    "barrier km 11.1": {
+     "pixels": 106,
+     "share_with_data": 0.68
+    },
+    "barrier km 11.9": {
+     "pixels": 95,
+     "share_with_data": 0.4
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 22,
+     "share_with_data": 0.18
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 33,
+     "share_with_data": 0.91
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 83,
+     "share_with_data": 0.9
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 41,
+     "share_with_data": 0.78
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 133,
+     "share_with_data": 0.23
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 143,
+     "share_with_data": 0.03
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 28,
+     "share_with_data": 0.82
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 108,
+     "share_with_data": 0.06
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 57,
+     "share_with_data": 0.35
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 203,
+     "share_with_data": 0.49
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 74,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 189,
+     "share_with_data": 0.38
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 31,
+     "share_with_data": 0.84
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 45,
+     "share_with_data": 0.53
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 44,
+     "share_with_data": 0.09
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 192,
+     "share_with_data": 0.01
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 129,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 81,
+     "share_with_data": 0.6
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 34,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 442,
+     "share_with_data": 0.29
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 78,
+     "share_with_data": 0.18
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 313,
+     "share_with_data": 0.59
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 53,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 662,
+     "share_with_data": 0.38
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 97,
+     "share_with_data": 0.58
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 612,
+     "share_with_data": 0.28
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20150926_0507_1030010049B29700_103001004A7F1600.tif",
+   "day": "2015-09-26",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 106,
+     "share_with_data": 0.0
+    },
+    "barrier km 11.1": {
+     "pixels": 105,
+     "share_with_data": 0.06
+    },
+    "barrier km 11.9": {
+     "pixels": 102,
+     "share_with_data": 0.07
+    },
+    "barrier km 15.2": {
+     "pixels": 106,
+     "share_with_data": 0.0
+    },
+    "barrier km 24.3": {
+     "pixels": 86,
+     "share_with_data": 0.42
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 327,
+     "share_with_data": 0.06
+    },
+    "km 17.1 to 18.3": {
+     "pixels": 203,
+     "share_with_data": 0.9
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 229,
+     "share_with_data": 0.03
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 42,
+     "share_with_data": 0.0
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 131,
+     "share_with_data": 0.0
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 142,
+     "share_with_data": 0.0
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 44,
+     "share_with_data": 0.0
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 106,
+     "share_with_data": 0.14
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 53,
+     "share_with_data": 0.36
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 278,
+     "share_with_data": 0.07
+    },
+    "beds differ km 13.44 to 16.02": {
+     "pixels": 450,
+     "share_with_data": 0.01
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 38,
+     "share_with_data": 0.42
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 31,
+     "share_with_data": 0.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 46,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 191,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 128,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 80,
+     "share_with_data": 0.45
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 34,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 439,
+     "share_with_data": 0.18
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 400,
+     "share_with_data": 0.06
+    },
+    "cut of patch-breach km 14.82 to 16.32": {
+     "pixels": 266,
+     "share_with_data": 0.02
+    },
+    "cut of patch-breach km 16.62 to 16.8": {
+     "pixels": 31,
+     "share_with_data": 0.71
+    },
+    "cut of patch-breach km 17.22 to 18.54": {
+     "pixels": 226,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 83,
+     "share_with_data": 0.77
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 52,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 45,
+     "share_with_data": 0.29
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 415,
+     "share_with_data": 0.02
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 56,
+     "share_with_data": 0.52
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 611,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 95,
+     "share_with_data": 0.46
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 1330,
+     "share_with_data": 0.09
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 350,
+     "share_with_data": 0.88
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 78,
+     "share_with_data": 0.71
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 55,
+     "share_with_data": 0.31
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 458,
+     "share_with_data": 0.02
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 56,
+     "share_with_data": 0.52
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151007_0502_103001004A096F00_1030010049D05C00.tif",
+   "day": "2015-10-07",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 24.3": {
+     "pixels": 34,
+     "share_with_data": 0.0
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 233,
+     "share_with_data": 0.0
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 38,
+     "share_with_data": 0.0
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 29,
+     "share_with_data": 0.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 1,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 40,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 46,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 415,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 11,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 1,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 66,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 56,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 458,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 11,
+     "share_with_data": 0.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151026_0502_103001004A55F900_103001004ACDC000.tif",
+   "day": "2015-10-26",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 107,
+     "share_with_data": 0.91
+    },
+    "barrier km 11.1": {
+     "pixels": 104,
+     "share_with_data": 0.94
+    },
+    "barrier km 11.9": {
+     "pixels": 102,
+     "share_with_data": 0.76
+    },
+    "barrier km 15.2": {
+     "pixels": 106,
+     "share_with_data": 0.84
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 329,
+     "share_with_data": 0.69
+    },
+    "km 17.1 to 18.3": {
+     "pixels": 206,
+     "share_with_data": 0.98
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 222,
+     "share_with_data": 0.04
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 32,
+     "share_with_data": 0.78
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 86,
+     "share_with_data": 0.93
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 46,
+     "share_with_data": 0.98
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 131,
+     "share_with_data": 0.88
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 141,
+     "share_with_data": 0.93
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 30,
+     "share_with_data": 1.0
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 43,
+     "share_with_data": 0.86
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 108,
+     "share_with_data": 0.94
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 53,
+     "share_with_data": 0.94
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 278,
+     "share_with_data": 0.73
+    },
+    "beds differ km 13.44 to 16.02": {
+     "pixels": 453,
+     "share_with_data": 0.76
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 35,
+     "share_with_data": 0.97
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 31,
+     "share_with_data": 0.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 16,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 75,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 190,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 32,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 43,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 43,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 190,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 126,
+     "share_with_data": 0.87
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 79,
+     "share_with_data": 0.85
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 33,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 440,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 400,
+     "share_with_data": 0.7
+    },
+    "cut of patch-breach km 14.82 to 16.32": {
+     "pixels": 268,
+     "share_with_data": 0.73
+    },
+    "cut of patch-breach km 16.62 to 16.8": {
+     "pixels": 33,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 17.22 to 18.54": {
+     "pixels": 229,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 84,
+     "share_with_data": 0.87
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 52,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 40,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 407,
+     "share_with_data": 0.42
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 315,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 51,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 655,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 95,
+     "share_with_data": 0.85
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 1329,
+     "share_with_data": 0.77
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 354,
+     "share_with_data": 0.95
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 75,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 51,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 433,
+     "share_with_data": 0.4
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151103_0506_103001004B244B00_103001004B0DD500.tif",
+   "day": "2015-11-03",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 104,
+     "share_with_data": 0.77
+    },
+    "barrier km 11.1": {
+     "pixels": 46,
+     "share_with_data": 0.28
+    },
+    "barrier km 11.9": {
+     "pixels": 2,
+     "share_with_data": 0.0
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 32,
+     "share_with_data": 0.84
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 85,
+     "share_with_data": 0.93
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 46,
+     "share_with_data": 0.89
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 130,
+     "share_with_data": 0.85
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 141,
+     "share_with_data": 0.58
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 30,
+     "share_with_data": 1.0
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 43,
+     "share_with_data": 0.84
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 45,
+     "share_with_data": 0.09
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 32,
+     "share_with_data": 0.28
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 23,
+     "share_with_data": 0.13
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 75,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 189,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 32,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 34,
+     "share_with_data": 0.85
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 40,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 43,
+     "share_with_data": 0.81
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 190,
+     "share_with_data": 0.63
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 127,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 78,
+     "share_with_data": 0.67
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 34,
+     "share_with_data": 0.65
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 221,
+     "share_with_data": 0.26
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 315,
+     "share_with_data": 0.92
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 53,
+     "share_with_data": 0.87
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 655,
+     "share_with_data": 0.79
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 94,
+     "share_with_data": 0.66
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 264,
+     "share_with_data": 0.33
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151114_0501_103001004BC42B00_103001004B13AE00.tif",
+   "day": "2015-11-14",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 104,
+     "share_with_data": 0.93
+    },
+    "barrier km 11.1": {
+     "pixels": 84,
+     "share_with_data": 0.81
+    },
+    "barrier km 11.9": {
+     "pixels": 24,
+     "share_with_data": 0.71
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 30,
+     "share_with_data": 0.9
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 83,
+     "share_with_data": 0.92
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 43,
+     "share_with_data": 0.93
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 135,
+     "share_with_data": 0.9
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 143,
+     "share_with_data": 0.93
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 44,
+     "share_with_data": 0.91
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 82,
+     "share_with_data": 0.8
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 48,
+     "share_with_data": 0.67
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 72,
+     "share_with_data": 0.79
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 73,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 190,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 31,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 43,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 43,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 191,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 128,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 75,
+     "share_with_data": 0.76
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 35,
+     "share_with_data": 0.86
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 351,
+     "share_with_data": 0.75
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 313,
+     "share_with_data": 0.92
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 55,
+     "share_with_data": 0.85
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 658,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 95,
+     "share_with_data": 0.73
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 416,
+     "share_with_data": 0.74
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151117_0505_105001000221B000_105001000221AE00.tif",
+   "day": "2015-11-17",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 25,
+     "share_with_data": 0.88
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 32,
+     "share_with_data": 1.0
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 84,
+     "share_with_data": 0.92
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 44,
+     "share_with_data": 0.89
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 76,
+     "share_with_data": 0.91
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 24,
+     "share_with_data": 0.71
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 17,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 75,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 191,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 32,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 33,
+     "share_with_data": 0.85
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 41,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 19,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 32,
+     "share_with_data": 0.78
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 41,
+     "share_with_data": 0.85
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 315,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 51,
+     "share_with_data": 0.65
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 296,
+     "share_with_data": 0.84
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151208_0711_10200100468C1700_1020010047C12600.tif",
+   "day": "2015-12-08",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 24.3": {
+     "pixels": 105,
+     "share_with_data": 0.0
+    },
+    "barrier km 35.1": {
+     "pixels": 101,
+     "share_with_data": 0.06
+    },
+    "barrier km 36.3": {
+     "pixels": 105,
+     "share_with_data": 0.0
+    },
+    "barrier km 38.8": {
+     "pixels": 105,
+     "share_with_data": 0.01
+    },
+    "barrier km 42.3": {
+     "pixels": 105,
+     "share_with_data": 0.01
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 229,
+     "share_with_data": 0.0
+    },
+    "km 50.7 to 51.3": {
+     "pixels": 102,
+     "share_with_data": 0.0
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 37,
+     "share_with_data": 0.0
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 45,
+     "share_with_data": 0.0
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 149,
+     "share_with_data": 0.07
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 320,
+     "share_with_data": 0.02
+    },
+    "beds differ km 48.18 to 48.36": {
+     "pixels": 31,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 414,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 94,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 24.9 to 25.08": {
+     "pixels": 36,
+     "share_with_data": 0.36
+    },
+    "cut of patch-breach km 25.74 to 25.98": {
+     "pixels": 45,
+     "share_with_data": 0.56
+    },
+    "cut of patch-breach km 26.22 to 26.4": {
+     "pixels": 33,
+     "share_with_data": 0.48
+    },
+    "cut of patch-breach km 27.06 to 27.24": {
+     "pixels": 35,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 27.6 to 27.78": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 28.14 to 28.38": {
+     "pixels": 41,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 28.92 to 29.64": {
+     "pixels": 129,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 29.88 to 31.08": {
+     "pixels": 210,
+     "share_with_data": 0.23
+    },
+    "cut of patch-breach km 31.38 to 32.16": {
+     "pixels": 136,
+     "share_with_data": 0.14
+    },
+    "cut of patch-breach km 32.4 to 32.58": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 32.7 to 32.88": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 33.0 to 33.24": {
+     "pixels": 45,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 33.78 to 36.54": {
+     "pixels": 477,
+     "share_with_data": 0.1
+    },
+    "cut of patch-breach km 37.38 to 37.68": {
+     "pixels": 55,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 243,
+     "share_with_data": 0.04
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 84,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 450,
+     "share_with_data": 0.04
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 96,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 47.4 to 47.58": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 63,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 81,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 54.42 to 54.96": {
+     "pixels": 95,
+     "share_with_data": 0.01
+    },
+    "cut of patch-breach km 59.76 to 59.94": {
+     "pixels": 9,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 58,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 53,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 454,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 94,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 24.9 to 25.08": {
+     "pixels": 36,
+     "share_with_data": 0.36
+    },
+    "cut of lower-of-two km 25.74 to 25.98": {
+     "pixels": 45,
+     "share_with_data": 0.56
+    },
+    "cut of lower-of-two km 26.22 to 26.4": {
+     "pixels": 33,
+     "share_with_data": 0.48
+    },
+    "cut of lower-of-two km 27.06 to 27.24": {
+     "pixels": 35,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 27.6 to 27.78": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 28.14 to 28.38": {
+     "pixels": 41,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 28.92 to 31.08": {
+     "pixels": 380,
+     "share_with_data": 0.57
+    },
+    "cut of lower-of-two km 31.44 to 32.16": {
+     "pixels": 123,
+     "share_with_data": 0.09
+    },
+    "cut of lower-of-two km 32.4 to 32.58": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 32.7 to 32.88": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 33.0 to 33.24": {
+     "pixels": 45,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 33.78 to 36.54": {
+     "pixels": 477,
+     "share_with_data": 0.1
+    },
+    "cut of lower-of-two km 37.38 to 37.68": {
+     "pixels": 55,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 1153,
+     "share_with_data": 0.02
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 107,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 47.4 to 47.58": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 48.18 to 48.42": {
+     "pixels": 41,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 48.54 to 48.72": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 49.02 to 49.26": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 49.5 to 49.98": {
+     "pixels": 85,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 63,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 81,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 35,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 74,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 54.42 to 54.96": {
+     "pixels": 95,
+     "share_with_data": 0.01
+    },
+    "cut of lower-of-two km 59.76 to 59.94": {
+     "pixels": 9,
+     "share_with_data": 0.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151212_0718_102001004472C800_1020010048AD7400.tif",
+   "day": "2015-12-12",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "cut of patch-breach km 59.76 to 59.94": {
+     "pixels": 34,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 68.16 to 68.34": {
+     "pixels": 35,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 59.76 to 59.94": {
+     "pixels": 34,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 68.16 to 68.34": {
+     "pixels": 35,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151221_0709_1020010049D9D300_1020010047944900.tif",
+   "day": "2015-12-21",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 24.3": {
+     "pixels": 107,
+     "share_with_data": 0.97
+    },
+    "barrier km 35.1": {
+     "pixels": 106,
+     "share_with_data": 0.89
+    },
+    "barrier km 36.3": {
+     "pixels": 104,
+     "share_with_data": 0.89
+    },
+    "barrier km 38.8": {
+     "pixels": 105,
+     "share_with_data": 0.91
+    },
+    "barrier km 42.3": {
+     "pixels": 104,
+     "share_with_data": 0.92
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 229,
+     "share_with_data": 0.97
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 31,
+     "share_with_data": 0.97
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 43,
+     "share_with_data": 0.91
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 146,
+     "share_with_data": 0.64
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 322,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 406,
+     "share_with_data": 0.81
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 98,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 24.9 to 25.08": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 25.74 to 25.98": {
+     "pixels": 46,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 26.22 to 26.4": {
+     "pixels": 34,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 27.06 to 27.24": {
+     "pixels": 32,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 27.6 to 27.78": {
+     "pixels": 32,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 28.14 to 28.38": {
+     "pixels": 43,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 28.92 to 29.64": {
+     "pixels": 127,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 29.88 to 31.08": {
+     "pixels": 209,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 31.38 to 32.16": {
+     "pixels": 137,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 32.4 to 32.58": {
+     "pixels": 31,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 32.7 to 32.88": {
+     "pixels": 30,
+     "share_with_data": 0.87
+    },
+    "cut of patch-breach km 33.0 to 33.24": {
+     "pixels": 43,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 33.78 to 36.54": {
+     "pixels": 478,
+     "share_with_data": 0.92
+    },
+    "cut of patch-breach km 37.38 to 37.68": {
+     "pixels": 52,
+     "share_with_data": 0.87
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 242,
+     "share_with_data": 0.81
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 85,
+     "share_with_data": 0.81
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 456,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 95,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 31,
+     "share_with_data": 0.87
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 42,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 445,
+     "share_with_data": 0.82
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 98,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 24.9 to 25.08": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 25.74 to 25.98": {
+     "pixels": 46,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 26.22 to 26.4": {
+     "pixels": 34,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 27.06 to 27.24": {
+     "pixels": 32,
+     "share_with_data": 0.88
+    },
+    "cut of lower-of-two km 27.6 to 27.78": {
+     "pixels": 32,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 28.14 to 28.38": {
+     "pixels": 43,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 28.92 to 31.08": {
+     "pixels": 376,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 31.44 to 32.16": {
+     "pixels": 125,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 32.4 to 32.58": {
+     "pixels": 31,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 32.7 to 32.88": {
+     "pixels": 30,
+     "share_with_data": 0.87
+    },
+    "cut of lower-of-two km 33.0 to 33.24": {
+     "pixels": 43,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 33.78 to 36.54": {
+     "pixels": 478,
+     "share_with_data": 0.92
+    },
+    "cut of lower-of-two km 37.38 to 37.68": {
+     "pixels": 52,
+     "share_with_data": 0.87
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 1161,
+     "share_with_data": 0.84
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 45,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 106,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 2,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151227_0516_103001004F206A00_103001004D970700.tif",
+   "day": "2015-12-27",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "cut of patch-breach km 68.16 to 68.34": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 68.16 to 68.34": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151227_0516_103001004D6D6A00_1030010050A68F00.tif",
+   "day": "2015-12-27",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 35.1": {
+     "pixels": 102,
+     "share_with_data": 0.81
+    },
+    "barrier km 36.3": {
+     "pixels": 104,
+     "share_with_data": 0.76
+    },
+    "barrier km 38.8": {
+     "pixels": 104,
+     "share_with_data": 0.88
+    },
+    "barrier km 42.3": {
+     "pixels": 108,
+     "share_with_data": 0.72
+    },
+    "km 50.7 to 51.3": {
+     "pixels": 109,
+     "share_with_data": 0.94
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 152,
+     "share_with_data": 0.96
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 323,
+     "share_with_data": 0.86
+    },
+    "beds differ km 48.18 to 48.36": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 27.6 to 27.78": {
+     "pixels": 10,
+     "share_with_data": 0.8
+    },
+    "cut of patch-breach km 28.14 to 28.38": {
+     "pixels": 32,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 28.92 to 29.64": {
+     "pixels": 125,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 29.88 to 31.08": {
+     "pixels": 209,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 31.38 to 32.16": {
+     "pixels": 136,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 32.4 to 32.58": {
+     "pixels": 31,
+     "share_with_data": 0.87
+    },
+    "cut of patch-breach km 32.7 to 32.88": {
+     "pixels": 33,
+     "share_with_data": 0.7
+    },
+    "cut of patch-breach km 33.0 to 33.24": {
+     "pixels": 46,
+     "share_with_data": 0.67
+    },
+    "cut of patch-breach km 33.78 to 36.54": {
+     "pixels": 477,
+     "share_with_data": 0.79
+    },
+    "cut of patch-breach km 37.38 to 37.68": {
+     "pixels": 54,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 242,
+     "share_with_data": 0.84
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 84,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 453,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 95,
+     "share_with_data": 0.75
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 27,
+     "share_with_data": 0.63
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 44,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 47.4 to 47.58": {
+     "pixels": 31,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 64,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 88,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 54.42 to 54.96": {
+     "pixels": 94,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 27.6 to 27.78": {
+     "pixels": 10,
+     "share_with_data": 0.8
+    },
+    "cut of lower-of-two km 28.14 to 28.38": {
+     "pixels": 32,
+     "share_with_data": 0.88
+    },
+    "cut of lower-of-two km 28.92 to 31.08": {
+     "pixels": 370,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 31.44 to 32.16": {
+     "pixels": 122,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 32.4 to 32.58": {
+     "pixels": 31,
+     "share_with_data": 0.87
+    },
+    "cut of lower-of-two km 32.7 to 32.88": {
+     "pixels": 33,
+     "share_with_data": 0.7
+    },
+    "cut of lower-of-two km 33.0 to 33.24": {
+     "pixels": 46,
+     "share_with_data": 0.67
+    },
+    "cut of lower-of-two km 33.78 to 36.54": {
+     "pixels": 477,
+     "share_with_data": 0.79
+    },
+    "cut of lower-of-two km 37.38 to 37.68": {
+     "pixels": 54,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 1153,
+     "share_with_data": 0.86
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 47,
+     "share_with_data": 0.83
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 105,
+     "share_with_data": 0.94
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 32,
+     "share_with_data": 0.84
+    },
+    "cut of lower-of-two km 47.4 to 47.58": {
+     "pixels": 31,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 48.18 to 48.42": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 48.54 to 48.72": {
+     "pixels": 32,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 49.02 to 49.26": {
+     "pixels": 45,
+     "share_with_data": 0.87
+    },
+    "cut of lower-of-two km 49.5 to 49.98": {
+     "pixels": 85,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 64,
+     "share_with_data": 0.89
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 88,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 34,
+     "share_with_data": 0.88
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 74,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 54.42 to 54.96": {
+     "pixels": 94,
+     "share_with_data": 0.99
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20151229_0721_10200100496BE700_1020010046506C00.tif",
+   "day": "2015-12-29",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 30,
+     "share_with_data": 0.9
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 87,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 73,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 189,
+     "share_with_data": 0.85
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 8,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 313,
+     "share_with_data": 0.88
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20160107_0711_1020010047E0A900_1020010048D2C700.tif",
+   "day": "2016-01-07",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 105,
+     "share_with_data": 0.78
+    },
+    "barrier km 11.1": {
+     "pixels": 106,
+     "share_with_data": 0.9
+    },
+    "barrier km 11.9": {
+     "pixels": 104,
+     "share_with_data": 0.68
+    },
+    "barrier km 15.2": {
+     "pixels": 104,
+     "share_with_data": 0.75
+    },
+    "barrier km 24.3": {
+     "pixels": 104,
+     "share_with_data": 0.88
+    },
+    "barrier km 35.1": {
+     "pixels": 103,
+     "share_with_data": 0.91
+    },
+    "barrier km 36.3": {
+     "pixels": 106,
+     "share_with_data": 0.88
+    },
+    "barrier km 38.8": {
+     "pixels": 106,
+     "share_with_data": 0.73
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 331,
+     "share_with_data": 0.65
+    },
+    "km 17.1 to 18.3": {
+     "pixels": 206,
+     "share_with_data": 0.99
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 228,
+     "share_with_data": 1.0
+    },
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 32,
+     "share_with_data": 0.94
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 83,
+     "share_with_data": 0.98
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 40,
+     "share_with_data": 0.8
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 132,
+     "share_with_data": 0.95
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 143,
+     "share_with_data": 0.59
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 28,
+     "share_with_data": 0.86
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 44,
+     "share_with_data": 0.48
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 108,
+     "share_with_data": 0.85
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 55,
+     "share_with_data": 0.71
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 282,
+     "share_with_data": 0.72
+    },
+    "beds differ km 13.44 to 16.02": {
+     "pixels": 454,
+     "share_with_data": 0.62
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 37,
+     "share_with_data": 0.92
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 30,
+     "share_with_data": 1.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 41,
+     "share_with_data": 1.0
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 149,
+     "share_with_data": 0.85
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 74,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 188,
+     "share_with_data": 0.86
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 31,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 32,
+     "share_with_data": 0.75
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 45,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 192,
+     "share_with_data": 0.62
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 127,
+     "share_with_data": 0.78
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 80,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 34,
+     "share_with_data": 0.82
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 442,
+     "share_with_data": 0.8
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 402,
+     "share_with_data": 0.67
+    },
+    "cut of patch-breach km 14.82 to 16.32": {
+     "pixels": 267,
+     "share_with_data": 0.58
+    },
+    "cut of patch-breach km 16.62 to 16.8": {
+     "pixels": 32,
+     "share_with_data": 0.94
+    },
+    "cut of patch-breach km 17.22 to 18.54": {
+     "pixels": 229,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 82,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 50,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 412,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 95,
+     "share_with_data": 0.91
+    },
+    "cut of patch-breach km 24.9 to 25.08": {
+     "pixels": 34,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 25.74 to 25.98": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 26.22 to 26.4": {
+     "pixels": 34,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 27.06 to 27.24": {
+     "pixels": 33,
+     "share_with_data": 0.82
+    },
+    "cut of patch-breach km 27.6 to 27.78": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 28.14 to 28.38": {
+     "pixels": 42,
+     "share_with_data": 0.9
+    },
+    "cut of patch-breach km 28.92 to 29.64": {
+     "pixels": 129,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 29.88 to 31.08": {
+     "pixels": 207,
+     "share_with_data": 1.0
+    },
+    "cut of patch-breach km 31.38 to 32.16": {
+     "pixels": 137,
+     "share_with_data": 0.99
+    },
+    "cut of patch-breach km 32.4 to 32.58": {
+     "pixels": 32,
+     "share_with_data": 0.97
+    },
+    "cut of patch-breach km 32.7 to 32.88": {
+     "pixels": 30,
+     "share_with_data": 0.93
+    },
+    "cut of patch-breach km 33.0 to 33.24": {
+     "pixels": 45,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 33.78 to 36.54": {
+     "pixels": 477,
+     "share_with_data": 0.95
+    },
+    "cut of patch-breach km 37.38 to 37.68": {
+     "pixels": 55,
+     "share_with_data": 0.56
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 242,
+     "share_with_data": 0.74
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 64,
+     "share_with_data": 0.78
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 312,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 53,
+     "share_with_data": 0.68
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 658,
+     "share_with_data": 0.75
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 96,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 1330,
+     "share_with_data": 0.68
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 352,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 75,
+     "share_with_data": 0.95
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 54,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 451,
+     "share_with_data": 0.96
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 95,
+     "share_with_data": 0.91
+    },
+    "cut of lower-of-two km 24.9 to 25.08": {
+     "pixels": 34,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 25.74 to 25.98": {
+     "pixels": 44,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 26.22 to 26.4": {
+     "pixels": 34,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 27.06 to 27.24": {
+     "pixels": 33,
+     "share_with_data": 0.82
+    },
+    "cut of lower-of-two km 27.6 to 27.78": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 28.14 to 28.38": {
+     "pixels": 42,
+     "share_with_data": 0.9
+    },
+    "cut of lower-of-two km 28.92 to 31.08": {
+     "pixels": 377,
+     "share_with_data": 0.99
+    },
+    "cut of lower-of-two km 31.44 to 32.16": {
+     "pixels": 125,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 32.4 to 32.58": {
+     "pixels": 32,
+     "share_with_data": 0.97
+    },
+    "cut of lower-of-two km 32.7 to 32.88": {
+     "pixels": 30,
+     "share_with_data": 0.93
+    },
+    "cut of lower-of-two km 33.0 to 33.24": {
+     "pixels": 45,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 33.78 to 36.54": {
+     "pixels": 477,
+     "share_with_data": 0.95
+    },
+    "cut of lower-of-two km 37.38 to 37.68": {
+     "pixels": 55,
+     "share_with_data": 0.56
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 425,
+     "share_with_data": 0.81
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20160111_0717_102001004A95C000_102001004A834300.tif",
+   "day": "2016-01-11",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {
+    "km 50.7 to 51.3": {
+     "pixels": 107,
+     "share_with_data": 0.89
+    },
+    "beds differ km 48.18 to 48.36": {
+     "pixels": 34,
+     "share_with_data": 0.15
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 41,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 47.4 to 47.58": {
+     "pixels": 30,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 50.22 to 50.58": {
+     "pixels": 65,
+     "share_with_data": 0.98
+    },
+    "cut of patch-breach km 50.82 to 51.3": {
+     "pixels": 86,
+     "share_with_data": 0.88
+    },
+    "cut of patch-breach km 54.42 to 54.96": {
+     "pixels": 97,
+     "share_with_data": 0.96
+    },
+    "cut of patch-breach km 59.76 to 59.94": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 6,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 105,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 47.4 to 47.58": {
+     "pixels": 30,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 48.18 to 48.42": {
+     "pixels": 45,
+     "share_with_data": 0.16
+    },
+    "cut of lower-of-two km 48.54 to 48.72": {
+     "pixels": 30,
+     "share_with_data": 0.83
+    },
+    "cut of lower-of-two km 49.02 to 49.26": {
+     "pixels": 43,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 49.5 to 49.98": {
+     "pixels": 84,
+     "share_with_data": 0.96
+    },
+    "cut of lower-of-two km 50.22 to 50.58": {
+     "pixels": 65,
+     "share_with_data": 0.98
+    },
+    "cut of lower-of-two km 50.82 to 51.3": {
+     "pixels": 86,
+     "share_with_data": 0.88
+    },
+    "cut of lower-of-two km 52.2 to 52.38": {
+     "pixels": 32,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 53.1 to 53.52": {
+     "pixels": 74,
+     "share_with_data": 1.0
+    },
+    "cut of lower-of-two km 54.42 to 54.96": {
+     "pixels": 97,
+     "share_with_data": 0.96
+    },
+    "cut of lower-of-two km 59.76 to 59.94": {
+     "pixels": 33,
+     "share_with_data": 1.0
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_AT_20160428_0529_104001001C72BD00_104001001BA1A600.tif",
+   "day": "2016-04-28",
+   "pixel_m": 53.4,
+   "laid_as_outline_says": true,
+   "places": {}
+  },
+  {
+   "file": "HMA_DEM8m_AT_20161106_0456_103001005FAB7A00_103001005F7EBB00.tif",
+   "day": "2016-11-06",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": true,
+   "places": {
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 31,
+     "share_with_data": 0.87
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 87,
+     "share_with_data": 0.84
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 73,
+     "share_with_data": 0.89
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 188,
+     "share_with_data": 0.72
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 29,
+     "share_with_data": 0.28
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 311,
+     "share_with_data": 0.78
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_CT_20150503_0544_1050410012A03500_102001003C304100.tif",
+   "day": "2015-05-03",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": false,
+   "places": {
+    "beds differ km 0.12 to 0.3": {
+     "pixels": 21,
+     "share_with_data": 0.67
+    },
+    "beds differ km 0.48 to 0.96": {
+     "pixels": 50,
+     "share_with_data": 0.22
+    },
+    "cut of patch-breach km 0.18 to 0.6": {
+     "pixels": 61,
+     "share_with_data": 0.48
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 86,
+     "share_with_data": 0.34
+    }
+   }
+  },
+  {
+   "file": "HMA_DEM8m_CT_20150524_1658_1030010041C15800_10300100428B2500.tif",
+   "day": "2015-05-24",
+   "pixel_m": 53.3,
+   "laid_as_outline_says": false,
+   "places": {
+    "barrier km 5.7": {
+     "pixels": 102,
+     "share_with_data": 0.0
+    },
+    "barrier km 11.1": {
+     "pixels": 106,
+     "share_with_data": 0.19
+    },
+    "barrier km 11.9": {
+     "pixels": 105,
+     "share_with_data": 0.28
+    },
+    "barrier km 15.2": {
+     "pixels": 105,
+     "share_with_data": 0.45
+    },
+    "barrier km 24.3": {
+     "pixels": 105,
+     "share_with_data": 0.43
+    },
+    "barrier km 35.1": {
+     "pixels": 103,
+     "share_with_data": 0.15
+    },
+    "barrier km 36.3": {
+     "pixels": 108,
+     "share_with_data": 0.1
+    },
+    "barrier km 38.8": {
+     "pixels": 105,
+     "share_with_data": 0.39
+    },
+    "barrier km 42.3": {
+     "pixels": 108,
+     "share_with_data": 0.33
+    },
+    "km 12.3 to 14.2": {
+     "pixels": 339,
+     "share_with_data": 0.16
+    },
+    "km 17.1 to 18.3": {
+     "pixels": 212,
+     "share_with_data": 0.41
+    },
+    "km 21.9 to 23.2": {
+     "pixels": 227,
+     "share_with_data": 0.27
+    },
+    "beds differ km 4.32 to 4.56": {
+     "pixels": 43,
+     "share_with_data": 0.0
+    },
+    "beds differ km 4.74 to 5.52": {
+     "pixels": 136,
+     "share_with_data": 0.0
+    },
+    "beds differ km 5.94 to 6.78": {
+     "pixels": 137,
+     "share_with_data": 0.05
+    },
+    "beds differ km 6.96 to 7.14": {
+     "pixels": 31,
+     "share_with_data": 0.0
+    },
+    "beds differ km 7.56 to 7.8": {
+     "pixels": 42,
+     "share_with_data": 0.1
+    },
+    "beds differ km 9.48 to 10.08": {
+     "pixels": 110,
+     "share_with_data": 0.27
+    },
+    "beds differ km 10.62 to 10.92": {
+     "pixels": 51,
+     "share_with_data": 0.31
+    },
+    "beds differ km 11.16 to 12.78": {
+     "pixels": 284,
+     "share_with_data": 0.22
+    },
+    "beds differ km 13.44 to 16.02": {
+     "pixels": 453,
+     "share_with_data": 0.22
+    },
+    "beds differ km 19.68 to 19.86": {
+     "pixels": 36,
+     "share_with_data": 0.69
+    },
+    "beds differ km 22.86 to 23.04": {
+     "pixels": 34,
+     "share_with_data": 0.0
+    },
+    "beds differ km 23.28 to 23.52": {
+     "pixels": 46,
+     "share_with_data": 0.13
+    },
+    "beds differ km 38.88 to 39.72": {
+     "pixels": 152,
+     "share_with_data": 0.45
+    },
+    "beds differ km 41.64 to 43.5": {
+     "pixels": 324,
+     "share_with_data": 0.38
+    },
+    "cut of patch-breach km 0.9 to 1.98": {
+     "pixels": 91,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 2.28 to 2.46": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.44 to 4.62": {
+     "pixels": 33,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 4.68 to 4.92": {
+     "pixels": 46,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 5.04 to 5.28": {
+     "pixels": 44,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 5.58 to 6.72": {
+     "pixels": 187,
+     "share_with_data": 0.04
+    },
+    "cut of patch-breach km 6.9 to 7.62": {
+     "pixels": 129,
+     "share_with_data": 0.01
+    },
+    "cut of patch-breach km 8.04 to 8.46": {
+     "pixels": 75,
+     "share_with_data": 0.4
+    },
+    "cut of patch-breach km 8.76 to 8.94": {
+     "pixels": 33,
+     "share_with_data": 0.55
+    },
+    "cut of patch-breach km 9.06 to 11.58": {
+     "pixels": 443,
+     "share_with_data": 0.19
+    },
+    "cut of patch-breach km 11.88 to 14.22": {
+     "pixels": 410,
+     "share_with_data": 0.2
+    },
+    "cut of patch-breach km 14.82 to 16.32": {
+     "pixels": 268,
+     "share_with_data": 0.32
+    },
+    "cut of patch-breach km 16.62 to 16.8": {
+     "pixels": 32,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 17.22 to 18.54": {
+     "pixels": 235,
+     "share_with_data": 0.43
+    },
+    "cut of patch-breach km 18.78 to 19.26": {
+     "pixels": 84,
+     "share_with_data": 0.14
+    },
+    "cut of patch-breach km 19.44 to 19.74": {
+     "pixels": 51,
+     "share_with_data": 0.55
+    },
+    "cut of patch-breach km 20.16 to 20.4": {
+     "pixels": 44,
+     "share_with_data": 0.75
+    },
+    "cut of patch-breach km 20.88 to 23.22": {
+     "pixels": 412,
+     "share_with_data": 0.35
+    },
+    "cut of patch-breach km 24.18 to 24.72": {
+     "pixels": 96,
+     "share_with_data": 0.48
+    },
+    "cut of patch-breach km 24.9 to 25.08": {
+     "pixels": 32,
+     "share_with_data": 0.22
+    },
+    "cut of patch-breach km 25.74 to 25.98": {
+     "pixels": 45,
+     "share_with_data": 0.33
+    },
+    "cut of patch-breach km 26.22 to 26.4": {
+     "pixels": 32,
+     "share_with_data": 0.31
+    },
+    "cut of patch-breach km 27.06 to 27.24": {
+     "pixels": 31,
+     "share_with_data": 0.52
+    },
+    "cut of patch-breach km 27.6 to 27.78": {
+     "pixels": 31,
+     "share_with_data": 0.48
+    },
+    "cut of patch-breach km 28.14 to 28.38": {
+     "pixels": 41,
+     "share_with_data": 0.29
+    },
+    "cut of patch-breach km 28.92 to 29.64": {
+     "pixels": 129,
+     "share_with_data": 0.6
+    },
+    "cut of patch-breach km 29.88 to 31.08": {
+     "pixels": 212,
+     "share_with_data": 0.39
+    },
+    "cut of patch-breach km 31.38 to 32.16": {
+     "pixels": 139,
+     "share_with_data": 0.53
+    },
+    "cut of patch-breach km 32.4 to 32.58": {
+     "pixels": 31,
+     "share_with_data": 0.45
+    },
+    "cut of patch-breach km 32.7 to 32.88": {
+     "pixels": 33,
+     "share_with_data": 0.39
+    },
+    "cut of patch-breach km 33.0 to 33.24": {
+     "pixels": 43,
+     "share_with_data": 0.33
+    },
+    "cut of patch-breach km 33.78 to 36.54": {
+     "pixels": 478,
+     "share_with_data": 0.25
+    },
+    "cut of patch-breach km 37.38 to 37.68": {
+     "pixels": 55,
+     "share_with_data": 0.0
+    },
+    "cut of patch-breach km 38.04 to 39.42": {
+     "pixels": 240,
+     "share_with_data": 0.27
+    },
+    "cut of patch-breach km 39.96 to 40.44": {
+     "pixels": 86,
+     "share_with_data": 0.48
+    },
+    "cut of patch-breach km 40.62 to 43.26": {
+     "pixels": 455,
+     "share_with_data": 0.41
+    },
+    "cut of patch-breach km 43.56 to 44.1": {
+     "pixels": 94,
+     "share_with_data": 0.67
+    },
+    "cut of patch-breach km 44.34 to 44.52": {
+     "pixels": 28,
+     "share_with_data": 0.36
+    },
+    "cut of patch-breach km 46.14 to 46.38": {
+     "pixels": 42,
+     "share_with_data": 0.71
+    },
+    "cut of lower-of-two km 0.18 to 1.98": {
+     "pixels": 91,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 3.36 to 3.66": {
+     "pixels": 53,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 3.9 to 7.8": {
+     "pixels": 657,
+     "share_with_data": 0.02
+    },
+    "cut of lower-of-two km 7.98 to 8.52": {
+     "pixels": 94,
+     "share_with_data": 0.37
+    },
+    "cut of lower-of-two km 8.82 to 16.5": {
+     "pixels": 1336,
+     "share_with_data": 0.22
+    },
+    "cut of lower-of-two km 17.22 to 19.26": {
+     "pixels": 357,
+     "share_with_data": 0.36
+    },
+    "cut of lower-of-two km 19.44 to 19.86": {
+     "pixels": 75,
+     "share_with_data": 0.6
+    },
+    "cut of lower-of-two km 20.1 to 20.4": {
+     "pixels": 54,
+     "share_with_data": 0.72
+    },
+    "cut of lower-of-two km 20.88 to 23.46": {
+     "pixels": 457,
+     "share_with_data": 0.34
+    },
+    "cut of lower-of-two km 24.18 to 24.72": {
+     "pixels": 96,
+     "share_with_data": 0.48
+    },
+    "cut of lower-of-two km 24.9 to 25.08": {
+     "pixels": 32,
+     "share_with_data": 0.22
+    },
+    "cut of lower-of-two km 25.74 to 25.98": {
+     "pixels": 45,
+     "share_with_data": 0.33
+    },
+    "cut of lower-of-two km 26.22 to 26.4": {
+     "pixels": 32,
+     "share_with_data": 0.31
+    },
+    "cut of lower-of-two km 27.06 to 27.24": {
+     "pixels": 31,
+     "share_with_data": 0.52
+    },
+    "cut of lower-of-two km 27.6 to 27.78": {
+     "pixels": 31,
+     "share_with_data": 0.48
+    },
+    "cut of lower-of-two km 28.14 to 28.38": {
+     "pixels": 41,
+     "share_with_data": 0.29
+    },
+    "cut of lower-of-two km 28.92 to 31.08": {
+     "pixels": 381,
+     "share_with_data": 0.47
+    },
+    "cut of lower-of-two km 31.44 to 32.16": {
+     "pixels": 125,
+     "share_with_data": 0.49
+    },
+    "cut of lower-of-two km 32.4 to 32.58": {
+     "pixels": 31,
+     "share_with_data": 0.45
+    },
+    "cut of lower-of-two km 32.7 to 32.88": {
+     "pixels": 33,
+     "share_with_data": 0.39
+    },
+    "cut of lower-of-two km 33.0 to 33.24": {
+     "pixels": 43,
+     "share_with_data": 0.33
+    },
+    "cut of lower-of-two km 33.78 to 36.54": {
+     "pixels": 478,
+     "share_with_data": 0.25
+    },
+    "cut of lower-of-two km 37.38 to 37.68": {
+     "pixels": 55,
+     "share_with_data": 0.0
+    },
+    "cut of lower-of-two km 37.92 to 44.58": {
+     "pixels": 1152,
+     "share_with_data": 0.41
+    },
+    "cut of lower-of-two km 45.0 to 45.24": {
+     "pixels": 46,
+     "share_with_data": 0.52
+    },
+    "cut of lower-of-two km 45.84 to 46.44": {
+     "pixels": 105,
+     "share_with_data": 0.63
+    },
+    "cut of lower-of-two km 47.16 to 47.34": {
+     "pixels": 12,
+     "share_with_data": 0.83
+    }
+   }
+  }
+ ]
+}
