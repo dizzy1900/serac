@@ -38,12 +38,15 @@ from serac.adapters.seismic.feed_numbers import (
     STOP_S,
     STREAM_QUIET_AFTER_S,
 )
+from serac.domain import topics
+from serac.domain.life import ChainCondition, ChainState, Link
 from serac.domain.seismic import Sncl
 from serac.pipelines.replay import ReplayConfig, parse_speed, run_replay
 from serac.ports.bus import BusError, MessageBus
 from serac.ports.seismic import StationRef
 from serac.settings import get_settings
 from serac.streaming.cap_stage import build_cap_stage, cap_lane_banner, parse_cap_kind
+from serac.streaming.chain import ChainWatch, Plan
 from serac.streaming.detector_stub import DetectorStub, DetectorStubConfig
 from serac.streaming.golden import (
     DEFAULT_EVENT,
@@ -53,6 +56,8 @@ from serac.streaming.golden import (
     load_golden,
     write_golden,
 )
+from serac.streaming.life import Teller, feed_speaks
+from serac.streaming.life_numbers import GONE_S, LOOK_EVERY_S
 from serac.streaming.replay_source import FixtureNotFetchedError
 from serac.streaming.stage import DEFAULT_CONSUMER, Stage, StageRunner
 from serac.streaming.supervisor import BLOCKED, GAVE_UP, REFUSED, Supervisor, read_note, tell_host
@@ -62,6 +67,11 @@ BusName = Literal["in_memory", "redis"]
 # Exit codes of `feed-status`. 1 is any crash of Python and 2 a wrong command line.
 FEED_QUIET, FEED_DEAD, FEED_FILE_UNUSABLE = 3, 4, REFUSED
 FEED_NEEDS_A_PERSON, FEED_UNWATCHED, FEED_PARTLY_QUIET = GAVE_UP, 7, 8
+
+# Exit codes of `chain-status`, besides 0, 1 and 2.
+CHAIN_PARTLY_BLIND, CHAIN_NOBODY = 3, 4
+BUS_ANSWER_S = 5.0
+"""For one answer of the bus to `chain-status`. A guess."""
 
 app = typer.Typer(
     name="stream", help="Real-time lane: run stages, replay, golden.", no_args_is_help=True
@@ -100,13 +110,13 @@ def _group() -> None:
     """Real-time seismic lane (Test-only CAP; not an alert system)."""
 
 
-def _bus(name: str) -> MessageBus:
+def _bus(name: str, timeout_s: float | None = None) -> MessageBus:
     if name == "in_memory":
         return InMemoryBus()
     if name == "redis":
         from serac.adapters.bus.redis_streams import RedisStreamsBus
 
-        return RedisStreamsBus.from_url(get_settings().serac_redis_url)
+        return RedisStreamsBus.from_url(get_settings().serac_redis_url, timeout_s=timeout_s)
     raise typer.BadParameter(f"unknown bus {name!r}; use in_memory or redis")
 
 
@@ -117,7 +127,9 @@ def _run_stage(
     consumer: str = DEFAULT_CONSUMER,
 ) -> None:
     """Run until stopped. Exits 1 when any message was dead-lettered or lost, and says how many."""
-    runner = StageRunner(bus, stage, consumer=consumer)
+    link: Link = "cap" if stage.input_topic == topics.DETECTIONS else "detector"
+    teller = Teller(bus, link, check=stage.trouble)
+    runner = StageRunner(bus, stage, consumer=consumer, teller=teller)
     deadline = None if max_seconds is None else time.monotonic() + max_seconds
     try:
         processed = runner.run_forever(
@@ -313,8 +325,13 @@ def run_seedlink(
                 else f"goes on; the last sign of life was at {recalled.last_beat}"
             )
         )
-        feed = SeedLinkFeed(server, max_reconnects=max_reconnects, memory=memory)
-        feed.subscribe(sncls)
+    feed = SeedLinkFeed(
+        server,
+        max_reconnects=max_reconnects,
+        memory=memory,
+        lost=lambda numbers: message_bus.missing(topics.WAVEFORMS, numbers),
+    )
+    feed.subscribe(sncls)
     ended = threading.Event()
 
     def say_status() -> None:
@@ -323,7 +340,8 @@ def run_seedlink(
 
     threading.Thread(target=say_status, name="feed-status", daemon=True).start()
     try:
-        summary = SeedLinkIngestor(feed, message_bus).run(sncls, max_chunks=max_chunks)
+        with feed_speaks(Teller(message_bus, "feed"), lambda: feed.status().newest_sample):
+            summary = SeedLinkIngestor(feed, message_bus).run(sncls, max_chunks=max_chunks)
     except (BusError, FeedFileBlockedError) as exc:
         _say(f"serac stream run seedlink: STOPS, nothing is listening: {exc}")
         raise typer.Exit(BLOCKED) from exc
@@ -565,6 +583,97 @@ def feed_status(
         typer.echo(
             f"  HOLE: nobody listened from {since} to {hole.until:%Y-%m-%dT%H:%M:%SZ}: {hole.why}"
         )
+    if life.lost_later:
+        typer.echo(
+            f"  THE BUS LOST {life.lost_later} records that it had accepted. They were asked for "
+            "again; what no server had is in the gaps"
+        )
+    if code:
+        raise typer.Exit(code)
+
+
+def _valley(text: str) -> tuple[str, list[str]]:
+    name, _, streams = text.partition("=")
+    return name.strip(), [key.strip() for key in streams.split(",") if key.strip()]
+
+
+def _chain_lines(state: ChainState) -> list[str]:
+    """What a person is told. The first line says it all."""
+    said = {
+        ChainCondition.listening: "SOMEBODY IS LISTENING, to every expected stream",
+        ChainCondition.partly_blind: "PARTLY BLIND",
+        ChainCondition.nobody_is_listening: "NOBODY IS LISTENING, as far as can be seen",
+    }[state.condition]
+    lines = [f"{said} ({state.worked_out_at_utc:%Y-%m-%dT%H:%M:%SZ})"]
+    lines += [f"  {why}" for why in state.why]
+    lines += [
+        f"  NOT COVERED: {v.valley}, {len(v.missing)} of {v.expected} streams are missing"
+        for v in state.blind_valleys
+    ]
+    for link in state.links:
+        last = f"{link.last_sign_utc:%H:%M:%SZ}" if link.last_sign_utc else "never"
+        took = f"{link.last_input_at_utc:%Y-%m-%dT%H:%M:%SZ}" if link.last_input_at_utc else "never"
+        lines.append(
+            f"  {link.link}: {'alive' if link.alive else 'NOT ALIVE'}; last sign {last}"
+            + ("" if link.link == "feed" else f"; last took a message: {took}")
+        )
+    return [*lines, state.caution]
+
+
+@app.command("chain-status")
+def chain_status(
+    stream: Annotated[
+        list[str] | None,
+        typer.Option("--stream", help="NET.STA.LOC.CHA that has to be heard (repeatable)."),
+    ] = None,
+    valley: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--valley", help="NAME=STREAM,STREAM: a valley and what has to be heard for it."
+        ),
+    ] = None,
+    bus: Annotated[str, typer.Option("--bus", help="redis (SERAC_REDIS_URL).")] = "redis",
+    wait: Annotated[
+        float,
+        typer.Option("--wait", min=0, help="Seconds after which a link that is silent is dead."),
+    ] = GONE_S,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print one chain-state.v0.json document.")
+    ] = False,
+) -> None:
+    """Watch the bus until each link has given a new sign of life, and say who listens.
+
+    \b
+    0  somebody is listening: each link lives, and every expected stream reaches the detector
+    3  partly blind: some streams do not, or a message was lost within the last hour
+    4  nobody is listening, as far as can be seen
+
+    Only 0 is good, and no answer within two minutes is bad. Takes some ten seconds if all is
+    well and a minute if not. This is no alert and no all-clear: the detector is a stub.
+    See docs/SILENCE.md.
+    """
+    try:
+        named = [_valley(text) for text in valley or []]
+        if len({name for name, _ in named}) < len(named):
+            raise ValueError("a valley is named twice")
+        plan = Plan.of(stream or [], dict(named))
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    message_bus = _bus(bus, BUS_ANSWER_S)
+    watch = ChainWatch(message_bus, plan)
+    end = time.monotonic() + wait
+    try:
+        state = watch.look()
+        while not all(link.alive for link in state.links) and time.monotonic() < end:
+            time.sleep(LOOK_EVERY_S)
+            state = watch.look()
+    finally:
+        with contextlib.suppress(Exception):
+            message_bus.close()
+    typer.echo(state.model_dump_json(indent=2) if as_json else "\n".join(_chain_lines(state)))
+    code = {ChainCondition.listening: 0, ChainCondition.partly_blind: CHAIN_PARTLY_BLIND}.get(
+        state.condition, CHAIN_NOBODY
+    )
     if code:
         raise typer.Exit(code)
 

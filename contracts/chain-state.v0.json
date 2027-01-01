@@ -1,0 +1,217 @@
+{
+  "$defs": {
+    "BlindStream": {
+      "additionalProperties": false,
+      "description": "An expected stream of which the detector has no fresh signal.",
+      "properties": {
+        "newest_sample_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Newest Sample Utc"
+        },
+        "stream": {
+          "title": "Stream",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stream",
+        "newest_sample_utc",
+        "why"
+      ],
+      "title": "BlindStream",
+      "type": "object"
+    },
+    "BlindValley": {
+      "additionalProperties": false,
+      "description": "A valley of which at least one expected stream is missing.",
+      "properties": {
+        "expected": {
+          "minimum": 1,
+          "title": "Expected",
+          "type": "integer"
+        },
+        "missing": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Missing",
+          "type": "array"
+        },
+        "valley": {
+          "title": "Valley",
+          "type": "string"
+        }
+      },
+      "required": [
+        "valley",
+        "missing",
+        "expected"
+      ],
+      "title": "BlindValley",
+      "type": "object"
+    },
+    "ChainCondition": {
+      "description": "Whether somebody listens. There is no value for \"quiet\" or \"safe\".",
+      "enum": [
+        "listening",
+        "partly_blind",
+        "nobody_is_listening"
+      ],
+      "title": "ChainCondition",
+      "type": "string"
+    },
+    "LinkState": {
+      "additionalProperties": false,
+      "description": "What the one who watched knows of one link.",
+      "properties": {
+        "alive": {
+          "title": "Alive",
+          "type": "boolean"
+        },
+        "last_input_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Input At Utc"
+        },
+        "last_sign_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Sign Utc"
+        },
+        "link": {
+          "enum": [
+            "feed",
+            "detector",
+            "cap"
+          ],
+          "title": "Link",
+          "type": "string"
+        },
+        "why": {
+          "description": "Why it does not count as alive; empty if it does.",
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "link",
+        "alive",
+        "why",
+        "last_sign_utc",
+        "last_input_at_utc"
+      ],
+      "title": "LinkState",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/dizzy1900/serac/contracts/chain-state.v0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Whether the chain from the stations to the alert listens. **Not valid after `good_until_utc`:\nshow it then as `nobody_is_listening`.** `listening` does not mean that a valley is safe.",
+  "properties": {
+    "blind_streams": {
+      "items": {
+        "$ref": "#/$defs/BlindStream"
+      },
+      "title": "Blind Streams",
+      "type": "array"
+    },
+    "blind_valleys": {
+      "items": {
+        "$ref": "#/$defs/BlindValley"
+      },
+      "title": "Blind Valleys",
+      "type": "array"
+    },
+    "caution": {
+      "default": "Listening is not safety: the detector is an unvalidated stub that misses slides and raises false alarms, and no way from the bus to people is watched.",
+      "title": "Caution",
+      "type": "string"
+    },
+    "condition": {
+      "$ref": "#/$defs/ChainCondition"
+    },
+    "contract_version": {
+      "default": "0.1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "good_until_utc": {
+      "format": "date-time",
+      "title": "Good Until Utc",
+      "type": "string"
+    },
+    "heard_until_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The detector has taken the signal of every expected stream at least up to here. Null if one is missing.",
+      "title": "Heard Until Utc"
+    },
+    "links": {
+      "items": {
+        "$ref": "#/$defs/LinkState"
+      },
+      "title": "Links",
+      "type": "array"
+    },
+    "why": {
+      "description": "Empty only if the condition is `listening`.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Why",
+      "type": "array"
+    },
+    "worked_out_at_utc": {
+      "format": "date-time",
+      "title": "Worked Out At Utc",
+      "type": "string"
+    }
+  },
+  "required": [
+    "condition",
+    "why",
+    "worked_out_at_utc",
+    "good_until_utc",
+    "links",
+    "blind_streams",
+    "blind_valleys",
+    "heard_until_utc"
+  ],
+  "title": "ChainState",
+  "type": "object"
+}

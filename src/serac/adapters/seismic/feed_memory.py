@@ -72,6 +72,13 @@ CREATE TABLE IF NOT EXISTS hole (
 )
 """
 """Not in `SCHEMA`, because files of version 1 that were written before have none."""
+RECEIPTS = """
+CREATE TABLE IF NOT EXISTS receipt (
+    stream TEXT, mark BLOB, number TEXT NOT NULL, start INTEGER NOT NULL,
+    PRIMARY KEY (stream, mark)
+) WITHOUT ROWID
+"""
+"""By what number the consumer knows a record that it took. Not in `SCHEMA`, as `HOLES`."""
 
 
 class FeedMemoryError(SeracError):
@@ -123,6 +130,16 @@ class StreamMemory:
     """The records by which a repeated one is known, and when each ended; oldest first."""
 
 
+@dataclass(frozen=True)
+class Receipt:
+    """A record that the consumer took."""
+
+    number: str
+    """By which the consumer knows it."""
+    start: datetime
+    end: datetime
+
+
 @dataclass
 class Recalled:
     """What a feed gets back from an earlier run."""
@@ -137,6 +154,9 @@ class Recalled:
     """The one in use at the last sign of life."""
     hung: bool = False
     """The feed's loop had stood still for long at the last sign of life."""
+    receipts: dict[tuple[str, bytes], Receipt] = field(default_factory=dict)
+    """By stream and mark, in the order in which they were handed over. Kept over a hole, so that
+    what the consumer has lost of them can still be counted."""
     hole: Hole | None = None
     """What came before is given up: nothing is to be asked for."""
 
@@ -162,6 +182,9 @@ class FeedLife:
     """When the feed's own loop last did anything, at the last sign of life. The signs of life come
     from a thread of their own and would go on while that loop hangs."""
     holes: tuple[Hole, ...] = ()
+    lost_later: int = 0
+    """Records that the consumer had taken and then lost. Each was asked for again or is counted in
+    the gaps of its stream."""
     streaming_since: datetime | None = None
     sparse: frozenset[str] = frozenset()
     """Streams that lost much of the last hour."""
@@ -337,6 +360,7 @@ class FeedMemory:
                 self._facts(streaming_since=str(_us(now)), beat=str(_us(now)))
         with self._transaction():
             db.execute(HOLES)
+            db.execute(RECEIPTS)
             self._facts(started=str(_us(now)))
             db.execute("DELETE FROM fact WHERE name IN ('ended', 'handing_since')")
             if hole is not None:
@@ -359,7 +383,7 @@ class FeedMemory:
             stream.first = stream.due = None
             stream.marks = {}
             self._put(name, stream)
-        for table in ("record", "server", "number"):
+        for table in ("record", "server", "number", "receipt"):
             self._db.execute(f"DELETE FROM {table}")
         self._db.execute("DELETE FROM fact WHERE name = 'forgotten'")
         self._facts(streaming_since=str(_us(hole.until)))
@@ -378,6 +402,16 @@ class FeedMemory:
             "SELECT stream, mark, until FROM record ORDER BY place"
         ):
             streams[name].marks[mark] = _known(until)
+        (known,) = db.execute(
+            "SELECT count(*) FROM sqlite_master WHERE name = 'receipt'"
+        ).fetchone()
+        receipts: dict[tuple[str, bytes], Receipt] = {}
+        if known:
+            for name, mark, number, start, until in db.execute(
+                "SELECT stream, mark, number, start, until FROM receipt "
+                "JOIN record USING (stream, mark) ORDER BY place"
+            ):
+                receipts[name, mark] = Receipt(number, _known(start), _known(until))
         numbers: dict[str, dict[tuple[str, str], int]] = {}
         for server, network, station, number in db.execute("SELECT * FROM number"):
             numbers.setdefault(server, {})[network, station] = number
@@ -388,6 +422,7 @@ class FeedMemory:
             streams=streams,
             reached={s: _known(r) for s, r in db.execute("SELECT name, reached FROM server")},
             numbers=numbers,
+            receipts=receipts,
             server=facts.get("server", ""),
             hung=not facts.get("handing_since")
             and _us(beat) - int(facts.get("turned", _us(beat))) > HUNG_S * 1_000_000,
@@ -438,6 +473,7 @@ class FeedMemory:
         forgotten: datetime | None = None,
         reached: tuple[str, datetime] | None = None,
         number: tuple[str, str, str, int] | None = None,
+        receipt: Receipt | None = None,
     ) -> None:
         """One record that was handed over, all of it or nothing."""
         db = self._db
@@ -447,8 +483,14 @@ class FeedMemory:
                 "INSERT OR REPLACE INTO record (stream, mark, until) VALUES (?, ?, ?)",
                 (name, mark, _us(until)),
             )
+            if receipt is not None:
+                db.execute(
+                    "INSERT OR REPLACE INTO receipt VALUES (?, ?, ?, ?)",
+                    (name, mark, receipt.number, _us(receipt.start)),
+                )
             if dropped is not None:
                 db.execute("DELETE FROM record WHERE stream = ? AND mark = ?", (name, dropped))
+                db.execute("DELETE FROM receipt WHERE stream = ? AND mark = ?", (name, dropped))
             if forgotten is not None:
                 self._facts(forgotten=str(_us(forgotten)))
             if reached is not None:
@@ -459,6 +501,24 @@ class FeedMemory:
                 # Of the server in use only: later the numbers of another mean nothing.
                 db.execute("DELETE FROM number WHERE server != ?", (number[0],))
                 db.execute("INSERT OR REPLACE INTO number VALUES (?, ?, ?, ?)", number)
+
+    def take_back(self, lost: Mapping[str, tuple[StreamMemory, list[bytes]]]) -> None:
+        """The consumer has lost these records: they are not known any more, and their streams go
+        on from before them. All of it or nothing."""
+        with self._transaction():
+            for name, (stream, marks) in lost.items():
+                self._put(name, stream)
+                for table in ("record", "receipt"):
+                    self._db.executemany(
+                        f"DELETE FROM {table} WHERE stream = ? AND mark = ?",
+                        [(name, mark) for mark in marks],
+                    )
+            count = sum(len(marks) for _, marks in lost.values())
+            self._db.execute("INSERT OR IGNORE INTO fact VALUES ('lost_later', '0')")
+            self._db.execute(
+                "UPDATE fact SET value = CAST(value AS INTEGER) + ? WHERE name = 'lost_later'",
+                (count,),
+            )
 
     def beat(
         self,
@@ -563,6 +623,7 @@ def read_life(path: Path) -> FeedLife:
             holes=tuple(Hole(_time(since), _known(until), why) for since, until, why in holes),
             streaming_since=_time(facts.get("streaming_since")),
             sparse=frozenset(facts.get("sparse", "").split("\n")) - {""},
+            lost_later=int(facts.get("lost_later", "0")),
         )
 
 

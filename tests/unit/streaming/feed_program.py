@@ -99,12 +99,17 @@ def feed(state: Path, options: list[str]) -> None:
 
     class Bus:
         def publish(self, envelope: Any) -> str:
+            if envelope.topic == "serac.life":
+                return "0-1"
             die_at("before-publishing")
             number = round((envelope.payload.start_time_utc.timestamp() - began) * 10)
             with (folder / "bus").open("a") as out:
                 out.write(f"{number}\n")
             die_at("after-publishing")
-            return "1-0"
+            return f"{number}-0"
+
+        def missing(self, _topic: str, _numbers: Any) -> list[str]:
+            return []
 
         def close(self) -> None: ...
 

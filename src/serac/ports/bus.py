@@ -48,6 +48,16 @@ class Received:
 
 
 @dataclass(frozen=True)
+class Stored:
+    """One message on a topic, for somebody who only looks. `envelope` is None if it cannot be
+    read, and `problem` then says why."""
+
+    message_id: str
+    envelope: Envelope[BaseModel] | None
+    problem: str = ""
+
+
+@dataclass(frozen=True)
 class PendingEntry:
     """A delivery somebody was handed and has not acknowledged. Carries no payload."""
 
@@ -135,6 +145,24 @@ class MessageBus(ABC):
 
         Counts only what this instance has not reported before, so a caller may add the answers up.
         A new instance reports a gap that is still open once more. None when the broker cannot say.
+        """
+
+    @abstractmethod
+    def read_after(self, topic: str, message_id: str | None, *, count: int = 1000) -> list[Stored]:
+        """Up to `count` messages that came after `message_id`, or from the oldest one on, without
+        taking them from any group. Empty for a topic that does not exist."""
+
+    @abstractmethod
+    def unfinished(self, topic: str, group: str) -> int | None:
+        """How many messages `group` has not finished: those not handed out yet and those not
+        acknowledged. 0 is exact; anything else may be too low. None if there is no such group."""
+
+    @abstractmethod
+    def missing(self, topic: str, message_ids: Sequence[str]) -> list[str]:
+        """Which of these messages, all accepted by `publish` before, the bus has lost.
+
+        One that was trimmed because the topic was full is not lost. If that cannot be told from a
+        loss, it counts as lost.
         """
 
     @abstractmethod

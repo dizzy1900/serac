@@ -52,6 +52,11 @@ REMEMBERED = 10_000
 AHEAD_S = 60.0
 """Anything further in the future than this comes from a wrong clock."""
 
+LOST_CHECK_S = 10.0
+"""Between two questions to the consumer, the bus, whether it still holds what it took."""
+LOST_CHECK_RECORDS = 5000
+"""How many of the last records it is asked for after a start. More only if the oldest is gone."""
+
 # ---------------------------------------------------------------- the state file
 BEAT_S = 30.0
 """Between two signs of life. After three without one the feed counts as dead."""

@@ -24,7 +24,7 @@ from typing import Any, Self
 import redis
 from pydantic import BaseModel
 
-from serac.domain import codec
+from serac.domain import codec, topics
 from serac.domain.envelope import Envelope
 from serac.ports.bus import (
     BusError,
@@ -34,10 +34,14 @@ from serac.ports.bus import (
     MessageBus,
     PendingEntry,
     Received,
+    Stored,
 )
 
 ENVELOPE_FIELD = b"envelope"
 DEAD_LETTER_SUFFIX = ".dead"
+SIGNS_KEPT = 1000
+"""Signs of life on the bus: about an hour of them. They are only worth reading while fresh."""
+ASKED_AT_ONCE = 500
 
 
 def _sync(value: Any) -> Any:
@@ -79,16 +83,27 @@ class RedisStreamsBus(MessageBus):
         """Per topic and group: the last id delivered when we looked, and the gap reported then."""
 
     @classmethod
-    def from_url(cls, url: str, *, maxlen: int = 100_000) -> Self:
-        """Connect with `redis.Redis.from_url`; the URL is `SERAC_REDIS_URL` in settings."""
-        return cls(redis.Redis.from_url(url), maxlen=maxlen)
+    def from_url(cls, url: str, *, maxlen: int = 100_000, timeout_s: float | None = None) -> Self:
+        """Connect with `redis.Redis.from_url`; the URL is `SERAC_REDIS_URL` in settings. With
+        `timeout_s` a server that takes the connection and does not answer is an error."""
+        client = redis.Redis.from_url(
+            url, socket_timeout=timeout_s, socket_connect_timeout=timeout_s
+        )
+        return cls(client, maxlen=maxlen)
+
+    def _kept(self, topic: str) -> int:
+        """How many messages a topic keeps at least."""
+        return min(self._maxlen, SIGNS_KEPT) if topic == topics.LIFE else self._maxlen
 
     def publish(self, envelope: Envelope[BaseModel]) -> str:
         raw = codec.encode(envelope)
         try:
             message_id = _sync(
                 self._client.xadd(
-                    envelope.topic, {ENVELOPE_FIELD: raw}, maxlen=self._maxlen, approximate=True
+                    envelope.topic,
+                    {ENVELOPE_FIELD: raw},
+                    maxlen=self._kept(envelope.topic),
+                    approximate=True,
                 )
             )
         except redis.RedisError as exc:
@@ -277,6 +292,72 @@ class RedisStreamsBus(MessageBus):
         # If the group has read on since, this is another gap. Counters that never settled can then
         # make it look too large; it is never too small.
         return max(0, gap - reported) if seen_at == delivered else gap
+
+    def read_after(self, topic: str, message_id: str | None, *, count: int = 1000) -> list[Stored]:
+        start = "-" if message_id is None else f"({message_id}"
+        try:
+            rows = _sync(self._client.xrange(topic, min=start, count=count))
+        except redis.RedisError as exc:
+            raise BusError(f"XRANGE {topic} failed: {exc}") from exc
+        out: list[Stored] = []
+        for stored_id, fields in rows:
+            name = _as_str(stored_id)
+            try:
+                received = self._received(topic, name, fields, delivery_count=1)
+            except (MalformedEntryError, codec.CodecError) as exc:
+                out.append(Stored(name, None, str(exc)))
+            else:
+                out.append(Stored(name, received.envelope))
+        return out
+
+    def _tail(self, topic: str) -> Any | None:
+        """XINFO of a topic, or None if it does not exist."""
+        try:
+            if not _sync(self._client.exists(topic)):
+                return None
+            return _sync(self._client.xinfo_stream(topic))
+        except redis.RedisError as exc:
+            raise BusError(f"XINFO {topic} failed: {exc}") from exc
+
+    def unfinished(self, topic: str, group: str) -> int | None:
+        stream = self._tail(topic)
+        if stream is None:
+            return None
+        try:
+            groups = _sync(self._client.xinfo_groups(topic))
+        except redis.RedisError as exc:
+            raise BusError(f"XINFO {topic} failed: {exc}") from exc
+        info = next((g for g in groups if _as_str(g["name"]) == group), None)
+        if info is None:
+            return None
+        newest = stream["last-generated-id"] or "0-0"  # fakeredis has none for an empty topic
+        behind = _id_key(info["last-delivered-id"]) < _id_key(newest)
+        return int(info["pending"]) + int(behind)
+
+    def missing(self, topic: str, message_ids: Sequence[str]) -> list[str]:
+        """A message older than the oldest one held was trimmed only if the topic is full. After a
+        crash that emptied it, the topic is short, and everything older is lost."""
+        if not message_ids:
+            return []
+        stream = self._tail(topic)
+        if stream is None:
+            return list(message_ids)
+        oldest = stream.get("first-entry")
+        full = int(stream["length"]) >= self._kept(topic) and oldest
+        found: list[Any] = []
+        try:
+            for start in range(0, len(message_ids), ASKED_AT_ONCE):
+                pipe = self._client.pipeline(transaction=False)
+                for message_id in message_ids[start : start + ASKED_AT_ONCE]:
+                    pipe.xrange(topic, min=message_id, max=message_id, count=1)
+                found += _sync(pipe.execute())
+        except redis.RedisError as exc:
+            raise BusError(f"XRANGE {topic} failed: {exc}") from exc
+        return [
+            message_id
+            for message_id, rows in zip(message_ids, found, strict=True)
+            if not rows and not (full and oldest and _id_key(message_id) < _id_key(oldest[0]))
+        ]
 
     def dead_letter(self, topic: str, group: str, message_id: str, *, reason: str) -> None:
         if self._pending_entry(topic, group, message_id) is None:

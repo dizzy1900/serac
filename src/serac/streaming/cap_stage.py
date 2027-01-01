@@ -59,7 +59,7 @@ from serac.domain.forecast import CascadeForecast
 from serac.errors import SeracError
 from serac.ports.bus import Received
 from serac.ports.clock import Clock, WallClock
-from serac.streaming.cap_stub import CapStub
+from serac.streaming.cap_stub import CapStub, trouble_with
 from serac.streaming.stage import Stage, UnusableMessageError
 from serac.validation.cap import CapValidator
 
@@ -343,6 +343,13 @@ class CapStage(Stage):
         if isinstance(payload, CascadeForecast):
             return self.build_forecast(payload)
         return self.build_detection(payload)
+
+    def trouble(self) -> str | None:
+        counts = self.rendered, self.signed
+        try:
+            return trouble_with(lambda example, now: self.build_detection(example, produced=now))
+        finally:
+            self.rendered, self.signed = counts
 
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         payload = received.envelope.payload

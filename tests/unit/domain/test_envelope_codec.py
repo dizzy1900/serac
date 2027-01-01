@@ -224,9 +224,10 @@ def test_registry_contents() -> None:
         "detection-candidate",
         "force-history",
         "cap-message",
+        "sign-of-life",
     }
     for name, spec in SCHEMA_REGISTRY.items():
         assert spec.name == name
         assert spec.major == int(spec.version.split(".")[0])
     assert {"envelope": Envelope} == CONTRACTS
-    assert topics.ALL_TOPICS == (topics.WAVEFORMS, topics.DETECTIONS, topics.ALERTS)
+    assert topics.ALL_TOPICS == (topics.WAVEFORMS, topics.DETECTIONS, topics.ALERTS, topics.LIFE)
