@@ -134,6 +134,7 @@ Published practice is looked up for a, c, d and e. A DOI is written down only af
 - Made-up beds with one agent's idea of what a valley looks like. How often each fault occurs on the real path is not known here.
 - One phase, no bed with erosion in the arrival tests (the cost runs have it, as the design does).
 - Arrivals in two dimensions rest on the same program at finer cells.
+- Nothing here says anything about the stored ensemble, which is from solver v0.2.0.
 - The machine is shared. At most three processes run at a time, and nothing here is a benchmark of hardware.
 - If time or disk runs out (less than 7 GB free), what was not run is listed as not run.
 
