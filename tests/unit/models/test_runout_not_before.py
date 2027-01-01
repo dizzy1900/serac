@@ -331,3 +331,29 @@ def test_a_sill_that_the_flow_just_crosses_makes_the_time_too_late() -> None:
         said = nb.not_before(arrival, ground, TABLE, rule)
         assert said.not_before_s is not None
         assert said.not_before_s > 1.1 * reference
+
+
+def test_the_result_page_carries_the_numbers_of_the_records() -> None:
+    import runout_not_before_refuted as refuted
+
+    page = (_REPO / "reports" / "runout" / "NOT_BEFORE.md").read_text()
+    summary = json.loads(study.RECORD.read_text())["summary"]
+    for cells, median in (("60", "0.85"), ("30", "0.88")):
+        strips = summary[f"along the grid, without a pass; {cells} m"]["S1-max"]
+        assert (strips["gives_a_time"], strips["too_late"]) == (312, 0)
+        assert f"{strips['median_T_over_reference']:.2f}" == median
+        assert f"| along the grid, no pass | {cells} | 336 | 312 | 24 | **0** | {median} |" in page
+    narrow = summary["across the grid, narrow; 60 m"]
+    assert (narrow["S1-max"]["too_late"], narrow["S1-sum"]["too_late"]) == (2, 1)
+    assert "| across the grid, narrow | 60 | 46 | 13 | 33 | **2** | 0.94 | **1.07** |" in page
+    medium = summary["across the grid, medium; 30 m"]["S1-max"]
+    assert (medium["gives_a_time"], medium["too_late"]) == (20, 2)
+    beds = json.loads(refuted.RECORD.read_text())["beds"]
+    worst = beds["sill of 7 m, fall 0.5 %, depth 34.4 m"]["summary at 60 m"]["S1-max"]
+    assert f"**{worst['latest_T_over_reference']:.2f}**" in page
+    runs = [one for bed in beds.values() for run in bed["runs"].values() for one in run]
+    never = sum("forecast has no arrival" in one["counts"] for one in runs)
+    assert f"{never} of {len(runs)} station runs" in page
+    for said in ("No person has reviewed", "not r.avaflow", "No statement about time held"):
+        assert said in page
+    assert "safe" not in page.lower()

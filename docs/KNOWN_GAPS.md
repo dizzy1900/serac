@@ -27,10 +27,11 @@ Then it was asked whether steep valley sides should weaken the drive along a val
 Then the comparison with r.avaflow was run: 160, 178, 179, 182, 183 and 187 are closed, 216 to 218 are new, 39 stays.
 Then it was searched why r.avaflow gains or loses most of its water in the comparison: 281 to 283 are new, and 39 is not closed by it.
 That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly closed, 284 to 286 are new.
+Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 246 gaps, 37 are closed, 33 partly closed, 166 still true, and 10 cannot be checked from the repository.** Of the 209 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 53 later, and 25 by nobody.
+**Of 249 gaps, 37 are closed, 33 partly closed, 169 still true, and 10 cannot be checked from the repository.** Of the 212 not closed, 98 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 55 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -307,3 +308,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
+| 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner, no question yet |
+| 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
+| 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
