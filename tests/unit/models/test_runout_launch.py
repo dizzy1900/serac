@@ -15,6 +15,7 @@ import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -43,7 +44,7 @@ from serac.models.runout.launch import (
     statistics_source_sha256,
 )
 from serac.models.runout.library import RECORDING_SOURCES, solver_source_sha256
-from serac.models.runout.member_run import MemberStore, StoredMember
+from serac.models.runout.member_run import ChangedMemberError, MemberStore, StoredMember
 from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.preregistration import (
     PREREGISTRATION_SHA256,
@@ -1387,3 +1388,110 @@ def test_a_run_whose_numbers_are_not_finite_is_a_failed_member_and_no_leak(
 
     monkeypatch.setattr(VoellmySolver, "run", broken)
     assert _slope_member(slope_store).row.failed.all()
+
+
+# -- faults that the dress rehearsal on a made-up valley looked for ------------------------------
+
+
+def test_a_second_launcher_is_refused_while_one_runs(tmp_path: Path) -> None:
+    """It would delete the folder of the member that the first one is running."""
+    refused = []
+
+    class Store(_Store):
+        def run(self, which: Any, index: int) -> StoredMember:
+            with pytest.raises(LaunchRefusedError, match="another launcher is at work"):
+                launcher._run(_Store(tmp_path, 1.0), block("verification"), [0])
+            refused.append(index)
+            return super().run(which, index)
+
+    store = Store(tmp_path, core_s=1.0)
+    assert launcher._run(store, block("library"), [0, 1]).done == 2
+    assert refused == [0, 1]
+    # the lock goes with the launcher, also when that one ends in an error
+    with pytest.raises(LaunchRefusedError, match="budget"):
+        launcher._run(_Store(tmp_path, core_s=41 * 3600.0), block("library"), [5, 6])
+    assert launcher._run(_Store(tmp_path, core_s=1.0), block("library"), [7]).done == 1
+
+
+@pytest.mark.parametrize("closed", ["folder", "ledger"])
+def test_a_member_that_could_not_be_stored_is_not_started(tmp_path: Path, closed: str) -> None:
+    """It was found out when the member had been run, after minutes or an hour."""
+    root = tmp_path / "members"
+    store = _Store(root, core_s=1.0)
+    ledger = tmp_path / "manifest.jsonl"
+    ledger.write_text("{}\n", encoding="utf-8")
+    store.ledger = SimpleNamespace(path=ledger)  # type: ignore[attr-defined]
+    (root / "library").mkdir(parents=True)
+    shut = root / "library" if closed == "folder" else ledger
+    mode = shut.stat().st_mode
+    shut.chmod(0o500 if closed == "folder" else 0o400)
+    try:
+        with pytest.raises(LaunchRefusedError, match="may not be written to"):
+            launcher._run(store, block("library"), [0])
+    finally:
+        shut.chmod(mode)
+    assert store.ran == [] and ledger.read_text(encoding="utf-8") == "{}\n"
+    assert launcher._run(store, block("library"), [0]).done == 1
+
+
+def test_a_disk_that_fills_up_stops_the_block_before_the_next_member(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = _Store(tmp_path, core_s=1.0)
+    monkeypatch.setattr(
+        "serac.models.runout.launch.shutil.disk_usage",
+        lambda path: SimpleNamespace(free=launcher.MIN_FREE_BYTES - (len(store.ran) >= 2)),
+    )
+    with pytest.raises(LaunchRefusedError, match="free on the disk"):
+        launcher._run(store, block("library"), [0, 1, 2])
+    assert store.ran == [0, 1]
+
+
+@pytest.mark.parametrize("name", ["outcome.parquet", "max_depth.tif"])
+@pytest.mark.parametrize("how", ["changed", "gone"])
+def test_a_stored_member_whose_files_changed_is_refused_and_kept(
+    slope_store: MemberStore, name: str, how: str
+) -> None:
+    _slope_member(slope_store)
+    path = slope_store.root / "library" / "library-0000" / name
+    if how == "gone":
+        path.unlink()
+    else:
+        held = bytearray(path.read_bytes())
+        held[len(held) // 2] ^= 1
+        path.write_bytes(bytes(held))
+    with pytest.raises(ChangedMemberError, match=name):
+        _slope_member(slope_store)
+    assert (path.parent / "run.json").exists(), "a person looks at it; nothing is deleted"
+
+
+def test_pilot_rows_without_a_number_are_not_counted_as_timed(ready: Path) -> None:
+    path = ready / DESIGN_V2_DIR / launcher.EVIDENCE_FILENAME
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    evidence["pilot"] = launch_evidence_template()["pilot"]
+    path.write_text(json.dumps(evidence), encoding="utf-8")
+    found = {c.name: c for c in check_conditions(ready)}["L5"]
+    assert not found.holds and found.found.startswith("0 of 8 pilot members timed")
+
+
+def test_the_finished_pilot_becomes_the_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / DESIGN_V2_DIR
+    template = launch_evidence_template() | {"solver_version": "kept as it was"}
+    _write(directory / launcher.EVIDENCE_FILENAME, template)
+    store = _Store(tmp_path / "members", core_s=3600.0)
+    monkeypatch.setattr(launcher, "_store", lambda repo, which: store)
+    store.ran = list(range(7))
+    with pytest.raises(LaunchRefusedError, match=r"pilot is not finished.*\[7\]"):
+        launcher.record_pilot(tmp_path)
+    store.ran = list(range(8))
+    hours, size = launcher.record_pilot(tmp_path)
+    written = json.loads((directory / launcher.EVIDENCE_FILENAME).read_text(encoding="utf-8"))
+    assert written["solver_version"] == "kept as it was"
+    assert [r["index"] for r in written["pilot"]] == list(range(8))
+    assert {r["core_s"] for r in written["pilot"]} == {3600.0}
+    assert all(r["size_bytes"] == 100 for r in written["pilot"])
+    entries = table(LIBRARY_SEED, list(range(8))).release_entry_m
+    assert [r["release_entry_m"] for r in written["pilot"]] == pytest.approx(entries.tolist())
+    assert (hours, size) == projection(written["pilot"])

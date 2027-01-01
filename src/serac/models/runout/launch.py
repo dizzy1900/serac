@@ -20,6 +20,7 @@ machine for one member at a time, and a finished member is never run twice.
 from __future__ import annotations
 
 import ast
+import fcntl
 import functools
 import hashlib
 import importlib.machinery
@@ -27,7 +28,9 @@ import json
 import math
 import re
 import shutil
-from collections.abc import Callable, Iterable
+import tempfile
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -109,6 +112,7 @@ MIN_FREE_BYTES = 2 * 1024**3
 GRID30_COST = 10.0
 """The upper end of the planned cost of a 30 m member, in 60 m members (section 5.5)."""
 GRID30_BYTES = 4.0
+LOCK_FILENAME = "launcher.lock"
 
 STATISTICS_FILES = (
     "models/runout/bed_check.py",
@@ -501,14 +505,19 @@ def _l5(at: _Situation) -> Condition:
         math.isclose(float(a), b, rel_tol=0.01)
         for a, b in zip(written.groups(), (hours, size), strict=True)
     )
+    timed = [
+        i
+        for i, r in pilot.items()
+        if all(math.isfinite(_number(r.get(k))) for k in ("core_s", "size_bytes"))
+    ]
     return Condition(
         "L5",
         _measured_on_this_solver(at)
-        and len(pilot) == len(PILOT_MEMBERS)
+        and len(timed) == len(PILOT_MEMBERS)
         and hours <= MAX_CORE_HOURS
         and size <= MAX_BYTES
         and noted,
-        f"{len(pilot)} of {len(PILOT_MEMBERS)} pilot members timed; they project {hours:.1f} "
+        f"{len(timed)} of {len(PILOT_MEMBERS)} pilot members timed; they project {hours:.1f} "
         f"core-hours (at most {MAX_CORE_HOURS:g}) and {size / 1024**2:.0f} MB (at most "
         f"{MAX_BYTES / 1024**2:.0f}); the same in the launch record: {noted}",
     )
@@ -924,7 +933,56 @@ def _refuse_members_of_another_bed(store: Any, which: Block) -> None:
         )
 
 
+@contextmanager
+def _only_launcher(root: Path) -> Iterator[None]:
+    """Hold the lock of the members' folder, or raise. The system frees it if the process dies.
+
+    Two launchers would take the same unfinished member, and the second deletes the folder that the
+    first is about to write into. The budget is one for all blocks, so the lock is too.
+    """
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        lock = (root / LOCK_FILENAME).open("a")
+    except OSError as exc:
+        raise LaunchRefusedError(f"{root} may not be written to: {exc}") from exc
+    with lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise LaunchRefusedError(
+                f"another launcher is at work in {root}. Members run one after another"
+            ) from exc
+        yield
+
+
+def _refuse_what_cannot_be_kept(store: Any, which: Block) -> None:
+    """Raise before a member is run if its files, or their ledger rows, could not be written."""
+    folder, ledger = store.root / which.name, getattr(store, "ledger", None)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(dir=folder):
+            pass
+        if ledger is not None:
+            with ledger.path.open("a"):
+                pass
+    except OSError as exc:
+        raise LaunchRefusedError(
+            f"a member could not be stored: {exc.filename or folder} may not be written to: {exc}"
+        ) from exc
+    free = shutil.disk_usage(store.root).free
+    if free < MIN_FREE_BYTES:
+        raise LaunchRefusedError(
+            f"{free / 1024**3:.1f} GB are free on the disk and {MIN_FREE_BYTES / 1024**3:g} are "
+            "needed. Finished members are kept: start again when there is room"
+        )
+
+
 def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = None) -> Progress:
+    with _only_launcher(store.root):
+        return _run_alone(store, which, wanted, limit)
+
+
+def _run_alone(store: Any, which: Block, wanted: list[int], limit: int | None) -> Progress:
     _refuse_members_of_another_bed(store, which)
     spent = math.fsum(_core_s(path) for path in store.root.glob("*/*/run.json"))
     done = started = size = 0
@@ -938,12 +996,42 @@ def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = Non
                     f"{spent / 3600.0:.1f} core-hours spent and the budget is {MAX_CORE_HOURS:g}; "
                     "the rest goes to a job manifest (section 5.5)"
                 )
+            _refuse_what_cannot_be_kept(store, which)
             stored = store.run(which, index)
             started += 1
             spent += stored.core_s
         done += 1
         size += stored.size_bytes
     return Progress(which.name, done, len(wanted), spent / 3600.0, size)
+
+
+def record_pilot(repo: Path) -> tuple[float, float]:
+    """Write what the finished pilot measured into the evidence, and return what it projects.
+
+    Runs nothing and touches no other value of the file. L3 and L5 read these rows.
+    """
+    which = block(MAIN_BLOCK)
+    store = _store(repo, which)
+    members = {i: store.load(which, i) for i in PILOT_MEMBERS}
+    if missing := [i for i, m in members.items() if m is None]:
+        raise LaunchRefusedError(f"the pilot is not finished: no member {missing}")
+    rows = [
+        {
+            "index": i,
+            "core_s": m.core_s,
+            "size_bytes": m.size_bytes,
+            "release_entry_m": entry if math.isfinite(entry) else None,
+        }
+        for i, m in members.items()
+        for entry in (float(m.row.release_entry_m[0]),)
+    ]
+    path = repo / DESIGN_V2_DIR / EVIDENCE_FILENAME
+    file = _json(path)
+    if file.fault:
+        raise LaunchRefusedError(file.fault)
+    evidence = (file.content or launch_evidence_template()) | {"pilot": rows}
+    path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    return projection(rows)
 
 
 def assemble(repo: Path, directory: Path | None = None) -> Path:
