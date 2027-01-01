@@ -90,10 +90,17 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 31 December:** two agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work since the night of 31 December:** seven agents. If a branch is on GitHub, go on from there and do not start a second one.
 
 - `claude/channel-model`: whether a fast model of the valley along its own line can give arrival times where the grid cannot (gaps 109, 127; ADR-0037; new gaps 204 to 210).
 - `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
+- `claude/river-levels`: whether free, independent river levels exist that can tell the two candidate river beds apart (Q3, rule R3a, gap 98; new gaps 244 to 248).
+- `claude/forecast-safety`: a lock that keeps the new forecast out of alerts, a recount of its two new fields, and the code of test A (gaps 234 to 236; new gaps 249 to 251).
+- `claude/l2-evidence`: what can be shown about the solver faults without a measured effect on arrival (Q5, condition L2; new gaps 252 to 254; ADR-0038).
+- `claude/launch-either-bed`: the launcher made ready for either candidate bed, tried on made-up valleys only (Q3; new gaps 255 to 258; ADR-0039 if needed).
+- `claude/arrival-times-2`: the sources that the first search for arrival times left unread (gap 231; new gaps 259 to 261).
+
+None of them may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 31 December:** the owner's answers to Q6, Q7, Q8 and Q22 ([67](https://github.com/dizzy1900/serac/pull/67), [71](https://github.com/dizzy1900/serac/pull/71)); the corrected figures for flow over drops, with the two missed pools counted ([69](https://github.com/dizzy1900/serac/pull/69), gaps 211 and 212); and the forecast's chance of arrival and four volume classes ([72](https://github.com/dizzy1900/serac/pull/72), `CascadeForecast` 0.4.0, amendments 18 and 19, gaps 234 to 237), tried on made-up runs only.
 
@@ -186,7 +193,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 244 and ADR-0038. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, and 216 to 220 for `claude/ravaflow-comparison`. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 262 and ADR-0040. Held by open work: 43 has gaps 125 to 127 and ADR-0032; gaps 204 to 210 and ADR-0037 are kept for `claude/channel-model`, and 216 to 220 for `claude/ravaflow-comparison`. Gaps 244 to 261, ADR-0038 and ADR-0039 are kept for the five branches that began that night ("At work", above). Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
