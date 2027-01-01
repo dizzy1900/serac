@@ -410,4 +410,39 @@ of 63 and 72 degrees beside a true bed; limits moved without being named (none).
 **What it did not check:** the steps on real tiles, the live services, the way the token takes to the
 8 m files, its own attacks on GEDI and photons, the counts of open ground in A3.2, side valleys, and a
 river line drawn beside the channel. **Its findings were mended by the agent that wrote the code, and
-nobody has tried to refute the mends.**
+nobody had tried to refute the mends then. Section 13 tries some of them.**
+
+## 13. The whole command on the real river line, with made-up strips
+
+Done on 1 January 2027 by another AI agent (Claude Opus 5.6) that reviewed the code; no person has
+reviewed it. Until then `scripts/bed_evidence_answer.py` had never run from start to end. **No height
+of the strips is real** (`provenance: synthetic`); the river line, the two beds and the 30 m tiles are.
+
+`scripts/bed_evidence_rehearsal.py` takes the radar ground, cuts the floor of one of the two beds into
+it as the truth, and writes three strips with noise and shifts of +4, -3 and +7 m over km 0 to 45, in
+the form in which the account command writes them. Then every step runs, in a throwaway copy of the
+repository. The record is [`rehearsal.json`](rehearsal.json).
+
+| Trial | Bed that is the truth, 91 places | The other bed | Nine barriers |
+|---|---|---|---|
+| `patch-breach` is true | 75 agrees, 16 `null` | 55 agrees, 19 too deep, 17 `null` | all `unknown` |
+| `lower-of-two` is true | 75 agrees, 16 `null` | 48 agrees, 24 too high, 19 `null` | all `unknown` |
+| `patch-breach` is true, a real wall of 45 m at km 15.2, the third strip leans by 24 m | 78 agrees, 13 `null` | 57 agrees, 17 too deep, 17 `null` | all `unknown`; the leaning strip was refused |
+
+**No verdict on a bed was wrong**, the true bed was never spoken against, and the other one only in
+the right direction. The shifts were found to 0.2 m.
+
+**What it also shows:**
+
+- **No barrier was decided.** In most, the guard against a lake behind a real dam stopped "false". The
+  recorded beds have level steps where hollows were filled, so this truth is more level than a river
+  may be; a real floor could do better. The real wall at km 15.2 was not called real: the code took
+  its foot for the edge of a hole. All of that errs to `unknown`;
+- **"agrees" is a statement about the middle of a place.** A bed agrees where its median lies within
+  15 m, with the plan's margin for the tie. At km 0.48 to 0.96 `lower-of-two` lies up to 85 m too deep
+  over a few pieces and "agrees" at 30 m (the place became `null`, because 60 m said otherwise).
+
+**The mend of the token guard was tried too**, with a made-up token in 17 forms and eight addresses.
+The token went to NASA's hosts only. Seven altered forms are not recognised, such as hexadecimal,
+encoded twice, or half a token. They cannot reach the ledger by the ways known, because nothing that a
+server writes is kept. With a real token nothing was tried.

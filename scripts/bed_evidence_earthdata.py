@@ -80,8 +80,9 @@ TOKEN_HOSTS = frozenset({"harmony.earthdata.nasa.gov", "data.nsidc.earthdataclou
 """The only hosts that ever see the token, and only over https."""
 
 BELT_LASER_M = 300.0
-RESULT_NAME = re.compile(r"(?:ATL03|GEDI02_A)_[0-9A-Za-z_.-]{10,150}")
 """Photons and footprints are asked for within this distance of the river line."""
+RESULT_NAME = re.compile(r"(?:ATL03|GEDI02_A)_[0-9A-Za-z_.-]{10,150}")
+"""What the name of a laser result may look like; a name of any other form is refused."""
 BELT_MODEL_M = 1500.0
 """Elevation windows reach this far, so that open ground away from the river is inside."""
 PIECE_M = 5000.0

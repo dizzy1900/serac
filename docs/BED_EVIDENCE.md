@@ -129,6 +129,15 @@ river that no map shows is called a real wall. So look at a picture of a place b
 Made-up valleys are kinder than real ones. Expect many places to
 stay `null`.
 
+**The whole command was tried once more in a later review** ([results, section 13](../reports/bed_evidence/RESULTS.md)),
+with made-up strips on the real river line and one of the two beds as the truth. It gave no wrong
+verdict on a bed. Two things to know when you read its answers:
+
+- **"agrees" means the typical height of a place is within about 15 m.** Inside such a place a bed can
+  still lie tens of metres too deep or too high over 200 m of river;
+- **all nine suspected barriers stayed `unknown`** in every trial, also a real wall 45 m high. So
+  expect help with the question which bed is nearer, and little help with the barriers.
+
 The account costs nothing. A Sentinel-1 download in this project uses the same kind of account
 ([CREDENTIALS.md](CREDENTIALS.md)).
 
