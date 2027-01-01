@@ -13,7 +13,9 @@ That is checked against git, without the network: every list that `main` ever he
 beginning of today's. It needs the history, which CI checks out whole. **In a clone of depth one it
 cannot be seen,** by this or by anything else kept in the tree; the test skips there, and fails
 in CI. It sees what reached `main`: a branch may still put right what it has not merged. Somebody
-who rewrites `main` itself, or this test, gets past it.
+who rewrites `main` itself, or this test, gets past it. So does somebody who edits an entry inside
+a merge of `main` into a branch and then moves `main` forward to that branch without a merge of its
+own: a pull request with a merge commit, as `main` takes them, is seen.
 """
 
 from __future__ import annotations
@@ -49,11 +51,20 @@ def _numbers(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
 
+def _no_git_variables() -> dict[str, str]:
+    """`GIT_DIR` and its like, which git sets for hooks, would send every command elsewhere."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def _asked(repo: Path, *words: str) -> str | None:
     """What git says, or None if it says nothing of use."""
     try:
         done = subprocess.run(
-            ["git", "-C", str(repo), *words], capture_output=True, text=True, check=False
+            ["git", "-C", str(repo), *words],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=_no_git_variables(),
         )
     except OSError:
         return None
@@ -149,7 +160,8 @@ def test_words_for_people_are_not_content_and_a_property_of_that_name_is() -> No
 
 def _git(repo: Path, *words: str) -> None:
     who = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"]
-    subprocess.run(["git", "-C", str(repo), *who, *words], check=True, capture_output=True)
+    command = ["git", "-C", str(repo), *who, *words]
+    subprocess.run(command, check=True, capture_output=True, env=_no_git_variables())
 
 
 def _made_up(repo: Path, *lists: list[tuple[str, str]]) -> Path:
@@ -222,3 +234,17 @@ def test_no_listed_version_was_ever_edited() -> None:
         assert not os.environ.get("CI"), "CI has no history: this cannot be checked"
         pytest.skip("no history here: an edit of an old entry cannot be seen")
     assert edited == [], "never edit an earlier entry of versions.json; append one"
+
+
+def test_the_repository_asked_is_the_one_of_the_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Git sets `GIT_DIR` for hooks. The made-up commits of these tests may not go there."""
+    lock = _made_up(tmp_path / "r", [OLD])
+    other = _made_up(tmp_path / "other", [NEW])
+    before = _asked(other.parent, "rev-parse", "HEAD")
+    monkeypatch.setenv("GIT_DIR", str(other.parent / ".git"))
+    _git(lock.parent, "commit", "-q", "--allow-empty", "-m", "more")
+    assert edited_since(lock) == []
+    monkeypatch.delenv("GIT_DIR")
+    assert _asked(other.parent, "rev-parse", "HEAD") == before

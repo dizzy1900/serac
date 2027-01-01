@@ -1138,7 +1138,7 @@ def _run_trial(
             resume=resume,
             disturbances=disturbances,
         )
-    except ValueError as exc:
+    except trials.RefusedError as exc:
         _say(f"serac stream trial: REFUSED, nothing was started: {exc}")
         raise typer.Exit(REFUSED) from exc
     finally:

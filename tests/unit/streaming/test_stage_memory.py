@@ -6,6 +6,7 @@ Made-up signal on made-up buses, as in test_stage_restart.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -18,9 +19,12 @@ from serac.adapters.bus.in_memory import InMemoryBus
 from serac.adapters.bus.redis_streams import RedisStreamsBus
 from serac.domain import topics
 from serac.domain.detection import DetectionCandidate
+from serac.domain.life import SignOfLife
 from serac.ports.bus import MessageBus
 from serac.streaming import detector_stub, stage
 from serac.streaming.detector_stub import DetectorStub
+from serac.streaming.life import Teller
+from serac.streaming.stage import StageRunner
 
 A, B = KEYS
 
@@ -187,3 +191,58 @@ def test_an_alert_that_the_bus_has_lost_is_sent_again(repo_root: Path) -> None:
     bus.publish(copy(first, 1))
     run(bus, cap)
     assert len(told(bus)[1]) == 1
+
+
+# ---------------------------------------------------------------- what an independent agent found
+
+
+def held_s(detector: DetectorStub, key: str) -> float:
+    state = detector._channels[key]
+    return float(state.samples.size) / state.sampling_rate_hz
+
+
+@pytest.mark.parametrize("restarted", [False, True])
+def test_a_copy_that_bridges_a_filled_hole_is_taken(bus: MessageBus, restarted: bool) -> None:
+    """A record came before the hole in front of it was filled, and comes again after it."""
+    sent = list(envelopes(T0, 42, keys=(A,)))
+    publish(bus, [*sent[:12], sent[31], *sent[12:31]])
+    detector = DetectorStub()
+    run(bus, detector)
+    publish(bus, [copy(sent[31], 1), *sent[32:]])
+    if restarted:
+        detector = DetectorStub()
+    run(bus, detector)
+    assert held_s(detector, A) == 120
+
+
+def test_a_replay_does_not_make_the_same_record_unheard_later(bus: MessageBus) -> None:
+    (long_one,) = envelopes(T0, 1, record_s=90.0, keys=(A,))
+    detector = DetectorStub()
+    publish(bus, [long_one.model_copy(update={"replay_run_id": "made-up"}), copy(long_one, 1)])
+    run(bus, detector)
+    assert len(detections(bus)) == 2, "the replayed one and the one that came live"
+
+
+def test_the_sign_claims_no_more_than_the_detector_holds() -> None:
+    """A clock that drifts: each record fits on the one before it, and not on the buffer."""
+    bus = InMemoryBus()
+    late = timedelta(milliseconds=2)
+    for number, envelope in enumerate(envelopes(T0, 100, keys=(A,))):
+        chunk = envelope.payload
+        moved = chunk.model_copy(
+            update={
+                "start_time_utc": chunk.start_time_utc + number * late,
+                "end_time_utc": chunk.end_time_utc + number * late,
+            }
+        )
+        bus.publish(envelope.model_copy(update={"payload": moved}))
+    detector = DetectorStub()
+    teller = Teller(bus, "detector", now=lambda: T0 + timedelta(seconds=501))
+    runner = StageRunner(bus, detector, teller=teller)
+    while runner.step():
+        pass
+    assert detector.gap_resets > 0, "the drift has to be enough for this test to say anything"
+    teller.tell()
+    sign = bus.log(topics.LIFE)[-1].payload
+    assert isinstance(sign, SignOfLife)
+    assert sign.streams[0].unbroken_since_utc == detector._channels[A].since_utc

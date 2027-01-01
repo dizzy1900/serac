@@ -246,6 +246,14 @@ def _delays(plan: TrialPlan, records: Sequence[Record]) -> list[Delay]:
     ]
 
 
+def _longest_not_listening(evidence: Evidence, answers: Sequence[Answered]) -> float:
+    """The longest time from one answer that said `listening` to the next, or from an end of the
+    trial to one."""
+    times = [evidence.started, *(a.at for a in answers if a.condition == "listening")]
+    times.append(evidence.ended)
+    return max((later - earlier).total_seconds() for earlier, later in pairwise(times))
+
+
 @dataclass(frozen=True)
 class Report:
     rules: list[Rule]
@@ -258,6 +266,7 @@ class Report:
     delays: list[Delay] = field(default_factory=list)
     unwatched: list[Unwatched] = field(default_factory=list)
     unwatched_s: float = 0.0
+    longest_not_listening_s: float = 0.0
 
     @property
     def passed(self) -> bool:
@@ -459,6 +468,7 @@ def judge(plan: TrialPlan, evidence: Evidence) -> Report:
         delays=_delays(plan, evidence.records),
         unwatched=list(evidence.unwatched),
         unwatched_s=sum((u.until - u.since).total_seconds() for u in evidence.unwatched),
+        longest_not_listening_s=_longest_not_listening(evidence, answers),
     )
 
 
@@ -479,6 +489,9 @@ def report_text(plan: TrialPlan, report: Report, *, servers: str = "") -> str:
         + "".join(
             f" From {u.since:%FT%TZ} to {u.until:%FT%TZ}: {u.why}." for u in report.unwatched
         ),
+        "",
+        f"Longest without an answer that said listening: {report.longest_not_listening_s:.0f} s. "
+        "**No rule bounds that time:** a trial can pass with a station missing for most of it.",
         "",
         "## The kills",
         "",
@@ -592,6 +605,8 @@ class Running:
     files: dict[str, IO[Any]] = field(default_factory=dict)
     sessions: list[datetime] = field(default_factory=list)
     """When each run of this program began."""
+    starts: dict[tuple[datetime, str], int] = field(default_factory=dict)
+    """Of each run of this program and each link, the starts that its supervisor counted."""
     unwatched: list[Unwatched] = field(default_factory=list)
     lost: list[str] = field(default_factory=list)
     disturbed: list[Disturbed] = field(default_factory=list)
@@ -661,6 +676,8 @@ class Running:
             )
             for one in _lines_of(self.out / "unwatched.jsonl")
         ]
+        for one in _lines_of(self.out / "starts.jsonl"):
+            self.starts[datetime.fromisoformat(one["session"]), one["link"]] = one["starts"]
         self.gave_up = whole_lines(self.out / "gave_up.txt")
         self.lost = whole_lines(self.out / "lost.txt")
         for one in _lines_of(self.out / "disturbances.jsonl"):
@@ -676,6 +693,16 @@ class Running:
                 (datetime.fromisoformat(one["since"]), link, n)
                 for link, n in one["restarts"].items()
             ]
+
+    def count_starts(self) -> None:
+        """What the supervisors of the newest run of this program counted. A run of a link that
+        died before its first sign of life shows only here."""
+        for link in NOTE_OF:
+            note = read_note(self.out / NOTE_OF[link])
+            if note is not None and note.starts:
+                key = self.sessions[-1], link
+                self.starts[key] = note.starts
+                self.note("starts.jsonl", {"session": key[0], "link": link, "starts": note.starts})
 
     def look_for_losses(self) -> None:
         """Whether the bus still holds what was read last. If not, what came after it may be gone
@@ -712,6 +739,7 @@ class Running:
     def read_bus(self) -> bool:
         """False if the bus failed; what was not read is read the next time."""
         try:
+            self.look_for_losses()
             for stored in self._new(topics.LIFE):
                 sign = stored.envelope.payload if stored.envelope else None
                 if isinstance(sign, SignOfLife):
@@ -772,7 +800,9 @@ class Running:
         found: Counter[str] = Counter()
         for since, until in pairwise([*self.sessions, datetime.max.replace(tzinfo=UTC)]):
             runs = Counter(link for (link, _), first in self.runs.items() if since <= first < until)
-            for link, n in runs.items():
+            counted = {link: n for (at, link), n in self.starts.items() if at == since}
+            for link in {*runs, *counted}:
+                n = max(runs[link], counted.get(link, 0))
                 explained = 1 + sum(k.link == link and since <= k.at < until for k in self.kills)
                 explained += sum(
                     more
@@ -884,6 +914,10 @@ class Running:
             file.close()
 
 
+class RefusedError(ValueError):
+    """The trial was not begun or not gone on with, and nothing was started."""
+
+
 def whole_lines(path: Path) -> list[str]:
     """The lines of a file that were written whole. A half-written last one is taken away from the
     file, so that the next line does not grow onto it."""
@@ -916,7 +950,7 @@ def _hold(out: Path, wait_s: float) -> IO[Any]:
         fcntl.flock(mine, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError as exc:
         mine.close()
-        raise ValueError(f"the trial in {out} is still running") from exc
+        raise RefusedError(f"the trial in {out} is still running") from exc
     end = time.monotonic() + wait_s
     for name in NOTE_OF.values():
         with (out / f"{name}.supervisor.lock").open("a") as theirs:
@@ -926,7 +960,7 @@ def _hold(out: Path, wait_s: float) -> IO[Any]:
                 except BlockingIOError as exc:
                     if time.monotonic() > end:
                         mine.close()
-                        raise ValueError(
+                        raise RefusedError(
                             f"the supervisor of the earlier run still works on {name}"
                         ) from exc
                     time.sleep(1.0)
@@ -959,19 +993,19 @@ def run(
     used = (topics.LIFE, topics.WAVEFORMS, topics.DETECTIONS, topics.ALERTS)
     if resume:
         if not (out / "plan.json").exists():
-            raise ValueError(f"there is no trial in {out}")
+            raise RefusedError(f"there is no trial in {out}")
         if (out / "report.md").exists():
-            raise ValueError(f"the trial in {out} has ended; its report is there")
+            raise RefusedError(f"the trial in {out} has ended; its report is there")
     else:
         out.mkdir(parents=True, exist_ok=True)
         if any(out.iterdir()):
-            raise ValueError(f"{out} is not empty; a trial needs a folder of its own")
+            raise RefusedError(f"{out} is not empty; a trial needs a folder of its own")
     try:
         if not resume and (full := [t for t in used if bus.read_tail(t, count=1)]):
-            raise ValueError(f"the bus has to be empty, and holds messages on {', '.join(full)}")
+            raise RefusedError(f"the bus has to be empty, and holds messages on {', '.join(full)}")
         bus.read_tail(topics.LIFE, count=1)
     except BusError as exc:
-        raise ValueError(f"the bus cannot be read: {exc}") from exc
+        raise RefusedError(f"the bus cannot be read: {exc}") from exc
 
     lock = _hold(out, 120.0 if resume else 0.0)
     trial = Running(plan, out, commands, bus, say)
@@ -983,15 +1017,17 @@ def run(
         )
         watched = out / "watched"
         since = datetime.fromisoformat(watched.read_text()) if watched.exists() else started
-        gone = Unwatched(since, now_utc, DIED)
+        over = started + timedelta(seconds=plan.duration_s)
+        gone = Unwatched(since, max(since, min(now_utc, over)), DIED)
         trial.unwatched.append(gone)
         trial.note("unwatched.jsonl", asdict(gone))
         say(f"goes on with the trial; nobody watched since {since:%FT%TZ}")
         try:
+            trial.count_starts()
             trial.look_for_losses()
         except BusError as exc:
             lock.close()
-            raise ValueError(f"the bus cannot be read: {exc}") from exc
+            raise RefusedError(f"the bus cannot be read: {exc}") from exc
     else:
         started = now_utc
         (out / "plan.json").write_text(
@@ -1012,17 +1048,18 @@ def run(
     waiting = [d for d in disturbances if d.at_s >= elapsed]
     start = time.monotonic() - elapsed
     read_at = float("-inf")
-    stepped = time.monotonic()
+    stepped = time.monotonic(), time.time()
     try:
         if elapsed < plan.duration_s:
             trial.start()
         while (now := time.monotonic() - start) < plan.duration_s:
-            if (stood := time.monotonic() - stepped) > STOOD_S:
+            # The steady clock stops while a computer sleeps; then the other one shows it.
+            if (stood := max(time.monotonic() - stepped[0], time.time() - stepped[1])) > STOOD_S:
                 until = datetime.now(tz=UTC)
                 still = Unwatched(until - timedelta(seconds=stood), until, STOOD)
                 trial.unwatched.append(still)
                 trial.note("unwatched.jsonl", asdict(still))
-            stepped = time.monotonic()
+            stepped = time.monotonic(), time.time()
             trial.ask(now)
             if due and now >= due[0][1] and now < due[0][1] + KILL_WITHIN_S:
                 if trial.kill(due[0][0]):
@@ -1046,12 +1083,15 @@ def run(
                 trial.flush()
                 _write_now(out / "watched")
             time.sleep(0.2)
-        ended = datetime.now(tz=UTC)
+        # Gone on with after its end, a trial lasts until its end and no longer.
+        ended = min(datetime.now(tz=UTC), started + timedelta(seconds=plan.duration_s))
         for one, since in begun:
             one.end(trial)
             trial.end_of(one, since)
         begun = []
         trial.stop()
+        if elapsed < plan.duration_s:
+            trial.count_starts()
         for _ in range(10):  # what lies on the bus after the programs have ended
             if trial.read_bus():
                 break

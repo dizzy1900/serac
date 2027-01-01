@@ -40,7 +40,7 @@ Each link is killed once with SIGKILL: the feed, the detector stage, the alert s
 10. The trial's own program did not die, and the bus lost nothing before the trial had read it.
 11. Each disturbance of a trial with made-up servers (below) was seen in time, and an answer said "listening" again within 5 minutes of its end. At real servers there is none.
 
-One that fails is a fault to be mended, and the trial begins again. **Passed means that it came through this on one computer, and nothing more.**
+One that fails is a fault to be mended, and the trial begins again. **Passed means that it came through this on one computer, and nothing more.** In particular no rule says how much of the time an answer has to say "listening": the report gives the longest time without it, and a trial with a station missing until the first kill could pass.
 
 ## If the trial's own program dies
 

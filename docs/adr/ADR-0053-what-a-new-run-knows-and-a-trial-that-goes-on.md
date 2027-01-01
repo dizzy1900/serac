@@ -10,13 +10,15 @@ A new run of the detector stage read the newest 50,000 records of all streams to
 ## Decision
 
 1. **A new run reads all that the bus holds, and keeps of each stream** the newest records that together span the buffer and the longer of buffer and cooldown (420 s by default). The only limit left is what the bus has trimmed.
-2. **A record that was taken once is not taken again.** It is known by its start, length, rate and digest; the last 5,000 of each stream are remembered. The rule by which the detector fires is untouched.
+2. **A record that the buffer holds is not taken again.** It is known by its start, length, rate, digest and replay. One that the buffer no longer holds is taken as any late record, because it may join the two sides of a filled hole. The rule by which the detector fires is untouched.
 3. **A detection that is on the bus is not published again,** also when an older copy of its record fires once more. An alert already was not. Both stages look through all that the topic holds.
 4. **The trial can go on after its program died** (`--resume`): what it judges is added to files as it is read, each line with its number on the bus. **Such a trial is not passed** (rule 10 of `docs/CHAIN_TRIAL.md`), because the chain stopped with it and was started again by nobody's rule.
 
 ## Consequences
 
 - Reading a full topic of 100,000 records took 4.7 s on the bus in memory, on a loaded computer. With a real Redis it was not measured.
+- The sign of life of the detector claims no more than the detector's own buffer holds since its last hole. Before, a station whose clock drifted could be called unbroken while the buffer had just been emptied.
+- The first version of point 2 skipped a copy for ever. A second agent showed that this lost a detection that `main` would have made.
 - A record that overlaps another without being the same one is still taken as a hole, as before.
 - A stream whose records the bus has trimmed starts with an empty buffer. The chain then calls it blind until a minute of it has come.
 - Resuming a trial starts the feed again, which asks its servers for what it missed.

@@ -18,7 +18,7 @@ observation-driven detection.
 
 from __future__ import annotations
 
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -99,11 +99,12 @@ class DetectorStubConfig(BaseModel):
         }
 
 
-_Identity = tuple[datetime, int, float, str]
+_Identity = tuple[datetime, int, float, str, str | None]
 
 
-def _identity(chunk: SeismicTrace) -> _Identity:
-    return chunk.start_time_utc, chunk.npts, chunk.sampling_rate_hz, chunk.data_sha256
+def _identity(chunk: SeismicTrace, run: str | None) -> _Identity:
+    """A replayed record is another one than the same record as it came live."""
+    return chunk.start_time_utc, chunk.npts, chunk.sampling_rate_hz, chunk.data_sha256, run
 
 
 def _order(message_id: str) -> tuple[int, ...]:
@@ -137,6 +138,8 @@ class RatioSample:
 class _ChannelState:
     sampling_rate_hz: float
     start_utc: datetime
+    since_utc: datetime
+    """Of the first sample since the last hole. The buffer holds only the newest of them."""
     samples: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.float64))
     trace_ids: list[str] = field(default_factory=list)
     last_fired_utc: datetime | None = None
@@ -210,16 +213,28 @@ class DetectorStub(Stage):
 
     # --- buffer management ----------------------------------------------------------------
 
-    def _remember(self, chunk: SeismicTrace) -> None:
+    def _remember(self, chunk: SeismicTrace, run: str | None) -> None:
         taken = self._taken.setdefault(chunk.sncl.key, {})
-        taken[_identity(chunk)] = None
+        taken[_identity(chunk, run)] = None
         if len(taken) > REMEMBERED:
             del taken[next(iter(taken))]
 
-    def _knows(self, chunk: SeismicTrace) -> bool:
-        """A record that is on the bus twice is taken once: taken again it would not fit on, so
-        the buffer would be emptied, and a long one could fire a second time."""
-        return _identity(chunk) in self._taken.get(chunk.sncl.key, {})
+    def _knows(self, chunk: SeismicTrace, run: str | None) -> bool:
+        """A record that the buffer holds is not taken again: it would not fit on, so the buffer
+        would be emptied, and a long one could fire a second time. One that the buffer no longer
+        holds is taken as any late record: it may be what joins the two sides of a filled hole."""
+        state = self._channels.get(chunk.sncl.key)
+        if state is None or _identity(chunk, run) not in self._taken.get(chunk.sncl.key, {}):
+            return False
+        slack = timedelta(seconds=self.config.gap_tolerance_samples / state.sampling_rate_hz)
+        return state.start_utc - slack <= chunk.end_time_utc <= state.end_utc + slack
+
+    def held_since(self, envelope: Envelope[BaseModel]) -> datetime | None:
+        chunk = envelope.payload
+        if not isinstance(chunk, SeismicTrace):
+            return None
+        state = self._channels.get(chunk.sncl.key)
+        return None if state is None else state.since_utc
 
     def _append(self, chunk: SeismicTrace, samples: np.ndarray) -> _ChannelState:
         key = chunk.sncl.key
@@ -237,7 +252,9 @@ class DetectorStub(Stage):
                 self.gap_resets += 1
         if state is None:
             state = _ChannelState(
-                sampling_rate_hz=chunk.sampling_rate_hz, start_utc=chunk.start_time_utc
+                sampling_rate_hz=chunk.sampling_rate_hz,
+                start_utc=chunk.start_time_utc,
+                since_utc=chunk.start_time_utc,
             )
             self._channels[key] = state
         state.samples = np.concatenate([state.samples, samples])
@@ -277,8 +294,9 @@ class DetectorStub(Stage):
         keep_s = self.config.buffer_seconds + max(
             self.config.buffer_seconds, self.config.cooldown_seconds
         )
-        windows: dict[str, deque[tuple[str, SeismicTrace]]] = {}
+        windows: dict[str, deque[tuple[str, SeismicTrace, str | None]]] = {}
         spans: dict[str, float] = {}
+        copies: dict[str, Counter[_Identity]] = {}
         in_hand: list[DetectionCandidate] = []
         for number, stored in enumerate(all_of(bus, self.input_topic)):
             if number % 100 == 0:
@@ -296,22 +314,34 @@ class DetectorStub(Stage):
                 chunk.is_synthetic and not self.config.allow_synthetic
             ):
                 continue
-            if self._knows(chunk):
-                continue
-            self._remember(chunk)
             key = chunk.sncl.key
             window = windows.setdefault(key, deque())
-            window.append((stored.envelope.message_id, chunk))
-            spans[key] = spans.get(key, 0.0) + chunk.npts / chunk.sampling_rate_hz
-            while spans[key] - window[0][1].npts / window[0][1].sampling_rate_hz >= keep_s:
-                oldest = window.popleft()[1]
-                spans[key] -= oldest.npts / oldest.sampling_rate_hz
+            count = copies.setdefault(key, Counter())
+            run = stored.envelope.replay_run_id
+            window.append((stored.envelope.message_id, chunk, run))
+            # A record that came twice spans its time once, so a burst of copies pushes nothing out.
+            ident = _identity(chunk, run)
+            count[ident] += 1
+            if count[ident] == 1:
+                spans[key] = spans.get(key, 0.0) + chunk.npts / chunk.sampling_rate_hz
+            while len(window) > 1:
+                _, oldest, oldest_run = window[0]
+                ident = _identity(oldest, oldest_run)
+                alone = oldest.npts / oldest.sampling_rate_hz if count[ident] == 1 else 0.0
+                if spans[key] - alone < keep_s:
+                    break
+                window.popleft()
+                count[ident] -= 1
+                spans[key] -= alone
         for window in windows.values():
-            for number, (cause, chunk) in enumerate(window):
+            for number, (cause, chunk, run) in enumerate(window):
                 if number % 100 == 0:
                     beat()
+                if self._knows(chunk, run):
+                    continue
                 try:
                     state = self._append(chunk, decode_samples(chunk))
+                    self._remember(chunk, run)
                 except Exception:  # what one record does must not end every later run, too
                     self._channels.pop(chunk.sncl.key, None)
                     continue
@@ -328,7 +358,7 @@ class DetectorStub(Stage):
 
     # --- stage ------------------------------------------------------------------------------
 
-    def evaluate(self, chunk: SeismicTrace) -> DetectionCandidate | None:
+    def evaluate(self, chunk: SeismicTrace, run: str | None = None) -> DetectionCandidate | None:
         """Ingest one chunk; return a candidate when the placeholder fires."""
         if chunk.is_synthetic and not self.config.allow_synthetic:
             raise SyntheticInputRefusedError(
@@ -336,11 +366,11 @@ class DetectorStub(Stage):
                 "is required to process it"
             )
         self.chunks_seen += 1
-        if self._knows(chunk):
+        if self._knows(chunk, run):
             self.repeated += 1
             return None
         state = self._append(chunk, decode_samples(chunk))
-        self._remember(chunk)
+        self._remember(chunk, run)
         filled_s = state.samples.size / state.sampling_rate_hz
         if filled_s < self.config.min_fill_seconds:
             return None
@@ -406,7 +436,9 @@ class DetectorStub(Stage):
             raise NotAChunkError(
                 f"expected SeismicTrace on {self.input_topic}, got {type(chunk).__name__}"
             )
-        candidate = self._answers.get(received.envelope.message_id) or self.evaluate(chunk)
+        candidate = self._answers.get(received.envelope.message_id) or self.evaluate(
+            chunk, received.envelope.replay_run_id
+        )
         if candidate is None:
             return []
         self._answers[received.envelope.message_id] = candidate

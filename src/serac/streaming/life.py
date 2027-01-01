@@ -89,15 +89,19 @@ class Teller:
         self._streams: dict[str, _Taken] = {}
         self._stuck: str | None = None
 
-    def took(self, envelope: Envelope[BaseModel]) -> None:
-        """The link has finished this message. Of a replay or of made-up signal nothing is noted:
-        nobody has heard a station by it."""
+    def took(self, envelope: Envelope[BaseModel], held_since: datetime | None = None) -> None:
+        """The link has finished this message. `held_since` is since when the stage itself holds
+        that stream without a hole; no more than that is claimed. Of a replay or of made-up
+        signal nothing is noted: nobody has heard a station by it."""
         if envelope.replay_run_id is not None:
             return
         self._last_input = self._now()
         chunk = envelope.payload
         if isinstance(chunk, SeismicTrace) and chunk.provenance.source is TraceSource.seedlink:
             self._took_signal(chunk)
+            taken = self._streams[chunk.sncl.key]
+            if held_since is not None and taken.since is not None:
+                taken.since = max(taken.since, held_since)
 
     def _took_signal(self, chunk: SeismicTrace) -> None:
         taken = self._streams.setdefault(chunk.sncl.key, _Taken(None, self._steady()))

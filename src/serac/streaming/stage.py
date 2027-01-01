@@ -137,6 +137,11 @@ class Stage(ABC):
         every sign of life, because nothing else tells for a stage that waits for days."""
         return None
 
+    def held_since(self, envelope: Envelope[BaseModel]) -> datetime | None:
+        """Since when this stage holds, without a hole, the stream of the message that it has
+        just taken, or None if it does not keep that. The sign of life claims no more."""
+        return None
+
     def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
         """The number of a message on the bus that says what `envelope` would say again, or None."""
         return None
@@ -226,7 +231,7 @@ class StageRunner:
         self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
         self.processed += 1
         if self._teller is not None:
-            self._teller.took(received.envelope)
+            self._teller.took(received.envelope, self.stage.held_since(received.envelope))
         return True
 
     def _write(self, envelope: Envelope[BaseModel]) -> str:

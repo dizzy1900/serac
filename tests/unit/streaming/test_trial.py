@@ -533,3 +533,52 @@ def test_the_program_does_its_disturbances_and_writes_them_down(
     report = json.loads((out / "report.json").read_text())
     held = {rule["number"] for rule in report["rules"] if rule["held"]}
     assert {7, 8, 9, 10} <= held, (out / "report.md").read_text()
+
+
+def test_a_start_that_nobody_explains_is_seen_though_the_run_gave_no_sign(tmp_path: Path) -> None:
+    """A run that dies while it reads the bus back never says that it lives. Its supervisor
+    counted it."""
+    running = trials.Running(PLAN, tmp_path, Commands({}, [], []), InMemoryBus(), lambda _: None)
+    running.sessions = [T0]
+    running.kills = [KillDone("detector", at(600), None)]
+    running.starts = {(T0, "detector"): 3, (T0, "cap"): 1}
+    assert running.started_again() == {"detector": 1, "cap": 0}
+
+
+def test_what_the_bus_loses_while_the_trial_runs_is_noticed(tmp_path: Path) -> None:
+    class Loses(InMemoryBus):
+        def empty(self, topic: str) -> None:
+            self._logs[topic] = []
+
+    bus = Loses()
+    for envelope in envelopes(T0, 3):
+        bus.publish(envelope)
+    running = trials.Running(PLAN, tmp_path, Commands({}, [], []), bus, lambda _: None)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(trials, "_when", lambda _id: T0)
+        assert running.read_bus() and not running.lost
+        bus.empty(topics.WAVEFORMS)
+        assert running.read_bus() and running.lost == [topics.WAVEFORMS]
+    running.close()
+
+
+def test_a_trial_gone_on_with_after_its_end_counts_no_time_after_it(tmp_path: Path) -> None:
+    started = datetime.now(tz=UTC) - timedelta(days=7)
+    (tmp_path / "plan.json").write_text(json.dumps({"started": started.isoformat()}))
+    (tmp_path / "watched").write_text((started + timedelta(seconds=2000)).isoformat())
+    report = run_trial(PLAN, tmp_path, Commands({}, [], []), InMemoryBus(), print, resume=True)
+    assert report.unwatched_s == pytest.approx(PLAN.duration_s - 2000)
+    silent = next(rule for rule in report.rules if rule.number == 6)
+    assert "the longest 2400 s" in silent.detail
+
+
+def test_the_report_says_how_long_the_chain_did_not_listen() -> None:
+    answers = [
+        answer((a.at - T0).total_seconds(), "partly_blind")
+        if (a.at - T0).total_seconds() < 300
+        else a
+        for a in good().answers
+    ]
+    report = judge(PLAN, replace(good(), answers=answers))
+    assert report.longest_not_listening_s == 330
+    assert "Longest without an answer that said listening: 330 s" in report_text(PLAN, report)
