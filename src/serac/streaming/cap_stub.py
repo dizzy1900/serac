@@ -9,7 +9,8 @@ CAP 1.2 XSD before publishing; an invalid rendering raises instead of reaching t
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -20,6 +21,7 @@ from serac.domain.cap import CAPInfo, CAPKeyValue, CAPMessage
 from serac.domain.codec import wrap
 from serac.domain.detection import DetectionCandidate
 from serac.domain.envelope import Envelope
+from serac.domain.seismic import Sncl
 from serac.ports.bus import Received
 from serac.ports.clock import Clock, WallClock
 from serac.streaming.stage import Stage, UnusableMessageError
@@ -99,6 +101,30 @@ def cap_message_for(
     )
 
 
+def trouble_with(build: Callable[[DetectionCandidate, datetime], object]) -> str | None:
+    """Why no message can be made now, or None: one is made of a made-up detection, checked and
+    thrown away. It is never published, so nobody can take it for an alert."""
+    now = datetime.now(tz=UTC)
+    example = DetectionCandidate(
+        detection_id="made-up-self-check",
+        sncl=Sncl(network="XX", station="CHECK", location="", channel="BHZ"),
+        detected_at_stream_utc=now,
+        score=1.0,
+        threshold=1.0,
+        detector="self-check",
+        detector_version="0.0.0",
+        is_stub=True,
+        window_start_utc=now,
+        window_end_utc=now,
+        notes="Made up for a self-check. Never published.",
+    )
+    try:
+        build(example, now)
+    except Exception as exc:
+        return f"cannot make a message: {type(exc).__name__}: {exc}"
+    return None
+
+
 class CapStub(Stage):
     """`serac.detections` -> `serac.alerts`, refusing to publish an XSD-invalid message."""
 
@@ -132,6 +158,13 @@ class CapStub(Stage):
             )
         self.rendered += 1
         return message.model_copy(update={"xml": xml.decode("utf-8")})
+
+    def trouble(self) -> str | None:
+        rendered = self.rendered
+        try:
+            return trouble_with(lambda example, _now: self.build(example))
+        finally:
+            self.rendered = rendered
 
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         detection = received.envelope.payload

@@ -107,14 +107,15 @@ fault, in three the fault does not touch an arrival, so no number can exist, and
 
 ## 4. Which river bed may carry the runs?
 
-The elevation model has false walls across the gorge. Five repaired beds were built. We allow at most 0.5 million m³ of false fill at the edge of the map and 10 m of fill in the river, on both grids. We chose both limits without data.
-Only the bed `lower-of-two` meets them. It fails nine of its own design rules at 60 m cells and a tenth at 30 m. It cuts the river ground by up to 204 m at 60 m and 222 m at 30 m, and it believes one elevation source (AW3D30) where two others disagree with it.
+The elevation model has false walls across the gorge. Six repaired beds were built. We allow at most 0.5 million m³ of false fill at the edge of the map and 10 m of fill in the river, on both grids. We chose both limits without data.
+Two beds meet them. `lower-of-two` fails nine of its own design rules at 60 m cells and a tenth at 30 m. It cuts the river ground by up to 204 m at 60 m and 222 m at 30 m, and it believes one elevation source (AW3D30) where two others disagree with it.
+`patch-breach` cuts longer channels, but only through ground that the elevation model GLO-30 had itself patched from other sources. It fails nine of its rules at 60 m too, cuts up to 87 m, and passes at 30 m only by cutting patches that a second source also shows. The owner has accepted neither.
 
-**Open:** `bed/RESULTS.md` (sections 1, 4 and 12), `bed/DESIGN.md` (section B2: is each barrier real?), `bed/l11_profiles.csv` (the ground along the river at the four places in doubt, km 11 to 16, 17 to 19, 21 to 24 and 50 to 52).
+**Open:** `bed/RESULTS.md` (sections 1, 4, 12 and 13), `bed/DESIGN.md` (section B2: is each barrier real? section D5: where to look), `bed/l11_profiles.csv` (the ground along the river at the four places in doubt, km 11 to 16, 17 to 19, 21 to 24 and 50 to 52).
 
 **Please say:**
 
-- May `lower-of-two` be used? If not, would you cut longer channels through one trusted source, or do something else?
+- May `lower-of-two` or `patch-breach` be used? If neither, what would you do instead?
 - At each of the four places: false wall, real barrier, or not decidable without a survey?
 - Are the two limits sensible? If not, what should be limited?
 - Which data would settle it at the lowest cost?

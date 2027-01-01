@@ -263,6 +263,15 @@
                 }
               ],
               "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                },
                 "unit": {
                   "const": "days"
                 }
@@ -438,6 +447,15 @@
                 }
               ],
               "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "magnitude"
+                      }
+                    }
+                  }
+                },
                 "unit": {
                   "const": "magnitude"
                 }
@@ -472,6 +490,15 @@
                 }
               ],
               "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "magnitude"
+                      }
+                    }
+                  }
+                },
                 "unit": {
                   "const": "magnitude"
                 }
@@ -770,6 +797,15 @@
                 }
               ],
               "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "min"
+                      }
+                    }
+                  }
+                },
                 "unit": {
                   "const": "min"
                 }
@@ -812,6 +848,15 @@
                 }
               ],
               "properties": {
+                "estimates": {
+                  "items": {
+                    "properties": {
+                      "unit": {
+                        "const": "m"
+                      }
+                    }
+                  }
+                },
                 "unit": {
                   "const": "m"
                 }
@@ -864,6 +909,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m3"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -914,6 +980,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -937,6 +1024,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "persons"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -1004,6 +1112,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m/s"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -1044,10 +1173,33 @@
             }
           ],
           "properties": {
+            "best": {
+              "maximum": 1,
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "fraction"
+                  }
+                }
+              }
+            },
             "high": {
-              "maximum": 1
+              "maximum": 1,
+              "minimum": 0
             },
             "low": {
+              "maximum": 1,
               "minimum": 0
             },
             "unit": {
@@ -1073,6 +1225,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "km"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },
@@ -1088,7 +1261,7 @@
       "default": null
     },
     "schema_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Schema Version",
       "type": "string"
@@ -1126,6 +1299,15 @@
             }
           ],
           "properties": {
+            "estimates": {
+              "items": {
+                "properties": {
+                  "unit": {
+                    "const": "m"
+                  }
+                }
+              }
+            },
             "unit": {
               "const": "m"
             }
@@ -1149,6 +1331,27 @@
             }
           ],
           "properties": {
+            "best": {
+              "minimum": 0
+            },
+            "estimates": {
+              "items": {
+                "properties": {
+                  "high": {
+                    "minimum": 0
+                  },
+                  "low": {
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "const": "m3"
+                  }
+                }
+              }
+            },
+            "high": {
+              "minimum": 0
+            },
             "low": {
               "minimum": 0
             },

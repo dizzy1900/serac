@@ -200,3 +200,99 @@ any band was computed, but after the collected times had been seen.
 10. **Rows changed:** Giétro (Martigny: kind of distance unspecified; Le Châble: a second distance), Redoubt 2009 (a third start), Ruapehu 2007
     (sensor tower: `unclear`), notes at Parraguirre and Longview, the Seti rows confirmed.
 11. **A new word for how something was seen,** `satellite_image`, for the row below Joshimath. It gets the errors of an instrument.
+
+## Second search
+
+Written on 31 December 2026 by an AI agent (Claude), committed and pushed before any source of this second
+search was opened, and before any web search for one. **No person has reviewed it.** The first search stopped at
+its download limit with known sources unread (gap 231). This section says which sources are read now.
+
+**This search is not blind.** The author has read the result of the first: no band for any kind; the fullest cell
+of one kind has four valleys (rock and ice, 5 to 25 km); beyond 25 km there are 21 places in 13 valleys; one cell of
+all kinds passes the rule. So the author can guess what a new row would do to a cell. To keep that out:
+
+- a source is opened because it stands in the list below, in the order of the list, and not because of what it would
+  do to a cell;
+- **everything** found in an opened source goes in, by the rules above: fronts, crests and unclear arrivals, near and
+  far, new events and new places or second readings of events already held, whatever they do to a band, a miss or
+  the vote on slowing. A source that holds nothing usable is listed with the reason;
+- every rule, class, error and condition of sections 1 to 11 and of the changes after the first search stays as it is.
+  No limit is moved, no class joined, no kind of source added.
+
+**Limits.** All downloads of this second search together stay under **200 MB** (each of the two reading agents 75 MB,
+the second reading and the last check 20 MB each, the coordinator 10 MB). One file at most 45 MB. A file fetched once
+may be read again from the copy kept outside the repository, after its checksum is compared. No login, no payment, no
+copy from a pirate site, no way round a captcha or a browser challenge; what does not open openly is listed as not
+opened. Where an archive of the web or a repository of the author's institution holds an open copy, that is allowed.
+An item that does not fit into what is left of a share is listed as not opened for that reason. Files of more than
+10 MB, marked (large), are fetched after the rest of the same share.
+
+**Where an item names no document,** one web search is made for the event's name with "arrival time flood", and the
+first two results, in the order given, that are a paper, thesis or agency report are opened. A source that an opened
+source merely cites is not followed, with one exception, item A1 and A2. The press and encyclopaedias stay out as in
+section 7.
+
+**Share A, volcanoes (first reading agent), in this order**
+
+1. Pierson, Wood and Driedger 2014, Journal of Applied Volcanology: the table of lahar travel times.
+2. Pierson 1998, Bulletin of Volcanology, travel times of wet volcanic mass flows. For 1 and 2: then the sources that
+   their tables cite for timed events, in the order cited, if openly readable.
+3. Lowe and others 1986 (Nature) and Pierson and others 1990 (Journal of Volcanology and Geothermal Research) on
+   Nevado del Ruiz 1985.
+4. The report of the US National Research Council on the eruption of Nevado del Ruiz (1991), and Voight 1990.
+5. USGS Professional Paper 1250, the chapters on the lahars of 1980; Professional Paper 1447-A (large);
+   Pierson 1985 on Pine Creek and Muddy River (GSA Bulletin).
+6. The lahar of Mount St. Helens of 19 March 1982: USGS Professional Paper 1586 (large). Open-File Report 85-500 is
+   94 MB and above the limit for one file.
+7. Capra and others 2004 on the lahars of Popocatépetl of 1997 and 2001.
+8. The lahars of Calbuco 2015 (search rule).
+9. Gallino and Pierson 1985, USGS Water-Supply Paper 2273, Polallie Creek 1980.
+
+**Share B, lakes, ice, dams and rock (second reading agent), in this order**
+
+1. Cook and others 2018 (Science) on the flood of 2016 in the Bhote Koshi of Sindhupalchok. This river is not the one
+   of Rasuwa that section 2 leaves out.
+2. Lemthang Tsho 2015: Gurung and others 2017, and the ICIMOD page on the event.
+3. Dig Tsho 1985: Vuichard and Zimmermann 1987; Cenderelli and Wohl 2001 and 2003.
+4. Kolka 2002: Huggel and others 2005; Kääb and others 2003; Evans and others 2009; Kotlyakov and others 2004;
+   Zaalishvili and others 2014.
+5. Skaftá floods: the reports of the Icelandic Meteorological Office on travel times and on the flood of 2018 (the
+   handbook 2013-003 among them); Einarsson 2009 on the Skaftá cauldrons.
+6. Travel times of other jökulhlaups: Björnsson 2002 (subglacial lakes and jökulhlaups in Iceland), and the search rule
+   for "jökulhlaup travel time gauge".
+7. Palcacocha 1941: Mergili and others 2020. Laguna 513: Schneider and others 2014; Carey and others 2012.
+   Salkantay 2020: Vilca and others 2021. Ventisquero Negro 2009: Worni and others 2012.
+8. Mantaro 1945 and 1974: Snow 1964; Lee and Duncan 1975.
+9. Riñihuazo 1960; Poerua 1999 (the research report, large); Shishper 2022; Badswat 2018; Dharali 2025;
+   Guangxieco 1988; Ranzeria Co 2013 (search rule for each).
+10. Bashkara 2017, the paper at ges.rgo.ru; the review of the Almatinka debris flows (large); the chapter of the
+    Japanese Cabinet Office on Zenkoji 1847 (large).
+
+Items are from the leads of the first search that failed for want of downloads, and from the task of this search.
+Leads that were closed, refused or empty of times are not tried again, except where named above. A title or year
+given here from memory may be wrong; the source opened is recorded with what it says of itself, and a DOI only after
+Crossref resolved it.
+
+**Who does what.** Two agents read, one for each share. A third agent, which collected nothing, opens every new row at
+its source again; what it cannot confirm is corrected or taken out, and both are counted. A fourth, given this plan,
+the changes and these rules, opens at least a third of the new sources and all of those behind a new row beyond
+25 km, and computes the bands with its own program.
+
+### What was done differently in the second search
+
+Added after it, by the coordinating agent. Nothing above was edited.
+
+1. **The order for large files was not kept.** Two files of over 10 MB in each share were fetched before the rest of their
+   share (in share B: VÍ 2018-016 and Lee and Duncan). Some later items were then listed as not fitting the share. The size
+   limits were kept: about 127 MB for the two shares, well under 1 MB for the second reading and about 18 MB for the last check.
+2. **Refusals.** Publishers refused several items. Twice the tool's permission system refused an agent that went on to
+   look for an open copy; neither was tried another way.
+3. **Times read off plotted curves** were added by the second reader, with errors of its own judgement, as the first search
+   did at Baige.
+4. **One reading kept twice was taken out by the last check** (Yungay, 3 minutes), by section 3. With it, the row at Yungay
+   entered no band; without it, it does.
+5. **Section 10 in the program, noted now:** for an event without a start, "at least 1.5 times as far" compares the last place
+   with the second, not the first. Read the other way, Skaftá 2015 votes too: 9 of 10 (p = 0.02), with the Shyok 9 of 11
+   (p = 0.07). The rule's word is the same either way. The program was not changed.
+6. **Section 8 in the program, noted now:** the distance class is taken from the middle after the distance error. With the
+   printed middle, Kharapani (20 to 30 km) would fall in 5 to 25 km instead of beyond.

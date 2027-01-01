@@ -1,0 +1,170 @@
+{
+  "$defs": {
+    "HeardStream": {
+      "additionalProperties": false,
+      "description": "How far one link has taken one stream.",
+      "properties": {
+        "newest_sample_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "End of the newest record that this link has taken; null if none.",
+          "title": "Newest Sample Utc"
+        },
+        "stream": {
+          "description": "NET.STA.LOC.CHA",
+          "minLength": 1,
+          "title": "Stream",
+          "type": "string"
+        },
+        "unbroken_since_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For `detector`: it has taken every sample from here to the newest. Null if the last record it took did not fit on, was flat or was dated in the future; always null for `feed`.",
+          "title": "Unbroken Since Utc"
+        },
+        "unchanged_s": {
+          "description": "For how long that has not moved on, by a clock that cannot be set.",
+          "minimum": 0,
+          "title": "Unchanged S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "stream",
+        "newest_sample_utc",
+        "unchanged_s",
+        "unbroken_since_utc"
+      ],
+      "title": "HeardStream",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/dizzy1900/serac/contracts/sign-of-life.v0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One link says that it works, and what it last saw. Not an alert, and not an all-clear.",
+  "properties": {
+    "contract_version": {
+      "default": "0.1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "ending": {
+      "description": "True in the last sign of a program that stops in order.",
+      "title": "Ending",
+      "type": "boolean"
+    },
+    "last_input_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When it last finished a message of its input. Null if never in this run: for `cap` that is usual, because detections are rare.",
+      "title": "Last Input At Utc"
+    },
+    "last_loss_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When it last gave up a message, or found that some were gone.",
+      "title": "Last Loss At Utc"
+    },
+    "last_output_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The bus's number of the last message that this run of `detector` or `cap` wrote. Who reads this can ask the bus whether it is still there.",
+      "title": "Last Output Id"
+    },
+    "link": {
+      "enum": [
+        "feed",
+        "detector",
+        "cap"
+      ],
+      "title": "Link",
+      "type": "string"
+    },
+    "number": {
+      "description": "Goes up by one with each sign of a run.",
+      "minimum": 1,
+      "title": "Number",
+      "type": "integer"
+    },
+    "run_id": {
+      "description": "New at each start of the program.",
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "said_at_utc": {
+      "format": "date-time",
+      "title": "Said At Utc",
+      "type": "string"
+    },
+    "streams": {
+      "description": "For `feed` each stream that it asks for, for `detector` each that it has taken, for `cap` none.",
+      "items": {
+        "$ref": "#/$defs/HeardStream"
+      },
+      "title": "Streams",
+      "type": "array"
+    },
+    "trouble": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Why this link cannot do its work though it runs; null if it knows of nothing.",
+      "title": "Trouble"
+    }
+  },
+  "required": [
+    "link",
+    "run_id",
+    "number",
+    "said_at_utc",
+    "ending",
+    "trouble",
+    "last_input_at_utc",
+    "last_loss_at_utc",
+    "last_output_id",
+    "streams"
+  ],
+  "title": "SignOfLife",
+  "type": "object"
+}

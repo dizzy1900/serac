@@ -13,4 +13,7 @@ DETECTIONS: Final = "serac.detections"
 ALERTS: Final = "serac.alerts"
 """`CAPMessage` records emitted by the CAP stage."""
 
-ALL_TOPICS: Final[tuple[str, ...]] = (WAVEFORMS, DETECTIONS, ALERTS)
+LIFE: Final = "serac.life"
+"""`SignOfLife` records of the feed and of every stage after it. Never an alert."""
+
+ALL_TOPICS: Final[tuple[str, ...]] = (WAVEFORMS, DETECTIONS, ALERTS, LIFE)

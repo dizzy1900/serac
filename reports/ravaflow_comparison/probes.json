@@ -1,0 +1,32 @@
+{
+  "empty": "no empty cells were seen",
+  "made_with": {
+    "image": "sha256:b109bfe5a34d16c0a4d1ce73ff9e3e4d07d07ace57098852c700f5a6306d7435",
+    "plan_sha256": "cc21482c28af12dce9c670d7c2192887f3531f04a443fe06d833c6e162fffd3c",
+    "release": "4.0G revision 7",
+    "translation": "f8c468ce61521643accae7e383ea69794ca8c0d8ff8861b11aea9798ff26e31b"
+  },
+  "repeat": false,
+  "seen": {
+    "P1-60m speed@100": 13.05507279737584,
+    "P1-60m time@100": 100.1,
+    "P1-60m volume_error": 0.05483124999999989,
+    "P2-60m speed@100": 9.09746886061701,
+    "P2-60m time@100": 100.5,
+    "P2-60m volume_error": 0.09026524999999985,
+    "P3-60m speed@20": 15.567880045560216,
+    "P3-60m time@20": 20.0,
+    "P3-60m volume_error": 0.031315375000000145,
+    "P4-east-60m east@20": 189.94080177594628,
+    "P4-east-60m north@20": 0.0,
+    "P4-east-60m time@20": 19.0,
+    "P4-east-60m volume_error": 8.499999999989072e-05,
+    "P4-north-60m east@20": 0.0,
+    "P4-north-60m north@20": 189.9408017759465,
+    "P4-north-60m time@20": 19.0,
+    "P4-north-60m volume_error": 8.499999999989072e-05
+  },
+  "stop": null,
+  "time_of": "the time in the summary file (tsum)",
+  "zeta": "xi"
+}

@@ -2,13 +2,13 @@
  "warning": "NOT FOR PLANNING. No person has checked this. No forecast for any valley.",
  "plan": "reports/arrival_times/PLAN.md",
  "counts": {
-  "valleys": 25,
-  "events": 33,
-  "rows": 120,
-  "rows_in_a_band": 32,
-  "rows_beyond_25_km_in_a_band": 21,
+  "valleys": 28,
+  "events": 38,
+  "rows": 136,
+  "rows_in_a_band": 34,
+  "rows_beyond_25_km_in_a_band": 23,
   "rows_read_only_once": 0,
-  "rows_corrected_on_reading_again": 60
+  "rows_corrected_on_reading_again": 68
  },
  "bands": {
   "rock_ice": {
@@ -396,24 +396,25 @@
     "verdict": "no band: too few valleys"
    },
    "25-60 km": {
-    "valleys": 3,
-    "events": 3,
-    "places": 4,
+    "valleys": 4,
+    "events": 4,
+    "places": 5,
     "middles_m_s": {
      "ruapehu-whangaehu": 5.43,
      "redoubt-drift": 6.32,
-     "st-helens-toutle": 8.12
+     "st-helens-toutle": 8.12,
+     "huila-paez": 20.38
     },
     "range_seen_m_s": [
      2.6,
-     15.1
+     29.0
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     3.3,
-     13.0
+     1.8,
+     41.3
     ],
-    "band_ratio": 3.9,
+    "band_ratio": 22.6,
     "left_out": [
      {
       "valley": "ruapehu-whangaehu",
@@ -429,18 +430,24 @@
       "valley": "redoubt-drift",
       "miss": null,
       "strict": true
+     },
+     {
+      "valley": "huila-paez",
+      "miss": "fast",
+      "strict": false
      }
     ],
-    "misses": 0,
-    "strict_misses": 0,
+    "misses": 1,
+    "strict_misses": 1,
     "verdict": "no band: too few valleys"
    },
    "60-100 km": {
-    "valleys": 2,
-    "events": 2,
-    "places": 2,
+    "valleys": 3,
+    "events": 3,
+    "places": 3,
     "middles_m_s": {
      "ruapehu-whangaehu": 4.26,
+     "st-helens-toutle": 5.14,
      "ruiz-lagunillas": 8.59
     },
     "range_seen_m_s": [
@@ -449,13 +456,29 @@
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     0.1,
-     281.0
+     1.7,
+     19.5
     ],
-    "band_ratio": 2150.7,
-    "left_out": [],
-    "misses": null,
-    "strict_misses": null,
+    "band_ratio": 11.6,
+    "left_out": [
+     {
+      "valley": "ruapehu-whangaehu",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
+      "valley": "ruiz-lagunillas",
+      "miss": null,
+      "strict": true
+     }
+    ],
+    "misses": 0,
+    "strict_misses": 0,
     "verdict": "no band: too few valleys"
    },
    "100-150 km": {
@@ -562,9 +585,9 @@
     "verdict": "no band: misses valleys left out"
    },
    "25-60 km": {
-    "valleys": 8,
-    "events": 8,
-    "places": 11,
+    "valleys": 9,
+    "events": 9,
+    "places": 12,
     "middles_m_s": {
      "jinsha-baige": 1.51,
      "ruapehu-whangaehu": 5.43,
@@ -573,7 +596,8 @@
      "st-helens-toutle": 8.12,
      "parraguirre-colorado-maipo": 8.35,
      "annapurna-iv-seti": 14.83,
-     "ronti-rishiganga-dhauliganga-alaknanda": 19.85
+     "ronti-rishiganga-dhauliganga-alaknanda": 19.85,
+     "huila-paez": 20.38
     },
     "range_seen_m_s": [
      0.4,
@@ -581,10 +605,10 @@
     ],
     "band_m_s": null,
     "interval_tried_m_s": [
-     1.5,
-     33.5
+     1.7,
+     38.4
     ],
-    "band_ratio": 21.8,
+    "band_ratio": 22.8,
     "left_out": [
      {
       "valley": "ronti-rishiganga-dhauliganga-alaknanda",
@@ -625,6 +649,11 @@
       "valley": "annapurna-iv-seti",
       "miss": null,
       "strict": true
+     },
+     {
+      "valley": "huila-paez",
+      "miss": null,
+      "strict": true
      }
     ],
     "misses": 1,
@@ -632,13 +661,14 @@
     "verdict": "no band: too wide to be of use"
    },
    "60-100 km": {
-    "valleys": 6,
-    "events": 6,
-    "places": 6,
+    "valleys": 7,
+    "events": 7,
+    "places": 7,
     "middles_m_s": {
      "meager-capricorn-lillooet": 2.94,
      "ruapehu-whangaehu": 4.26,
      "lunana-pho-chhu": 4.94,
+     "st-helens-toutle": 5.14,
      "south-lhonak-teesta": 7.9,
      "ruiz-lagunillas": 8.59,
      "huascaran-santa": 12.06
@@ -648,14 +678,14 @@
      19.7
     ],
     "band_m_s": [
-     2.0,
-     18.9
+     2.2,
+     16.1
     ],
     "interval_tried_m_s": [
-     2.0,
-     18.9
+     2.2,
+     16.1
     ],
-    "band_ratio": 9.7,
+    "band_ratio": 7.3,
     "left_out": [
      {
       "valley": "south-lhonak-teesta",
@@ -678,6 +708,11 @@
       "strict": true
      },
      {
+      "valley": "st-helens-toutle",
+      "miss": null,
+      "strict": true
+     },
+     {
       "valley": "meager-capricorn-lillooet",
       "miss": null,
       "strict": false
@@ -693,12 +728,12 @@
     "verdict": "wide",
     "minutes_at_km": {
      "60": [
-      53,
-      500
+      62,
+      455
      ],
      "100": [
-      88,
-      833
+      104,
+      758
      ]
     }
    },
@@ -753,7 +788,9 @@
    "mixing_justified": null
   },
   "25-60 km": {
-   "medians_m_s": {},
+   "medians_m_s": {
+    "debris_flow_lahar": 7.22
+   },
    "factor": null,
    "mixing_justified": null
   },
@@ -906,10 +943,10 @@
      "verdict": "no band: too few valleys"
     },
     "60-100 km": {
-     "valleys": 1,
+     "valleys": 2,
      "misses": null,
      "band_m_s": null,
-     "band_ratio": null,
+     "band_ratio": 7.8,
      "verdict": "no band: too few valleys"
     },
     "100-150 km": {
@@ -936,10 +973,10 @@
      "verdict": "no band: too wide to be of use"
     },
     "60-100 km": {
-     "valleys": 3,
+     "valleys": 4,
      "misses": 0,
      "band_m_s": null,
-     "band_ratio": 29.1,
+     "band_ratio": 8.7,
      "verdict": "no band: too few valleys"
     },
     "100-150 km": {
@@ -1088,11 +1125,11 @@
      "verdict": "no band: too few valleys"
     },
     "60-100 km": {
-     "valleys": 0,
+     "valleys": 1,
      "misses": null,
      "band_m_s": null,
      "band_ratio": null,
-     "verdict": "no place"
+     "verdict": "no band: too few valleys"
     },
     "100-150 km": {
      "valleys": 1,
@@ -1118,10 +1155,10 @@
      "verdict": "no band: too few valleys"
     },
     "60-100 km": {
-     "valleys": 1,
+     "valleys": 2,
      "misses": null,
      "band_m_s": null,
-     "band_ratio": null,
+     "band_ratio": 108.5,
      "verdict": "no band: too few valleys"
     },
     "100-150 km": {
@@ -1270,10 +1307,10 @@
      "verdict": "no band: too few valleys"
     },
     "60-100 km": {
-     "valleys": 2,
-     "misses": null,
+     "valleys": 3,
+     "misses": 0,
      "band_m_s": null,
-     "band_ratio": 2377.7,
+     "band_ratio": 12.0,
      "verdict": "no band: too few valleys"
     },
     "100-150 km": {
@@ -1300,13 +1337,13 @@
      "verdict": "no band: too wide to be of use"
     },
     "60-100 km": {
-     "valleys": 6,
+     "valleys": 7,
      "misses": 0,
      "band_m_s": [
-      2.0,
-      19.0
+      2.2,
+      16.1
      ],
-     "band_ratio": 9.7,
+     "band_ratio": 7.4,
      "verdict": "wide"
     },
     "100-150 km": {
@@ -1448,17 +1485,17 @@
      "verdict": "no band: too few valleys"
     },
     "25-60 km": {
-     "valleys": 3,
-     "misses": 0,
+     "valleys": 4,
+     "misses": 1,
      "band_m_s": null,
-     "band_ratio": 3.1,
+     "band_ratio": 20.2,
      "verdict": "no band: too few valleys"
     },
     "60-100 km": {
-     "valleys": 2,
-     "misses": null,
+     "valleys": 3,
+     "misses": 0,
      "band_m_s": null,
-     "band_ratio": 2150.7,
+     "band_ratio": 11.6,
      "verdict": "no band: too few valleys"
     },
     "100-150 km": {
@@ -1478,20 +1515,20 @@
      "verdict": "no band: too wide to be of use"
     },
     "25-60 km": {
-     "valleys": 8,
+     "valleys": 9,
      "misses": 1,
      "band_m_s": null,
-     "band_ratio": 21.3,
+     "band_ratio": 22.5,
      "verdict": "no band: too wide to be of use"
     },
     "60-100 km": {
-     "valleys": 6,
+     "valleys": 7,
      "misses": 0,
      "band_m_s": [
-      2.0,
-      18.9
+      2.2,
+      16.1
      ],
-     "band_ratio": 9.7,
+     "band_ratio": 7.3,
      "verdict": "wide"
     },
     "100-150 km": {
@@ -1508,7 +1545,7 @@
   "valleys": 9,
   "slower_later": 8,
   "faster_later": 1,
-  "median_ratio": 0.43,
+  "median_ratio": 0.42,
   "p_two_sided": 0.0391,
   "said": "speed falls",
   "cases": [
@@ -1587,10 +1624,8 @@
    {
     "event": "st-helens-north-fork-1980",
     "near": "Weyerhaeuser Camp Baker",
-    "far": "Mouth of the Toutle River",
-    "ratio": 0.43,
-    "first_m_s": 6.5,
-    "later_m_s": 2.8
+    "far": "Castle Rock Bridge gauge, Cowlitz River",
+    "ratio": null
    }
   ]
  },
@@ -1685,10 +1720,8 @@
    {
     "event": "st-helens-north-fork-1980",
     "near": "Weyerhaeuser Camp Baker",
-    "far": "Mouth of the Toutle River",
-    "ratio": 0.43,
-    "first_m_s": 6.5,
-    "later_m_s": 2.8
+    "far": "Castle Rock Bridge gauge, Cowlitz River",
+    "ratio": null
    }
   ]
  },
@@ -1704,7 +1737,7 @@
    "faster": 0
   },
   "25-60 km": {
-   "inside": 1,
+   "inside": 2,
    "partly inside": 4,
    "slower": 6,
    "faster": 0
@@ -1712,7 +1745,7 @@
   "60-100 km": {
    "inside": 0,
    "partly inside": 1,
-   "slower": 5,
+   "slower": 6,
    "faster": 0
   },
   "100-150 km": {

@@ -21,6 +21,7 @@ from serac.domain.geo import GridSpec
 from serac.errors import SeracError
 from serac.models.watch import watch_interim_dir, watch_reports_dir
 from serac.models.watch.crop import WatchGrid, watch_grid
+from serac.models.watch.ledger import SENTINEL_LICENCE, record_written_file
 from serac.models.watch.network import (
     LOOKS_PIXEL_M,
     MULTI_BURST_ONE_CREDIT_MAX,
@@ -105,6 +106,23 @@ class NetworkPlan(BaseModel):
 
 def network_plan_path(data_dir: Path, aoi_id: str) -> Path:
     return watch_interim_dir(data_dir) / f"network_{aoi_id}.json"
+
+
+def write_network_plan(data_dir: Path, plan: NetworkPlan) -> Path:
+    """Write the plan where `load_network_plan` reads it, and record it in the ledger."""
+    path = network_plan_path(data_dir, plan.aoi_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(plan.model_dump(mode="json"), indent=2, default=str) + "\n", encoding="utf-8"
+    )
+    record_written_file(
+        data_dir,
+        path,
+        product_id=f"network-plan/{plan.aoi_id}",
+        aoi_id=plan.aoi_id,
+        licence=SENTINEL_LICENCE,
+    )
+    return path
 
 
 def load_network_plan(data_dir: Path, aoi_id: str) -> NetworkPlan:

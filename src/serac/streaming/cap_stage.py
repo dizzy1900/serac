@@ -11,7 +11,9 @@ polygon, or severity is invented from a detection. That is the same no-geometry 
 `serac.alerting.generator.area_for`.
 
 A `CascadeForecast` payload is handed to `build_alert` so `STATUS_BY_TIER` applies. High/Actual
-remains unreachable from current models; this stage does not change that table.
+remains unreachable from current models; this stage does not change that table. A forecast that
+gives only shares of simulations is refused there (ADR-0019, decision 10). No retry can help, so the
+message is dead-lettered with the reason, and a strict replay stops.
 
 Delivery is at-least-once, so `sent` is normally the time the incoming message was produced, which
 a redelivery repeats, and the second copy is byte for byte the first. A detection's identifier
@@ -57,7 +59,7 @@ from serac.domain.forecast import CascadeForecast
 from serac.errors import SeracError
 from serac.ports.bus import Received
 from serac.ports.clock import Clock, WallClock
-from serac.streaming.cap_stub import CapStub
+from serac.streaming.cap_stub import CapStub, trouble_with
 from serac.streaming.stage import Stage, UnusableMessageError
 from serac.validation.cap import CapValidator
 
@@ -341,6 +343,13 @@ class CapStage(Stage):
         if isinstance(payload, CascadeForecast):
             return self.build_forecast(payload)
         return self.build_detection(payload)
+
+    def trouble(self) -> str | None:
+        counts = self.rendered, self.signed
+        try:
+            return trouble_with(lambda example, now: self.build_detection(example, produced=now))
+        finally:
+            self.rendered, self.signed = counts
 
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         payload = received.envelope.payload
