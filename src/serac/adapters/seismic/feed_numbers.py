@@ -6,12 +6,17 @@ reviewed them, and none is a measured optimum. Times are in seconds.
 
 # ---------------------------------------------------------------- a connection
 CONNECT_TIMEOUT_S = 10.0
+ANSWER_S = 30.0
+"""For one answer of the server while it is greeted and asked for the stations."""
+ASKING_S = 180.0
+"""For asking for all stations. Else a slow server holds the feed until it looks like a hang."""
 SILENT_AFTER_S = 120.0
 """Not a byte for this long: the connection is lost. ObsPy's own limit, which the four hours of
 docs/LIVE_RECEPTION.md ran with."""
 NOTHING_NEW_S = 900.0
-"""Bytes, but no record that goes further than the last one. The longest gap between two records of
-the slowest stream in the four hours was 720 s."""
+"""Bytes, but no record that goes further than the last one and is younger than `OLD_AFTER_S`. Then
+the feed turns to the next server. The longest gap between two records of the slowest stream in the
+four hours was 720 s. The time doubles, up to `LONGEST_LOOK_S`, until fresh signal comes."""
 BAD_PACKETS = 10
 """So many packets in a row that are no records: the server sends garbage."""
 FIRST_PAUSE_S = 5.0
@@ -56,6 +61,9 @@ days of every stream would burden it."""
 STUCK_S = 900.0
 """The feed's own loop turns at least once in a pause, or in `SILENT_AFTER_S`. If it has not for
 this long, it hangs."""
+
+SPARSE_S = 1800.0
+"""A stream that lost more than this within an hour counts as silent."""
 
 # ---------------------------------------------------------------- the supervisor
 CHECK_S = 10.0

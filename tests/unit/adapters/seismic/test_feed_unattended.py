@@ -194,12 +194,34 @@ def test_a_damaged_file_is_put_aside_and_a_foreign_one_is_left(tmp_path: Path) -
     (hole,) = read_life(path).holes
     assert hole.since is None and "lost" in hole.why
 
+    path = tmp_path / "another"
     text(path)
     foreign = path.read_bytes()
     with pytest.raises(FeedMemoryError) as refused:
         open_unattended(path, now=T0, **asked)
     assert not isinstance(refused.value, FeedFileDamagedError | FeedFileBlockedError)
     assert path.read_bytes() == foreign
+
+
+@pytest.mark.parametrize("spoil", ["emptied", "deleted", "beginning lost"])
+def test_a_file_of_ours_that_is_gone_or_has_lost_its_beginning_makes_a_hole(
+    tmp_path: Path, spoil: str
+) -> None:
+    """After a power cut. Without a beginning it looks like a foreign file."""
+    asked: dict[str, Any] = {"servers": ["a:1"], "streams": KEYS}
+    path = tmp_path / "feed"
+    memory, _ = open_unattended(path, now=T0, **asked)
+    noted(memory, 0)
+    memory.close()
+    assert read_life(path).holes == (), "the very first start makes none"
+    if spoil == "deleted":
+        path.unlink()
+    else:
+        path.write_bytes(b"" if spoil == "emptied" else b"\0" * 4096 + path.read_bytes()[4096:])
+    memory, aside = open_unattended(path, now=T0 + timedelta(seconds=60), **asked)
+    memory.close()
+    assert len(read_life(path).holes) == 1
+    assert (aside is not None) == (spoil == "beginning lost")
 
 
 def test_a_file_from_the_future_needs_a_word_and_then_makes_a_hole(tmp_path: Path) -> None:
@@ -276,15 +298,34 @@ class Parrot(RingClient):
 class Yesterday(RingClient):
     """Sends records nobody has seen, each older than the one before."""
 
+    step = -1
+
     def run(self) -> None:
         number = 0
         while True:
             self.ring.clock.advance(10)
-            number -= 1
+            number += self.step
             self.on_data(_record(KKN, number))
 
 
-@pytest.mark.parametrize("kind", [Liar, Parrot, Yesterday])
+class SixHoursLate(Yesterday):
+    """Each record newer than the one before, and all of them old."""
+
+    step = 1
+
+    def run(self) -> None:
+        number = -2160
+        while True:
+            self.ring.clock.advance(10)
+            number += 1
+            self.on_data(_record(KKN, number))
+
+
+class From2040(Yesterday):
+    step = 10_000_000
+
+
+@pytest.mark.parametrize("kind", [Liar, Parrot, Yesterday, SixHoursLate, From2040])
 def test_a_server_that_sends_nothing_new_is_left_for_the_next(kind: type[RingClient]) -> None:
     clock = VirtualClock(T0)
     rings = {"a:1": Ring(clock, [(0, 1e9)]), "b:1": Ring(clock, [(0, 20_000)])}
@@ -295,8 +336,8 @@ def test_a_server_that_sends_nothing_new_is_left_for_the_next(kind: type[RingCli
     feed, got = listen(rings, clock, 6000, client=client)
     assert feed.server == "b:1" and feed.switches == 1
     first_from_b = rings["b:1"].asked[0][0]
-    assert 2 * NOTHING_NEW_S < first_from_b < 2 * NOTHING_NEW_S + 100
-    good = [n for n in got[KKN.key] if n >= 2]
+    assert NOTHING_NEW_S < first_from_b < NOTHING_NEW_S + 50
+    good = [n for n in got[EVN.key] if n >= 2]
     assert good and good == list(range(good[0], good[-1] + 1))
 
 
@@ -556,7 +597,99 @@ def test_a_restart_goes_on_with_the_server_that_was_in_use(tmp_path: Path) -> No
     assert len(program.rings["a:1"].asked) == asked, "the dead one is not tried first"
 
 
+def test_a_server_that_sends_what_the_first_one_lacks_is_found(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = VirtualClock(T0)
+    run = Look.run
+
+    def beside_it(look: Look, _in_use: object) -> None:
+        sends = [KKN.key] if look.server == "b:1" else KEYS  # what the one in use sends meanwhile
+        run(look, lambda: dict.fromkeys(sends, clock.now()))
+
+    monkeypatch.setattr(Look, "run", beside_it)
+    a = Ring(clock, [(0, 1e9)], lacks={(EVN.key, n) for n in range(2000)})
+    b = Ring(clock, [(0, 1e9)])
+    feed, got = listen({"a:1": a, "b:1": b}, clock, 15_000)
+    assert feed.server == "b:1" and len(got[EVN.key]) > 700
+    assert got[KKN.key] == list(range(len(got[KKN.key])))
+    assert len(b.asked) == 2, "one look, and one connection after it"
+
+
+def test_a_station_that_no_server_has_makes_it_change_nothing() -> None:
+    clock = VirtualClock(T0)
+    lacks = {(EVN.key, n) for n in range(2000)}
+    a, b = (Ring(clock, [(0, 1e9)], lacks=lacks) for _ in range(2))
+    feed, _ = listen({"a:1": a, "b:1": b}, clock, 19_000)
+    assert feed.server == "a:1" and feed.switches == 0 and 1 <= len(b.asked) <= 3
+
+
+def test_a_server_slow_to_answer_for_each_station_is_an_ordinary_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Many stations, each answered just in time: the supervisor took that for a hang, and the
+    second server was never asked."""
+    monkeypatch.setattr(seedlink, "ASKING_S", 0.3)
+    clock = VirtualClock(T0)
+    feed = _feed_of_made_up_server(monkeypatch, [], clock, max_reconnects=0)
+    plain = seedlink._Connection.send_data
+
+    def slow(self: Any, *args: Any) -> Any:
+        time.sleep(0.15)
+        return plain(self, *args)
+
+    monkeypatch.setattr(seedlink._Connection, "send_data", slow)
+    feed.subscribe([KKN, EVN, *(KKN.model_copy(update={"station": f"S{n}"}) for n in range(20))])
+    began = time.monotonic()
+    with pytest.raises(seedlink.SeedLinkFeedError, match="gave up"):
+        feed.run(lambda _c: None, max_chunks=1)
+    assert time.monotonic() - began < 3
+
+
+def test_after_a_hang_the_next_server_is_tried(tmp_path: Path) -> None:
+    path = tmp_path / "feed"
+    asked: dict[str, Any] = {"servers": ["a:1", "b:1"], "streams": KEYS}
+    memory = FeedMemory(path, now=T0, **asked)
+    now = T0 + timedelta(seconds=900)
+    memory.beat(now, connected=False, server="a:1", last_error=None, turned=T0)
+    memory.close()
+    memory = FeedMemory(path, now=now, **asked)
+    assert SeedLinkFeed("a:1,b:1", memory=memory).server == "b:1"
+    memory.close()
+
+
 # ---------------------------------------------------------------- what a watcher is told
+
+
+def test_a_clock_ahead_at_the_first_start_hides_no_silent_station(tmp_path: Path) -> None:
+    path, now = tmp_path / "feed", datetime.now(tz=UTC)
+    memory = open_memory(path, now + timedelta(days=5))
+    begun = now - timedelta(hours=2)
+    memory.beat(begun, connected=True, server="a:1", last_error=None)  # the clock is right again
+    stream = StreamMemory(arrived=now, due=now, records=1)
+    memory.note(KKN.key, stream, b"k", now)
+    memory.beat(now, connected=True, server="a:1", last_error=None)
+    assert ask(path)[0] == 8
+    memory.close()
+
+
+def test_a_stream_that_loses_most_of_its_signal_is_named(tmp_path: Path) -> None:
+    path, now = tmp_path / "feed", datetime.now(tz=UTC)
+    memory = open_memory(path, now)
+    clock = VirtualClock(now - timedelta(hours=1))
+    feed = SeedLinkFeed("a:1", clock=clock, memory=memory)
+    feed.subscribe([KKN, EVN])
+    for key in KEYS:
+        stream = StreamMemory(arrived=now, due=now, records=1)
+        memory.note(key, stream, key.encode(), now)
+    for minute in range(60):
+        feed.missing_s[KKN.key] = 50.0 * minute
+        feed._turned = clock.now()
+        feed._beat()
+        clock.advance(60)
+    code, said = ask(path)
+    assert code == 8 and "1 STREAMS ARE SILENT" in said
+    memory.close()
 
 
 def test_quiet_old_and_partly_silent_are_told_apart(tmp_path: Path) -> None:

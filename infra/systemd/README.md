@@ -9,7 +9,10 @@
 | `serac-feed-alarm@.service` | called when somebody is needed. **As it is, it only writes into the system's log** |
 | `feed.env.example` | servers, stations and the address of the bus |
 
-They expect serac in `/opt/serac` with its environment (`uv sync --frozen --no-dev`), a user `serac`, Redis, and systemd 244 or newer.
+They expect serac in `/opt/serac` with its environment, a user `serac`, Redis, and systemd 244 or newer.
+
+- **Python has to lie outside every home folder,** because the service may not look into one. Before `uv sync --frozen --no-dev` set `UV_PYTHON_INSTALL_DIR=/opt/serac-python`. Otherwise the service fails at each start, and only the check says so.
+- **Redis has to write down each record** (`appendonly yes`, `appendfsync everysec`). What it accepts and then loses in a crash is not asked for again, and serac does not notice (gap 277).
 
 ```bash
 sudo useradd --system --home-dir /var/lib/serac --shell /usr/sbin/nologin serac

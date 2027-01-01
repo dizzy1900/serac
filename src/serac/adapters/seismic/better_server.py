@@ -5,6 +5,9 @@ has to find out whether the earlier one is good again. Breaking off to try would
 on purpose. So a `Look` opens a second connection and only counts what comes: nothing of it is
 handed over. The feed goes back only if the server sent, for `PROVEN_S` without a break, every
 stream that the server in use sent in that time, and none of them more than `PROVEN_LAG_S` older.
+
+The same look serves when streams are silent at the server in use: another one, also a later one,
+takes over if it sends all that this one sends and at least one of the silent ones.
 """
 
 from __future__ import annotations
@@ -16,7 +19,13 @@ from typing import TYPE_CHECKING
 
 from obspy import Trace
 
-from serac.adapters.seismic.feed_numbers import PROVEN_LAG_S, PROVEN_S, SILENT_AFTER_S
+from serac.adapters.seismic.feed_numbers import (
+    AHEAD_S,
+    OLD_AFTER_S,
+    PROVEN_LAG_S,
+    PROVEN_S,
+    SILENT_AFTER_S,
+)
 from serac.adapters.seismic.obspy_codec import sncl_of
 from serac.domain.seismic import Sncl
 from serac.ports.clock import Clock
@@ -61,8 +70,10 @@ class Look:
         sncls: Sequence[Sncl],
         factory: Callable[[str], SeedLinkClientLike],
         clock: Clock,
+        silent: Sequence[str] = (),
     ) -> None:
         self.server = server
+        self._silent = tuple(silent)
         self.over = False
         self.proven = False
         self.why = "has not answered yet"
@@ -90,13 +101,17 @@ class Look:
                     raise _LookIsOverError
                 if waited.seconds() >= PROVEN_S:
                     self.why = compare(before, in_use(), newest)
+                    if not self.why and self._silent:
+                        fresh = self._clock.now() - timedelta(seconds=OLD_AFTER_S)
+                        if not any(newest.get(key, fresh) > fresh for key in self._silent):
+                            self.why = f"does not send {', '.join(self._silent)} either"
                     self.proven = not self.why
                     raise _LookIsOverError
 
             def take(trace: Trace) -> None:
                 key = sncl_of(trace).key
-                if key in wanted:
-                    end = trace.stats.endtime.datetime.replace(tzinfo=UTC)
+                end = trace.stats.endtime.datetime.replace(tzinfo=UTC)
+                if key in wanted and end <= self._clock.now() + timedelta(seconds=AHEAD_S):
                     newest[key] = max(end, newest.get(key, end))
                 judge()
 

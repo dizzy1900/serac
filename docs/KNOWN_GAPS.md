@@ -18,11 +18,11 @@ Then the launcher was made ready for either candidate bed: 255 to 258 are new.
 Then a model along the valley line was tried and not taken up: 204 to 208 are new.
 A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
-On 1 January 2027 the live feed got a supervisor: 199 is closed, 200 and 221 are partly closed, 274 to 276 are new.
+On 1 January 2027 the live feed got a supervisor: 199 is closed, 200 and 221 are partly closed, 274 to 277 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 213 gaps, 25 are closed, 33 partly closed, 144 still true, and 11 cannot be checked from the repository.** Of the 188 not closed, 82 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 43 later, and 23 by nobody.
+**Of 214 gaps, 25 are closed, 33 partly closed, 145 still true, and 11 cannot be checked from the repository.** Of the 189 not closed, 82 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+27 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 44 later, and 23 by nobody.
 
 ## The ten that matter most
 
@@ -266,3 +266,4 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
 | 276 | Nobody is told that the feed is dead unless somebody asks; the bus does not show it | still true | life safety | agent, later |
+| 277 | Records that the bus accepts and then loses are neither asked for again nor counted | still true | running it | agent, later |

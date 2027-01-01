@@ -13,6 +13,7 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import os
+import select
 import shutil
 import signal
 import sqlite3
@@ -164,7 +165,10 @@ def stop_in_order(*, with_parent: bool) -> None:
 
     def end_with_parent() -> None:
         with contextlib.suppress(OSError, ValueError):
-            sys.stdin.buffer.read()
+            # Not `sys.stdin.read()`: Python aborts at its end while a thread is in that, and the
+            # supervisor would never see the exit code.
+            while os.read(0, 1):
+                pass
         os.kill(os.getpid(), signal.SIGTERM)
         time.sleep(STOP_S)
         os._exit(1)
@@ -385,7 +389,8 @@ def supervise(
     docs/UNATTENDED_FEED.md. Never tried at a real server.
 
     Exit code 0: it was told to stop. 5: the command or the state file is not usable. 6: it gave
-    up, nobody is listening, and a person has to look. Ask `serac stream feed-status` how it is.
+    up, nobody is listening, and a person has to look. 75: another
+    supervisor works on the file. Ask `serac stream feed-status` how it is.
     """
     from serac.adapters.seismic.seedlink import SeedLinkFeed, SeedLinkFeedError
 
@@ -408,9 +413,14 @@ def supervise(
 
 def supervise_command(command: list[str], state: Path, obstacle: Callable[[], str | None]) -> int:
     """Supervise one command on one state file until SIGTERM or SIGINT."""
-    stop = threading.Event()
+    # A pipe and not a `threading.Event`: a signal that comes while the program waits for an event
+    # would wait for the event's own lock, for ever.
+    told, tell = os.pipe()
     for name in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(name, lambda *_: stop.set())
+        signal.signal(name, lambda *_: os.write(tell, b"."))
+
+    def wait(seconds: float) -> bool:
+        return bool(select.select([told], [], [], seconds)[0])
 
     def start(despite_clock: bool) -> subprocess.Popen[bytes]:
         # The pipe is never written to. It ends when this program does, and then the feed ends.
@@ -427,15 +437,15 @@ def supervise_command(command: list[str], state: Path, obstacle: Callable[[], st
             say(f"NOBODY IS LISTENING, waits: {why}")
         said = why
         tell_host("READY=1\nWATCHDOG=1")
-        if stop.wait(CHECK_S):
+        if wait(CHECK_S):
             return 0
     with state.with_name(state.name + ".supervisor.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             say(f"REFUSED: another supervisor works on {state}")
-            return REFUSED
-        return Supervisor(state, start, obstacle=obstacle, say=say, wait=stop.wait).run()
+            return BLOCKED  # it may end
+        return Supervisor(state, start, obstacle=obstacle, say=say, wait=wait).run()
 
 
 @app.command("feed-status")
@@ -506,7 +516,8 @@ def feed_status(
             f"CANNOT TELL: the file was written at {max(ahead)}, still to come\n{about}", err=True
         )
         raise typer.Exit(FEED_NEEDS_A_PERSON if gave_up else FEED_FILE_UNUSABLE)
-    alive, newest = life.alive(now), life.newest_sample()
+    down = watched and note is not None and note.state != "watches"
+    alive, newest = life.alive(now) and not down, life.newest_sample()
     quiet = life.silent_s(now) > quiet_after
     old = newest is not None and (now - newest).total_seconds() > old_after
     silent = life.quiet_streams(now, stream_quiet_after)
@@ -520,6 +531,8 @@ def feed_status(
             else "HANGS in its own code since " + at(life.turned)
             if life.hangs
             else "NOT ALIVE"
+            if not down
+            else "NOT ALIVE, the supervisor waits before it starts the feed"
         )
         if gave_up:
             said += ". THE SUPERVISOR GAVE UP: a person has to look"

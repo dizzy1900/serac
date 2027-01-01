@@ -23,7 +23,8 @@ quiet station among others is none.
 
 **The way back.** While a later server is in use, the feed looks at one before it from time to time,
 on a second connection beside the first (`better_server.py`). Only if that one sends the same
-streams as fresh for `PROVEN_S` does the feed go over to it, and asks it for what is missing.
+streams as fresh for `PROVEN_S` does the feed go over to it, and asks it for what is missing. If
+some have been silent for `STREAM_QUIET_AFTER_S`, it looks at the later servers in the same way.
 
 **What was missed** is asked for by time, for each station from its last record on. Sequence numbers
 are used only when a server refuses that, and only with the server that gave them: ringserver, which
@@ -50,8 +51,9 @@ import random
 import socket
 import sqlite3
 import threading
+import time
 import traceback
-from collections import Counter
+from collections import Counter, deque
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -72,6 +74,8 @@ from serac.adapters.seismic.better_server import Look, Waited
 from serac.adapters.seismic.feed_memory import FeedFileBlockedError, FeedMemory, StreamMemory
 from serac.adapters.seismic.feed_numbers import (
     AHEAD_S,
+    ANSWER_S,
+    ASKING_S,
     BAD_PACKETS,
     BEAT_S,
     CONNECT_TIMEOUT_S,
@@ -82,10 +86,14 @@ from serac.adapters.seismic.feed_numbers import (
     LOOK_BACK_S,
     MARGIN_S,
     NOTHING_NEW_S,
+    OLD_AFTER_S,
     REMEMBERED,
+    SAY_AGAIN_S,
     SETTLED_S,
     SILENT_AFTER_S,
+    SPARSE_S,
     STEADY_S,
+    STREAM_QUIET_AFTER_S,
     TOO_OLD_S,
     TRIES_PER_SERVER,
 )
@@ -168,6 +176,7 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
         self.on_bytes: Callable[[], None] = lambda: None
         self._bad_packets = 0
         self._was_connected = False
+        self._asking_since = 0.0
 
     def connect(self) -> None:
         if self._was_connected:
@@ -178,7 +187,7 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
         name = self.sladdr
         host, _, port = name.rpartition(":")
         failure: Exception | None = None
-        self.timeout = CONNECT_TIMEOUT_S
+        self.timeout, self.netto = CONNECT_TIMEOUT_S, ANSWER_S
         try:
             for address in addresses_of(host, int(port)):
                 self.sladdr = f"{address}:{port}"
@@ -198,13 +207,16 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
                     self._was_connected = True
                     return
         finally:
-            self.timeout = None
+            self.timeout, self.netto = None, SILENT_AFTER_S
             self.sladdr = name
         raise failure or SeedLinkException(f"{name} has no address")
 
     def negotiate_station(self, curstream: Any) -> None:
         """Go on by time. A server that refuses is asked by number, or for what comes next."""
         station = (curstream.net, curstream.station)
+        if time.monotonic() - self._asking_since > ASKING_S:
+            self.disconnect()  # else ObsPy would go on without this station
+            raise TimeoutError(f"{self.sladdr} took longer than {ASKING_S:g} s to answer for all")
         since = self.since.get(station)
         number, self.begin_time = curstream.seqnum, None
         try:
@@ -226,7 +238,10 @@ class _Connection(SeedLinkConnection):  # type: ignore[misc]
             raise
 
     def config_link(self) -> None:
+        self._asking_since = time.monotonic()
         super().config_link()
+        if self.socket is not None:
+            self.socket.settimeout(SILENT_AFTER_S)
         for stream in self.streams:
             if (stream.net, stream.station) not in self.accepted:
                 logger.warning(
@@ -315,6 +330,10 @@ def obspy_client_factory(server: str) -> SeedLinkClientLike:
 
 class _StopStreamingError(Exception):
     """Raised inside `on_data` to leave `client.run()` once `max_chunks` is reached."""
+
+
+class _NothingNewError(SeedLinkException):  # type: ignore[misc]
+    """This server sends, but nothing that helps. Trying it again would not mend that."""
 
 
 class _BetterServerError(Exception):
@@ -475,7 +494,10 @@ class SeedLinkFeed(WaveformFeed):
         self._numbers: dict[Station, int] = {}  # of the server in use
         self._handing_since: datetime | None = None  # when the consumer got what it still has
         self._turned: datetime | None = None  # when the loop last did anything
-        self._without_news = Waited(self._clock)  # since a stream last went further
+        self._without_news = Waited(self._clock)  # since fresh signal last went further
+        self._patience_s = NOTHING_NEW_S
+        self._warned: dict[str, Waited] = {}  # of records from the future, for each stream
+        self._missing: deque[tuple[datetime, dict[str, float]]] = deque()  # of the last hour
         self._beside = beside
         self._look: Look | None = None  # at a server before the one in use
         self._looks = 0
@@ -503,6 +525,9 @@ class SeedLinkFeed(WaveformFeed):
         self._streaming_since = old.streaming_since
         if old.server in self.servers:
             self.server = old.server  # else each restart would try a dead first server again
+            if old.hung:  # perhaps because of that server
+                place = self.servers.index(old.server) + 1
+                self.server = self.servers[place % len(self.servers)]
         self._reached = dict(old.reached)
         self._forgotten = old.forgotten
         self._numbers = dict(old.numbers.get(self.server, {}))
@@ -603,14 +628,17 @@ class SeedLinkFeed(WaveformFeed):
     def _turn(self) -> None:
         """The loop did something. Raises if this server has brought nothing new for too long."""
         self._turned = self._clock.now()
-        if self._opened is not None and self._without_news.seconds() > NOTHING_NEW_S:
-            raise SeedLinkException(
-                f"{self.server} sends, but for {NOTHING_NEW_S:g} s nothing newer than before"
+        if self._opened is not None and self._without_news.seconds() > self._patience_s:
+            raise _NothingNewError(
+                f"{self.server} sends, but for {self._patience_s:g} s no fresh signal"
             )
 
     def _look_at_a_better_server(self) -> None:
         """Between two records: begin a look, or go over to a server that has proved itself."""
         better = self.servers[: self.servers.index(self.server)]
+        silent = self._silent_streams()
+        if silent:
+            better = [name for name in self.servers if name != self.server]
         if not better:
             if self._lasted_s() >= self._look_after_s:
                 self._look_after_s = FIRST_LOOK_S  # it held for longer than it was away
@@ -621,7 +649,10 @@ class SeedLinkFeed(WaveformFeed):
                 server = better[self._looks % len(better)]
                 self._looks += 1
                 logger.info("looking at %s beside %s", server, self.server)
-                self._look = look = Look(server, self._sncls, self._factory, self._clock)
+                later = self.servers.index(server) > self.servers.index(self.server)
+                self._look = look = Look(
+                    server, self._sncls, self._factory, self._clock, silent if later else ()
+                )
                 self._beside(lambda: look.run(lambda: dict(self._due)))
         elif look.over:
             self._end_look()
@@ -629,6 +660,12 @@ class SeedLinkFeed(WaveformFeed):
             if look.proven:
                 raise _BetterServerError(look.server)
             logger.warning("stays with %s: %s %s", self.server, look.server, look.why)
+
+    def _silent_streams(self) -> list[str]:
+        """Those without signal for long, while others go on."""
+        begin = self._clock.now() - timedelta(seconds=STREAM_QUIET_AFTER_S)
+        start = self._began()
+        return [s.key for s in self._sncls if self._due.get(s.key, start) < begin]
 
     def _end_look(self) -> None:
         look, self._look = self._look, None
@@ -649,10 +686,13 @@ class SeedLinkFeed(WaveformFeed):
         start = trace.stats.starttime.datetime.replace(tzinfo=UTC)
         sample = timedelta(seconds=float(trace.stats.delta))
         end = trace.stats.endtime.datetime.replace(tzinfo=UTC) + sample
-        if key not in self._due or end > self._due[key]:
+        future = end > now + timedelta(seconds=AHEAD_S)
+        fresh = not future and end > now - timedelta(seconds=OLD_AFTER_S)
+        if fresh and (key not in self._due or end > self._due[key]):
             self._without_news.again()
-        if end > now + timedelta(seconds=AHEAD_S):
-            logger.warning("%s: a record ends in the future, at %s", key, end)
+            self._patience_s = NOTHING_NEW_S
+        if future:
+            self._warn_of_the_future(key, end)
             end = now
         else:
             # A stream first heard after a break may have lost records in it.
@@ -673,7 +713,8 @@ class SeedLinkFeed(WaveformFeed):
             dropped = next(iter(marks))
             gone = marks.pop(dropped)
             self._forgotten = max(gone, self._forgotten or gone)
-        self._arrived[key] = now
+        if not future:  # its clock is wrong, or ours: no news that an operator can rely on
+            self._arrived[key] = now
         self._sequence[key] = self._sequence.get(key, 0) + 1
         if self._silent:
             logger.warning("SeedLink %s: new records again", self.server)
@@ -682,6 +723,31 @@ class SeedLinkFeed(WaveformFeed):
             self._failures = 0
         if self._memory is not None:
             self._write_down(self._memory, trace, key, mark, dropped)
+
+    def _warn_of_the_future(self, key: str, end: datetime) -> None:
+        waited = self._warned.get(key)
+        if waited is None:
+            self._warned[key] = Waited(self._clock)
+        elif waited.seconds() < SAY_AGAIN_S:
+            return
+        else:
+            waited.again()
+        logger.warning(
+            "%s: a record ends in the future, at %s. The station's clock is wrong, or ours",
+            key,
+            end,
+        )
+
+    def _sparse(self, now: datetime) -> list[str]:
+        """Streams that lost much of the last hour."""
+        log = self._missing
+        if log and now < log[-1][0]:
+            log.clear()  # the clock was set back
+        log.append((now, dict(self.missing_s)))
+        while (now - log[0][0]).total_seconds() > 3600:
+            log.popleft()
+        before = log[0][1]
+        return [k for k, lost in log[-1][1].items() if lost - before.get(k, 0.0) > SPARSE_S]
 
     def _write_down(
         self, memory: FeedMemory, trace: Trace, key: str, mark: bytes, dropped: bytes | None
@@ -695,7 +761,7 @@ class SeedLinkFeed(WaveformFeed):
             memory.note(
                 key,
                 StreamMemory(
-                    arrived=self._arrived[key],
+                    arrived=self._arrived.get(key) or self._began(),
                     first=self._first.get(key),
                     due=self._due.get(key),
                     records=self._sequence[key],
@@ -712,13 +778,15 @@ class SeedLinkFeed(WaveformFeed):
 
     def _beat(self) -> None:
         if self._memory is not None:
+            now = self._clock.now()
             self._memory.beat(
-                self._clock.now(),
+                now,
                 connected=self._client is not None,
                 server=self.server,
                 last_error=self._last_error,
                 handing_since=self._handing_since,
                 turned=self._turned,
+                sparse=self._sparse(now),
             )
 
     @contextlib.contextmanager
@@ -859,7 +927,10 @@ class SeedLinkFeed(WaveformFeed):
         self.reconnects += 1
         self._silent = True
         failed = self.server
-        if len(self.servers) > 1 and self._failures % TRIES_PER_SERVER == 0:
+        useless = isinstance(exc, _NothingNewError)
+        if useless:
+            self._patience_s = min(2 * self._patience_s, LONGEST_LOOK_S)
+        if len(self.servers) > 1 and (useless or self._failures % TRIES_PER_SERVER == 0):
             self._use(self.servers[(self.servers.index(self.server) + 1) % len(self.servers)])
         # The exponent has a limit because 2.0**1024 is an error, months into an outage.
         pause = min(

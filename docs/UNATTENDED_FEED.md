@@ -20,19 +20,22 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code, and b
 |---|---|---|
 | The feed crashes or is killed | The supervisor starts it again after 5 s, doubling to 300 s. It asks for what was missed | 90 s, if it is still away |
 | It crashes again and again | After 40 failures in a row (about three hours) the supervisor gives up, says so and ends. A run of 10 minutes starts the count anew | 90 s; then a code of its own: *needs a person* |
-| It hangs: on one record, or in its own code | The supervisor kills it and starts it again: after about two minutes on one record, 15 minutes elsewhere | the same times |
+| It hangs: on one record, or in its own code | The supervisor kills it and starts it again: after about two minutes on one record, 15 minutes elsewhere, and then at the next server | the same times |
 | The disk is full | The feed stops, because a restart would not know what it had handed over. The supervisor looks every 10 s and starts it once 200 MB are free. **It never gives up for this** | 90 s |
 | The bus is gone, or refuses | The same: it waits as long as it takes | 90 s |
 | The line is lost, or a server is | As before: it tries for ever, at two servers in turn | 5 minutes without a record |
 | A server takes the connection and is silent | A failure after 120 s, as before | 5 minutes |
-| A server sends, but nothing new: old records, chatter | A failure after 15 minutes | 5 minutes; for old records that look new 30 minutes |
+| A server sends, but nothing that helps: known records, chatter, signal older than half an hour, or dated in the future | After 15 minutes the feed turns to the next server. If that is no better, it waits twice as long each time, up to 6 hours | 5 minutes; for old signal 30 minutes |
+| A server answers very slowly when it is asked for the stations | A failure after 3 minutes for all of them together | 5 minutes |
 | A server sends garbage | A failure after 10 bad packets in a row. A single record that cannot be read is left out, said and counted as a gap | 5 minutes |
-| Some stations fall silent, others go on | Nothing to mend here. But they are named | 1 hour, with a code of its own |
+| Some stations fall silent, or lose half of an hour, while others go on | They are named. After an hour of silence the feed looks at the other servers, and goes to one that has them and all the rest | 1 hour, with a code of its own |
 | The first server is away | The second takes over. After 30 minutes the feed looks at the first **beside** the connection in use. If it sends the same streams as fresh for 10 minutes, the feed goes back. If not, it looks again after twice the time, up to 6 hours | not a fault |
 | The clock jumps | Waits are counted in steps that a jump cannot stretch. Times in the state file are checked against it | up to 5 minutes of false alarm |
 | The computer sleeps | On waking the connection is dead; the feed comes back and asks for what was missed. The supervisor does not take the sleep for a hang | on waking |
 | The state file is older than a day | **The feed listens from now on,** and writes the hole down: from when to when, and why | the hole stays in `feed-status` |
 | The state file is damaged | Under the supervisor: it is put aside, not deleted, and a new one begins with a hole of unknown beginning | as above |
+| The state file is gone, empty, or has lost its beginning | If this feed had worked on it before, the same: a new one, with a hole | as above |
+| The bus loses records that it had accepted | **Not noticed, and not counted** (gap 277) | never |
 | The state file is from the future | A clock is wrong. The supervisor waits an hour for it to be put right, then listens from now on and writes a hole | 90 s |
 | The state file is foreign, or for other streams | Somebody gave the wrong file. Nothing is touched; the supervisor gives up at once | at once, *needs a person* |
 | The supervisor dies | The feed ends with it, so that no two run at once. The host starts the supervisor again | 90 s |
@@ -75,7 +78,9 @@ Any other code is bad, too. As a service: `infra/systemd/README.md`, or `infra/d
 - Real processes killed nine times with SIGKILL, at eight places, among them while a record is handed over and while it is written down: no record lost, and no more than the one in hand came twice. Then the supervisor was killed, and the feed ended with it.
 - SQLite's own "disk is full", in eight runs with a little room left each time: the feed stopped, and after that it lost nothing.
 - Servers that repeat themselves, send only chatter, old signal or garbage. Clocks that jump by an hour or five days, both ways, with and without coming back.
-- 31 mends were taken out one by one, and each time a test failed.
+- 46 mends were taken out one by one, and each time a test failed. For one mend there is no such test: a signal that comes in the same microseconds in which the supervisor begins to wait.
+
+**A second agent, which had not seen the work, then tried to make the feed die in silence,** and found 15 faults. The worst: each orderly ending of the real program arrived as a crash, so that a cause that passes did use up the limit. The tests had a made-up feed at that place. And a slow first server kept the feed from ever asking the second one. Fourteen are mended, or for two of them the instructions are; the fifteenth is gap 277.
 
 **Not known:**
 

@@ -417,6 +417,64 @@ def test_systemd_hears_that_it_lives(tmp_path: Path, monkeypatch: pytest.MonkeyP
 # ---------------------------------------------------------------- real programs
 
 
+def test_the_real_programs_exit_codes_reach_the_supervisor(tmp_path: Path) -> None:
+    """A thread that reads the supervisor's pipe made Python abort at its end, so each of these
+    codes arrived as signal 6, and a cause that passes used up the limit."""
+    (tmp_path / "began").write_text(str(float(int(time.time()) - 5)))
+    command = [sys.executable, str(PROGRAM), "feed"]
+    states = {name: tmp_path / name for name in ("bus-gone", "foreign", "future")}
+    states["foreign"].write_text("something else, of somebody else\n" * 200)
+    ahead = datetime.now(tz=UTC) + timedelta(days=9)
+    FeedMemory(states["future"], servers=["a:1"], streams=["NK.KKN..BHZ"], now=ahead).close()
+    codes = {}
+    for name, state in states.items():
+        (tmp_path / "deaths").write_text("bus-gone:3" if name == "bus-gone" else "")
+        with subprocess.Popen(
+            [*command, str(state)], stdin=subprocess.PIPE, stderr=subprocess.PIPE
+        ) as child:
+            codes[name] = child.wait(timeout=60)
+    assert codes == {"bus-gone": BLOCKED, "foreign": REFUSED, "future": BLOCKED}
+
+
+def test_while_the_supervisor_waits_a_fresh_sign_of_life_counts_for_nothing(
+    tmp_path: Path,
+) -> None:
+    """A feed that dies 15 s after each start always leaves one that is fresh."""
+    world = World(tmp_path, [lives_for(15)])
+    world.until = 400
+    seen: dict[str, set[int]] = {}
+    plain = world.wait
+
+    def wait(seconds: float) -> bool:
+        if note := read_note(world.state):
+            seen.setdefault(note.state, set()).add(world.status()[0])
+        return plain(seconds)
+
+    world.supervisor._wait = wait
+    world.supervisor.run()
+    assert seen["pauses"] == {4}
+
+
+def test_a_bus_that_comes_and_goes_does_not_burden_the_servers(tmp_path: Path) -> None:
+    """Each start connects anew. The pause may not begin at 5 s again after each wait."""
+    world = World(tmp_path, [lives_for(5, BLOCKED)])
+    world.trouble = lambda t: "the bus" if int(t) % 60 >= 40 else None
+    world.until = 6 * 3600
+    world.supervisor.run()
+    assert len(world.started) < 6 * 15
+
+
+def test_a_file_that_cannot_be_read_now_and_then_hides_no_hang(tmp_path: Path) -> None:
+    world = World(tmp_path, [stuck, well])
+    plain = world.supervisor._life
+    world.supervisor._life = lambda: (  # type: ignore[method-assign]
+        None if int(world.seconds) % 300 < 10 else plain()
+    )
+    world.until = STUCK_S + 300
+    world.supervisor.run()
+    assert len(world.started) == 2
+
+
 STAGES = [
     "before-opening:1",
     "after-opening:1",
@@ -512,7 +570,7 @@ def test_a_second_supervisor_on_one_file_is_refused(
     state = tmp_path / "feed"
     with (tmp_path / "feed.supervisor.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        assert cli_stream.supervise_command(["false"], state, lambda: None) == REFUSED
+        assert cli_stream.supervise_command(["false"], state, lambda: None) == BLOCKED
     assert not note_path(state).exists(), "the first one's note stays"
 
 

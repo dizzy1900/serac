@@ -38,6 +38,7 @@ def feed(state: Path, options: list[str]) -> None:
     from serac import cli_stream
     from serac.adapters.seismic.feed_memory import FeedMemory
     from serac.adapters.seismic.seedlink import SeedLinkFeed
+    from serac.ports.bus import BusError
 
     folder = state.parent
     began = float((folder / "began").read_text())
@@ -47,6 +48,10 @@ def feed(state: Path, options: list[str]) -> None:
     left = [int(count)]
 
     def die_at(here: str) -> None:
+        if here == "before-publishing" and stage == "bus-gone":
+            left[0] -= 1
+            if left[0] <= 0:
+                raise BusError("made up: the bus refuses")
         if here == stage:
             left[0] -= 1
             if left[0] <= 0:

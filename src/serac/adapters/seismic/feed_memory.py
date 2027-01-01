@@ -31,11 +31,22 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from serac.adapters.seismic.feed_numbers import AHEAD_S, BEAT_S, STUCK_S, TOO_OLD_S
+from serac.adapters.seismic.feed_numbers import (
+    AHEAD_S,
+    BEAT_S,
+    LONGEST_PAUSE_S,
+    SILENT_AFTER_S,
+    STUCK_S,
+    TOO_OLD_S,
+)
 from serac.errors import SeracError
 
 APPLICATION_ID = 0x73657261  # "sera"
 VERSION = 1
+HUNG_S = SILENT_AFTER_S + LONGEST_PAUSE_S
+"""The feed's loop never stands still for longer if it is in order."""
+OURS = "serac live feed\n"
+"""In the lock file, once the file beside it was opened as a file of this feed."""
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 SCHEMA = """
@@ -70,6 +81,10 @@ class FeedMemoryError(SeracError):
 
 class FeedFileDamagedError(FeedMemoryError):
     """It was a file of serac's feed, or could have been, and cannot be read any more."""
+
+
+class FeedFileForeignError(FeedMemoryError):
+    """Not a file of serac's feed, as far as can be seen. Perhaps of somebody else."""
 
 
 class FeedFileFutureError(FeedMemoryError):
@@ -120,6 +135,8 @@ class Recalled:
     numbers: dict[str, dict[tuple[str, str], int]]
     server: str = ""
     """The one in use at the last sign of life."""
+    hung: bool = False
+    """The feed's loop had stood still for long at the last sign of life."""
     hole: Hole | None = None
     """What came before is given up: nothing is to be asked for."""
 
@@ -146,6 +163,8 @@ class FeedLife:
     from a thread of their own and would go on while that loop hangs."""
     holes: tuple[Hole, ...] = ()
     streaming_since: datetime | None = None
+    sparse: frozenset[str] = frozenset()
+    """Streams that lost much of the last hour."""
 
     def alive(self, now: datetime) -> bool:
         """A sign of life within three beats, and none after which it ended."""
@@ -179,7 +198,7 @@ class FeedLife:
         return sorted(
             name
             for name, stream in self.streams.items()
-            if (now - heard(stream)).total_seconds() > after_s
+            if name in self.sparse or (now - heard(stream)).total_seconds() > after_s
         )
 
     def silent_s(self, now: datetime) -> float:
@@ -206,7 +225,7 @@ def _check_kind(db: sqlite3.Connection, path: Path) -> None:
     (kind,) = db.execute("PRAGMA application_id").fetchone()
     (version,) = db.execute("PRAGMA user_version").fetchone()
     if kind != APPLICATION_ID:
-        raise FeedMemoryError(f"{path}: not a file of serac's live feed")
+        raise FeedFileForeignError(f"{path}: not a file of serac's live feed")
     if version != VERSION:
         raise FeedMemoryError(
             f"{path}: written by another version of serac (file {version}, here {VERSION})"
@@ -221,7 +240,7 @@ def _readable(path: Path) -> Iterator[None]:
         raise FeedFileBlockedError(f"{path}: cannot be used now: {exc}") from exc
     except (sqlite3.Error, ValueError, TypeError, KeyError, OverflowError) as exc:
         foreign = getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_NOTADB
-        kind = FeedMemoryError if foreign else FeedFileDamagedError
+        kind = FeedFileForeignError if foreign else FeedFileDamagedError
         raise kind(f"{path}: damaged, or not a file of serac's live feed: {exc}") from exc
 
 
@@ -258,12 +277,20 @@ class FeedMemory:
             try:
                 with _readable(path):
                     self.recalled = self._open(asked, now)
+                self._mark_as_ours()
             except BaseException:
                 self._db.close()
                 raise
         except BaseException:
             self._lock.close()
             raise
+
+    def _mark_as_ours(self) -> None:
+        """So that `open_unattended` knows later that a file it cannot read was not another's."""
+        with contextlib.suppress(OSError):  # the disk may be full
+            if not self._lock.tell():
+                self._lock.write(OURS)
+                self._lock.flush()
 
     def _open(self, asked: set[tuple[str, str]], now: datetime) -> Recalled | None:
         db, path = self._db, self.path
@@ -362,6 +389,8 @@ class FeedMemory:
             reached={s: _known(r) for s, r in db.execute("SELECT name, reached FROM server")},
             numbers=numbers,
             server=facts.get("server", ""),
+            hung=not facts.get("handing_since")
+            and _us(beat) - int(facts.get("turned", _us(beat))) > HUNG_S * 1_000_000,
         )
 
     @contextlib.contextmanager
@@ -440,6 +469,7 @@ class FeedMemory:
         last_error: str | None,
         handing_since: datetime | None = None,
         turned: datetime | None = None,
+        sparse: Iterable[str] = (),
     ) -> None:
         """A sign of life, also when no record comes. `handing_since` is when the consumer got the
         record that it has not given back yet, `turned` when the feed's loop last did anything."""
@@ -451,6 +481,14 @@ class FeedMemory:
                 last_error=last_error or "",
                 handing_since="" if handing_since is None else str(_us(handing_since)),
                 turned=str(_us(turned or now)),
+                sparse="\n".join(sorted(sparse)),
+            )
+            # Written while the clock was ahead. Left, a stream that never sent would be missed
+            # only when that time has come.
+            self._db.execute(
+                "UPDATE fact SET value = ? WHERE name = 'streaming_since' "
+                "AND CAST(value AS INTEGER) > ?",
+                (str(_us(now)), _us(now)),
             )
 
     def close(self, now: datetime | None = None) -> None:
@@ -524,6 +562,7 @@ def read_life(path: Path) -> FeedLife:
             turned=_time(facts.get("turned")),
             holes=tuple(Hole(_time(since), _known(until), why) for since, until, why in holes),
             streaming_since=_time(facts.get("streaming_since")),
+            sparse=frozenset(facts.get("sparse", "").split("\n")) - {""},
         )
 
 
@@ -557,16 +596,25 @@ def open_unattended(
     despite_clock: bool = False,
 ) -> tuple[FeedMemory, Path | None]:
     """Open the file when no person is there to decide. A damaged one is put aside, and where it
-    went is the second thing returned. What is foreign stays as it is and is refused."""
+    went is the second thing returned. What is foreign stays as it is and is refused, unless this
+    feed has worked on a file of that name before: then it is that file, spoiled at its beginning.
+    A file that is gone or empty, though there was one, makes a hole too."""
     servers, streams = list(servers), list(streams)
     try:
-        return (
-            FeedMemory(
-                path, servers=servers, streams=streams, now=now, despite_clock=despite_clock
-            ),
-            None,
+        ours = path.with_name(path.name + ".lock").read_text(encoding="utf-8") == OURS
+    except (OSError, ValueError):
+        ours = False
+    gone = ours and (not path.exists() or path.stat().st_size == 0)
+
+    def begin(lost: str | None, despite: bool) -> FeedMemory:
+        return FeedMemory(
+            path, servers=servers, streams=streams, now=now, despite_clock=despite, lost=lost
         )
-    except FeedFileDamagedError as exc:
+
+    try:
+        return begin("the state file was gone or empty" if gone else None, despite_clock), None
+    except (FeedFileDamagedError, FeedFileForeignError) as exc:
+        if isinstance(exc, FeedFileForeignError) and not ours:
+            raise
         aside = set_aside(path, now)
-        lost = f"the state was lost: {exc}"
-        return FeedMemory(path, servers=servers, streams=streams, now=now, lost=lost), aside
+        return begin(f"the state was lost: {exc}", False), aside

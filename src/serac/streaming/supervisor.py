@@ -209,7 +209,6 @@ class Supervisor:
                 return False
         if waited:
             self._said = ("", 0.0)
-            self._row = 0
             self._say("what it waited for has passed")
         return not self._wait(0)
 
@@ -260,11 +259,14 @@ class Supervisor:
                 how = f"signal {-code}" if code < 0 else f"exit code {code}"
                 return _Ending(f"the feed ended with {how}", code, self._tick() - began)
             life = self._life()
-            for name, value, limit, what in (
+            facts: tuple[tuple[str, object, float, str], ...] = (
                 ("beat", life and life.last_beat, NO_BEAT_S, "gives no sign of life"),
                 ("turned", life and life.turned, STUCK_S, "hangs in its own code"),
                 ("handing", life and life.handing_since, NO_BEAT_S, "hangs on one record"),
-            ):
+            )
+            for name, value, limit, what in facts:
+                if life is None and name in seen:
+                    value = seen[name][0]  # a file that cannot be read is no sign of life
                 still = unchanged_s(name, value)
                 if still > limit and not (name == "handing" and value is None):
                     good = self._tick() - still - began
