@@ -3,7 +3,8 @@
 > **NOT r.avaflow.** Flow depths, velocities and arrival times come from `serac-swe-voellmy`
 > v0.7.0, a single-phase depth-averaged Voellmy-Salm shallow-water solver implemented in this
 > repository. This card used to say that r.avaflow could not be obtained. That was wrong: it has been public
-> on Zenodo since October 2024. It has not been downloaded, built or run here (`infra/docker/ravaflow/README.md`).
+> on Zenodo since October 2024. It was built and run here once, for a comparison on made-up ground
+> that gave no verdict (`reports/ravaflow_comparison/README.md`).
 > **Cross-validation against r.avaflow is outstanding.** So this model's
 > structural biases cannot be separated from implementation error. D-Claw was compared with a study version
 > of it in ideal channels and on a shortened corridor only (`reports/runout_range/REPORT.md`).
