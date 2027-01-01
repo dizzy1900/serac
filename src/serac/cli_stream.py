@@ -800,6 +800,14 @@ def chain_status(
     as_json: Annotated[
         bool, typer.Option("--json", help="Print one chain-state.v0.json document.")
     ] = False,
+    write: Annotated[
+        Path | None,
+        typer.Option(
+            "--write",
+            help="Also keep the answer, as chain-state.v0.json, in this file, in place of the last "
+            "one. It holds until its good_until_utc and no longer.",
+        ),
+    ] = None,
 ) -> None:
     """Watch the bus until each link has given a new sign of life, and say who listens.
 
@@ -831,6 +839,15 @@ def chain_status(
         with contextlib.suppress(Exception):
             message_bus.close()
     typer.echo(state.model_dump_json(indent=2) if as_json else "\n".join(_chain_lines(state)))
+    if write is not None:
+        try:
+            part = write.with_name(write.name + ".part")
+            part.write_text(state.model_dump_json(indent=2), encoding="utf-8")
+            part.chmod(0o644)
+            part.replace(write)
+        except OSError as exc:
+            _say(f"serac stream chain-status: cannot write {write}: {exc}")
+            raise typer.Exit(1) from exc
     code = {ChainCondition.listening: 0, ChainCondition.partly_blind: CHAIN_PARTLY_BLIND}.get(
         state.condition, CHAIN_NOBODY
     )

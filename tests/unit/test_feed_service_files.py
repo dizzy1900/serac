@@ -1,4 +1,4 @@
-"""The files that run the live feed as a service: their form, and that they fit the commands.
+"""The files that run the live chain as services: their form, and that they fit the commands.
 
 None was ever installed or started. What can be checked without that is checked here: that every
 option exists, that the exit codes are those of the program, and that nothing stops in silence.
@@ -9,6 +9,9 @@ from __future__ import annotations
 import configparser
 import re
 import shlex
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -91,6 +94,53 @@ def test_the_check_asks_the_same_file_and_goes_on_after_a_failure() -> None:
     assert "OnFailure" in unit("serac-feed-check.service")["Unit"]
     timer = unit("serac-feed-check.timer")["Timer"]
     assert "OnCalendar" in timer and not any("Active" in key for key in timer)
+
+
+@pytest.mark.parametrize("stage", ["detector", "cap"])
+def test_a_stage_service_starts_its_stage_and_stops_only_for_a_person(stage: str) -> None:
+    name = f"serac-{stage}.service"
+    options = parse(exec_start(name))
+    assert options["stage"] == stage and options["bus"] == "redis"
+    assert str(options["run_dir"]) == "/var/lib/serac"
+    if stage == "cap":
+        assert str(options["repo"]) == "/opt/serac", "that is where the schema of a message lies"
+    service, feed = unit(name), unit("serac-feed.service")
+    for key in ("Type", "User", "Restart", "RestartPreventExitStatus", "KillMode", "WatchdogSec"):
+        assert service["Service"][key] == feed["Service"][key], key
+    assert service["Unit"]["StartLimitIntervalSec"] == "0"
+    assert "OnFailure" in service["Unit"]
+
+
+def test_the_chain_is_asked_for_every_stream_of_the_feed_and_the_answer_is_kept() -> None:
+    asked = parse(exec_start("serac-chain-check.service"))
+    assert asked["stream"] == parse(exec_start("serac-feed.service"))["stream"]
+    assert str(asked["write"]) == "/var/lib/serac/chain-state.json"
+    service = unit("serac-chain-check.service")
+    assert "OnFailure" in service["Unit"]
+    assert int(service["Service"]["TimeoutStartSec"]) > 60 + 3 * n.CHECK_S, "it watches for 60 s"
+    timer = unit("serac-chain-check.timer")["Timer"]
+    assert "OnCalendar" in timer and timer["Unit"] == "serac-chain-check.service"
+
+
+def test_systemd_accepts_the_units(tmp_path: Path) -> None:
+    analyze = shutil.which("systemd-analyze")
+    if analyze is None:
+        pytest.skip("systemd-analyze is not here: this computer has no systemd")
+    for path in UNITS:
+        text = path.read_text(encoding="utf-8")
+        # serac is not installed here, so its program is stood in for by one that is.
+        text = text.replace("/opt/serac/.venv/bin/serac", sys.executable)
+        (tmp_path / path.name).write_text(text, encoding="utf-8")
+    units = [str(tmp_path / p.name) for p in UNITS if "@" not in p.name]
+    done = subprocess.run(
+        [analyze, "verify", "--man=no", *units],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    complaints = [line for line in done.stderr.splitlines() if "serac-" in line]
+    assert done.returncode == 0 and not complaints, done.stderr
 
 
 def test_the_compose_file_starts_and_asks_the_same_feed() -> None:

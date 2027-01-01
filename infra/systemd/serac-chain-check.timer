@@ -1,0 +1,13 @@
+# By the calendar, as for the feed's check: a check that fails does not stop the next one.
+# Never installed or started anywhere.
+
+[Unit]
+Description=Ask every minute whether serac's whole chain listens
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=10s
+Unit=serac-chain-check.service
+
+[Install]
+WantedBy=timers.target
