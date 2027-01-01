@@ -2107,39 +2107,39 @@
       "today_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "days_too_low": 1,
+       "two_sided_within_15_m": 76,
        "says": "settles nothing"
       },
       "glo-breach_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 67,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 67,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 1,
+       "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
       },
       "lower-of-two_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 12,
-       "two_sided_within_15_m": 66,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -2147,68 +2147,68 @@
       "today_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 75,
        "says": "settles nothing"
       },
       "glo-breach_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 3,
+       "days_too_low": 2,
        "two_sided_within_15_m": 75,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 14,
-       "two_sided_within_15_m": 64,
+       "days_too_low": 22,
+       "two_sided_within_15_m": 54,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 1,
+       "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
       },
       "lower-of-two_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 15,
-       "two_sided_within_15_m": 63,
+       "days_too_low": 20,
+       "two_sided_within_15_m": 57,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 3,
+       "favoured_over_the_other": true
       },
       "glo30_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 12,
-       "two_sided_within_15_m": 66,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 64,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
        "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "two_sided_within_15_m": 77,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
        "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "two_sided_within_15_m": 77,
        "says": "settles nothing"
       }
      },
@@ -5395,18 +5395,18 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -5415,9 +5415,9 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -5435,18 +5435,18 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -5455,9 +5455,9 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -5466,9 +5466,9 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 20,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 71,
        "says": "settles nothing"
       },
       "srtm_30": {
@@ -5477,16 +5477,16 @@
        "two_sided_witnesses": 94,
        "days_too_high": 45,
        "days_too_low": 3,
-       "two_sided_within_15_m": 42,
+       "two_sided_within_15_m": 29,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing"
       }
      },
@@ -7713,18 +7713,18 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -7733,9 +7733,9 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -7744,27 +7744,27 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 24,
+       "days_too_high": 45,
        "days_too_low": 10,
-       "two_sided_within_15_m": 21,
-       "says": "settles nothing"
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "glo-breach_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -7773,9 +7773,9 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -7784,27 +7784,27 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 16,
+       "days_too_high": 13,
        "days_too_low": 10,
-       "two_sided_within_15_m": 29,
+       "two_sided_within_15_m": 32,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 17,
+       "days_too_high": 42,
        "days_too_low": 10,
-       "two_sided_within_15_m": 28,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 14,
+       "days_too_high": 11,
        "days_too_low": 10,
-       "two_sided_within_15_m": 31,
+       "two_sided_within_15_m": 34,
        "says": "settles nothing"
       }
      },
@@ -11078,98 +11078,98 @@
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 45,
+       "days_too_high": 44,
        "days_too_low": 11,
-       "two_sided_within_15_m": 0,
-       "says": "speaks against this bed: too high"
+       "two_sided_within_15_m": 4,
+       "says": "settles nothing"
       },
       "glo-breach_60": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 23,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 46,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 23,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 46,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 5,
+       "favoured_over_the_other": true
       },
       "lower-of-two_60": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 18,
+       "two_sided_within_15_m": 63,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 23,
+       "days_within_while_the_other_misses": 36,
        "favoured_over_the_other": true
       },
       "today_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 44,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 1,
+       "days_too_high": 42,
+       "days_too_low": 12,
+       "two_sided_within_15_m": 5,
        "says": "settles nothing"
       },
       "glo-breach_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 24,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 24,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 6,
+       "favoured_over_the_other": true
       },
       "lower-of-two_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 19,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 24,
+       "days_within_while_the_other_misses": 36,
        "favoured_over_the_other": true
       },
       "glo30_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 23,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 38,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 17,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 30,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 33,
+       "days_too_high": 37,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 20,
        "says": "settles nothing"
       },
       "aw3d30_30": {
@@ -11177,8 +11177,8 @@
        "days": 56,
        "two_sided_witnesses": 83,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 19,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing"
       }
      },
@@ -13836,9 +13836,9 @@
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
-       "days_too_high": 24,
+       "days_too_high": 22,
        "days_too_low": 4,
-       "two_sided_within_15_m": 1,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "glo-breach_60": {
@@ -13846,20 +13846,20 @@
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "patch-breach_60": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing",
-       "days_within_while_the_other_misses": 2,
-       "favoured_over_the_other": true
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high",
+       "days_within_while_the_other_misses": 0,
+       "favoured_over_the_other": false
       },
       "lower-of-two_60": {
        "witnesses": 29,
@@ -13876,9 +13876,9 @@
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
-       "days_too_high": 24,
+       "days_too_high": 22,
        "days_too_low": 4,
-       "two_sided_within_15_m": 1,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "glo-breach_30": {
@@ -13886,20 +13886,20 @@
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "patch-breach_30": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing",
-       "days_within_while_the_other_misses": 2,
-       "favoured_over_the_other": true
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high",
+       "days_within_while_the_other_misses": 0,
+       "favoured_over_the_other": false
       },
       "lower-of-two_30": {
        "witnesses": 29,
@@ -13917,26 +13917,26 @@
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "srtm_30": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "aw3d30_30": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
-       "days_too_high": 0,
+       "days_too_high": 1,
        "days_too_low": 7,
-       "two_sided_within_15_m": 22,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       }
      },
@@ -17528,39 +17528,39 @@
       "today_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "days_too_low": 1,
+       "two_sided_within_15_m": 76,
        "says": "settles nothing"
       },
       "glo-breach_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 67,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 67,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 1,
+       "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
       },
       "lower-of-two_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 12,
-       "two_sided_within_15_m": 66,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -17568,68 +17568,68 @@
       "today_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 75,
        "says": "settles nothing"
       },
       "glo-breach_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 3,
+       "days_too_low": 2,
        "two_sided_within_15_m": 75,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 14,
-       "two_sided_within_15_m": 64,
+       "days_too_low": 22,
+       "two_sided_within_15_m": 54,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 1,
+       "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
       },
       "lower-of-two_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 15,
-       "two_sided_within_15_m": 63,
+       "days_too_low": 20,
+       "two_sided_within_15_m": 57,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 3,
+       "favoured_over_the_other": true
       },
       "glo30_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 12,
-       "two_sided_within_15_m": 66,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 64,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
        "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "two_sided_within_15_m": 77,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
        "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "two_sided_within_15_m": 77,
        "says": "settles nothing"
       }
      },
@@ -20816,18 +20816,18 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -20836,9 +20836,9 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -20856,18 +20856,18 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -20876,9 +20876,9 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -20887,9 +20887,9 @@
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 20,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 71,
        "says": "settles nothing"
       },
       "srtm_30": {
@@ -20898,16 +20898,16 @@
        "two_sided_witnesses": 94,
        "days_too_high": 45,
        "days_too_low": 3,
-       "two_sided_within_15_m": 42,
+       "two_sided_within_15_m": 29,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 94,
        "days": 50,
        "two_sided_witnesses": 94,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 3,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing"
       }
      },
@@ -23112,18 +23112,18 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -23132,9 +23132,9 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -23143,27 +23143,27 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 24,
+       "days_too_high": 45,
        "days_too_low": 10,
-       "two_sided_within_15_m": 21,
-       "says": "settles nothing"
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "glo-breach_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -23172,9 +23172,9 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 10,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -23183,27 +23183,27 @@
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 16,
+       "days_too_high": 13,
        "days_too_low": 10,
-       "two_sided_within_15_m": 29,
+       "two_sided_within_15_m": 32,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 17,
+       "days_too_high": 42,
        "days_too_low": 10,
-       "two_sided_within_15_m": 28,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 55,
        "days": 55,
        "two_sided_witnesses": 55,
-       "days_too_high": 14,
+       "days_too_high": 11,
        "days_too_low": 10,
-       "two_sided_within_15_m": 31,
+       "two_sided_within_15_m": 34,
        "says": "settles nothing"
       }
      },
@@ -26477,98 +26477,98 @@
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 45,
+       "days_too_high": 44,
        "days_too_low": 11,
-       "two_sided_within_15_m": 0,
-       "says": "speaks against this bed: too high"
+       "two_sided_within_15_m": 4,
+       "says": "settles nothing"
       },
       "glo-breach_60": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 23,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 46,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 23,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 46,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 5,
+       "favoured_over_the_other": true
       },
       "lower-of-two_60": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 18,
+       "two_sided_within_15_m": 63,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 23,
+       "days_within_while_the_other_misses": 36,
        "favoured_over_the_other": true
       },
       "today_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 44,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 1,
+       "days_too_high": 42,
+       "days_too_low": 12,
+       "two_sided_within_15_m": 5,
        "says": "settles nothing"
       },
       "glo-breach_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 24,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 24,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 36,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 6,
+       "favoured_over_the_other": true
       },
       "lower-of-two_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 19,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 24,
+       "days_within_while_the_other_misses": 36,
        "favoured_over_the_other": true
       },
       "glo30_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 23,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 38,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 17,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 83,
        "days": 56,
        "two_sided_witnesses": 83,
-       "days_too_high": 30,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 33,
+       "days_too_high": 37,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 20,
        "says": "settles nothing"
       },
       "aw3d30_30": {
@@ -26576,8 +26576,8 @@
        "days": 56,
        "two_sided_witnesses": 83,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 19,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing"
       }
      },
@@ -29235,9 +29235,9 @@
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
-       "days_too_high": 24,
+       "days_too_high": 22,
        "days_too_low": 4,
-       "two_sided_within_15_m": 1,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "glo-breach_60": {
@@ -29245,20 +29245,20 @@
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "patch-breach_60": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing",
-       "days_within_while_the_other_misses": 2,
-       "favoured_over_the_other": true
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high",
+       "days_within_while_the_other_misses": 0,
+       "favoured_over_the_other": false
       },
       "lower-of-two_60": {
        "witnesses": 29,
@@ -29275,9 +29275,9 @@
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
-       "days_too_high": 24,
+       "days_too_high": 22,
        "days_too_low": 4,
-       "two_sided_within_15_m": 1,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "glo-breach_30": {
@@ -29285,20 +29285,20 @@
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "patch-breach_30": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing",
-       "days_within_while_the_other_misses": 2,
-       "favoured_over_the_other": true
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high",
+       "days_within_while_the_other_misses": 0,
+       "favoured_over_the_other": false
       },
       "lower-of-two_30": {
        "witnesses": 29,
@@ -29316,26 +29316,26 @@
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "srtm_30": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
        "days_too_high": 22,
-       "days_too_low": 5,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 7,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "aw3d30_30": {
        "witnesses": 29,
        "days": 29,
        "two_sided_witnesses": 29,
-       "days_too_high": 0,
+       "days_too_high": 1,
        "days_too_low": 7,
-       "two_sided_within_15_m": 22,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       }
      },
@@ -32927,39 +32927,39 @@
       "today_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "days_too_low": 1,
+       "two_sided_within_15_m": 76,
        "says": "settles nothing"
       },
       "glo-breach_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 67,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 11,
-       "two_sided_within_15_m": 67,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 1,
+       "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
       },
       "lower-of-two_60": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 12,
-       "two_sided_within_15_m": 66,
+       "days_too_low": 15,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -32967,68 +32967,68 @@
       "today_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 75,
        "says": "settles nothing"
       },
       "glo-breach_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 3,
+       "days_too_low": 2,
        "two_sided_within_15_m": 75,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 14,
-       "two_sided_within_15_m": 64,
+       "days_too_low": 22,
+       "two_sided_within_15_m": 54,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 1,
+       "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
       },
       "lower-of-two_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 15,
-       "two_sided_within_15_m": 63,
+       "days_too_low": 20,
+       "two_sided_within_15_m": 57,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 3,
+       "favoured_over_the_other": true
       },
       "glo30_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
-       "days_too_low": 12,
-       "two_sided_within_15_m": 66,
+       "days_too_low": 13,
+       "two_sided_within_15_m": 64,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
        "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "two_sided_within_15_m": 77,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 78,
        "days": 44,
-       "two_sided_witnesses": 78,
+       "two_sided_witnesses": 77,
        "days_too_high": 0,
        "days_too_low": 0,
-       "two_sided_within_15_m": 78,
+       "two_sided_within_15_m": 77,
        "says": "settles nothing"
       }
      },
@@ -36215,18 +36215,18 @@
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -36235,9 +36235,9 @@
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 6,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 85,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -36255,18 +36255,18 @@
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -36275,9 +36275,9 @@
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -36286,9 +36286,9 @@
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 20,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 71,
        "says": "settles nothing"
       },
       "srtm_30": {
@@ -36297,16 +36297,16 @@
        "two_sided_witnesses": 91,
        "days_too_high": 45,
        "days_too_low": 0,
-       "two_sided_within_15_m": 42,
+       "two_sided_within_15_m": 29,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 91,
        "days": 47,
        "two_sided_witnesses": 91,
-       "days_too_high": 0,
+       "days_too_high": 3,
        "days_too_low": 0,
-       "two_sided_within_15_m": 91,
+       "two_sided_within_15_m": 88,
        "says": "settles nothing"
       }
      },
@@ -38445,18 +38445,18 @@
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 0,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 0,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -38465,9 +38465,9 @@
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 0,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -38476,27 +38476,27 @@
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 24,
+       "days_too_high": 45,
        "days_too_low": 0,
-       "two_sided_within_15_m": 21,
-       "says": "settles nothing"
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "glo-breach_30": {
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 0,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 0,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -38505,9 +38505,9 @@
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 13,
+       "days_too_high": 9,
        "days_too_low": 0,
-       "two_sided_within_15_m": 32,
+       "two_sided_within_15_m": 36,
        "says": "settles nothing",
        "days_within_while_the_other_misses": 0,
        "favoured_over_the_other": false
@@ -38516,27 +38516,27 @@
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 16,
+       "days_too_high": 13,
        "days_too_low": 0,
-       "two_sided_within_15_m": 29,
+       "two_sided_within_15_m": 32,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 17,
+       "days_too_high": 42,
        "days_too_low": 0,
-       "two_sided_within_15_m": 28,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "aw3d30_30": {
        "witnesses": 45,
        "days": 45,
        "two_sided_witnesses": 45,
-       "days_too_high": 14,
+       "days_too_high": 11,
        "days_too_low": 0,
-       "two_sided_within_15_m": 31,
+       "two_sided_within_15_m": 34,
        "says": "settles nothing"
       }
      },
@@ -41502,98 +41502,98 @@
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 45,
+       "days_too_high": 44,
        "days_too_low": 0,
-       "two_sided_within_15_m": 0,
-       "says": "speaks against this bed: too high"
+       "two_sided_within_15_m": 4,
+       "says": "settles nothing"
       },
       "glo-breach_60": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 23,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 46,
+       "days_too_high": 36,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       },
       "patch-breach_60": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 23,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 46,
+       "days_too_high": 36,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 5,
+       "favoured_over_the_other": true
       },
       "lower-of-two_60": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 7,
+       "two_sided_within_15_m": 63,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 23,
+       "days_within_while_the_other_misses": 36,
        "favoured_over_the_other": true
       },
       "today_30": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 44,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 1,
+       "days_too_high": 42,
+       "days_too_low": 1,
+       "two_sided_within_15_m": 5,
        "says": "settles nothing"
       },
       "glo-breach_30": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 24,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 36,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       },
       "patch-breach_30": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 24,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 36,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 0,
-       "favoured_over_the_other": false
+       "days_within_while_the_other_misses": 6,
+       "favoured_over_the_other": true
       },
       "lower-of-two_30": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 8,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing",
-       "days_within_while_the_other_misses": 24,
+       "days_within_while_the_other_misses": 36,
        "favoured_over_the_other": true
       },
       "glo30_30": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 23,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 45,
+       "days_too_high": 38,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 17,
        "says": "settles nothing"
       },
       "srtm_30": {
        "witnesses": 70,
        "days": 45,
        "two_sided_witnesses": 70,
-       "days_too_high": 30,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 33,
+       "days_too_high": 37,
+       "days_too_low": 2,
+       "two_sided_within_15_m": 20,
        "says": "settles nothing"
       },
       "aw3d30_30": {
@@ -41601,8 +41601,8 @@
        "days": 45,
        "two_sided_witnesses": 70,
        "days_too_high": 0,
-       "days_too_low": 0,
-       "two_sided_within_15_m": 70,
+       "days_too_low": 8,
+       "two_sided_within_15_m": 62,
        "says": "settles nothing"
       }
      },
@@ -43952,9 +43952,9 @@
        "witnesses": 25,
        "days": 25,
        "two_sided_witnesses": 25,
-       "days_too_high": 24,
+       "days_too_high": 22,
        "days_too_low": 0,
-       "two_sided_within_15_m": 1,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "glo-breach_60": {
@@ -43962,20 +43962,20 @@
        "days": 25,
        "two_sided_witnesses": 25,
        "days_too_high": 22,
-       "days_too_low": 1,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 3,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "patch-breach_60": {
        "witnesses": 25,
        "days": 25,
        "two_sided_witnesses": 25,
        "days_too_high": 22,
-       "days_too_low": 1,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing",
-       "days_within_while_the_other_misses": 2,
-       "favoured_over_the_other": true
+       "days_too_low": 3,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high",
+       "days_within_while_the_other_misses": 0,
+       "favoured_over_the_other": false
       },
       "lower-of-two_60": {
        "witnesses": 25,
@@ -43992,9 +43992,9 @@
        "witnesses": 25,
        "days": 25,
        "two_sided_witnesses": 25,
-       "days_too_high": 24,
+       "days_too_high": 22,
        "days_too_low": 0,
-       "two_sided_within_15_m": 1,
+       "two_sided_within_15_m": 3,
        "says": "settles nothing"
       },
       "glo-breach_30": {
@@ -44002,20 +44002,20 @@
        "days": 25,
        "two_sided_witnesses": 25,
        "days_too_high": 22,
-       "days_too_low": 1,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 3,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "patch-breach_30": {
        "witnesses": 25,
        "days": 25,
        "two_sided_witnesses": 25,
        "days_too_high": 22,
-       "days_too_low": 1,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing",
-       "days_within_while_the_other_misses": 2,
-       "favoured_over_the_other": true
+       "days_too_low": 3,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high",
+       "days_within_while_the_other_misses": 0,
+       "favoured_over_the_other": false
       },
       "lower-of-two_30": {
        "witnesses": 25,
@@ -44033,26 +44033,26 @@
        "days": 25,
        "two_sided_witnesses": 25,
        "days_too_high": 22,
-       "days_too_low": 1,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 3,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "srtm_30": {
        "witnesses": 25,
        "days": 25,
        "two_sided_witnesses": 25,
        "days_too_high": 22,
-       "days_too_low": 1,
-       "two_sided_within_15_m": 2,
-       "says": "settles nothing"
+       "days_too_low": 3,
+       "two_sided_within_15_m": 0,
+       "says": "speaks against this bed: too high"
       },
       "aw3d30_30": {
        "witnesses": 25,
        "days": 25,
        "two_sided_witnesses": 25,
-       "days_too_high": 0,
+       "days_too_high": 1,
        "days_too_low": 3,
-       "two_sided_within_15_m": 22,
+       "two_sided_within_15_m": 21,
        "says": "settles nothing"
       }
      },
@@ -45479,6 +45479,20 @@
    }
   }
  },
+ "not_the_plans_test_without_swot": {
+  "as_planned": {
+   "bed": "lower-of-two",
+   "why": "it alone passes R3a at both grids, and no deciding place speaks against it"
+  },
+  "supported_ground": {
+   "bed": "lower-of-two",
+   "why": "it alone passes R3a at both grids, and no deciding place speaks against it"
+  },
+  "supported_and_sane": {
+   "bed": "lower-of-two",
+   "why": "it alone passes R3a at both grids, and no deciding place speaks against it"
+  }
+ },
  "printed_levels": [
   {
    "works": "Upper Trishuli-1 (216 MW)",
@@ -45797,5 +45811,14 @@
     }
    }
   }
- ]
+ ],
+ "recommendation": {
+  "bed": null,
+  "by_variant": {
+   "as_planned": null,
+   "supported_ground": null,
+   "supported_and_sane": "lower-of-two"
+  },
+  "why": "the variants do not all single out the same bed"
+ }
 }

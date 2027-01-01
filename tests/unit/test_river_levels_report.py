@@ -159,3 +159,14 @@ def test_a_bed_is_recommended_only_when_it_alone_passes_everywhere(report: Modul
         "speaks against this bed: too low"
     )
     assert report.recommendation(out, both)["bed"] is None
+
+
+def test_all_three_variants_must_name_the_same_bed(report: ModuleType) -> None:
+    def variant(bed: str | None) -> dict[str, Any]:
+        return {"recommendation": {"bed": bed}}
+
+    same = {"a": variant("lower-of-two"), "b": variant("lower-of-two")}
+    assert report.combined(same)["bed"] == "lower-of-two"
+    assert report.combined({**same, "c": variant(None)})["bed"] is None
+    assert report.combined({**same, "c": variant("patch-breach")})["bed"] is None
+    assert report.combined({"a": variant(None), "b": variant(None)})["bed"] is None

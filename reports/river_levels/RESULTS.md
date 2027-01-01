@@ -18,6 +18,10 @@ was changed, no bed was built, and the solver was not run.
   Today's bed and `glo-breach` fail at both.
 - **No bed is recommended.** The plan recommends only a bed that alone passes R3a at both grids, and
   Amendment 2 asks that of all three variants. `lower-of-two` meets it in one of three.
+- **That outcome rests on SWOT, and the order of events matters** (section 8). The first comparison
+  that was read had the laser alone, because the SWOT heights arrived later. On the laser alone the
+  plan's test singles out `lower-of-two` in all three variants. SWOT was in the plan from the start,
+  so the test with it is the plan's test; but the SWOT heights are the doubtful ones.
 - **`patch-breach` fails in all three variants and in every sensitivity run but one** (the second
   reading together with the sanity bound, section 4). `lower-of-two` passes in most of them. So the
   levels lean towards `lower-of-two`, and the plan's test does not carry a recommendation.
@@ -28,7 +32,8 @@ was changed, no bed was built, and the solver was not run.
   above the gorge. The plan's filters let them through, and they are what makes `lower-of-two` fail
   at 60 m. Section 6 lists them. They were not removed from the result by the letter.
 - **A level says where the water or the valley floor was. It does not say that a wall across the river
-  is false,** and it is silent at seven of the nine barriers that the bed design lists.
+  is false.** Four of the nine barriers that the bed design lists have no level at all, and at three
+  more the levels do not tell the two beds apart.
 
 ## 2. What was fetched
 
@@ -140,8 +145,8 @@ two: `lower-of-two` takes AW3D30's ground wherever it is the lower.
   Every surface fails.
 - *SWOT only* is `null` because SWOT has no level above km 20.6, and the plan asks for three places in
   every reach.
-- *Second reading:* the floor may lie anywhere within 300 m along the river of the level, which allows
-  for a river line that is drawn beside the true one.
+- *Second reading:* the bed may take any value it has within 90 m up or down the river of the level
+  (plus half a step of 60 m), which allows for a level that is placed a little off along the river.
 - With the sanity bound (B2) the same runs give, for `patch-breach` and `lower-of-two` at 60 / 30 m:
   without places at works 82.7 / 82.7 % (fails) and 91.4 / 93.8 % (passes); ICESat-2 only 83.3 / 84.8 %
   (fails) and 93.9 / 97.0 % (passes); second reading 92.0 / 90.8 % (**passes**) and 96.6 / 97.7 %
@@ -151,25 +156,26 @@ two: `lower-of-two` takes AW3D30's ground wherever it is the lower.
 
 ## 5. The deciding places
 
-The verdicts are the same in all three variants. "Speaks against" needs two passes on different days
+The verdicts are the same in all three variants. A witness at a place is made only of the points
+inside it. "Speaks against" needs two passes on different days
 that miss the same way and no two-sided witness within 15 m. "Favours" needs two days on which one bed
 is within 15 m and the other is not. Numbers are bed minus level; plus means the bed is higher.
 
 | Place | Witness days, two-sided witnesses | `patch-breach` | `lower-of-two` | Says |
 |---|---|---|---|---|
-| km 12.3 to 14.2 | 3 days, 4 (laser) | +32 to +59 m at 60 m, +33 to +68 m at 30 m | 0 to +22 m at 60 m, +2 to +12 m at 30 m | **A level exists and speaks against `patch-breach`, `glo-breach` and today's bed: too high.** It favours `lower-of-two` over `patch-breach` at 30 m (3 days); at 60 m only on 1 day, because `lower-of-two` is itself 17 to 22 m high on the others |
+| km 12.3 to 14.2 | 3 days, 4 (laser) | +32 to +59 m at 60 m, +33 to +68 m at 30 m | 0 to +22 m at 60 m, +2 to +12 m at 30 m | **A level exists and speaks against `patch-breach`, `glo-breach` and today's bed: too high.** It favours `lower-of-two` over `patch-breach` at 30 m (3 days); at 60 m only on 1 day, because `lower-of-two` is itself 17 to 22 m high on the others. **The levels lie only at km 13.56 to 13.68 and km 14.03 to 14.17, and all three days are the same ground track.** Between km 12.3 and 13.5 there is no level |
 | km 17.1 to 18.3, Rasuwagadhi | 2 days, 0 | both about 52 and 62 m below a one-sided level | the same | **A level exists and settles nothing.** Both beams found ground 86 m to the side of the line, which bounds the river from above only. The beds differ by under 1 m here |
 | km 21.9 to 23.2 | 2 days, 2 (laser) | two-sided levels within 3 m; one-sided ones 6 m and 42 m above the bed | the same | **A level exists and settles nothing between the two,** which agree here. It speaks against `glo-breach` and today's bed (18 to 34 m too high) |
-| km 50.7 to 51.3 | 44 days, 78 (SWOT, 1 laser one-sided) | median 11 m below the radar's water | the same | **A level exists and settles nothing.** The beds differ by under 1 m |
+| km 50.7 to 51.3 | 44 days, 77 (SWOT, 1 laser one-sided) | median 11 m below the radar's water | the same | **A level exists and settles nothing.** The beds differ by under 1 m |
 | barrier at km 5.7 | 0 | | | **There is none** |
 | barrier at km 11.1 | 0 | | | **There is none** |
-| barrier at km 11.9 | 2 days, 2 (laser) | +24 to +38 m at 60 m, +21 to +31 m at 30 m | +2 to +12 m at both | **A level exists, speaks against `patch-breach`, `glo-breach` and today's bed, and favours `lower-of-two`** at both grids (2 days) |
+| barrier at km 11.9 | 2 days, 2 (laser) | +24 to +38 m at 60 m, +21 to +31 m at 30 m | +2 to +12 m at both | **A level exists, speaks against `patch-breach`, `glo-breach` and today's bed, and favours `lower-of-two`** at both grids (2 days, the same ground track) |
 | barrier at km 15.2 | 0 | | | **There is none** |
 | barrier at km 24.3 | 0 | | | **There is none** |
-| barrier at km 35.1 | 50 days, 94 (SWOT, 2 laser days) | +9 to +12 m (laser), median +8.5 m (SWOT) | identical | **A level exists and settles nothing:** the beds are the same here |
-| barrier at km 36.3 | 55 days, 55 (SWOT) | median +8.4 m | identical | **A level exists and settles nothing** |
-| barrier at km 38.8 | 56 days, 83 (SWOT) | median +16 m | median +7 m | **A level exists and settles nothing by the rule,** since some witnesses are within 15 m of each bed. On 23 days `lower-of-two` is within 15 m where `patch-breach` is not, and on none the other way |
-| barrier at km 42.3 | 29 days, 29 (SWOT) | median +25 m | median +6 m | **A level exists and settles nothing by the rule.** `lower-of-two` within and `patch-breach` not: 22 days; the other way: 2 days |
+| barrier at km 35.1 | 50 days, 94 (SWOT, 2 laser days) | +9 to +12 m (laser), median +8.5 m (SWOT) | identical | **A level exists and settles nothing** between the two: the beds are the same here. It speaks against today's bed |
+| barrier at km 36.3 | 55 days, 55 (SWOT) | median +8.4 m | identical | **A level exists and settles nothing** between the two. It speaks against today's bed |
+| barrier at km 38.8 | 56 days, 83 (SWOT) | median +16 m | median +7 m | **A level exists and settles nothing: the witnesses disagree.** On 36 days `lower-of-two` is within 15 m where `patch-breach` is not, and on 5 days (6 at 30 m) it is the other way, so by the rule each is "favoured" over the other |
+| barrier at km 42.3 | 29 days, 29 (SWOT) | median +25 m | median +6 m | **A level exists, speaks against `patch-breach` and `glo-breach` (too high on 22 days, no witness within 15 m), and favours `lower-of-two`** (22 days). It rests on SWOT alone, and on 7 days the radar is more than 15 m above both beds |
 
 The basin beside the river at km 14.8 was not judged: it is off the river line, and no level was looked
 for there.
@@ -215,8 +221,16 @@ others) have no position that could be placed on the river and are only listed i
   13 to 19 m, all with the level above. The other three are km 7 (48 m below one level), km 9 and
   km 13 (16 and 17 m above). `patch-breach` misses the same nine, km 13 by 34 m, and five more:
   km 11, 14, 39, 42 and 43, where it is 20 to 64 m above the levels.
+- **More of the same kind.** At km 1.1 a two-sided laser level of 29 November 2025, made of 3 photons,
+  lies 112 to 150 m below every surface; only B2 drops it. In every laser level the number of photons
+  asked for was 3 or 4, so the noise test of Amendment 1 hardly binds.
+- **A pond.** The ATL13 water height at km 16.55 is 26 to 29 m above the conditioned beds. It lies at
+  the Rasuwagadhi dam and is most likely the pond; it is marked as at river works.
+- **Sound levels among the misses.** Of the nine places where `lower-of-two` misses at 60 m, km 9 and
+  km 13 are ordinary two-sided laser levels, 16 and 17 m below the bed. It fails by one place, so each
+  of the nine is enough to make it fail.
 - **One river line for all.** Levels are placed on the OpenStreetMap river line. Where the line is
-  off, a beam can miss the channel. The second reading allows 300 m along the river, not across.
+  off, a beam can miss the channel. The second reading allows 90 m along the river, not across.
 - **Dependence.** GLO-30 and AW3D30 were each adjusted to older laser heights when they were made. That
   is said from memory of their descriptions and was not looked up here. ICESat-2 and SWOT flew after
   all three sources and are not part of them.
@@ -224,7 +238,47 @@ others) have no position that could be placed on the river and are only listed i
   the lowest ground or water it saw. The bed is below by the depth of the water, which is not known.
   Against a limit of 15 m this is small outside the ponds.
 
-## 7. What was not done, and what is not verified
+## 7. What a second agent found
+
+One fresh AI agent was given the plan, the diff and the rules, and was asked to refute this. It
+recomputed every R3a figure and every verdict from `comparison.csv` and found them to match. It checked
+the height conversion, the signs, the grouping into witnesses and the date limit and found them sound.
+It did not re-derive levels from photons and could not check the bed profiles. What it found wrong, and
+what was done:
+
+- The order of events was not told, and the laser-only outcome was not stated. Now in sections 1 and 8.
+- The second reading was described as 300 m; the code and the plan use 90 m. Corrected.
+- A witness at a deciding place took the median over its whole kilometre. It now uses only the points
+  inside the place. The barrier at km 42.3 changed from "settles nothing" to "speaks against
+  `patch-breach`", and today's bed is spoken against at km 35.1 and 36.3.
+- "Favours" was not reported at the barriers at km 38.8 and 42.3. Now in the table.
+- The rule that all three variants must agree was only in the text. It is now in the code, in
+  `results.json` and in a test.
+- The place "km 12.3 to 14.2" has levels in two short stretches from one ground track. Now said.
+- "Fails only because of measurements that are not the river" was too strong. Reworded.
+- Bad levels at km 1.1 and a pond height at km 16.55 were not listed. Now in section 6.
+
+## 8. The order in which things were done
+
+1. The plan and Amendment 1 were pushed. No level had been compared with a bed.
+2. Laser photons, ATL08 and ATL13 were fetched, and the conversion check was run. SWOT was asked for
+   with node numbers that turned out to belong to another version of the river database, and gave nothing.
+3. **The first comparison was run and read with the laser alone** (photons and ATL13: 531 points, 66
+   places). R3a by the letter: `patch-breach` failed at both grids, `lower-of-two` passed at both, and
+   the plan's test named `lower-of-two`.
+4. Single levels were looked at, and the cloud and the chance groups were seen. Amendment 2 was written
+   and pushed. It says that it is not blind.
+5. The SWOT heights arrived (16,066 kept). With them, by the letter, `lower-of-two` fails at 60 m by
+   one place, and the plan's test names no bed.
+6. The second agent's findings were worked in.
+
+So the result by the letter is not the first result that was seen, and the change between the two came
+from data that were planned from the start and turned out to be poor in this gorge. Without SWOT, in
+all three variants, the plan's test still names `lower-of-two` (`results.json`,
+`not_the_plans_test_without_swot`). **No bed is recommended, because the plan's test includes SWOT.**
+The owner may weigh that differently.
+
+## 9. What was not done, and what is not verified
 
 - Not verified by a person: everything.
 - Not done: photons for 360 crossings without ATL08 ground near by; GEDI; the original ICESat-2 files.

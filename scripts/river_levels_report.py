@@ -818,16 +818,18 @@ def analyse(points: list[dict[str, Any]]) -> dict[str, Any]:
             ),
         }
     for label, a, b in DECIDING:
+        inside = [p for p in points if a <= p["km"] <= b]
 
-        def here(ws: list[dict[str, Any]], a: float = a, b: float = b) -> list[dict[str, Any]]:
-            return [w for w in ws if w["km_to"] >= a and w["km_from"] <= b]
+        def here(name: str, inside: list[dict[str, Any]] = inside) -> list[dict[str, Any]]:
+            """Witnesses from the points inside the place only, as section 7 says ("there")."""
+            return witnesses(inside, name)
 
         place: dict[str, Any] = {"place": label, "from_km": a, "to_km": b, "beds": {}}
         for grid in GRIDS:
             for bed in BEDS:
                 rival = {"patch-breach": "lower-of-two", "lower-of-two": "patch-breach"}.get(bed)
                 place["beds"][f"{bed}_{grid}"] = verdict(
-                    here(found[f"{bed}_{grid}"]), here(found[f"{rival}_{grid}"]) if rival else None
+                    here(f"{bed}_{grid}"), here(f"{rival}_{grid}") if rival else None
                 )
             gap = [
                 abs(p[f"patch-breach_{grid}"] - p[f"lower-of-two_{grid}"])
@@ -840,7 +842,7 @@ def analyse(points: list[dict[str, Any]]) -> dict[str, Any]:
                 round(max(gap), 1) if gap else None
             )
         for source in SOURCES:
-            place["beds"][f"{source}_30"] = verdict(here(found[f"{source}_30"]))
+            place["beds"][f"{source}_30"] = verdict(here(f"{source}_30"))
         place["points"] = [
             {
                 k: p[k]
@@ -924,9 +926,16 @@ def stage_compare(args: argparse.Namespace) -> None:
             "all three raw elevation sources",
         },
         "variants": {name: analyse(chosen) for name, chosen in variants.items()},
+        "not_the_plans_test_without_swot": {
+            name: analyse([p for p in chosen if p["source"] != "swot_node"])["recommendation"]
+            for name, chosen in variants.items()
+        },
         "printed_levels": printed(repo, frame, to_utm, floors),
     }
+    out["recommendation"] = combined(out["variants"])
     (repo / OUT / "results.json").write_text(json.dumps(out, indent=1) + "\n")
+    say("recommendation", out["recommendation"])
+    say("without SWOT, not the plan's test", out["not_the_plans_test_without_swot"])
     for variant, result in out["variants"].items():
         say("==", variant, "points", result["points"], "witnesses", result["witnesses"])
         say("   passes", result["passes"], "recommendation", result["recommendation"])
@@ -940,6 +949,19 @@ def stage_compare(args: argparse.Namespace) -> None:
         for place in result["deciding_places"]:
             says = {k: v["says"] for k, v in place["beds"].items() if "breach" in k or "two" in k}
             say("  ", place["place"], says)
+
+
+def combined(variants: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Amendment 2, B3: a bed is recommended only if every variant singles out the same one."""
+    beds = {name: v["recommendation"]["bed"] for name, v in variants.items()}
+    same = len(set(beds.values())) == 1 and next(iter(beds.values())) is not None
+    return {
+        "bed": next(iter(beds.values())) if same else None,
+        "by_variant": beds,
+        "why": "every variant singles out this bed"
+        if same
+        else "the variants do not all single out the same bed",
+    }
 
 
 def recommendation(result: dict[str, Any], both: list[dict[str, Any]]) -> dict[str, Any]:

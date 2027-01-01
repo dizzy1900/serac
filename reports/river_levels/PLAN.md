@@ -304,3 +304,20 @@ stricter than section 8, and it was chosen knowing the first outcome.
   check now allows minus 60 to minus 20.
 - Photons were fetched up to 200 MB, not 250: the printed papers took 33 MB.
 - OpenAltimetry's answers do not name the data version; the passes were listed from version 007.
+
+---
+
+# Amendment 3 (1 January 2027, after a second agent's review)
+
+Nothing above is changed. Two things are set right and one is made plain.
+
+- **The order of events.** Amendment 2 lists ATL13 and SWOT under "before the comparison". For ATL13
+  that is so: its heights were part of the first comparison. For SWOT it is only half so: the walk
+  through the reaches was written before, but its heights arrived **after** the first comparison had
+  been read, and after Amendment 2. The first comparison had the laser alone, and by section 8 it
+  singled out `lower-of-two`. With SWOT it singles out no bed. SWOT has been part of this plan since
+  its first version, so the test with SWOT is the plan's test. `RESULTS.md`, section 8, tells this.
+- **A witness at a deciding place** is made of the points inside the place, as section 7 says
+  ("there"). The code had taken the median over the witness's whole kilometre. That is corrected, and
+  it changed the verdict at the barrier at km 42.3.
+- **B3 is in the code** (`combined` in `scripts/river_levels_report.py`) and in `results.json`.

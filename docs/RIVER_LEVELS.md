@@ -51,19 +51,27 @@ bed and measured level must be at most 5 m, and nine places in ten must be withi
 That is the result by the letter. What lies behind it:
 
 - **`patch-breach` fails in nearly every way of reading the levels that was tried.** It passes in one:
-  with the doubtful measurements left out *and* the bed allowed to be compared 300 m up or down the
+  with the doubtful measurements left out *and* the bed allowed to be compared 90 m up or down the
   river. `lower-of-two` passes in that one too.
-- **`lower-of-two` fails on the coarse grid only because of measurements that are not the river.** One
-  is a cloud. Several are radar heights hundreds of metres above the gorge. They disagree with *every*
-  bed and every elevation source by the same amount. With those left out, `lower-of-two` passes on both
-  grids. But the rule for leaving them out was written after the first result had been seen, so it
-  cannot carry a recommendation, and it is not used as one.
+- **`lower-of-two` fails on the coarse grid by a single place, and five of its nine misses are
+  measurements that are not the river.** One is a cloud. Four are radar heights hundreds of metres
+  above the gorge. They disagree with *every* bed and every elevation source alike. With those left
+  out, `lower-of-two` passes on both grids. But the rule for leaving them out was written after a first
+  result had been seen, so it cannot carry a recommendation, and it is not used as one. Two of the nine
+  misses are sound laser levels 16 and 17 m below that bed.
+- **The order of events matters, and is told here plainly.** The radar heights arrived late. The first
+  comparison that was read had the laser alone, and on the laser alone the plan's test names
+  `lower-of-two`. With the radar, which the plan included from the start, it names no bed. The radar
+  heights are the doubtful ones. Nothing is recommended, because the plan's test is the one with the
+  radar; the owner may weigh this differently.
 - **Where the two beds differ most, the laser sides against `patch-breach`.** Between km 12.3 and 14.2,
   and at a suspected wall at km 11.9, the laser found the valley floor 21 to 68 m *below*
   `patch-breach`, on two and three different days. `lower-of-two` is within 12 m there on the fine grid.
-  On the coarse grid it too is up to 22 m above the measured floor.
+  On the coarse grid it too is up to 22 m above the measured floor. These levels come from one laser
+  track at each place, in short stretches: between km 12.3 and 13.5 there is none.
 - **Further down, at km 39 to 43, the radar says the same:** `patch-breach` is about 16 to 26 m above
-  the water, `lower-of-two` 5 to 9 m. This rests mostly on SWOT.
+  the water, `lower-of-two` 5 to 9 m. At the suspected wall at km 42.3 this speaks against
+  `patch-breach` by the plan's rule. It rests mostly on SWOT.
 - **Elsewhere the two beds are the same, or the levels cannot tell them apart.** At the Rasuwagadhi
   dam (km 17.1 to 18.3) the laser only saw ground beside the river.
 
@@ -73,7 +81,7 @@ A bed that stands too high holds water back in the model where the real valley l
 
 - **Whether a wall across the river is real.** A level says how high the floor or the water was at one
   spot. Of the nine places where the bed design suspects a barrier, four have no level at all, and at
-  four more the levels do not decide.
+  three more the levels do not tell the two beds apart.
 - **Whether `lower-of-two` is right.** It follows one elevation source, AW3D30, and that source agrees
   best with the levels. That is one finding, not two. Where that bed was cut deep, nearly no level
   checks the depth of the cut: the laser gives the lowest ground *it saw*, which can lie above the
@@ -86,7 +94,8 @@ A bed that stands too high holds water back in the model where the real valley l
 
 Less than the numbers look.
 
-- No person has checked the work.
+- No person has checked the work. A second AI agent was set to refute it. It confirmed the figures and
+  found faults in the account, which were corrected; they are listed in section 7 of the results.
 - The laser levels sit about 2 m below the water height that NASA's own product gives for the same
   pass. That makes every bed look about 2 m too high.
 - The check that heights were converted correctly rests on only six points of open ground.
