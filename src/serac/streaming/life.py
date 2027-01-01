@@ -87,6 +87,7 @@ class Teller:
         self._last_loss: datetime | None = None
         self._last_output: str | None = None
         self._streams: dict[str, _Taken] = {}
+        self._stuck: str | None = None
 
     def took(self, envelope: Envelope[BaseModel]) -> None:
         """The link has finished this message. Of a replay or of made-up signal nothing is noted:
@@ -123,6 +124,12 @@ class Teller:
     def wrote(self, message_id: str) -> None:
         self._last_output = message_id
 
+    def cannot_write(self, why: str | None) -> None:
+        """The link runs and cannot write what it has to, or can again. Said at once."""
+        if (why is None) != (self._stuck is None):
+            self._told = None
+        self._stuck = why
+
     def lost(self) -> None:
         """Said with the next sign, which is due at once: the link may not live for another."""
         self._last_loss = self._now()
@@ -131,7 +138,7 @@ class Teller:
     def tell(self, *, ending: bool = False) -> None:
         """One sign, now."""
         try:
-            trouble = self._check()
+            trouble = self._stuck or self._check()
         except Exception as exc:
             trouble = f"{type(exc).__name__}: {exc}"
         now, steady = self._now(), self._steady()

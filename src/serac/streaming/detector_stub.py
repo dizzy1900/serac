@@ -18,6 +18,7 @@ observation-driven detection.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -31,13 +32,20 @@ from serac.domain.detection import DetectionCandidate
 from serac.domain.envelope import Envelope
 from serac.domain.seismic import SeismicTrace, Sncl, TraceEncoding
 from serac.errors import SeracError
-from serac.ports.bus import Received
+from serac.ports.bus import MessageBus, Received
 from serac.ports.clock import Clock, WallClock
 from serac.streaming.stage import Stage, UnusableMessageError
 
 STUB_MARKER = "STUB — replaced in Prompt 2."
 DETECTOR_NAME = "lp-sp-ratio-stub"
 DETECTOR_VERSION = "0.1.0"
+
+RECALL_CHUNKS = 50_000
+"""Records that a new run reads back to fill its buffers, counted over all streams together: some
+four hours of twelve streams. A stream of which none is among them starts with an empty buffer."""
+GIVEN_UP_LOOK = 10_000
+RECALL_DETECTIONS = 1000
+PENDING_AT_MOST = 1000
 
 
 class DetectorStubError(SeracError):
@@ -207,6 +215,53 @@ class DetectorStub(Stage):
             keep = max(1, int(np.ceil(max_samples / max(samples.size, 1))) + 1)
             state.trace_ids = state.trace_ids[-keep:]
         return state
+
+    def recall(self, bus: MessageBus, beat: Callable[[], None]) -> None:
+        """Fill the buffers again with the records that an earlier run finished, and remember when
+        it last fired, from what it published. Nothing is decided here: the rule is untouched. It
+        only lets a new run decide about the record in hand as the old one would have."""
+        delivered = bus.last_delivered(self.input_topic, self.group)
+        if delivered is None:
+            return
+        open_ids = {
+            e.message_id
+            for e in bus.pending_entries(self.input_topic, self.group, count=PENDING_AT_MOST)
+        }
+        fired: dict[str, DetectionCandidate] = {}
+        for stored in bus.read_tail(topics.DETECTIONS, count=RECALL_DETECTIONS):
+            if stored.envelope is not None and stored.envelope.causation_id is not None:
+                payload = stored.envelope.payload
+                if isinstance(payload, DetectionCandidate) and payload.detector == DETECTOR_NAME:
+                    fired[stored.envelope.causation_id] = payload
+        # A record that was given up may be one that kills whoever reads it.
+        given_up = {d.message_id for d in bus.dead_letters(self.input_topic, count=GIVEN_UP_LOOK)}
+        history = bus.read_tail(self.input_topic, count=RECALL_CHUNKS, until=delivered)
+        in_hand: list[DetectionCandidate] = []
+        for number, stored in enumerate(history):
+            if number % 100 == 0:
+                beat()
+            if stored.envelope is None or stored.message_id in given_up:
+                continue
+            chunk = stored.envelope.payload
+            detection = fired.get(stored.envelope.message_id)
+            if stored.message_id in open_ids:
+                if detection is not None:
+                    in_hand.append(detection)
+                continue
+            if not isinstance(chunk, SeismicTrace) or (
+                chunk.is_synthetic and not self.config.allow_synthetic
+            ):
+                continue
+            try:
+                state = self._append(chunk, decode_samples(chunk))
+            except Exception:  # what one record does must not end every later run, too
+                self._channels.pop(chunk.sncl.key, None)
+                continue
+            if detection is not None:
+                state.last_fired_utc = detection.detected_at_stream_utc
+        for detection in in_hand:  # published, and not yet acknowledged
+            if found := self._channels.get(detection.sncl.key):
+                found.last_fired_utc = detection.detected_at_stream_utc
 
     # --- stage ------------------------------------------------------------------------------
 

@@ -1,0 +1,17 @@
+# Asks once whether somebody listens, from the stations to the alert stage, and keeps the answer in
+# /var/lib/serac/chain-state.json. Any answer but "listening" is a failure of this unit and calls
+# the alarm. Never installed or started anywhere.
+
+[Unit]
+Description=Ask whether serac's whole chain listens
+OnFailure=serac-feed-alarm@%n.service
+
+[Service]
+Type=oneshot
+User=serac
+EnvironmentFile=/etc/serac/feed.env
+StateDirectory=serac
+UMask=0022
+ExecStart=/opt/serac/.venv/bin/serac stream chain-status $SERAC_FEED_STREAMS $SERAC_CHAIN_OPTIONS --write /var/lib/serac/chain-state.json
+# It watches for a minute before it says that a link is dead.
+TimeoutStartSec=110

@@ -110,3 +110,7 @@ The answer to Q3 stays the owner's. The levels give a measured ground for the ch
 they speak against `patch-breach` at the place that matters most, and they do not clear `lower-of-two`
 by the rule as written. What they mean for each option is set out under Q3 in
 [`OWNER_DECISIONS.md`](OWNER_DECISIONS.md).
+
+**Afterwards** elevation data with finer cells were looked for, to test what the levels cannot: whether a
+bed was cut too deep, and whether the suspected barriers are real. None could be read without an
+account: [Finer elevation data and the two river beds](BED_EVIDENCE.md).
