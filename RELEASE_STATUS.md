@@ -1640,6 +1640,7 @@ regrouped by component 2026-09-04; the eight citations in the tree were updated 
     (c) Valleys with a flat floor 120 or 200 m wide are within 9 %, and a parabola within 12 %.
     This may be larger than the early arrival over drops, and has the other sign. The benchmark has no condition for it, so a solver may pass G5 and
     still have it. Nobody has measured it on a real bed. ADR-0030 has what was tried.
+    A model along the valley line was tried on 31 December 2026. It comes nearer on such valleys but missed an exact test, and is not taken up (ADR-0037, proposed; gap 204).
 
 ### M2 directions, before config 0.5.0 (numbered from 115)
 
@@ -1871,6 +1872,18 @@ Found 2026-12-31 by an AI agent, `docs/VALLEY_ALARM.md`. No person has reviewed 
     Left: serac brings no supervisor, no message goes to a person, and without `--state` a restart forgets as before. A crash loop would connect anew each time, so a supervisor has to wait between starts.
 200. **The live feed judges a server by its silence as a whole, by numbers nobody has measured.** A feed that asks only for slow or quiet streams (an `LHZ` record can take minutes to fill) takes 120 s of quiet for a dead server, reconnects and may switch without need. It loses nothing by that, but it is later.
     It does not go back to the first server by itself, so a station that only the first one has stays silent; `status()` shows it. If two servers cut a station's records differently, some samples come twice at a switch. A stream more than an hour late, or a break longer than the 10,000 records it remembers for each stream, may not be asked for in full; the loss is counted.
+
+### Found while trying a model along the valley line (numbered from 204)
+
+204. **The model along the valley line misses its own exact test, so nothing may be built on it.** `src/serac/models/runout/channel.py` is research code that nothing calls. The front of a dam break over dry ground without friction is 17 % late in a V and 10 % late in a
+    parabola at 10 m cells, against a limit of 3 %. By its plan that means "does not help", though 18 of 21 broken valleys and all 40 read from a 30 m grid are met. ADR-0037 (proposed) advises to drop it. Going on would take a new plan with valleys not run yet.
+205. **Sections read from a coarse grid hold the wrong amount of water.** For the same depth a V holds 1.3 to 1.8 times too much at 30 m cells and 1.5 to 2.6 times at 60 m, and a trough 12 to 17 % and 36 to 42 % too little. At 60 m the small errors in arrival are errors that cancel:
+    with the true volume a steep V is 10 to 105 % late. The step also levels real pools away. It was tried on smooth made-up valleys only.
+206. **Nobody has tested the cosine that weakens gravity on steep valley sides.** The grid solver takes `cos(theta)` from the steepest slope of the ground, sides included, and so does the model along the line. Without the sides that model is 18 to 25 % earlier than the solver in V shapes with 45 degree sides.
+    Comparing the two cannot say which is right, and no exact or independent case here has such sides.
+207. **The model along the line comes early, and its errors over drops depend on where the cells fall.** It is 0.4 to 11 % early in 24 of 26 cases, and 13 % with eight sharp bends. At 10 m cells, which fit the drops, the error over drops of 60 and 100 m is about 1 %; at other cells from 7.5 to 15 m it is
+    up to 8 %. Depth at the station is off by up to 34 %.
+208. **The grid solver has not converged at 2.5 m cells in three V-shaped valleys.** With drops, or with sides of 1.0 and gentle bends, its arrival still moves by 3.7 to 7.4 % from 5 to 2.5 m. In the V with sides of 0.3 about 3 % may be left. So there is no firm reference there, for this model or for another.
 
 ### Found while measuring what 0.7.0 left open (numbered from 211)
 

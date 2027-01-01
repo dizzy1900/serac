@@ -14,7 +14,7 @@ It cannot spread over a fan, climb the outside of a bend, leave its valley or st
 Finite volumes with hydrostatic reconstruction (Audusse et al. 2004, doi:10.1137/s1064827503431090)
 carried over to sections. At a face the higher bed counts, both sides use the section of the face,
 and what the pressure does on the step goes back to the cell. So level water stays at rest over any
-bed and any sections.
+bed and any sections, as long as it does not touch the open lower end.
 """
 
 from __future__ import annotations

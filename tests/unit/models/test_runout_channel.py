@@ -69,8 +69,9 @@ def test_a_dam_break_comes_nearer_to_the_exact_one_in_finer_cells(
 
 
 @pytest.mark.parametrize("shape", ["rectangle", "V", "trough", "parabola"])
-def test_uniform_flow_runs_at_the_speed_of_the_friction_law(shape: str) -> None:
-    found = cases.uniform_flow(shape)
+@pytest.mark.parametrize("sides", [True, False])
+def test_uniform_flow_runs_at_the_speed_of_the_friction_law(shape: str, sides: bool) -> None:
+    found = cases.uniform_flow(shape, sides)
     assert abs(found["error"]) < 0.002
     assert abs(found["depth_error"]) < 1e-9
 
@@ -154,9 +155,9 @@ def test_levelling_the_bed_takes_real_pools_away() -> None:
 
 
 def test_flow_over_high_drops_arrives_when_the_independent_scheme_says() -> None:
-    """592.5 s in the scheme of `runout_independent_1d.py` at 3.75 m cells."""
+    """583.9 s in the scheme of `runout_independent_1d.py` at 3.75 m cells."""
     found = cases.flat_flight("60 m every 600 m", "channel", 10.0)
-    assert found["arrival_s"] == pytest.approx(592.5, rel=0.05)
+    assert found["arrival_s"] == pytest.approx(583.9, rel=0.05)
 
 
 @pytest.mark.parametrize("angle", [0.0, 11.0])

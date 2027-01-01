@@ -397,11 +397,14 @@ SHAPES: dict[str, tuple[F64, F64, float]] = {
 }
 
 
-def level_channel(shape: str, dx: float, length: float, fall: float = 0.0) -> Channel:
+def level_channel(
+    shape: str, dx: float, length: float, fall: float = 0.0, sides: bool = False
+) -> Channel:
+    """`sides`: whether the slope of the sides counts in `c`, as in the valleys."""
     y, z, _ = SHAPES[shape]
     n = int(length / dx)
     bed = (length - (np.arange(n) + 0.5) * dx) * fall
-    return Channel.build(dx, bed, y, np.tile(z, (n, 1)), side_slope=False)
+    return Channel.build(dx, bed, y, np.tile(z, (n, 1)), side_slope=sides)
 
 
 def dam_break(shape: str, dx: float, below: float = 0.0) -> dict[str, Any]:
@@ -441,10 +444,10 @@ def dam_break(shape: str, dx: float, below: float = 0.0) -> dict[str, Any]:
     }
 
 
-def uniform_flow(shape: str) -> dict[str, Any]:
+def uniform_flow(shape: str, sides: bool = True) -> dict[str, Any]:
     """10 m deep on 5 %, from half its speed, against `K sqrt(xi (S - mu))`."""
     fall, mu, xi, depth = 0.05, 0.03, 800.0, 10.0
-    channel = level_channel(shape, CELL_M, 9000.0, fall)
+    channel = level_channel(shape, CELL_M, 9000.0, fall, sides)
     h = np.full(len(channel.bed), depth)
     speed = (
         channel.of_depth(CONVEYANCE, h) * math.sqrt(xi * (fall - mu)) / channel.of_depth(AREA, h)
@@ -455,8 +458,9 @@ def uniform_flow(shape: str) -> dict[str, Any]:
     y, z, _ = SHAPES[shape]
     fine = np.linspace(y[0], y[-1], 200001)
     deep = np.maximum(depth - np.interp(fine, y, z), 0.0)
-    cosine = 1.0 / math.sqrt(1.0 + fall**2)
-    exact = float((deep**1.5).sum() / deep.sum()) * math.sqrt(xi * cosine * (fall - mu))
+    steep = np.gradient(np.interp(fine, y, z), fine) if sides else np.zeros_like(fine)
+    root = (1.0 + fall**2 + steep**2) ** -0.25
+    exact = float((deep**1.5 * root).sum() / deep.sum()) * math.sqrt(xi * (fall - mu))
     drift = float(result.depth_m[at]) / depth - 1.0
     return {"error": found / exact - 1.0, "depth_error": drift, "mass_error": result.mass_error}
 
@@ -555,16 +559,23 @@ def flights() -> list[str]:
     return list(BEDS)
 
 
+OTHER_CELLS_M = (7.5, 8.0, 9.0, 11.0, 12.0, 13.0, 14.0, 15.0)
+"""The drops lie at multiples of 10 m, as the cells do. These show how much that flatters."""
+
+
 def all_runs() -> list[Run]:
     runs: list[Run] = [("rest",), ("narrowing",), ("long",)]
     runs += [("dam", s, dx) for s in ("rectangle", "V", "parabola") for dx in (20.0, 10.0, 5.0)]
     runs += [("dam", "rectangle", dx, 2.0) for dx in (20.0, 10.0, 5.0)]
-    runs += [("uniform", s) for s in ("rectangle", "V", "trough", "parabola")]
+    runs += [
+        ("uniform", s, w) for s in ("rectangle", "V", "trough", "parabola") for w in (True, False)
+    ]
     runs += [("channel", n, dx) for n in VALLEYS for dx in (20.0, 10.0, 5.0)]
     runs += [("channel", n, CELL_M, f) for n in VALLEYS for f in ("mean depth", "no side slope")]
     runs += [("channel", "W2 side valley", CELL_M, "side valley left out")]
+    runs += [("channel", n, dx) for n in VALLEYS for dx in OTHER_CELLS_M]
     for name in flights():
-        runs += [("flight", name, "channel", dx) for dx in (20.0, 10.0, 5.0)]
+        runs += [("flight", name, "channel", dx) for dx in (20.0, 10.0, 5.0, *OTHER_CELLS_M)]
         runs += [("flight", name, "grid", dx) for dx in (60.0, 30.0, 7.5, 3.75, 1.875)]
         runs += [("flight", name, "independent", dx) for dx in (7.5, 3.75)]
     for dx in (30.0, 60.0):
@@ -647,6 +658,18 @@ def reference(found: dict[Run, dict[str, Any]], name: str) -> dict[str, Any]:
     }
 
 
+def spread(found: dict[Run, dict[str, Any]], ref: float, *key: Any) -> dict[str, Any]:
+    """The errors of the model between 7.5 and 15 m cells. Not judged."""
+    errors = {
+        dx: found[(*key, dx)]["arrival_s"] / ref - 1.0 for dx in sorted((CELL_M, *OTHER_CELLS_M))
+    }
+    return {
+        "lowest": _round(min(errors.values())),
+        "highest": _round(max(errors.values())),
+        "by_cell": {f"{dx:g} m": _round(e) for dx, e in errors.items()},
+    }
+
+
 def valley_rows(found: dict[Run, dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
     for name in VALLEYS:
@@ -676,6 +699,7 @@ def valley_rows(found: dict[Run, dict[str, Any]]) -> list[dict[str, Any]]:
                     for dx in (20.0, 10.0, 5.0)
                 },
                 "other_forms_error": other,
+                "error_at_7.5_to_15_m_cells": spread(found, ref["arrival_s"], "channel", name),
                 "took_s": round(model["took_s"] + model["making_sections_s"], 1),
                 "grid_solver": {
                     dx: {
@@ -710,6 +734,9 @@ def flight_rows(found: dict[Run, dict[str, Any]]) -> list[dict[str, Any]]:
                 "limit": LIMITS["D"],
                 "arrival_s": _round(model["arrival_s"], 1),
                 "references": sides,
+                "error_at_7.5_to_15_m_cells": spread(
+                    found, sides["grid"]["arrival_s"], "flight", name, "channel"
+                ),
                 "arrival_by_cell_s": {
                     f"{dx:g} m": _round(found["flight", name, "channel", dx]["arrival_s"], 1)
                     for dx in (20.0, 10.0, 5.0)
@@ -758,6 +785,12 @@ def cut_rows(found: dict[Run, dict[str, Any]]) -> list[dict[str, Any]]:
                     "error_of_grid_solver_on_this_grid": _round(
                         found["grid", name, angle, dx, True]["arrival_s"] / time_s - 1
                     ),
+                    "error_at_0.02_m": _round(
+                        full["arrival_at_0.02_m_s"] / ref["arrival_at_0.02_m_s"] - 1
+                    ),
+                    "error_of_greatest_depth": _round(
+                        full["greatest_depth_m"] / ref["greatest_depth_m"] - 1
+                    ),
                     "path_length_ratio": _round(full["path_length_ratio"], 3),
                     "volume_ratio": _round(
                         full["volume_m3"] / found["channel", name, CELL_M]["volume_m3"], 3
@@ -784,10 +817,11 @@ def exact_rows(found: dict[Run, dict[str, Any]]) -> dict[str, Any]:
             "verdict": "met" if abs(errors[1]) <= LIMITS["E3"] and falls else "missed",
         }
     for shape in ("rectangle", "V", "trough", "parabola"):
-        run = found["uniform", shape]
+        run, plain = found["uniform", shape, True], found["uniform", shape, False]
         met = abs(run["error"]) <= LIMITS["E5"]
         out[f"E5 {shape}"] = {
             "error": _round(run["error"], 5),
+            "error_without_side_slope": _round(plain["error"], 5),
             "depth_error": _round(run["depth_error"], 5),
             "verdict": "met" if met else "missed",
         }

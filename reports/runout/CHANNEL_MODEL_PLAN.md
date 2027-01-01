@@ -131,3 +131,14 @@ These changes were made knowing the first results. No limit, case or reference w
 
 8. **The independent scheme, one of the two references of D1 to D7, was mended by another agent** (gap 211). Without a wall at its upper end it was up to 12 % late. Its 14 runs were made again with the mended one. D1 to D7 were met before and after; D7 went from 11 % to 0.4 % early.
    `channel_model_first.json` keeps the old reference. No other run was repeated.
+
+**After a fresh agent had tried to break it, 31 December 2026, late evening.** No verdict changed. What it found wrong in this list or missing from it:
+
+9. The sentence "no limit, case or reference was changed" above was true when written. Since then point 8 changed a reference, and points 3 and 4 add to the cases E1 and L6. No limit has changed.
+10. Point 5 names D6 only. The steeper slopes also spoiled D7 (57 % late) and D9 (25 % late). Point 7 names the V only: **the troughs read from a 30 m grid hold 12 to 17 % too little water.**
+11. E3 to E6 ran with `c` from the slope along the valley only, which is the form "not judged". E5 was run again with the sides counted, as in the valleys, and is met either way. In E3, E4 and E6 the exact answers need one `c` for the whole section, so they stay as they were.
+12. **All drops lie at multiples of 10 m, and so do the cells.** That flatters the errors at 10 m. Every valley was run again at eight cell sizes from 7.5 to 15 m; the spread is in the record and is not judged.
+13. "The last change is its uncertainty" is too kind where the steps shrink slowly. In S1 they shrink 1.5 times a halving, so about 3 % may be left and not 1.5 %. The rule stays as it was written. The model lies on the side to which the references move.
+14. D1 to D7 have no arrival at 0.02 m and no greatest depth, because the two reference programs give neither. Mass (E2) was checked in the runs of the model and not in those of the grid solver.
+15. The grid solver is read at the deepest cell within 60 m across and one cell along, not at the lowest point. D8 to D10 take the bed at the centre of each cell, D1 to D7 its mean.
+16. Missing under "What it cannot do": the grid solver has the same cosine with the sides in it. **So where the sides are steep the comparison cannot say whether that cosine is right.**
