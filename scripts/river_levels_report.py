@@ -634,7 +634,9 @@ def stage_floors(args: argparse.Namespace) -> None:
     s, n, mask = z["s"], z["n"], z["mask"]
     belt = mask & (np.abs(n) < BELT_M)
     mid_s = (np.arange(BINS) + 0.5) * BIN_M
-    x, y = frame.forward(mid_s, np.zeros(BINS))
+    # Points on the river line itself: read off the line's own vertices, no offset involved.
+    x = np.interp(mid_s, frame.chainage, frame.points[:, 0])
+    y = np.interp(mid_s, frame.chainage, frame.points[:, 1])
     lon, lat = Transformer.from_crs(EPSG, 4326, always_xy=True).transform(x, y)
     shift = geoid.height("egm96", lat, lon) - geoid.height("egm2008", lat, lon)
     floors["glo30_30"] = floor_of(z["glo_nearest"].astype(np.float64), s, belt)
