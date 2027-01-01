@@ -20,6 +20,16 @@ So an old schema can refuse every message from a newer serac, also one that does
 A `tier` of `null` in `watch-anomaly-score` means the same. Show such a slope as "not watched", never as green, blank or `quiet`, and always show how many there are.
 `quiet` is no all-clear either: hard rock can fail without moving first.
 
+## No alert is not "no danger": `sign-of-life.v0.json` and `chain-state.v0.json` (1 January 2027)
+
+Both are new contracts, and no old one has changed. They need not be read, but **a program that reads only `serac.alerts` cannot tell a quiet valley from a dead chain**, and must not show one as the other.
+
+- **`sign-of-life`** comes on the topic `serac.life` every ten seconds from the feed, the detector and the alert stage. It is not an alert. Do not judge by one sign: what counts is that new ones keep coming *while you watch*.
+- **`chain-state`** is what `serac stream chain-status --json` prints. Show it as `nobody_is_listening` once `good_until_utc` has passed, and also if the command fails or does not answer. `listening` is the only good value, and it does not mean that a valley is safe: show `caution` with it.
+- Name every station you rely on. A station that you do not name can be dead without a word.
+
+The rules for working it out yourself are in `docs/SILENCE.md`.
+
 ## Two new fields of `cascade-forecast.v0.json`, version 0.4.0 (31 December 2026)
 
 Both are optional, and **serac leaves out the key of one that it does not use.** So a program with the 0.3.0 file still accepts every message that uses neither, and refuses one that uses either. Contract tests show both.

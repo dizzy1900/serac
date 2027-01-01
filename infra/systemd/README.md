@@ -12,7 +12,7 @@
 They expect serac in `/opt/serac` with its environment, a user `serac`, Redis, and systemd 244 or newer.
 
 - **Python has to lie outside every home folder,** because the service may not look into one. Before `uv sync --frozen --no-dev` set `UV_PYTHON_INSTALL_DIR=/opt/serac-python`. Otherwise the service fails at each start, and only the check says so.
-- **Redis has to write down each record** (`appendonly yes`, `appendfsync everysec`). What it accepts and then loses in a crash is not asked for again, and serac does not notice (gap 277).
+- **Redis has to write down each record** (`appendonly yes`, `appendfsync everysec`). What it accepts and then loses in a crash the feed asks for again, but only as far back as a server and its own file go.
 
 ```bash
 sudo useradd --system --home-dir /var/lib/serac --shell /usr/sbin/nologin serac
@@ -26,5 +26,6 @@ sudo systemctl enable --now serac-feed.service serac-feed-check.timer
 - **Change the alarm before you rely on it,** and try it: stop the feed and see who is told.
 - **If this computer loses power or its line, nothing on it can tell anybody.** Let another computer ask it every few minutes, and take no answer for a bad one.
 - How it is: `serac stream feed-status /var/lib/serac/feed.sqlite`. What it says: `journalctl -u serac-feed`.
+- **These files start the feed only.** The detector and the alert stage have no service here. Whether anybody listens to what the feed hears: `serac stream chain-status --stream ...` with each stream you rely on, from another computer if you can (`docs/SILENCE.md`).
 - After it gave up, look for the reason first. Then `sudo systemctl restart serac-feed.service`.
 - After a change of the stations or servers, stop it and move `/var/lib/serac/feed.sqlite` away together with the files whose names begin like it. What was missed in between is not asked for.

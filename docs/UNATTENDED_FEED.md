@@ -35,7 +35,7 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code, and b
 | The state file is older than a day | **The feed listens from now on,** and writes the hole down: from when to when, and why | the hole stays in `feed-status` |
 | The state file is damaged | Under the supervisor: it is put aside, not deleted, and a new one begins with a hole of unknown beginning | as above |
 | The state file is gone, empty, or has lost its beginning | If this feed had worked on it before, the same: a new one, with a hole | as above |
-| The bus loses records that it had accepted | **Not noticed, and not counted** (gap 277) | never |
+| The bus loses records that it had accepted | The feed asks it at each start and every 10 s, takes back what is gone and asks the server for it again. What no server has is a gap | not a fault; `feed-status` counts it |
 | The state file is from the future | A clock is wrong. The supervisor waits an hour for it to be put right, then listens from now on and writes a hole | 90 s |
 | The state file is foreign, or for other streams | Somebody gave the wrong file. Nothing is touched; the supervisor gives up at once | at once, *needs a person* |
 | The supervisor dies | The feed ends with it, so that no two run at once. The host starts the supervisor again | 90 s |
@@ -48,7 +48,7 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code, and b
 - **A look at the first server costs a second connection for ten minutes,** to another server than the one in use. Breaking off to try would make the feed deaf on purpose, each time.
 - **The limit stops the supervisor for good.** A program that dies 40 times in three hours has a fault that the 41st start will not mend, and each start burdens a server.
 - **Giving up, a hole and a wait are said on the error output at once,** and again every ten minutes while they last.
-- **Not solved:** who reads the bus cannot tell a quiet hour from a dead feed. The bus carries records and no signs of life, and the detector is a stub and stays as it is. Whoever builds on the bus has to ask `feed-status` too.
+- **Who reads the bus** could not tell a quiet hour from a dead feed. Since later on 1 January 2027 the feed and each stage after it put signs of life on it: [`SILENCE.md`](SILENCE.md). `feed-status` asks about the feed alone and says more about it; `serac stream chain-status` asks about the whole chain.
 
 Every number here is a guess of an AI agent, unless the file that holds them all says where it was measured: `src/serac/adapters/seismic/feed_numbers.py`.
 
@@ -80,7 +80,7 @@ Any other code is bad, too. As a service: `infra/systemd/README.md`, or `infra/d
 - Servers that repeat themselves, send only chatter, old signal or garbage. Clocks that jump by an hour or five days, both ways, with and without coming back.
 - 46 mends were taken out one by one, and each time a test failed. For one mend there is no such test: a signal that comes in the same microseconds in which the supervisor begins to wait.
 
-**A second agent, which had not seen the work, then tried to make the feed die in silence,** and found 15 faults. The worst: each orderly ending of the real program arrived as a crash, so that a cause that passes did use up the limit. The tests had a made-up feed at that place. And a slow first server kept the feed from ever asking the second one. Fourteen are mended, or for two of them the instructions are; the fifteenth is gap 277.
+**A second agent, which had not seen the work, then tried to make the feed die in silence,** and found 15 faults. The worst: each orderly ending of the real program arrived as a crash, so that a cause that passes did use up the limit. The tests had a made-up feed at that place. And a slow first server kept the feed from ever asking the second one. Fourteen are mended, or for two of them the instructions are; the fifteenth was gap 277, mended later that day.
 
 **Not known:**
 

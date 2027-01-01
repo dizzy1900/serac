@@ -349,20 +349,14 @@ class AlertReader:
     ) -> None:
         self._bus = bus
         self._now = now
-        self._steady = steady
         self._watch = ChainWatch(bus, plan, now=now, steady=steady)
         self._last_id: str | None = None
         self._whole_since: datetime | None = None
-        self._asked: tuple[float, datetime] | None = None
         self._in_force: dict[str, datetime | None] = {}
         """Alerts and when each expires; None for one that never does, or cannot be read."""
 
     def ask(self) -> Answer:
-        asked = self._steady(), self._now()
-        if self._asked is not None and looked_away(self._asked, asked):
-            self._whole_since = None
-        self._asked = asked
-        chain = self._watch.look()
+        chain = self._watch.look()  # says "nobody" if this reader looked away for too long
         why = list(chain.why)
         alerts: list[Envelope[BaseModel]] = []
         try:

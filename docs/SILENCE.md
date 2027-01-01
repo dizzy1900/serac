@@ -1,6 +1,6 @@
 # Silence is not safety
 
-Design of 1 January 2027, written by an AI agent (Claude) before the code. No person has reviewed it. **Nothing here shows that the chain is reliable or on time, and no real seismic server was asked.**
+Design of 1 January 2027, written by an AI agent (Claude) before the code, and brought in line with it afterwards. No person has reviewed design or code. **Nothing here shows that the chain is reliable or on time, and no real seismic server was asked.**
 
 **What must never happen: a chain with a dead link that looks healthy.** "No alert" may only be read as "somebody is listening and sees nothing" if that was shown a moment ago. Otherwise it has to be said that nobody is listening.
 
@@ -32,7 +32,7 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code. No pe
 
 | System | What it does | Taken over here |
 |---|---|---|
-| Earthworm, used by many seismic networks | Each module puts heartbeats on the same ring as its data. `statmgr` watches them and reports one that stops. By default it sees one ring only, so modules on others go unwatched unless told. `statmgr` in turn sends a heartbeat to the pager system, which reports *its* silence ([overview](https://folkworm.ceri.memphis.edu/ew-doc/ovr/statmgr_ovr.html), [commands](https://folkworm.ceri.memphis.edu/ew-doc/cmd/statmgr_cmd.html)) | signs on the same bus as the data; absence is the alarm; the watcher is watched by what its answer expires |
+| Earthworm, used by many seismic networks | Each module puts heartbeats on the same ring as its data. `statmgr` watches them and reports one that stops. By default it sees one ring only, so modules on others go unwatched unless told. `statmgr` in turn sends a heartbeat to the pager system, which reports *its* silence ([overview](https://folkworm.ceri.memphis.edu/ew-doc/ovr/statmgr_ovr.html), [commands](https://folkworm.ceri.memphis.edu/ew-doc/cmd/statmgr_cmd.html)) | signs on the same bus as the data; absence is the alarm; an answer expires, so that a dead watcher shows, too |
 | ShakeAlert, USA | Partners are told to check their connection by a stream of heartbeats ([guide, 2025](https://www.shakealert.org/wp-content/uploads/2025/03/ShakeAlert_TE_Start-up_Guide_March-2025.pdf)). The display has a light: green, yellow for "only partially operational" or a clock problem, red or grey for no connection ([guide, 2024](https://www.shakealert.org/wp-content/uploads/2024/01/EEWDisplay_OperationsGuide_V2-8-0_-202401-mvcf1.pdf), pages 19 and 20) | three states, a wrong clock is not green |
 | ShakeAlert, one event | One of the closest stations "was not operational at the time of the earthquake" in a case with wrong public alerts ([Lux et al. 2024](https://doi.org/10.1785/0120230259)). The paper does not say that this alone caused them | name the stations that are missing |
 | Japan, 11 March 2011 | After the main shock contact with all of the agency's seismographs in three prefectures was lost, "which severely hindered" early warning there ([JMA report, abstract](https://www.jma.go.jp/jma/kishou/books/gizyutu/133/ABSTE.pdf)) | the event itself can blind the system, so the age of the last news has to be short |
@@ -41,7 +41,7 @@ Design of 1 January 2027, written by an AI agent (Claude) before the code. No pe
 | Japan, drills | In the drill of 2009 some took the drill message for real, and in 2010 some receivers could not take a real warning while the drill ran. So a flag was put into the header ([technical note 357, 2012, in Japanese](https://www.data.jma.go.jp/suishin/jyouhou/pdf/357.pdf)) | **a sign of life is not an alert, not even a test one** |
 | CAP 1.2, the format | `status` can be `System`, "for messages that support alert network internal functions", and `Test`, "all recipients disregard" ([section 3.2.1](https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2.html)) | not used: a program that does not look at `status` would show it as an alert |
 
-These pages were opened on 1 January 2027, and searched for these passages, not read whole. Both the DOI above and the slides' author were not asked anything. The DOI was resolved through Crossref that day. Not found: how long these systems wait before they call a link dead, and a study of what people do when told that a warning system is down.
+These pages were opened on 1 January 2027 and searched for these passages, not read whole. The DOI was resolved through Crossref that day. Not found: how long these systems wait before they call a link dead, and a study of what people do when told that a warning system is down.
 
 ## Design
 
@@ -70,7 +70,7 @@ The asker has to name the streams it expects. There is no default, because a fee
 
 ## The numbers
 
-Every waiting time is a guess of an AI agent. They stand in one file, `src/serac/streaming/life_numbers.py`, and nowhere else. Too short, and people learn to ignore it; too long, and a dead chain looks alive for longer.
+Every waiting time is a guess of an AI agent. They stand in one file, `src/serac/streaming/life_numbers.py`; what the feed itself waits for, also between two questions to the bus, is in `src/serac/adapters/seismic/feed_numbers.py`, as before. Too short, and people learn to ignore it; too long, and a dead chain looks alive for longer.
 
 ## What stays unseen
 
@@ -78,3 +78,14 @@ Every waiting time is a guess of an AI agent. They stand in one file, `src/serac
 - The way from the bus to people: none is built.
 - A link that lies in every respect. A sign is believed if it does not contradict the clock, the bus and the other links.
 - Who has to be told that the system is blind, and how: proposed in ADR-0044, and for people to decide.
+
+## How to use it
+
+```bash
+serac stream supervise --stream NK.KKN..BHZ --stream IO.EVN..HHZ --state FILE   # the feed
+serac stream run detector --bus redis                                           # a stub
+serac stream run cap --bus redis                                                # test messages only
+serac stream chain-status --valley "upper=NK.KKN..BHZ" --valley "lower=NK.KKN..BHZ,IO.EVN..HHZ"
+```
+
+Nothing starts the detector and the alert stage again if they die: that is left to the host, and `chain-status` says that they are gone. In Python, `serac.streaming.chain.AlertReader` is the reader of point 4; `quiet_since` raises unless quiet was seen.

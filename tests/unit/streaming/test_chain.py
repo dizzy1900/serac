@@ -332,7 +332,11 @@ def test_old_signs_that_come_again_are_no_life(world: World) -> None:
     healthy(world)
     old = [e for e in world.bus.log(topics.LIFE) if e.producer == "cap"][-3:]
     world.kill("cap")
-    for n in range(200):
+    for _ in range(int(GONE_S) + 1):
+        world.bus.publish(old[-1])
+        world.run(1)
+    assert world.states[-1].condition is NOBODY
+    for n in range(100):
         world.bus.publish(old[n % 3])
         world.run(1)
     assert world.states[-1].condition is NOBODY
@@ -432,6 +436,16 @@ def test_a_clock_that_jumps_is_not_hidden(world: World, who: str, jump: float) -
     assert world.run(SIGN_EVERY_S + 1).condition is NOBODY
     world.off[who] = 0
     healthy(world, 30)
+
+
+@pytest.mark.parametrize("wrong", [-1000, 1000])
+def test_signal_that_comes_but_is_old_or_from_the_future_is_not_heard(
+    world: World, wrong: float
+) -> None:
+    """A server that sends the past, and a station whose clock is ahead. Both move on all right."""
+    world.off["station"] = wrong
+    state = world.run(60)
+    assert all(link.alive for link in state.links) and state.condition is NOBODY
 
 
 @pytest.mark.parametrize("part", ["feed", "detector", "cap", "stations"])
