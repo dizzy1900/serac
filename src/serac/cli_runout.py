@@ -20,6 +20,7 @@ from serac.models.runout.ensemble import (
     write_frozen,
 )
 from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+from serac.models.runout.retired import FLAG, NOTICE, RetiredRunRefusedError, require_retired_run
 
 app = typer.Typer(
     name="runout", help="M4: runout ensemble and neural surrogate.", no_args_is_help=True
@@ -42,7 +43,23 @@ DemShaOpt = Annotated[
     ),
 ]
 
+RetiredOpt = Annotated[
+    bool,
+    typer.Option(
+        FLAG,
+        help="Required. This is the retired v0 ensemble on a refused bed, and no forecast.",
+    ),
+]
+
 DEFAULT_AOI = "lhende-khola-trishuli"
+
+
+def _require_retired(accepted: bool) -> None:
+    try:
+        require_retired_run(accepted)
+    except RetiredRunRefusedError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
 
 
 def _reports(repo: Path, reports_dir: Path | None) -> Path:
@@ -91,8 +108,10 @@ def study_command(
     max_time_s: Annotated[float, typer.Option(help="Simulated seconds per member.")] = 7200.0,
     dem: DemOpt = None,
     dem_sha256: DemShaOpt = None,
+    retired: RetiredOpt = False,
 ) -> None:
-    """Timing and grid convergence. Run this **before** sizing the ensemble."""
+    """Retired v0, no forecast. Timing and grid convergence of the v0 ensemble."""
+    _require_retired(retired)
     from serac.models.runout.errors import SolverVersionMismatchError
     from serac.models.runout.study import run_study
 
@@ -106,6 +125,7 @@ def study_command(
             max_time_s=max_time_s,
             dem=dem,
             dem_sha256=dem_sha256,
+            notice=NOTICE,
         )
     except SolverVersionMismatchError as exc:
         typer.echo(f"refused: {exc}", err=True)
@@ -171,8 +191,10 @@ def run_command(
     ] = None,
     dem: DemOpt = None,
     dem_sha256: DemShaOpt = None,
+    retired: RetiredOpt = False,
 ) -> None:
-    """Run the frozen ensemble. Resume-safe: members already in the index are skipped."""
+    """Retired v0, no forecast. Run a frozen v0 ensemble; members in the index are skipped."""
+    _require_retired(retired)
     from serac.models.runout.driver import run_ensemble
     from serac.models.runout.errors import SolverVersionMismatchError
 
@@ -188,6 +210,7 @@ def run_command(
             limit=limit,
             dem=dem,
             dem_sha256=dem_sha256,
+            notice=NOTICE,
         )
     except SolverVersionMismatchError as exc:
         typer.echo(f"refused: {exc}", err=True)

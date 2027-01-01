@@ -29,10 +29,12 @@ part 1 of L0 (ADR-0023).
 | 2 | What a message says, and where people go | put the questions of [`docs/WARNING_MESSAGE.md`](WARNING_MESSAGE.md) to one authority or municipality in Nepal | the owner. The desk study is **done** |
 | 3 | Time bands from past events for that valley | a person checks the table in [`docs/VALLEY_ALARM.md`](VALLEY_ALARM.md), section 4 | **done** for the Seti Khola, up to 25 km. Not for planning, and not for Langtang's valley |
 | 4 | A specialist's review and the source outlines, then the benchmark | none for now | nobody. The owner's answers of 31 December 2026: no reviewer (Q1) and nobody for the outlines (Q9), **for now**. The benchmark stands still |
-| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | an agent, once 15 GB of disk are free. r.avaflow is under the GPL: a separate program, no code copied |
+| 5 | r.avaflow as a second model | register [the plan](../reports/ravaflow_comparison/PREREGISTRATION.md), which is **written** and proposed; its grids, its reader and the programs that start both solvers are done, and [the steps](../reports/ravaflow_comparison/HOWTO.md) are written | at work in draft pull request 64, which registered the plan: do not start a second one. r.avaflow is under the GPL: a separate program, no code copied |
 | 6 | Live stations near one valley | send the letter in `docs/DETECTOR_STATIONS.md` | the owner (Q18) |
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
+
+**After 7 January 2027:** try the unattended live feed at real servers, by the written trial in [`docs/UNATTENDED_FEED.md`](UNATTENDED_FEED.md) (gap 274). It takes four days on a Linux computer, which somebody has to provide, and it must wait until the week of measurement has ended. It needs nothing from the workflows above.
 
 ## Before any of them
 
@@ -136,7 +138,7 @@ There is no override, and there must not be one.
 
 | Condition | What it needs |
 |---|---|
-| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 24 of the 38 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. What can be shown about them on made-up beds is in `reports/runout/L2_EVIDENCE.md` (gaps 252 to 254), with a draft of a changed rule in ADR-0038, proposed; neither is an answer to Q5, and two of the three written arguments could not be given. Whether the solver can be mended of those faults was tried on made-up beds (`reports/runout/SOLVER_MEND.md`, ADR-0040, proposed; gaps 262 to 266): nothing tried mends any of them at 60 or 30 m cells, three of the four lie in the cell size and in how a bed is made, no solver version came of it, and the one mend with evidence behind it, a fall's speed by its energy, is not built. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
+| L2 | **measured, and still refused** (`reports/runout/ARRIVAL_EFFECTS.md`, gap 107). 24 of the 38 missed cases have a number at 60 m cells and 22 at 30 m. More runs of this kind will not give the rest one: the owner or an amendment has to say what evidence is enough for them, and which layer counts for creep at 30 m. What can be shown about them on made-up beds is in `reports/runout/L2_EVIDENCE.md` (gaps 252 to 254), with a draft of a changed rule in ADR-0038, proposed; neither is an answer to Q5, and two of the three written arguments could not be given. Whether the solver can be mended of those faults was tried on made-up beds (`reports/runout/SOLVER_MEND.md`, ADR-0040, proposed; gaps 262 to 266): nothing tried mends any of them at 60 or 30 m cells, pools and drops lie in the cell size and the slab at least in how a bed is made, no solver version came of it, and the one mend with evidence behind it, a fall's speed by its energy, is not built. The four numbers of `solver_verification` are measured too, under `criteria` in `reports/runout/arrival_effects_v0.7.0.json`: copy the 60 m values, because the main block runs at 60 m |
 | L4 | the compiled and the plain step compared on at least eight members, with the two commands below. Not measured yet. The plain step is slow, so plan for hours |
 | L6, L9 | the owner's four answers, below. L6 holds since 31 December: the owner chose 10 to 200 million m³ (Q6), and the two public estimates outside it are named as left out |
 | L11 | workflow 3 |
@@ -210,7 +212,7 @@ names off CI's list, as far as they are met.
    outline or a matching cost record is missing. It does not check the shakedown, the review, or that whoever drew an outline had seen no model output:
    `serac benchmark status` lists all of it.
 
-G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them again. It mends most of both, and neither condition is met yet.
+Pull request 40 (solver v0.7.0, merged) worked on G8 and G5: do not start that work again. It mends most of both, and neither condition is met.
 
 ## 6. Build and test the next force inversion (M2)
 

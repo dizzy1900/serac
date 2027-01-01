@@ -181,6 +181,7 @@ def run_study(
     max_time_s: float = 7200.0,
     dem: Path | None = None,
     dem_sha256: str | None = None,
+    notice: str | None = None,
 ) -> tuple[Path, Path]:
     """Run the timing and grid-convergence study; write both reports; return their paths.
 
@@ -204,7 +205,9 @@ def run_study(
     frame = load_frame(repo / "data" / "aoi" / aoi_id, results[0].terrain.grid.epsg)
     transects = transect_chainages(repo / "data" / "aoi" / aoi_id, frame)
 
+    said = {} if notice is None else {"notice": notice}
     timing = {
+        **said,
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "solver_version": SOLVER_VERSION,
         "parameters": STUDY_PARAMETERS.model_dump(mode="json"),
@@ -221,6 +224,7 @@ def run_study(
     )
 
     convergence = {
+        **said,
         "generated_utc": datetime.now(tz=UTC).isoformat(),
         "solver_version": SOLVER_VERSION,
         "parameters": STUDY_PARAMETERS.model_dump(mode="json"),

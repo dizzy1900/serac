@@ -1,7 +1,10 @@
 """How much does the bank slope in `cos_theta` cost the study? A supplement. NOT r.avaflow.
 
-`uv run --with numba python scripts/runout_range_cos_probe.py`. Added after the design was frozen,
-following a lead from a parallel review; it is not one of the design's members. The solver scales
+`uv run --with numba python scripts/runout_range_cos_probe.py
+--run-retired-ensemble-on-refused-bed`. It refuses without that flag (gap 256).
+
+Added after the design was frozen, following a lead from a parallel review; it is not one of the
+design's members. The solver scales
 gravity by the cosine of the full bed slope, cross-channel part included, so a cell beside a steep
 bank is driven too weakly. The study kernel takes the same field. This measures the channel error
 and then repeats three corridor members with `cos_theta` = 1. That is a bound, not a fix: it also
@@ -10,6 +13,7 @@ removes the legitimate reduction on the steep source slope.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from typing import Any
@@ -19,6 +23,7 @@ import runout_range_kernel as kernel
 import runout_range_study as study
 
 from serac.models.runout.params import GRAVITY
+from serac.models.runout.retired import FLAG, NOTICE, RetiredRunRefusedError, require_retired_run
 from serac.models.runout.solver import VoellmySolver, terminal_velocity
 
 MEMBERS = (
@@ -64,7 +69,13 @@ def channel(width_m: int, bank_m: float, exact: bool, dx: float = 60.0) -> float
     return round(speed / terminal_velocity(depth, math.atan(slope), mu, xi), 3)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(FLAG, dest="retired", action="store_true", help="Required.")
+    try:
+        require_retired_run(parser.parse_args(argv).retired)
+    except RetiredRunRefusedError as exc:
+        raise SystemExit(str(exc)) from exc
     planned = {m["id"]: m for m in study.members()}
     study.VoellmySolver = UnitCosine  # type: ignore[misc]
     rows = {}
@@ -72,6 +83,7 @@ def main() -> None:
         got = study.simulate(planned[key])
         rows[key] = {k: got[k] for k in KEPT}
     out = {
+        "notice": NOTICE,
         "not_in_design": True,
         "channel_speed_over_analytic": [
             {
