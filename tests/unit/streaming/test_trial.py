@@ -3,13 +3,21 @@ otherwise holds all of them."""
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
+import tempfile
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
+from made_up_bus import serving
 from typer.testing import CliRunner
 
 from serac import cli_stream
+from serac.streaming.supervisor import read_note
 from serac.streaming.trial import (
     AlertSeen,
     Answered,
@@ -202,3 +210,39 @@ def test_no_real_server_before_the_measurement_has_ended() -> None:
     )
     if datetime.now(tz=UTC) < after:
         assert result.exit_code == 5 and "7 January 2027" in result.output
+
+
+def test_the_program_runs_kills_each_link_and_leaves_nothing_behind(
+    tmp_path: Path, repo_root: Path
+) -> None:
+    """A minute and a half with real programs and the made-up server. Too short to be passed: the
+    test asks only that the trial does what it says."""
+    out = tmp_path / "trial"
+    program = Path(__file__).with_name("trial_program.py")
+    with tempfile.TemporaryDirectory(dir="/tmp") as short, serving(f"{short}/bus") as url:
+        done = subprocess.run(
+            [
+                sys.executable,
+                str(program),
+                "trial",
+                str(out),
+                str(repo_root),
+                *["100", "30", "15", "5"],
+            ],
+            env=os.environ | {"SERAC_REDIS_URL": url, "MADE_UP_BEFORE_S": "120"},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+    said = done.stdout[-3000:] + done.stderr[-3000:]
+    assert done.returncode in (0, 3), said
+    report = json.loads((out / "report.json").read_text())
+    assert [kill["link"] for kill in report["kills"]] == list(LINKS), said
+    held = {rule["number"] for rule in report["rules"] if rule["held"]}
+    assert {1, 7, 8, 9} <= held, (out / "report.md").read_text()
+    assert report["answers"] > 3 and report["alerts"] >= 2
+    for link in LINKS[:3]:
+        note = read_note(out / ("feed.sqlite" if link == "feed" else link))
+        assert note is not None and note.state == "stopped" and not note.pid
+    assert (out / "records.csv").stat().st_size and (out / "plan.json").exists()
