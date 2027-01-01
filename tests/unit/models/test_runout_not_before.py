@@ -255,3 +255,79 @@ def test_the_record_holds_the_counts_of_its_own_stations() -> None:
     assert set(groups) == set(record["summary"])
     for name, stations in groups.items():
         assert study.summary(stations) == record["summary"][name]
+
+
+# --- what the second agent found ----------------------------------------------------------------
+
+SECTION_4 = {
+    nb.BASE: ["several features in a row, along the grid"],
+    nb.DROP: ["drops, along the grid", "drops, at 45 degrees"],
+    nb.POOL: [
+        "pools, along the grid",
+        "missed test: sills",
+        "pass below the head",
+        "pass below the head, with friction",
+        "pools, at 45 degrees",
+    ],
+    nb.LOW_BANKS: ["channel between low banks, at 6 to 37 degrees"],
+    "diagonal, narrow": [
+        "smooth valley, at 45 degrees",
+        "several features in a row, in a channel at 45 degrees",
+    ],
+    "oblique, medium": ["smooth valley, at 6 to 37 degrees"],
+    "along the grid, narrow": [
+        "smooth valley, along the grid",
+        "gorge 20 or 40 m wide, along the grid",
+    ],
+    "along the grid, wide": [],
+}
+
+
+def test_the_rows_of_each_kind_are_those_of_section_4_of_the_plan() -> None:
+    """The first count also took the gorges for reaches across the grid, which the plan does not
+    name. That hid two misses; the second agent found it."""
+    for kind, names in SECTION_4.items():
+        found = nb._rows_of(kind, ("diagonal", "oblique"))
+        assert [name for name, _ in found] == names, kind
+    along = nb._rows_of(nb.DROP, ("along the grid",))
+    assert [name for name, _ in along] == ["drops, along the grid"]
+    kinds = {row["kind"] for row in TABLE}
+    assert {name for names in SECTION_4.values() for name in names} <= kinds
+
+
+def test_the_beds_of_the_second_agent_are_those_of_the_record() -> None:
+    import runout_not_before_refuted as refuted
+
+    record = json.loads(refuted.RECORD.read_text())
+    assert list(record["beds"]) == list(refuted.BEDS)
+    for name, bed in refuted.BEDS.items():
+        stored = record["beds"][name]
+        assert stored["made_of"] == json.loads(json.dumps(bed))
+        stations = [one for run in stored["runs"].values() for one in run]
+        for cells in ("60", "30"):
+            mine = [
+                one for run, ones in stored["runs"].items() if run.startswith(cells) for one in ones
+            ]
+            assert study.summary(mine) == stored[f"summary at {cells} m"]
+        late = [
+            one["T over reference"]["S1-max"] > 1.0 + one["reference_moves"]
+            for one in stations
+            if one["counts"] == "yes"
+        ]
+        assert any(late), name
+        assert not any(nb.PASS in one["kinds"] for one in stations if one["counts"] == "yes")
+
+
+def test_a_sill_that_the_flow_just_crosses_makes_the_time_too_late() -> None:
+    """One bed of the second agent, run again here against the reference at 7.5 m cells."""
+    import runout_not_before_refuted as refuted
+
+    bed = refuted.BEDS["sill of 10 m, fall 2 %, depth 48.7 m"]
+    reference = study.run_valley(bed, "reference", 7.5, 0.0)["arrival_s"][1]
+    arrival = study.run_valley(bed, "solver", 60.0, 45.0)["arrival_s"][1]
+    ground = study.strip_path(bed, 60.0, 45.0, 1)
+    assert nb.PASS not in nb.kinds_of(ground) and nb.POOL in nb.kinds_of(ground)
+    for rule in ("max", "sum"):
+        said = nb.not_before(arrival, ground, TABLE, rule)
+        assert said.not_before_s is not None
+        assert said.not_before_s > 1.1 * reference

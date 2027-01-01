@@ -126,7 +126,22 @@ def draw_strips() -> dict[str, dict[str, Any]]:
 
 
 def strip_floor(valley: dict[str, Any]) -> tuple[Ground, float, list[float]]:
-    """The ground, its length, and a station 60 m past the end of each stretch."""
+    """The ground, its length, and a station 60 m past the end of each stretch.
+
+    A valley may instead give `points`, corners `(x, z)` of a floor that is straight between them
+    and keeps its first and last slope beyond them, with its own `stations`: the beds of
+    `runout_not_before_refuted.py`.
+    """
+    if "points" in valley:
+        px, pz = np.array(valley["points"], dtype=float).T
+        head, tail = (pz[1] - pz[0]) / (px[1] - px[0]), (pz[-1] - pz[-2]) / (px[-1] - px[-2])
+        px = np.concatenate([[px[0] - 1000.0], px, [px[-1] + 1000.0]])
+        pz = np.concatenate([[pz[0] - 1000.0 * head], pz, [pz[-1] + 1000.0 * tail]])
+        return (
+            lambda x: np.asarray(np.interp(x, px, pz)),
+            float(px[-2]),
+            [float(station) for station in valley["stations"]],
+        )
     fall, stretches = valley["fall"], valley["stretches"]
     starts = np.concatenate([[0.0], np.cumsum([of["length"] for of in stretches])])
     ends = [float(descent(of["kind"], np.array([of["length"]]), of, fall)[0]) for of in stretches]
@@ -153,7 +168,11 @@ def strip_cells(valley: dict[str, Any], dx: float, shift: float) -> tuple[F64, F
 
 
 def run_strip(name: str, scheme: str, dx: float, shift: float) -> dict[str, Any]:
-    valley = draw_strips()[name]
+    return run_valley(draw_strips()[name], scheme, dx, shift)
+
+
+def run_valley(valley: dict[str, Any], scheme: str, dx: float, shift: float) -> dict[str, Any]:
+    """Arrivals at the stations of a strip, by the solver or by the independent scheme."""
     x, z, stations = strip_cells(valley, dx, shift)
     h0 = valley["depth"] * l2.covered(x, dx, RELEASE_M[0] + shift, RELEASE_M[1] + shift)
     watches: list[ae.Watch] = [ae.Slab(x, dx, s) for s in stations]

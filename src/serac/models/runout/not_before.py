@@ -245,13 +245,11 @@ def _rows_of(kind: str, found: Sequence[str]) -> list[tuple[str, str | None]]:
     if direction == "diagonal" and width:
         return [
             ("smooth valley, at 45 degrees", width),
-            ("gorge 20 or 40 m wide, at 45 degrees", width),
             ("several features in a row, in a channel at 45 degrees", None),
         ]
     if direction == "oblique" and width:
         return [
             ("smooth valley, at 6 to 37 degrees", width),
-            ("gorge 20 or 40 m wide, at 6 to 37 degrees", width),
         ]
     if direction == "along the grid" and width in ("narrow", "medium"):
         return [

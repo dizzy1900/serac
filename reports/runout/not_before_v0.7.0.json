@@ -547,20 +547,20 @@
    "S1-max": {
     "gives_a_time": 13,
     "gives_none": 33,
-    "too_late": 0,
-    "too_late_strictly": 0,
-    "latest_T_over_reference": 0.955,
-    "median_T_over_reference": 0.6903,
-    "smallest_T_over_reference": 0.5282
+    "too_late": 2,
+    "too_late_strictly": 2,
+    "latest_T_over_reference": 1.0711,
+    "median_T_over_reference": 0.9365,
+    "smallest_T_over_reference": 0.7541
    },
    "S1-sum": {
     "gives_a_time": 13,
     "gives_none": 33,
-    "too_late": 0,
-    "too_late_strictly": 0,
-    "latest_T_over_reference": 0.8864,
-    "median_T_over_reference": 0.6098,
-    "smallest_T_over_reference": 0.4423
+    "too_late": 1,
+    "too_late_strictly": 1,
+    "latest_T_over_reference": 1.034,
+    "median_T_over_reference": 0.88,
+    "smallest_T_over_reference": 0.6748
    },
    "S1-flat": {
     "gives_a_time": 46,
@@ -574,14 +574,14 @@
    "S2-max": {
     "gives_a_band": 13,
     "no_latest_time": 0,
-    "reference_before_the_band": 0,
+    "reference_before_the_band": 2,
     "reference_after_the_band": 0,
-    "median_upper_over_lower": 3.152
+    "median_upper_over_lower": 2.208
    },
    "S2-sum": {
     "gives_a_band": 13,
     "no_latest_time": 9,
-    "reference_before_the_band": 0,
+    "reference_before_the_band": 1,
     "reference_after_the_band": 0,
     "median_upper_over_lower": 5.193
    },
@@ -42835,7 +42835,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -42893,7 +42893,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43091,7 +43091,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43119,7 +43119,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43176,8 +43176,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.1469,
-       "S1-max": 0.6751,
-       "S1-sum": 0.5963,
+       "S1-max": 0.9638,
+       "S1-sum": 0.9368,
        "S1-flat": 0.5611
       },
       "angle_deg": 45.0
@@ -43202,8 +43202,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.0774,
-       "S1-max": 0.6342,
-       "S1-sum": 0.5602,
+       "S1-max": 0.9054,
+       "S1-sum": 0.88,
        "S1-flat": 0.5271
       },
       "angle_deg": 45.0
@@ -43574,7 +43574,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43603,7 +43603,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43647,7 +43647,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43676,7 +43676,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43812,7 +43812,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -43880,7 +43880,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44047,7 +44047,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44075,7 +44075,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44103,7 +44103,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44137,8 +44137,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 0.8974,
-       "S1-max": 0.5282,
-       "S1-sum": 0.4423,
+       "S1-max": 0.7541,
+       "S1-sum": 0.6748,
        "S1-flat": 0.4391
       },
       "angle_deg": 45.0
@@ -44163,8 +44163,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 0.9857,
-       "S1-max": 0.5802,
-       "S1-sum": 0.4858,
+       "S1-max": 0.8284,
+       "S1-sum": 0.7412,
        "S1-flat": 0.4823
       },
       "angle_deg": 45.0
@@ -44189,8 +44189,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.0898,
-       "S1-max": 0.6414,
-       "S1-sum": 0.5371,
+       "S1-max": 0.9158,
+       "S1-sum": 0.8194,
        "S1-flat": 0.5331
       },
       "angle_deg": 45.0
@@ -44328,7 +44328,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44357,7 +44357,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44590,7 +44590,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44618,7 +44618,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44646,7 +44646,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44674,7 +44674,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44702,7 +44702,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44730,7 +44730,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44894,7 +44894,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -44975,7 +44975,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45167,7 +45167,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45196,7 +45196,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45255,8 +45255,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.0255,
-       "S1-max": 0.6036,
-       "S1-sum": 0.497,
+       "S1-max": 0.8618,
+       "S1-sum": 0.7517,
        "S1-flat": 0.5017
       },
       "angle_deg": 45.0
@@ -45282,8 +45282,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.2746,
-       "S1-max": 0.7502,
-       "S1-sum": 0.6177,
+       "S1-max": 1.0711,
+       "S1-sum": 0.9342,
        "S1-flat": 0.6236
       },
       "angle_deg": 45.0
@@ -45409,7 +45409,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45438,7 +45438,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45704,7 +45704,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45732,7 +45732,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45786,7 +45786,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -45814,7 +45814,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46208,7 +46208,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46236,7 +46236,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46264,7 +46264,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46294,7 +46294,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46323,7 +46323,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46352,7 +46352,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46463,7 +46463,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46491,7 +46491,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46519,7 +46519,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46550,7 +46550,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46580,7 +46580,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46610,7 +46610,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46765,7 +46765,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46793,7 +46793,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46822,7 +46822,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46851,7 +46851,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46879,7 +46879,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -46908,7 +46908,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47046,7 +47046,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47076,7 +47076,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47130,7 +47130,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47159,7 +47159,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47402,8 +47402,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.1863,
-       "S1-max": 0.6982,
-       "S1-sum": 0.6168,
+       "S1-max": 0.9969,
+       "S1-sum": 0.9689,
        "S1-flat": 0.5804
       },
       "angle_deg": 45.0
@@ -47428,8 +47428,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.266,
-       "S1-max": 0.7451,
-       "S1-sum": 0.6582,
+       "S1-max": 1.0638,
+       "S1-sum": 1.034,
        "S1-flat": 0.6194
       },
       "angle_deg": 45.0
@@ -47454,8 +47454,8 @@
       "S2-sum has a lower end": true,
       "T over reference": {
        "S0 raw": 1.1729,
-       "S1-max": 0.6903,
-       "S1-sum": 0.6098,
+       "S1-max": 0.9856,
+       "S1-sum": 0.958,
        "S1-flat": 0.5738
       },
       "angle_deg": 45.0
@@ -47840,7 +47840,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47868,7 +47868,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47897,7 +47897,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47926,7 +47926,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47954,7 +47954,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -47983,7 +47983,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 8 runs of the table"
+       "oblique, narrow: the solver never arrived in 6 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -48095,7 +48095,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -48124,7 +48124,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -48154,7 +48154,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -48183,7 +48183,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -48212,7 +48212,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
@@ -48242,7 +48242,7 @@
       "S2-max upper over reference": null,
       "S2-max has a lower end": false,
       "reasons": [
-       "oblique, narrow: the solver never arrived in 4 runs of the table"
+       "oblique, narrow: the solver never arrived in 2 runs of the table"
       ],
       "S2-sum upper over reference": null,
       "S2-sum has a lower end": false,
