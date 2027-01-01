@@ -550,7 +550,13 @@ def _march_tables(
 
 
 def tables(bed: str, dx: float, how: str, data: str = "true") -> dict[str, Any]:
-    """`how`: "table" or "mean". The sub-heights are 3.75 m long."""
+    """`how`: "mean", "table" or "table, no false dam". The sub-heights are 3.75 m long.
+
+    "table" was the first trial and is badly built, as the independent check found: it takes the top
+    of a cliff that only falls for a dam, and the fall across a cell for a hollow. "no false dam"
+    gives no table to a cell whose ground never climbs, and counts a crest only where the ground
+    climbs to it on the way down the valley.
+    """
     ground, length, stations, (low, high, depth), mu, xi = size.strip_of(bed)
     length = 60.0 * math.ceil((length + 60.0) / 60.0)
     k, n = round(dx / 3.75), round(length / dx)
@@ -563,7 +569,12 @@ def tables(bed: str, dx: float, how: str, data: str = "true") -> dict[str, Any]:
     if how == "mean":
         sub = mean[:, None] + slope[:, None] * away
     above = sub - mean[:, None] - slope[:, None] * away
-    line = fine if how == "table" else sub.ravel()
+    mended = how == "table, no false dam"
+    if mended:
+        ends = np.append(sub[1:, 0], sub[-1, -1])
+        falls = (np.diff(np.column_stack([sub, ends]), axis=1) <= 1e-9).all(axis=1)
+        above = np.where(falls[:, None], 0.0, above)
+    line = sub.ravel() if how == "mean" else fine
     face = np.full((n + 1, 2), 1e9)
     half = k // 2
     for i in range(1, n):
@@ -571,13 +582,16 @@ def tables(bed: str, dx: float, how: str, data: str = "true") -> dict[str, Any]:
         for side, cell in ((0, i - 1), (1, i)):
             own = np.arange(reach.start, reach.stop)
             own = own[own // k == cell]
-            over = above.ravel()[own] if how == "table" else np.zeros(own.size)
+            over = np.zeros(own.size) if how == "mean" else above.ravel()[own]
             face[i, side] = over.max() if own.size else 0.0
     # a crest in the other half cell stops water too
-    for i in range(1, n if how == "table" else 1):
-        crest = float(line[i * k - max(half, 1) : i * k + max(half, 1)].max())
+    for i in range(1, 1 if how == "mean" else n):
+        near = line[i * k - max(half, 1) : i * k + max(half, 1)]
+        crest = float(near.max())
         for side, cell, other in ((0, i - 1, i), (1, i, i - 1)):
             at = mean[cell] + slope[cell] * (dx / 2 if side == 0 else -dx / 2)
+            if mended and (side == 1 or crest <= near[0] + 1e-9):
+                continue
             if crest > max(at, mean[other]):
                 face[i, side] = max(face[i, side], crest - at)
     watches = [ae.Slab(x, dx, s) for s in stations]
@@ -647,6 +661,9 @@ def work_list(trial: str) -> Iterator[tuple[str, dict[str, Any]]]:
             for dx in (60.0, 30.0, 15.0, 7.5):
                 for how in ("table", "mean"):
                     yield "tables", {"bed": bed, "dx": dx, "how": how}
+        for bed in TABLE_BEDS:
+            for dx in (60.0, 30.0, 15.0, 7.5):
+                yield "tables", {"bed": bed, "dx": dx, "how": "table, no false dam"}
     if trial == "members":
         for dx in size.CELLS_M:
             for index in range(MEMBERS):

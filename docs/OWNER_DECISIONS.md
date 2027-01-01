@@ -182,15 +182,15 @@ A later estimate is in [`FROM_ANSWER_TO_RUN.md`, "Time and disk"](FROM_ANSWER_TO
 
 | Main grid | Arrival error, median and worst | All 884 runs, hours of one core | Disk |
 |---|---|---|---|
-| 60 m, as registered | 15 %, 47 % early | about 94 (88 to 106); quiet machine about 63 | 160 MB |
-| 30 m | 7 %, 26 % early | about 640 (560 to 880), or 815 with a check at 15 m; quiet about 430 | about 500 MB |
-| 15 m | 9 %, 32 % early | about 5,600 (5,300 to 7,400) | about 1.6 GB |
+| 60 m, as registered | 15 %, 47 % early | about 94 (88 to 115); quiet machine about 65 | 160 MB |
+| 30 m | 7 %, 26 % early | about 640 (560 to 940), or 815 with a check at 15 m; quiet about 460 | about 500 MB |
+| 15 m | 9 %, 32 % early | about 5,600 (5,300 to 8,000) | about 1.6 GB |
 | 7.5 m | 8 %, 29 % early | about 50,000, a guess from the growth | about 5 GB |
 
 - **60 m:** breaks the plan's 40-hour stop too, and did not meet the plan's own limit for arrivals on these beds.
-- **30 m:** met it. One laptop with three programs at a time would need about nine days; rented machines about 30 to 140 dollars, if they are as fast as assumed. Nothing was rented.
-- **15 m or finer:** no gain, because the elevation data have one height every 30 m. Finer cells pay only with finer data.
-- **Fine cells only along the river, or tables inside a cell:** each was tried small and failed its test.
+- **30 m:** half the error, and **at the limit**: it meets it on valleys with several faults, and misses it on high drops alone, on pools alone, and by a little when the elevation samples lie elsewhere. One laptop with three programs at a time would need about nine days; rented machines about 55 dollars if they are as fast as this laptop, up to about 235 if they are much slower. Nothing was rented.
+- **15 m or finer:** no gain with the elevation data as they are, one height every 30 m, when the ground between is drawn in straight lines. Drawn by a curve, the error halves on most made-up beds, and on a few the flow never arrives. That is not ready for use.
+- **Fine cells only along the river:** tried small, failed its test and saves little. **Tables inside a cell:** the trial was badly built, so this is open.
 - **A mix of 60 m runs corrected by about 128 runs at 30 m:** nearly as good as 30 m on one made-up valley, at about a third of the cost. It gives up the plan's guarantee and would need a new plan.
 - **At no size:** a valley that crosses the grid at about 20 degrees, where the flow may come far too late or never.
 - **Anything but 60 m with a 40-hour stop needs an amendment** before the first run: main grid, the paired check, the stop, the disk limit and where it runs. ADR-0041 lists it.

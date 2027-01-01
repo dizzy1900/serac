@@ -151,14 +151,32 @@ def test_the_page_says_what_the_record_says() -> None:
     assert hours["60"]["runs"] == 884
 
 
-def test_finer_cells_than_the_data_gain_nothing_in_the_record() -> None:
-    summary = _record()["data_or_computing"]["summary"]
-    error = {
-        c: summary[f"30 m data, {c} m cells, all of it"]["median_absolute_log_ratio"]
-        for c in report.CELLS
-    }
-    assert error["30"] < error["60"] / 2
-    assert min(error["15"], error["7.5"]) > error["30"]
+def test_what_the_independent_check_overturned_stays_in_record_and_page() -> None:
+    """30 m is at the limit and not inside it; straight lines between samples are a part of the
+    error; a curve halves it and lets some flows never arrive."""
+    second, page = _record()["second_look"], _PAGES[0].read_text(encoding="utf-8")
+    four = second["four_places_of_the_samples"]
+    assert not four["60"]["within_the_limits"] and not four["30"]["within_the_limits"]
+    assert f"**{100 * four['30']['p90_absolute_log_ratio']:.1f}**" in page
+    assert not second["each_family_four_places"]["drops, 30 m cells"]["within_the_limits"]
+    drawn = second["other_ways_to_draw_the_ground"]
+    straight, curve = drawn["30 m, 15 m cells"], drawn["30 m, curve, 15 m cells"]
+    assert curve["median_absolute_log_ratio"] < straight["median_absolute_log_ratio"] / 2
+    assert curve["one_arrives_and_the_other_not"] > 0
+
+
+def test_tables_without_the_false_dam_arrive_everywhere() -> None:
+    told = _record()["options"]["tables"]["summary"]
+    for cell in report.CELLS:
+        assert told[f"{cell} m, table, no false dam"]["both_arrive"] == 16
+    assert told["60 m, table"]["both_arrive"] < 16
+
+
+def test_curves_between_samples_give_each_sample_back() -> None:
+    _, samples = size.bed_cells(wavy, 1200.0, 30.0, "30 m")
+    for data in size.CURVES:
+        _, fine = size.bed_cells(wavy, 1200.0, 7.5, data)
+        assert np.allclose(fine.reshape(-1, 4).mean(axis=1), samples, atol=1e-9)
 
 
 def test_the_cells_of_a_failed_check_are_printed() -> None:

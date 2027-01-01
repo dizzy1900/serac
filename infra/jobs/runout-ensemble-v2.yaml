@@ -44,15 +44,15 @@ spec:
     scratch_basis: "Assumed: the image, the elevation crops and one bed for each grid."
 
   compute:
-    core_hours: {low: 734, central: 815, high: 1110}
+    core_hours: {low: 734, central: 815, high: 1197}
     basis: >-
       MEASURED on the made-up valley (reports/runout/cell_size_v0.7.0.json): ten members at 30 m,
       three of them whole and the others by pieces. Hours of one core of an Apple M4 laptop that was about
       1.5 times slower than when quiet. Main blocks at 30 m, the paired
       block of 32 at 15 m, half-CFL runs counted double. All blocks at 30 m would be 636. NOT MEASURED: any
       rented processor, several processes on one machine, and a candidate bed with more cells.
-    core_hours_at_15_m: {low: 5310, central: 5628, high: 7416}
-    core_hours_at_15_m_basis: "The same, by pieces only. Elevation data are 30 m, so this buys no accuracy on them."
+    core_hours_at_15_m: {low: 5310, central: 5628, high: 7995}
+    core_hours_at_15_m_basis: "The same, by pieces only. On 30 m elevation data it gained nothing on made-up beds."
     left_out: >-
       Building the bed, failed members run again, up to 640 further members if too few arrive, the
       stability and pilot runs, loading the image, and the time of whoever watches it.
@@ -61,11 +61,12 @@ spec:
     read_on: "2027-01-01"
     source: "AWS public on-demand price file, EC2, US East (N. Virginia), Linux; published 2026-12-29"
     usd_per_hour: {m7g.2xlarge: 0.3264, c7g.2xlarge: 0.2900}
-    job_usd: {low: 30, high: 136}
+    job_usd: {low: 51, central: 56, high: 235}
     job_usd_basis: >-
-      core_hours / 8 processors x the price of m7g.2xlarge. Low: a rented processor as fast as this
-      laptop was. High: three times slower, which is assumed and not measured. Without storage,
-      transfer, tax and idle time, whose prices were not looked up.
+      core_hours / 8 processors x the price of m7g.2xlarge, times 1.44 for processors that wait for
+      the slowest of their 8 members in index order, plus 8 dollars because the 15 m block runs four
+      at a time. Central: a rented processor as fast as this busy laptop. High: three times slower,
+      which is assumed and not measured. Without storage, transfer and tax, which were not looked up.
 
   aws:
     service: Batch

@@ -26,7 +26,7 @@ The cost and gain of smaller cells were then measured on made-up ground: 267 to 
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
 **Of 229 gaps, 30 are closed, 33 partly closed, 155 still true, and 11 cannot be checked from the repository.** Of the 199 not closed, 88 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 45 later, and 25 by nobody.
+28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 46 later, and 24 by nobody.
 
 ## The ten that matter most
 
@@ -273,7 +273,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
 | 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
 | 267 | The registered 60 m runs cost about 94 core-hours; their stop is 40 | still true | running it | owner Q4 |
-| 268 | 30 m elevation data put arrivals about 9 % off at any cell size | still true | life safety | nobody: no finer data here |
+| 268 | Nobody has a safe way to draw ground between 30 m elevation data; finer cells gain nothing | still true | life safety | agent, later |
 | 269 | A steep valley slanting across the grid stops or delays the flow even at 7.5 m | still true | life safety | agent, later |
 | 270 | Costs at 30 and 15 m rest on corrected pieces; no rented machine was timed | still true | running it | agent, later |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |

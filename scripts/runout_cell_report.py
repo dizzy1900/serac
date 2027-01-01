@@ -144,7 +144,7 @@ def data_error(rows: list[dict[str, Any]]) -> dict[str, Any]:
     at = {}
     for row in rows:
         o = row["options"]
-        if row["kind"] == "strip":
+        if row["kind"] == "strip" and row["part"] != "check":
             key = (o["bed"], o["shift"], o["scheme"], f"{o['dx']:g}", o["data"])
             at[key] = row["result"].get("arrival_s")
     beds: dict[str, Any] = {}
@@ -181,6 +181,83 @@ def data_error(rows: list[dict[str, Any]]) -> dict[str, Any]:
             pairs["30 m data, the data alone"].append((s, a))
         beds[f"{bed}; samples moved {shift:g} m"] = entry
     return {"beds": beds, "summary": {k: judged(v) for k, v in pairs.items()}}
+
+
+def second_look(rows: list[dict[str, Any]], across: dict[str, Any]) -> dict[str, Any]:
+    """What the independent check asked for: four places of the samples and not two, each family of
+    beds alone, two other ways to draw ground between the samples, the solver against itself, and
+    the limits over all beds of section 3 of the plan, V shapes and 40 m gorges included."""
+    at: dict[tuple[str, float, str, str, str], float | None] = {}
+    for row in rows:
+        o = row["options"]
+        if row["kind"] == "strip":
+            key = (o["bed"], o["shift"], o["scheme"], f"{o['dx']:g}", o["data"])
+            at[key] = row["result"]["arrival_s"][-1]
+    beds = sorted({k[0] for k in at if k[4] == "30 m"})
+    four = (0.0, 7.5, 15.0, 22.5)
+    # each place has its own: on the 2 % valleys the reference itself moves by 1 to 2 %
+    truth = {(b, p): at[(b, p, "reference", "3.75", "true")] for b in beds for p in four}
+    families = {
+        "valleys": [b for b in beds if b[:2] not in ("W ", "D ")],
+        "drops": [b for b in beds if b.startswith("D ")],
+        "pools": [b for b in beds if b.startswith("W ")],
+    }
+
+    def told(cell: str, data: str, places: Iterable[float], some: list[str]) -> dict[str, Any]:
+        return judged((at[(b, p, "solver", cell, data)], truth[b, p]) for b in some for p in places)
+
+    out: dict[str, Any] = {
+        "four_places_of_the_samples": {c: told(c, "30 m", four, beds) for c in CELLS},
+        "each_place": {
+            f"{c} m cells, samples moved {p:g} m": told(c, "30 m", (p,), beds)
+            for c in ("30", "15")
+            for p in four
+        },
+        "each_family_four_places": {
+            f"{name}, {c} m cells": told(c, "30 m", four, some)
+            for name, some in families.items()
+            for c in CELLS
+        },
+        "other_ways_to_draw_the_ground": {
+            f"{data}, {c} m cells": told(c, data, (0.0, 15.0), beds)
+            for data in ("30 m", "30 m, curve", "30 m, spline")
+            for c in ("15", "7.5")
+        },
+        "pools_other_ways_per_cent": {
+            f"{data}, {c} m cells": [
+                per_cent(at[(b, p, "solver", c, data)], truth[b, p])
+                for b in families["pools"]
+                for p in (0.0, 15.0)
+            ]
+            for data in ("30 m", "30 m, curve", "30 m, spline")
+            for c in ("15", "7.5")
+        },
+        "data_alone_by_the_solver_itself": {
+            c: judged(
+                (at[(b, p, "solver", c, "30 m")], at[(b, p, "solver", c, "true")])
+                for b in beds
+                for p in (0.0, 15.0)
+            )
+            for c in ("15", "7.5")
+        },
+    }
+    slanting = {}
+    for c in CELLS:
+        found = [
+            v[c] for v in across["V shapes, per cent of the reference along the grid"].values()
+        ]
+        found += [
+            v[f"{c} m cells, 30 m ground"]
+            for k, v in across["gorges, per cent of the reference along the grid"].items()
+            if k.startswith("40 m")
+        ]
+        pairs: list[tuple[float | None, float | None]] = [
+            (None if f is None else 1.0 + f / 100.0, 1.0) for f in found
+        ]
+        straight = [(at[(b, 0.0, "solver", c, "30 m")], truth[b, 0.0]) for b in beds]
+        slanting[c] = {"V shapes and gorges": judged(pairs), "all beds": judged(straight + pairs)}
+    out["with_v_shapes_and_40_m_gorges"] = slanting
+    return out
 
 
 V_REFERENCE = {
@@ -253,7 +330,43 @@ def runs_by_block(main: str) -> list[tuple[str, int, float, str]]:
     return out
 
 
-def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, Any]:
+def slowness(row: dict[str, Any]) -> float:
+    return float(row["yardstick_before_s"] + row["yardstick_after_s"]) / (2.0 * QUIET_S)
+
+
+def processor_if_quiet(key: Any, pieces: Any, whole: Any, name: str) -> float:
+    """Seconds of a member, each timing divided by how slow the machine was just then."""
+    if name == "whole":
+        return float(whole[key]["processor_s"]) / slowness(whole[key])
+    what = "processor_s_per_simulated_s"
+    return over_six_hours([{**p, what: p[what] / slowness(p)} for p in pieces[key]], what)
+
+
+def hours_if_quiet(blocks: Any, quiet: dict[str, float]) -> Any:
+    if any(c not in quiet for *_, c in blocks):
+        return None
+    return round(sum(n * dear * quiet[c] for _, n, dear, c in blocks) / 3600.0)
+
+
+def other_members(rows: list[dict[str, Any]], ten: list[dict[str, Any]]) -> dict[str, Any]:
+    """Members that are not the most ordinary of their fifth, run whole by the independent check,
+    against what the ten say at their friction (straight lines in the logarithm of it), each
+    timing divided by how slow the machine was."""
+    if not rows:
+        return {"ratio": 1.0}
+    known = sorted(ten, key=lambda r: friction(r["member"]))
+    at = [math.log(friction(r["member"])) for r in known]
+    took = [r["processor_s"] / slowness(r) for r in known]
+    told = {r["member"]: float(np.interp(math.log(friction(r["member"])), at, took)) for r in rows}
+    found = {r["member"]: r["processor_s"] / slowness(r) / told[r["member"]] for r in rows}
+    each = [found[r["member"]] * told[r["member"]] for r in rows]
+    return {
+        "members": {str(i): round(v, 2) for i, v in sorted(found.items())},
+        "ratio": round(sum(each) / sum(told.values()), 3),
+    }
+
+
+def costs(rows: list[dict[str, Any]], others: list[dict[str, Any]]) -> dict[str, Any]:
     whole = {
         (r["ground"], f"{r['cells_m']:g}", r["member"]): r for r in rows if r.get("how") == "whole"
     }
@@ -276,10 +389,11 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
         )
         for key in sorted(set(joined) & set(whole))
     }
-    both = [key for key in joined if key in whole]
+    checked = [key for key in joined if key in whole]
     off = (
-        sum(joined[k]["processor_s"] for k in both) / sum(whole[k]["processor_s"] for k in both)
-        if both
+        sum(joined[k]["processor_s"] for k in checked)
+        / sum(whole[k]["processor_s"] for k in checked)
+        if checked
         else 1.0
     )
     members: dict[str, dict[int, dict[str, float]]] = defaultdict(dict)
@@ -331,6 +445,25 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
             )
             for i in twice
         }
+    clean = {
+        name: {k: processor_if_quiet(k, by_member, whole, name) for k in checked}
+        for name in ("pieces", "whole")
+    }
+    off_quiet = sum(clean["pieces"].values()) / sum(clean["whole"].values()) if checked else 1.0
+    out["pieces_over_whole_run_together_each_by_its_own_yardstick"] = round(off_quiet, 3)
+    quiet: dict[str, float] = {}
+    for cell, found in members.items():
+        each: list[list[float]] = [[] for _ in range(5)]
+        for i in found:
+            by_pieces = how[cell][i] == "pieces"
+            took = processor_if_quiet(("confined", cell, i), by_member, whole, how[cell][i])
+            each[fifth(i)].append(took / (off_quiet if by_pieces else 1.0))
+        if found:
+            quiet[cell] = float(np.mean([np.mean(g) for g in each if g]))
+    out["seconds_of_a_member_if_quiet"] = {c: round(v) for c, v in quiet.items()}
+    out["other_members"] = other = other_members(
+        others, [r for (g, c, _), r in whole.items() if (g, c) == ("confined", "60")]
+    )
     rng = np.random.default_rng(20270101)
     seconds: dict[str, Any] = {}
     for cell, found in list(members.items()):
@@ -355,7 +488,7 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
                     np.quantile(draws, 0.975),
                 )
             )
-        seconds[cell] = np.array([ends[0][0], ends[1][1], ends[2][2]])
+        seconds[cell] = np.array([ends[0][0], ends[1][1], ends[2][2] * other["ratio"]])
     if "15" in seconds and "30" in seconds:
         step = seconds["15"][1] / seconds["30"][1]
         # not measured: the growth from 30 to 15 m once more, or 8: four times the cells, twice
@@ -382,7 +515,8 @@ def costs(rows: list[dict[str, Any]], sizes: list[dict[str, Any]]) -> dict[str, 
             "every_block_at_this_size": [round(float(x), 1) for x in every],
             "with_its_block_of_32_at_half_the_size": [round(float(x), 1) for x in paired],
             "runs": sum(n for _, n, _, _ in blocks),
-            "on_a_quiet_machine": round(float(paired[1]) / slower),
+            "every_block_if_quiet": hours_if_quiet([(*b[:3], main) for b in blocks], quiet),
+            "with_its_block_of_32_if_quiet": hours_if_quiet(blocks, quiet),
         }
     out["machine"] = {
         "load_average": spread_of([r["load_average"] for r in rows if "load_average" in r]),
@@ -630,7 +764,8 @@ def main() -> None:
         "valleys_with_several_faults": strips(sizes),
         "data_or_computing": data_error(sizes),
         "valleys_that_cross_the_grid": crossing(sizes),
-        "cost": costs(cost, sizes) if cost else None,
+        "second_look": second_look(sizes, crossing(sizes)),
+        "cost": costs(cost, read(args.cost / "other")) if cost else None,
         "options": options(tried, sizes) if tried else None,
     }
     args.out.write_text(json.dumps(record, indent=1, default=dict) + "\n", encoding="utf-8")

@@ -14,23 +14,25 @@ Plan: `reports/runout/CELL_SIZE_PLAN.md`, pushed before any run. Results: `repor
 
 ## What was found, on made-up beds
 
-| Main cells | Median arrival error with 30 m data | Worst | Within the plan's limits | 884 runs, core-hours on a busy laptop |
+| Main cells | Median arrival error with 30 m data (22 beds, two places of the samples) | Worst | Within the plan's limits | 884 runs, core-hours on a busy laptop |
 |---|---|---|---|---|
 | 60 m | 15 % | 47 % early | **no** | 94, with the registered block of 32 at 30 m |
-| 30 m | 7 % | 26 % early | yes | 636, or 815 with a block of 32 at 15 m |
-| 15 m | 9 % | 32 % early | yes | 5,600 |
+| 30 m | 7 % | 26 % early | **at the limit**: yes over two places of the samples, just not over four | 636, or 815 with a block of 32 at 15 m |
+| 15 m | 8 to 9 % | 32 % early | at the limit too | 5,600 |
 | 7.5 m | 8 % | 29 % early | yes | about 50,000, not measured |
 
-1. **Below 30 m nothing is gained while the data are 30 m.** The data alone make 9 % in the median. With true 15 m ground, 15 m cells would be 3.5 % off.
+1. **Below 30 m nothing is gained while the data are 30 m and the ground between them is drawn in straight lines.** The data alone make 5 to 9 %. Drawn by a curve that keeps each sample, 15 m cells come to 4 % in the median, but 2 or 3 of 44 flows never arrive. So finer cells might pay one day, if somebody finds a safe way of drawing the ground.
+   On drops alone and on pools alone 30 m misses the limits; so does every other size with straight lines.
 2. **No size cures three things:** a pass the flow can just climb (gap 252), a steep or narrow valley at about 20 degrees to the grid (gap 269), and the disagreement with the reference on thin slowing flow.
-3. **The registered 60 m plan is above its own stop of 40 core-hours** (gap 267), also on a quiet machine by estimate.
-4. **Ways of paying less.** Tidier bookkeeping: about a fifth. Nested cells and tables in a cell: not shown, each failed its test. Threads for one member: no saving. Few fine members as a correction: promising on one valley, and outside the plan's guarantee. Rented machines: about 30 to 140 dollars for the 30 m plan, by arithmetic.
+3. **The registered 60 m plan is above its own stop of 40 core-hours** (gap 267), also on a quiet machine by estimate (about 65).
+4. **Ways of paying less.** Tidier bookkeeping: a seventh at 30 m. Nested cells: failed their test. Tables in a cell: open, the trial was badly built. Threads for one member: no saving. Few fine members as a correction: promising on one valley, and outside the plan's guarantee. Rented machines: about 55 dollars for the 30 m plan at the speed of this laptop and up to about 235, by arithmetic.
 
 ## Recommendation
 
-**Take 30 m for every main block, and nothing finer until there are finer elevation data. Run it as independent single-processor jobs, on rented machines if the owner agrees to pay, otherwise for one to four weeks on a laptop.**
+**Take 30 m for every main block, and nothing finer for now. Run it as independent single-processor jobs, on rented machines if the owner agrees to pay, otherwise for one to four weeks on a laptop.**
 
-- It is the coarsest size that met the limits here, and the finest that the data support.
+- 60 m failed wherever it was looked at. 30 m halves its error and is at the limit. 15 m costs nine times as much again and gains nothing without a way of drawing the ground that nobody has yet.
+- **30 m is a choice and not a pass.** On drops and pools alone it misses the plan's limits.
 - Time five members on the machine that will be used, before anything is promised. The cost here is from a made-up valley on a busy machine.
 - It does not make the model validated. At 30 m the errors above remain and have to be stated in every forecast.
 
@@ -50,7 +52,7 @@ It can be made, because no member has run. It has to be committed before any doe
 
 ## Consequences
 
-- If accepted: an amendment as above, the job file `infra/jobs/runout-ensemble-v2.yaml` with a pilot first, and no work on nesting, tables or threads.
+- If accepted: an amendment as above, the job file `infra/jobs/runout-ensemble-v2.yaml` with a pilot first, and no work on nesting or threads.
 - If refused: nothing changes, except that the 40-hour stop will probably stop the registered plan.
 - Gaps 267 to 270 stay open either way.
 
@@ -58,4 +60,4 @@ It can be made, because no member has run. It has to be committed before any doe
 
 - How often drops, pools, gorges or slanting reaches occur on the real path. So no error here is the error of a forecast.
 - Any cost on the corridor, on a rented processor, or of several processes at once.
-- Real elevation data: noise, holes, trees and water for ground are not in the made-up samples, so the data error is the least it can be.
+- Real elevation data: noise, holes, trees and water for ground are not in the made-up samples, so the error of real data is probably larger. It was not measured.

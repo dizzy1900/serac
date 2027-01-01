@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.interpolate import CubicSpline, PchipInterpolator
 
 REPO = Path(__file__).resolve().parents[1]
 for folder in (REPO, REPO / "tests" / "unit" / "models", REPO / "scripts"):
@@ -150,11 +151,29 @@ def sampled(ground: Ground) -> Ground:
     return drawn
 
 
+CURVES: dict[str, Any] = {"30 m, curve": PchipInterpolator, "30 m, spline": CubicSpline}
+"""Two other ways to draw ground between 30 m means, from the check in section 7 of CELL_SIZE.md.
+Unlike straight lines both give each mean back. Both overshoot beside high walls."""
+
+
+def keeping_means(ground: Ground, length: float, dx: float, curve: Any) -> tuple[F64, F64]:
+    """Cells cut from a curve through the running sum of the 30 m means."""
+    count = math.ceil(length / SAMPLE_M) + 2
+    _, means = l2.cell_means(ground, count * SAMPLE_M, SAMPLE_M)
+    summed = np.concatenate([[0.0], np.cumsum(means * SAMPLE_M)])
+    n = round(length / dx)
+    edges = np.arange(n + 1) * dx
+    drawn = curve(np.arange(count + 1) * SAMPLE_M, summed)(edges)
+    return (np.arange(n) + 0.5) * dx, np.diff(drawn) / dx
+
+
 def bed_cells(ground: Ground, length: float, dx: float, data: str) -> tuple[F64, F64]:
     """Cell middles and ground. From `data` "30 m" cells of 30 m hold the samples themselves, those
     of 60 m the mean of two, and smaller ones the line between two."""
     if data == "true":
         return l2.cell_means(ground, length, dx)
+    if data in CURVES and dx < SAMPLE_M:
+        return keeping_means(ground, length, dx, CURVES[data])
     n = round(length / dx)
     x = (np.arange(n) + 0.5) * dx
     if dx >= SAMPLE_M:
@@ -312,6 +331,22 @@ def jobs() -> Iterator[Job]:
                 for data in ("true", "30 m"):
                     yield job(
                         "data", "strip", bed=bed, scheme="solver", dx=dx, data=data, shift=shift
+                    )
+    # asked for by the independent check
+    for bed in strips:
+        for shift in (7.5, 22.5):
+            yield job(
+                "check", "strip", bed=bed, scheme="reference", dx=3.75, data="true", shift=shift
+            )
+            for dx in CELLS_M:
+                yield job(
+                    "check", "strip", bed=bed, scheme="solver", dx=dx, data="30 m", shift=shift
+                )
+        for data in CURVES:
+            for shift in SAMPLE_PLACES_M:
+                for dx in (15.0, 7.5):
+                    yield job(
+                        "check", "strip", bed=bed, scheme="solver", dx=dx, data=data, shift=shift
                     )
     for name in ("V, sides 0.3, slope 5%", "V, sides 1.0, slope 5%"):
         for angle in (0.0, 20.0, 45.0):

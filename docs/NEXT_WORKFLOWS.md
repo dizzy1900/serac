@@ -90,7 +90,7 @@ against an independent scheme; at 30 m, 4 to 22 %. But the plan stops at 40 core
 **The plan runs six hours**, so its library costs more: about 262 and 28 if each further hour costs the same as the first four did on average, which nobody has measured. The other 244 runs come on top.
 A step of v0.7.0 took 1.3 to 1.4 times as long on a made-up valley (ADR-0030), and no corridor member has been timed with it, so expect more than these figures.
 **Measured on 1 January 2027, on a made-up valley with the size of the corridor** ([`CELL_SIZE.md`](../reports/runout/CELL_SIZE.md), ADR-0041, proposed): about 94 core-hours as registered, 640 with everything at 30 m, 5,600 at 15 m, on a busy laptop (a quiet one: about two thirds).
-These figures replace the scaled ones above. 60 m missed the plan's limit for arrivals on made-up beds with 30 m data, 30 m met it, and finer cells gained nothing on such data. The corridor itself is still not timed. A job file for rented machines is in `infra/jobs/runout-ensemble-v2.yaml`.
+These figures replace the scaled ones above. 60 m missed the plan's limit for arrivals on made-up beds with 30 m data, 30 m is at it, and finer cells gained nothing on such data unless the ground between the heights is drawn by a curve, which fails beside high walls (gap 268). The corridor itself is still not timed. A job file for rented machines is in `infra/jobs/runout-ensemble-v2.yaml`.
 **Done when** the owner has chosen. Changing the main grid from 60 m changes the design: write an amendment to it first, which is allowed because no member has run.
 Rented compute costs money, so ask.
 
