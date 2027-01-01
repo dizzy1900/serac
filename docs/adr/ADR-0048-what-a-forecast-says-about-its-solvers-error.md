@@ -42,7 +42,7 @@ Not proposed: widening the early bound by a fixed factor. The factor that was tr
 
 ## Questions that only the owner can decide
 
-These are proposals for questions. None is answered here, and none is written into `docs/OWNER_DECISIONS.md`.
+These are proposals for questions. None is answered here. A and B were put to the owner as Q24 of `docs/OWNER_DECISIONS.md` when this was merged; C to E were not.
 
 - **A. May the sentence of proposal 2 replace or join the sentences that a forecast carries today?** It changes what a forecast says, which this work was not allowed to do.
 - **B. Should a forecast name, place by place, why no band can be given (proposal 3)?** It needs a new field in a published contract.

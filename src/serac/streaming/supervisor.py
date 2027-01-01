@@ -1,8 +1,13 @@
-"""Starts the live feed again when it dies, and says so when it cannot.
+"""Starts the live feed, the detector stage and the alert stage again when they die or hang, and
+says so when it cannot.
 
 `serac stream supervise` runs `serac stream run seedlink` as a child, and listens to nothing itself.
 The design, with every way the feed can stop, is docs/UNATTENDED_FEED.md; the numbers are in
 `feed_numbers.py` and are guesses.
+
+`serac stream supervise-stage` does the same for a stage (`StageSupervisor`). A stage writes a
+byte into a pipe from the loop that does its work: that needs neither the disk, nor the bus, nor a
+clock, and one that hangs is silent.
 
 **It learns from the state file whether the feed lives**, not from what the child says. It asks only
 whether a sign of life has *changed*, and counts by its own steps, so a clock that jumps or a
@@ -76,6 +81,8 @@ class Note:
     why: str
     failures: int
     starts: int
+    pid: int = 0
+    """Of the program that runs now, and 0 if none does."""
 
     def fresh(self, now: datetime) -> bool:
         try:
@@ -123,6 +130,8 @@ class _Ending:
 class Supervisor:
     """One feed, one state file. Everything of the world comes in by the constructor."""
 
+    what = "the feed"
+
     def __init__(
         self,
         state: Path,
@@ -153,6 +162,7 @@ class Supervisor:
         self._said: tuple[str, float] = ("", 0.0)
         self._noted: tuple[str, str, float] = ("", "", 0.0)
         self._cannot_note = False
+        self._pid = 0
 
     def run(self) -> int:
         """Until told to stop (0), or until it gives up (`GAVE_UP`)."""
@@ -237,12 +247,14 @@ class Supervisor:
         try:
             child = self._start(despite)
         except OSError as exc:
-            return _Ending(f"the feed could not be started: {exc}", None, 0.0)
-        self._say(f"started the feed, process {child.pid}")
+            return _Ending(f"{self.what} could not be started: {exc}", None, 0.0)
+        self._say(f"started {self.what}, process {child.pid}")
+        self._pid = child.pid
         try:
             return self._watch(child)
         finally:
-            self._end(child)  # also if this program itself fails: no feed without a supervisor
+            self._pid = 0
+            self._end(child)  # also if this program itself fails: nothing runs unsupervised
 
     def _watch(self, child: Child) -> _Ending | None:
         began = self._tick()
@@ -257,25 +269,34 @@ class Supervisor:
             code = child.poll()
             if code is not None:
                 how = f"signal {-code}" if code < 0 else f"exit code {code}"
-                return _Ending(f"the feed ended with {how}", code, self._tick() - began)
-            life = self._life()
-            facts: tuple[tuple[str, object, float, str], ...] = (
-                ("beat", life and life.last_beat, NO_BEAT_S, "gives no sign of life"),
-                ("turned", life and life.turned, STUCK_S, "hangs in its own code"),
-                ("handing", life and life.handing_since, NO_BEAT_S, "hangs on one record"),
-            )
-            for name, value, limit, what in facts:
-                if life is None and name in seen:
-                    value = seen[name][0]  # a file that cannot be read is no sign of life
+                return _Ending(f"{self.what} ended with {how}", code, self._tick() - began)
+            for name, value, limit, what in self._signs(child, seen):
                 still = unchanged_s(name, value)
                 if still > limit and not (name == "handing" and value is None):
                     good = self._tick() - still - began
-                    return _Ending(f"the feed {what} for {still:.0f} s", None, good)
+                    return _Ending(f"{self.what} {what} for {still:.0f} s", None, good)
             if why := self._obstacle():
-                self._say_now_and_then(f"the feed still runs, but: {why}")
+                self._say_now_and_then(f"{self.what} still runs, but: {why}")
             self._note("watches", "")
             if self._wait(CHECK_S):
                 return None
+
+    def _signs(
+        self, child: Child, seen: dict[str, tuple[object, float]]
+    ) -> tuple[tuple[str, object, float, str], ...]:
+        """Of each sign of life: its name, its value now, how long it may stay unchanged, and what
+        it means if it does."""
+        life = self._life()
+        facts: tuple[tuple[str, object, float, str], ...] = (
+            ("beat", life and life.last_beat, NO_BEAT_S, "gives no sign of life"),
+            ("turned", life and life.turned, STUCK_S, "hangs in its own code"),
+            ("handing", life and life.handing_since, NO_BEAT_S, "hangs on one record"),
+        )
+        # A file that cannot be read is no sign of life.
+        return tuple(
+            (name, seen[name][0] if life is None and name in seen else value, limit, what)
+            for name, value, limit, what in facts
+        )
 
     def _end(self, child: Child) -> None:
         if child.poll() is not None:
@@ -308,9 +329,10 @@ class Supervisor:
     def _note(self, state: str, why: str) -> None:
         tell_host("WATCHDOG=1")
         before, reason, when = self._noted
-        if (state, why) == (before, reason) and self._tick() - when < BEAT_S:
+        state_why = f"{why} {self._pid}"
+        if (state, state_why) == (before, reason) and self._tick() - when < BEAT_S:
             return
-        note = Note(self._now().isoformat(), state, why, self.failures, self.starts)
+        note = Note(self._now().isoformat(), state, why, self.failures, self.starts, pid=self._pid)
         path = note_path(self.state)
         try:
             part = path.with_name(path.name + ".part")
@@ -322,4 +344,51 @@ class Supervisor:
             self._cannot_note = True
             return
         self._cannot_note = False
-        self._noted = (state, why, self._tick())
+        self._noted = (state, state_why, self._tick())
+
+
+class Beating(Child, Protocol):
+    """A stage as its supervisor sees it."""
+
+    def beats(self) -> int:
+        """How many signs of life it has given."""
+        ...
+
+    def close(self) -> None: ...
+
+
+class StageSupervisor(Supervisor):
+    """One stage. It has no state file: `state` only names its note and its lock."""
+
+    what = "the detector stage"
+
+    def __init__(
+        self,
+        state: Path,
+        start: Callable[[bool], Beating],
+        *,
+        obstacle: Callable[[], str | None],
+        say: Callable[[str], None],
+        wait: Callable[[float], bool],
+        steady: Callable[[], float] = time.monotonic,
+        now: Callable[[], datetime] = lambda: datetime.now(tz=UTC),
+    ) -> None:
+        super().__init__(
+            state, start, obstacle=obstacle, say=say, wait=wait, steady=steady, now=now
+        )
+        if state.name == "cap":
+            self.what = "the alert stage"
+
+    def _signs(
+        self, child: Child, seen: dict[str, tuple[object, float]]
+    ) -> tuple[tuple[str, object, float, str], ...]:
+        assert hasattr(child, "beats")
+        return (("beat", child.beats(), NO_BEAT_S, "gives no sign of life"),)
+
+    def _clock_is_wrong(self) -> str | None:
+        return None  # it asks nobody for what it missed, so a wrong clock costs nothing here
+
+    def _end(self, child: Child) -> None:
+        super()._end(child)
+        assert hasattr(child, "close")
+        child.close()

@@ -10,7 +10,7 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | | Workflow | Waits for | Can start now? |
 |---|---|---|---|
 | 2 | Time the compiled solver and choose the grid | the choice of bed (3), because a new one starts it again; a quiet machine. The solver is settled | not usefully |
-| 3 | Settle which river bed the ensemble may run on | more evidence, by the owner's answer of 1 January 2027 (Q3); then the owner | at work: `claude/bed-evidence` |
+| 3 | Settle which river bed the ensemble may run on | more evidence, by the owner's answer of 1 January 2027 (Q3); then the owner | the search is done (`docs/BED_EVIDENCE.md`): the next step is an Earthdata account, which only the owner can make |
 | 4 | Meet the launch conditions of the new ensemble, then run it | 2, 3, and four owner decisions | no |
 | 5 | Get the hindcast benchmark ready | a person to draw outlines, and a specialist: nobody is asked for now (Q1, Q9) | no: what an agent could do is done |
 | 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
@@ -34,9 +34,9 @@ part 1 of L0 (ADR-0023).
 | 7 | A list of exposed places under hanging ice | check whether the outlines of the Alaknanda study are open | an agent, once 1 has named the valley; building L0 is the owner's (Q19) |
 | 8 | A better dam-breach relation | score three relations on dams outside all three fits | whoever has access to both newer papers. It needs the ensemble to feed it |
 
-**After 7 January 2027:** try the unattended live feed at real servers, by the written trial in [`docs/UNATTENDED_FEED.md`](UNATTENDED_FEED.md) (gap 274). It takes four days on a Linux computer, which somebody has to provide, and it must wait until the week of measurement has ended. It needs nothing from the workflows above. In the same four days run the detector stage and the alert stage beside it and ask `serac stream chain-status` every minute ([`docs/SILENCE.md`](SILENCE.md), gaps 284 and 285): kill each once, and see how long "listening" lasts.
+**After 7 January 2027:** try the unattended live feed at real servers, by the written trial in [`docs/UNATTENDED_FEED.md`](UNATTENDED_FEED.md) (gap 274). It takes four days on a Linux computer, which somebody has to provide, and it must wait until the week of measurement has ended. It needs nothing from the workflows above. `scripts/chain_trial.sh` runs feed, detector stage and alert stage together for those four days, kills each once and judges by [`docs/CHAIN_TRIAL.md`](CHAIN_TRIAL.md) (gaps 284, 300 to 302).
 
-**Later, for an agent:** services that start the detector and the alert stage again and ask for the chain (gap 285). **The owner:** whether the operator and the public are told when the system is blind ([ADR-0044](adr/ADR-0044-who-is-told-that-the-system-is-blind.md), proposed).
+**The owner:** whether the operator and the public are told when the system is blind ([ADR-0044](adr/ADR-0044-who-is-told-that-the-system-is-blind.md), proposed).
 
 ## Before any of them
 
@@ -130,7 +130,7 @@ most 0.5 million m³ of fill in basins that touch the corridor's edge, and no fi
 
 **What is left, in order:**
 
-1. On 1 January 2027 the owner answered: wait for more evidence. `claude/bed-evidence` looks for it. Then the owner decides whether `lower-of-two` or `patch-breach` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
+1. On 1 January 2027 the owner answered: wait for more evidence. It was looked for: NASA's 8 m models need an account ([`docs/BED_EVIDENCE.md`](BED_EVIDENCE.md)), which the owner makes or not. Then the owner decides whether `lower-of-two` or `patch-breach` may carry the ensemble. The answer is written down in step 2 of workflow 4, once the code builds that bed.
 2. If yes, follow [`docs/FROM_ANSWER_TO_RUN.md`](FROM_ANSWER_TO_RUN.md). The launcher can build both beds by name and checks their hashes, and the amendment for each is drafted in `reports/runout_v2/drafts/`.
    The amendment and the constant `IN_FORCE` in `src/serac/models/runout/bed_choice.py` go into one commit. The owner's entry in `owner_decisions.json` is a second act. With one or two of the three, nothing runs.
 3. If neither, what is left of option C: more laser crossings and GEDI with an Earthdata account, levels from the hydropower operators, or a survey (gaps 244 to 248). Do not adjust either bed until it passes more rules or fits the levels: both designs say that they get one attempt.

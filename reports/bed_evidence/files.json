@@ -1,0 +1,756 @@
+[
+ {
+  "collection": "HMA_DEM8m_MOS",
+  "file": "HMA_DEM8m_MOS_20170716_tile-676.tif",
+  "day": null,
+  "span": [
+   "2002-01-28",
+   "2016-11-24"
+  ],
+  "size_mb": 337.2,
+  "outline_lat_lon": "28.39144 85.47728 27.49605 85.47238 27.48718 86.49108 28.3825 86.50654 28.39144 85.47728",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_MOS",
+  "file": "HMA_DEM8m_MOS_20170716_tile-675.tif",
+  "day": null,
+  "span": [
+   "2002-01-28",
+   "2016-11-24"
+  ],
+  "size_mb": 348.1,
+  "outline_lat_lon": "28.3911 84.44792 27.49571 84.45358 27.49605 85.47238 28.39144 85.47728 28.3911 84.44792",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_MOS_20170716_tile-675_hs_05pct.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20020128_1711_1010010000173900_101001000017EE00.tif",
+  "day": "2002-01-28",
+  "span": [
+   "2002-01-28",
+   "2002-01-28"
+  ],
+  "size_mb": 11.0,
+  "outline_lat_lon": "27.79835 85.21714 27.63398 85.21981 27.6362 85.40203 27.80058 85.39963 27.79835 85.21714",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20090206_0508_10200100062AF700_1020010006E03500.tif",
+  "day": "2009-02-06",
+  "span": [
+   "2009-02-06",
+   "2009-02-06"
+  ],
+  "size_mb": 14.9,
+  "outline_lat_lon": "27.82476 85.22142 27.61636 85.2248 27.61871 85.41971 27.82714 85.41671 27.82476 85.22142",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20090316_0514_1020010006DC7900_102001000607E100.tif",
+  "day": "2009-03-16",
+  "span": [
+   "2009-03-16",
+   "2009-03-16"
+  ],
+  "size_mb": 58.7,
+  "outline_lat_lon": "28.01709 84.80208 26.96571 84.82287 26.96865 85.02249 28.02017 85.0036 28.01709 84.80208",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20090316_0514_1020010006DC7900_102001000607E100_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20090329_0509_1020010007E0AC00_10200100060BC900.tif",
+  "day": "2009-03-29",
+  "span": [
+   "2009-03-29",
+   "2009-03-29"
+  ],
+  "size_mb": 13.5,
+  "outline_lat_lon": "27.82309 85.22112 27.61419 85.22451 27.61656 85.42064 27.82549 85.41762 27.82309 85.22112",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20100607_0510_1030010005C59900_1030010005962E00.tif",
+  "day": "2010-06-07",
+  "span": [
+   "2010-06-07",
+   "2010-06-07"
+  ],
+  "size_mb": 25.9,
+  "outline_lat_lon": "27.8784 85.08616 27.48414 85.09302 27.48641 85.26696 27.88071 85.26073 27.8784 85.08616",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20100607_0510_1030010005C59900_1030010005962E00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20100607_0511_1030010005615F00_10300100058EA900.tif",
+  "day": "2010-06-07",
+  "span": [
+   "2010-06-07",
+   "2010-06-07"
+  ],
+  "size_mb": 20.3,
+  "outline_lat_lon": "27.88184 85.23625 27.52192 85.24203 27.52412 85.42561 27.88408 85.42043 27.88184 85.23625",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20100607_0511_10300100053BC200_103001000535D200.tif",
+  "day": "2010-06-07",
+  "span": [
+   "2010-06-07",
+   "2010-06-07"
+  ],
+  "size_mb": 18.4,
+  "outline_lat_lon": "27.87811 85.39768 27.51404 85.40299 27.51592 85.5762 27.88002 85.57147 27.87811 85.39768",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20120301_0510_1020010019280B00_102001001842DB00.tif",
+  "day": "2012-03-01",
+  "span": [
+   "2012-03-01",
+   "2012-03-01"
+  ],
+  "size_mb": 23.4,
+  "outline_lat_lon": "27.82491 85.02035 27.50725 85.02606 27.51003 85.23242 27.82772 85.2273 27.82491 85.02035",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20120301_0510_102001001832D000_1020010019A10600.tif",
+  "day": "2012-03-01",
+  "span": [
+   "2012-03-01",
+   "2012-03-01"
+  ],
+  "size_mb": 24.7,
+  "outline_lat_lon": "27.83166 85.36515 27.51726 85.36982 27.5195 85.57332 27.83393 85.56923 27.83166 85.36515",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20120305_0516_102001001AD02200_1020010018DE3100.tif",
+  "day": "2012-03-05",
+  "span": [
+   "2012-03-05",
+   "2012-03-05"
+  ],
+  "size_mb": 19.9,
+  "outline_lat_lon": "27.82563 85.03519 27.50681 85.04089 27.50934 85.22928 27.82819 85.22413 27.82563 85.03519",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20120305_0516_1020010018845100_102001001ACE1200.tif",
+  "day": "2012-03-05",
+  "span": [
+   "2012-03-05",
+   "2012-03-05"
+  ],
+  "size_mb": 20.6,
+  "outline_lat_lon": "27.82499 85.20566 27.5231 85.21059 27.52532 85.39198 27.82723 85.38755 27.82499 85.20566",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20121204_0504_1050410000D8B900_1050410000E34100.tif",
+  "day": "2012-12-04",
+  "span": [
+   "2012-12-04",
+   "2012-12-04"
+  ],
+  "size_mb": 20.7,
+  "outline_lat_lon": "27.81309 85.24029 27.66835 85.24261 27.67228 85.58602 27.81704 85.58415 27.81309 85.24029",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20130114_0507_1020010020704600_1020010020601600.tif",
+  "day": "2013-01-14",
+  "span": [
+   "2013-01-14",
+   "2013-01-14"
+  ],
+  "size_mb": 75.2,
+  "outline_lat_lon": "29.01572 84.80853 27.97956 84.82984 27.98261 85.03243 29.0189 85.01311 29.01572 84.80853",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20131117_0517_1030010029AF3000_1030010029BAF700.tif",
+  "day": "2013-11-17",
+  "span": [
+   "2013-11-17",
+   "2013-11-17"
+  ],
+  "size_mb": 70.3,
+  "outline_lat_lon": "29.0189 84.79122 27.97532 84.81285 27.97865 85.03283 29.02237 85.01337 29.0189 84.79122",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20140102_0524_103001002C67BC00_103001002B2D6300.tif",
+  "day": "2014-01-02",
+  "span": [
+   "2014-01-02",
+   "2014-01-02"
+  ],
+  "size_mb": 17.2,
+  "outline_lat_lon": "28.24134 84.89597 27.99092 84.90086 27.99357 85.08258 28.24402 85.07812 28.24134 84.89597",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20140518_0500_1020010031490A00_102001002D546E00.tif",
+  "day": "2014-05-18",
+  "span": [
+   "2014-05-18",
+   "2014-05-18"
+  ],
+  "size_mb": 15.6,
+  "outline_lat_lon": "28.24163 84.89132 27.9902 84.89623 27.99301 85.08893 28.24447 85.08447 28.24163 84.89132",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20141006_0458_1040010002389700_10400100022B5100.tif",
+  "day": "2014-10-06",
+  "span": [
+   "2014-10-06",
+   "2014-10-06"
+  ],
+  "size_mb": 8.0,
+  "outline_lat_lon": "28.20349 85.12253 27.97461 85.1265 27.9765 85.27074 28.2054 85.26707 28.20349 85.12253",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20141006_0458_1040010002389700_10400100022B5100_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20141007_0508_10504100117A1800_10504100117A1900.tif",
+  "day": "2014-10-07",
+  "span": [
+   "2014-10-07",
+   "2014-10-07"
+  ],
+  "size_mb": 3.7,
+  "outline_lat_lon": "28.06575 85.14983 27.92283 85.15227 27.92405 85.24524 28.06698 85.24292 28.06575 85.14983",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20141007_0508_10504100117A1800_10504100117A1900_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20141015_0501_105041001184D300_105041001184D200.tif",
+  "day": "2014-10-15",
+  "span": [
+   "2014-10-15",
+   "2014-10-15"
+  ],
+  "size_mb": 5.0,
+  "outline_lat_lon": "28.20109 85.10529 28.04035 85.10811 28.04271 85.2884 28.20347 85.28585 28.20109 85.10529",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20141015_0501_105041001184D300_105041001184D200_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20141228_0507_1040010006B38F00_1040010006906600.tif",
+  "day": "2014-12-28",
+  "span": [
+   "2014-12-28",
+   "2014-12-28"
+  ],
+  "size_mb": 59.5,
+  "outline_lat_lon": "29.20911 85.12916 28.19487 85.14712 28.19698 85.30975 29.21131 85.29336 29.20911 85.12916",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150116_0502_105041001210A600_105041001210A500.tif",
+  "day": "2015-01-16",
+  "span": [
+   "2015-01-16",
+   "2015-01-16"
+  ],
+  "size_mb": 51.0,
+  "outline_lat_lon": "29.20487 84.98584 28.24578 85.00415 28.24835 85.189 29.20755 85.17239 29.20487 84.98584",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150119_0512_105041001213FD00_105041001213FC00.tif",
+  "day": "2015-01-19",
+  "span": [
+   "2015-01-19",
+   "2015-01-19"
+  ],
+  "size_mb": 50.3,
+  "outline_lat_lon": "29.1991 85.26468 28.20831 85.28096 28.2104 85.45583 29.20128 85.44121 29.1991 85.26468",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150119_0512_105041001213FD00_105041001213FC00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150121_0453_10400100062AFA00_1040010006520200.tif",
+  "day": "2015-01-21",
+  "span": [
+   "2015-01-21",
+   "2015-01-21"
+  ],
+  "size_mb": 46.7,
+  "outline_lat_lon": "29.20701 85.38929 28.18375 85.40488 28.18555 85.56783 29.20889 85.55383 29.20701 85.38929",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150121_0453_10400100062AFA00_1040010006520200_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150122_0508_1040010006841E00_10400100060FE200.tif",
+  "day": "2015-01-22",
+  "span": [
+   "2015-01-22",
+   "2015-01-22"
+  ],
+  "size_mb": 36.7,
+  "outline_lat_lon": "28.87321 85.45803 28.17473 85.46816 28.1765 85.63559 28.87503 85.62656 28.87321 85.45803",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150122_0508_1040010006841E00_10400100060FE200_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150210_0521_103001003E9DBA00_103001003D381400.tif",
+  "day": "2015-02-10",
+  "span": [
+   "2015-02-10",
+   "2015-02-10"
+  ],
+  "size_mb": 21.6,
+  "outline_lat_lon": "28.25655 84.90847 27.95531 84.91431 27.95784 85.08825 28.25911 85.0829 28.25655 84.90847",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150508_0614_102001003C02A600_102001003EA5DA00.tif",
+  "day": "2015-05-08",
+  "span": [
+   "2015-05-08",
+   "2015-05-08"
+  ],
+  "size_mb": 53.9,
+  "outline_lat_lon": "29.01632 84.79694 27.98645 84.81824 27.98992 85.04898 29.01994 85.02993 29.01632 84.79694",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150508_0455_104001000BA62E00_104001000B3B2300.tif",
+  "day": "2015-05-08",
+  "span": [
+   "2015-05-08",
+   "2015-05-08"
+  ],
+  "size_mb": 49.9,
+  "outline_lat_lon": "29.02283 85.42994 27.97057 85.44544 27.97253 85.62946 29.02487 85.61579 29.02283 85.42994",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150508_0455_104001000BA62E00_104001000B3B2300_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150606_0631_102001003FDF9700_102001003E1CFF00.tif",
+  "day": "2015-06-06",
+  "span": [
+   "2015-06-06",
+   "2015-06-06"
+  ],
+  "size_mb": 51.1,
+  "outline_lat_lon": "28.02105 84.80607 26.97609 84.8267 26.97912 85.03286 28.02422 85.01419 28.02105 84.80607",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150606_0631_102001003FDF9700_102001003E1CFF00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150926_0513_1050010001863200_1050010001863100.tif",
+  "day": "2015-09-26",
+  "span": [
+   "2015-09-26",
+   "2015-09-26"
+  ],
+  "size_mb": 45.5,
+  "outline_lat_lon": "29.17828 85.39467 28.25405 85.40873 28.25592 85.57831 29.18022 85.56575 29.17828 85.39467",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150926_0513_1050010001863200_1050010001863100_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20150926_0507_1030010049B29700_103001004A7F1600.tif",
+  "day": "2015-09-26",
+  "span": [
+   "2015-09-26",
+   "2015-09-26"
+  ],
+  "size_mb": 48.5,
+  "outline_lat_lon": "29.18914 85.24239 28.21879 85.25854 28.22102 85.44386 29.19146 85.42943 29.18914 85.24239",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20150926_0507_1030010049B29700_103001004A7F1600_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151007_0502_103001004A096F00_1030010049D05C00.tif",
+  "day": "2015-10-07",
+  "span": [
+   "2015-10-07",
+   "2015-10-07"
+  ],
+  "size_mb": 63.8,
+  "outline_lat_lon": "29.17773 85.16658 28.21983 85.18321 28.22218 85.36934 29.18017 85.35442 29.17773 85.16658",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151007_0502_103001004A096F00_1030010049D05C00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151007_0501_10300100499B0F00_10300100495CC200.tif",
+  "day": "2015-10-07",
+  "span": [
+   "2015-10-07",
+   "2015-10-07"
+  ],
+  "size_mb": 63.9,
+  "outline_lat_lon": "29.19015 85.02026 28.24973 85.0379 28.25244 85.23671 29.19297 85.22085 29.19015 85.02026",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151026_0502_103001004A55F900_103001004ACDC000.tif",
+  "day": "2015-10-26",
+  "span": [
+   "2015-10-26",
+   "2015-10-26"
+  ],
+  "size_mb": 23.4,
+  "outline_lat_lon": "28.58763 85.30386 28.22853 85.30957 28.23063 85.48897 28.58977 85.48386 28.58763 85.30386",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151026_0502_103001004A55F900_103001004ACDC000_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151103_0506_103001004B244B00_103001004B0DD500.tif",
+  "day": "2015-11-03",
+  "span": [
+   "2015-11-03",
+   "2015-11-03"
+  ],
+  "size_mb": 9.4,
+  "outline_lat_lon": "28.44968 85.41226 28.24842 85.41525 28.25036 85.59241 28.45163 85.58975 28.44968 85.41226",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151103_0506_103001004B244B00_103001004B0DD500_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151114_0501_103001004BC42B00_103001004B13AE00.tif",
+  "day": "2015-11-14",
+  "span": [
+   "2015-11-14",
+   "2015-11-14"
+  ],
+  "size_mb": 12.6,
+  "outline_lat_lon": "28.4467 85.41051 28.25035 85.41343 28.2523 85.59091 28.44866 85.58832 28.4467 85.41051",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151114_0501_103001004BC42B00_103001004B13AE00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151117_0505_105001000221B000_105001000221AE00.tif",
+  "day": "2015-11-17",
+  "span": [
+   "2015-11-17",
+   "2015-11-17"
+  ],
+  "size_mb": 9.9,
+  "outline_lat_lon": "28.43247 85.43498 28.25351 85.4376 28.25526 85.59887 28.43423 85.59652 28.43247 85.43498",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151117_0505_105001000221B000_105001000221AE00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151121_0712_102001004658B000_1020010045851F00.tif",
+  "day": "2015-11-21",
+  "span": [
+   "2015-11-21",
+   "2015-11-21"
+  ],
+  "size_mb": 18.6,
+  "outline_lat_lon": "28.23959 84.89454 27.98231 84.89956 27.98512 85.0929 28.24243 85.08834 28.23959 84.89454",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151208_0711_10200100468C1700_1020010047C12600.tif",
+  "day": "2015-12-08",
+  "span": [
+   "2015-12-08",
+   "2015-12-08"
+  ],
+  "size_mb": 54.8,
+  "outline_lat_lon": "29.00658 85.15672 27.99359 85.17425 27.99608 85.37211 29.00917 85.35648 29.00658 85.15672",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151208_0711_10200100468C1700_1020010047C12600_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151212_0718_102001004472C800_1020010048AD7400.tif",
+  "day": "2015-12-12",
+  "span": [
+   "2015-12-12",
+   "2015-12-12"
+  ],
+  "size_mb": 67.5,
+  "outline_lat_lon": "28.02064 85.11871 26.99641 85.13606 26.99895 85.3394 28.0233 85.32394 28.02064 85.11871",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151212_0718_102001004472C800_1020010048AD7400_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151221_0709_1020010049D9D300_1020010047944900.tif",
+  "day": "2015-12-21",
+  "span": [
+   "2015-12-21",
+   "2015-12-21"
+  ],
+  "size_mb": 12.1,
+  "outline_lat_lon": "28.24699 85.22278 28.06589 85.22577 28.0684 85.43247 28.24953 85.42983 28.24699 85.22278",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151221_0709_1020010049D9D300_1020010047944900_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151227_0516_103001004F206A00_103001004D970700.tif",
+  "day": "2015-12-27",
+  "span": [
+   "2015-12-27",
+   "2015-12-27"
+  ],
+  "size_mb": 83.7,
+  "outline_lat_lon": "28.02626 84.95663 26.98149 84.97585 26.98439 85.18865 28.02929 85.17145 28.02626 84.95663",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151227_0516_103001004F206A00_103001004D970700_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151227_0516_103001004D6D6A00_1030010050A68F00.tif",
+  "day": "2015-12-27",
+  "span": [
+   "2015-12-27",
+   "2015-12-27"
+  ],
+  "size_mb": 78.1,
+  "outline_lat_lon": "29.02029 85.13028 27.99873 85.14821 28.00131 85.35112 29.02299 85.33515 29.02029 85.13028",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151227_0516_103001004D6D6A00_1030010050A68F00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20151229_0721_10200100496BE700_1020010046506C00.tif",
+  "day": "2015-12-29",
+  "span": [
+   "2015-12-29",
+   "2015-12-29"
+  ],
+  "size_mb": 57.2,
+  "outline_lat_lon": "29.01642 85.44342 27.98668 85.45846 27.98877 85.6587 29.01861 85.64561 29.01642 85.44342",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20151229_0721_10200100496BE700_1020010046506C00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160107_0711_1020010047E0A900_1020010048D2C700.tif",
+  "day": "2016-01-07",
+  "span": [
+   "2016-01-07",
+   "2016-01-07"
+  ],
+  "size_mb": 75.7,
+  "outline_lat_lon": "29.03105 85.2652 27.98199 85.28228 27.98478 85.52291 29.03397 85.50822 29.03105 85.2652",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20160107_0711_1020010047E0A900_1020010048D2C700_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160111_0717_102001004A98CD00_1020010047A8C400.tif",
+  "day": "2016-01-11",
+  "span": [
+   "2016-01-11",
+   "2016-01-11"
+  ],
+  "size_mb": 58.2,
+  "outline_lat_lon": "28.01095 85.24294 26.9938 85.25902 26.99614 85.46043 28.0134 85.44621 28.01095 85.24294",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160111_0717_102001004A95C000_102001004A834300.tif",
+  "day": "2016-01-11",
+  "span": [
+   "2016-01-11",
+   "2016-01-11"
+  ],
+  "size_mb": 77.3,
+  "outline_lat_lon": "29.02763 85.0035 27.98414 85.02305 27.98712 85.24284 29.03075 85.22545 29.02763 85.0035",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20160111_0717_102001004A95C000_102001004A834300_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160118_0505_10300100509CB700_103001004F18F100.tif",
+  "day": "2016-01-18",
+  "span": [
+   "2016-01-18",
+   "2016-01-18"
+  ],
+  "size_mb": 68.3,
+  "outline_lat_lon": "29.01438 84.92401 27.99099 84.94396 27.9936 85.12683 29.0171 85.10865 29.01438 84.92401",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160201_0449_103001004F9CCA00_1030010050A78F00.tif",
+  "day": "2016-02-01",
+  "span": [
+   "2016-02-01",
+   "2016-02-01"
+  ],
+  "size_mb": 84.6,
+  "outline_lat_lon": "28.03416 85.46291 26.94802 85.47793 26.95018 85.69362 28.03643 85.68073 28.03416 85.46291",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160205_0727_102001004B53DB00_102001004A487800.tif",
+  "day": "2016-02-05",
+  "span": [
+   "2016-02-05",
+   "2016-02-05"
+  ],
+  "size_mb": 74.4,
+  "outline_lat_lon": "28.01917 85.35931 26.9637 85.37489 26.9658 85.56892 28.02137 85.5552 28.01917 85.35931",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20160428_0529_104001001C72BD00_104001001BA1A600.tif",
+  "day": "2016-04-28",
+  "span": [
+   "2016-04-28",
+   "2016-04-28"
+  ],
+  "size_mb": 61.6,
+  "outline_lat_lon": "28.01885 84.82637 26.97597 84.84677 26.97843 85.01458 28.02143 84.99577 28.01885 84.82637",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20160428_0529_104001001C72BD00_104001001BA1A600_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20161001_0500_10500100067D9100_10500100067D8F00.tif",
+  "day": "2016-10-01",
+  "span": [
+   "2016-10-01",
+   "2016-10-01"
+  ],
+  "size_mb": 11.6,
+  "outline_lat_lon": "28.56711 85.04472 28.26132 85.05033 28.26368 85.22332 28.5695 85.2182 28.56711 85.04472",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20161106_0456_103001005FAB7A00_103001005F7EBB00.tif",
+  "day": "2016-11-06",
+  "span": [
+   "2016-11-06",
+   "2016-11-06"
+  ],
+  "size_mb": 15.8,
+  "outline_lat_lon": "28.42311 85.44966 28.19066 85.45302 28.19282 85.65779 28.42529 85.65487 28.42311 85.44966",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_AT_20161106_0456_103001005FAB7A00_103001005F7EBB00_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_AT",
+  "file": "HMA_DEM8m_AT_20161106_0456_1030010060138100_103001005E57BA00.tif",
+  "day": "2016-11-06",
+  "span": [
+   "2016-11-06",
+   "2016-11-06"
+  ],
+  "size_mb": 21.7,
+  "outline_lat_lon": "28.57771 85.03913 28.25049 85.04515 28.25333 85.25561 28.5806 85.25024 28.57771 85.03913",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_CT",
+  "file": "HMA_DEM8m_CT_20150503_0544_1050410012A03500_102001003C304100.tif",
+  "day": "2015-05-03",
+  "span": [
+   "2015-05-03",
+   "2015-05-03"
+  ],
+  "size_mb": 2.7,
+  "outline_lat_lon": "28.31989 85.46503 28.19183 85.46686 28.19396 85.67114 28.32204 85.66955 28.31989 85.46503",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_CT_20150503_0544_1050410012A03500_102001003C304100_hs_az315.png"
+ },
+ {
+  "collection": "HMA_DEM8m_CT",
+  "file": "HMA_DEM8m_CT_20150507_1724_1030010042868200_10300100421E2500.tif",
+  "day": "2015-05-07",
+  "span": [
+   "2015-05-07",
+   "2015-05-07"
+  ],
+  "size_mb": 6.7,
+  "outline_lat_lon": "28.6002 84.95364 27.97218 84.96562 27.97356 85.06106 28.60161 85.04964 28.6002 84.95364",
+  "touches_river_line": false,
+  "preview": null
+ },
+ {
+  "collection": "HMA_DEM8m_CT",
+  "file": "HMA_DEM8m_CT_20150524_1658_1030010041C15800_10300100428B2500.tif",
+  "day": "2015-05-24",
+  "span": [
+   "2015-05-24",
+   "2015-05-24"
+  ],
+  "size_mb": 5.6,
+  "outline_lat_lon": "28.33858 85.2202 28.00899 85.22564 28.01186 85.46396 28.34148 85.45925 28.33858 85.2202",
+  "touches_river_line": true,
+  "preview": "data/raw/bed_evidence/previews/HMA_DEM8m_CT_20150524_1658_1030010041C15800_10300100428B2500_hs_az315.png"
+ }
+]

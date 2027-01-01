@@ -1,0 +1,40 @@
+# serac's alert stage, kept running by its supervisor. Every message it makes is status=Test and goes
+# to the bus and nowhere else. Nothing here tells anybody: that is ADR-0044, for people to decide.
+#
+# NEVER INSTALLED OR STARTED ANYWHERE. Written on 1 January 2027 by an AI agent and checked for form
+# only. Read infra/systemd/README.md first.
+
+[Unit]
+Description=serac alert stage (Test messages only; tells nobody)
+Documentation=https://github.com/dizzy1900/serac/blob/main/docs/UNATTENDED_FEED.md
+Wants=network-online.target
+After=network-online.target
+# Never stop starting it again. The supervisor has its own limit and says when it is reached.
+StartLimitIntervalSec=0
+# Reached only when the supervisor gives up or refuses, because of Restart= below.
+OnFailure=serac-feed-alarm@%n.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=serac
+EnvironmentFile=/etc/serac/feed.env
+StateDirectory=serac
+WorkingDirectory=/var/lib/serac
+ExecStart=/opt/serac/.venv/bin/serac stream supervise-stage cap --run-dir /var/lib/serac --repo /opt/serac
+Restart=always
+RestartSec=10
+# 5: the command is wrong. 6: it gave up. Both need a person.
+RestartPreventExitStatus=5 6
+# The supervisor reports every ten seconds. If it hangs, systemd starts it again.
+WatchdogSec=120
+# SIGTERM to the supervisor only, which ends the stage in order.
+KillMode=mixed
+TimeoutStopSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

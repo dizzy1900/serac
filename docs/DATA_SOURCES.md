@@ -539,6 +539,20 @@ or fails; it never synthesises discharges.
 | Ledger state | 1,458 rows on 2027-01-01: 1,080 `fetched` (about 95 MB, kept under `data/raw/river_levels/`, which is not in git) and 378 `failed`. The failed ones are requests that got no usable answer: 364 to Hydrocron, nearly all with node numbers of another version of the river database, 13 to OpenAltimetry during an outage (asked again and answered) and 1 to the feature service |
 | Known gaps | OpenAltimetry is a convenience service and does not name the data version in its answers; 360 river crossings were not fetched; SWOT heights in the gorge scatter upward by hundreds of metres; no person has reviewed the levels (`docs/RIVER_LEVELS.md`, `RELEASE_STATUS.md` known gaps 244 to 247) |
 
+## Elevation models finer than 30 m (High Mountain Asia 8 m): lists and preview pictures only
+
+| | |
+|---|---|
+| URL | The list of files: `https://cmr.earthdata.nasa.gov/search/granules.json` for `HMA_DEM8m_MOS`, `HMA_DEM8m_AT` and `HMA_DEM8m_CT`. Preview pictures: the public browse address that each list entry names. The elevation files themselves: `https://data.nsidc.earthdatacloud.nasa.gov/…`, **not fetched** |
+| Licence | as NASA's catalogue record states: use with the recommended citation, and "follow the DigitalGlobe copyright and NGA NextView license guidance … for proper attribution and sharing of all image data". The linked guidance did not answer on 2027-01-01 and was not read |
+| Cadence | none: a finished product of 2002 to 2016 |
+| Latency | not relevant |
+| Credentials | none for the lists and the pictures. The elevation files need `EARTHDATA_TOKEN`; no account was made |
+| Adapter | `scripts/bed_evidence_fetch.py` (lists and pictures, no login); `scripts/bed_evidence_earthdata.py` (with a token; never run with one); `scripts/bed_evidence_report.py` |
+| Ledger source | `source_document` |
+| Ledger state | 63 rows on 2027-01-01: 3 lists and 30 pictures `fetched` (11 MB, kept under `data/raw/bed_evidence/`, which is not in git), and 30 `failed` rows of a first try at the pictures that did not follow their public redirect. One more row (adapter `bed_evidence_tests`, `provenance: synthetic`) records the made-up answers of the tests |
+| Known gaps | no height is held; a picture shows where a file has data, not whether a gorge floor was seen; every other candidate is listed in `reports/bed_evidence/SOURCES.md` and none was fetched (`docs/BED_EVIDENCE.md`, `RELEASE_STATUS.md` known gaps 290 to 293) |
+
 ## Printed levels of the river works
 
 | | |

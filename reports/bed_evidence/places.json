@@ -1,0 +1,805 @@
+{
+ "what": "The places that are judged, computed from the beds alone before any finer height was read (PLAN.md section 8).",
+ "bed_fingerprints_match_l11_json": {
+  "today_60": "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660",
+  "patch-breach_60": "5cf3d9144a184432b299ce87ba04d4741df9c4b91fa16e04a673d29006dda3e2",
+  "lower-of-two_60": "6fd8eeea28accc5d3e2546d9dd2483fa3b69a5e95a7121db15943cb889af3307",
+  "today_30": "74c03f80bfce2666d428b5885e3450f6e64811faa497fc1ba087feff1b85e896",
+  "patch-breach_30": "3a225d1e39f96624acc49372edf512cee97dd3e9ab1e1065ee52d51bc5c8b875",
+  "lower-of-two_30": "97528dc397a414245886de3f0f08c44ff917fa22ddb4e26e55836495beb65f7d"
+ },
+ "places": [
+  {
+   "id": "barrier km 5.7",
+   "kind": "barrier",
+   "km_from": 5.4,
+   "km_to": 6.0
+  },
+  {
+   "id": "barrier km 11.1",
+   "kind": "barrier",
+   "km_from": 10.8,
+   "km_to": 11.4
+  },
+  {
+   "id": "barrier km 11.9",
+   "kind": "barrier",
+   "km_from": 11.6,
+   "km_to": 12.2
+  },
+  {
+   "id": "barrier km 15.2",
+   "kind": "barrier",
+   "km_from": 14.9,
+   "km_to": 15.5
+  },
+  {
+   "id": "barrier km 24.3",
+   "kind": "barrier",
+   "km_from": 24.0,
+   "km_to": 24.6
+  },
+  {
+   "id": "barrier km 35.1",
+   "kind": "barrier",
+   "km_from": 34.8,
+   "km_to": 35.4
+  },
+  {
+   "id": "barrier km 36.3",
+   "kind": "barrier",
+   "km_from": 36.0,
+   "km_to": 36.6
+  },
+  {
+   "id": "barrier km 38.8",
+   "kind": "barrier",
+   "km_from": 38.5,
+   "km_to": 39.1
+  },
+  {
+   "id": "barrier km 42.3",
+   "kind": "barrier",
+   "km_from": 42.0,
+   "km_to": 42.6
+  },
+  {
+   "id": "km 12.3 to 14.2",
+   "kind": "deciding",
+   "km_from": 12.3,
+   "km_to": 14.2
+  },
+  {
+   "id": "km 17.1 to 18.3",
+   "kind": "deciding",
+   "km_from": 17.1,
+   "km_to": 18.3
+  },
+  {
+   "id": "km 21.9 to 23.2",
+   "kind": "deciding",
+   "km_from": 21.9,
+   "km_to": 23.2
+  },
+  {
+   "id": "km 50.7 to 51.3",
+   "kind": "deciding",
+   "km_from": 50.7,
+   "km_to": 51.3
+  },
+  {
+   "id": "beds differ km 0.12 to 0.3",
+   "kind": "beds differ",
+   "km_from": 0.12,
+   "km_to": 0.3,
+   "largest_difference_m": 32.2
+  },
+  {
+   "id": "beds differ km 0.48 to 0.96",
+   "kind": "beds differ",
+   "km_from": 0.48,
+   "km_to": 0.96,
+   "largest_difference_m": 84.6
+  },
+  {
+   "id": "beds differ km 4.32 to 4.56",
+   "kind": "beds differ",
+   "km_from": 4.32,
+   "km_to": 4.56,
+   "largest_difference_m": 20.0
+  },
+  {
+   "id": "beds differ km 4.74 to 5.52",
+   "kind": "beds differ",
+   "km_from": 4.74,
+   "km_to": 5.52,
+   "largest_difference_m": 70.0
+  },
+  {
+   "id": "beds differ km 5.94 to 6.78",
+   "kind": "beds differ",
+   "km_from": 5.94,
+   "km_to": 6.78,
+   "largest_difference_m": 141.2
+  },
+  {
+   "id": "beds differ km 6.96 to 7.14",
+   "kind": "beds differ",
+   "km_from": 6.96,
+   "km_to": 7.14,
+   "largest_difference_m": 26.9
+  },
+  {
+   "id": "beds differ km 7.56 to 7.8",
+   "kind": "beds differ",
+   "km_from": 7.56,
+   "km_to": 7.8,
+   "largest_difference_m": 20.3
+  },
+  {
+   "id": "beds differ km 9.48 to 10.08",
+   "kind": "beds differ",
+   "km_from": 9.48,
+   "km_to": 10.08,
+   "largest_difference_m": 39.7
+  },
+  {
+   "id": "beds differ km 10.62 to 10.92",
+   "kind": "beds differ",
+   "km_from": 10.62,
+   "km_to": 10.92,
+   "largest_difference_m": 63.7
+  },
+  {
+   "id": "beds differ km 11.16 to 12.78",
+   "kind": "beds differ",
+   "km_from": 11.16,
+   "km_to": 12.78,
+   "largest_difference_m": 37.9
+  },
+  {
+   "id": "beds differ km 13.44 to 16.02",
+   "kind": "beds differ",
+   "km_from": 13.44,
+   "km_to": 16.02,
+   "largest_difference_m": 72.9
+  },
+  {
+   "id": "beds differ km 19.68 to 19.86",
+   "kind": "beds differ",
+   "km_from": 19.68,
+   "km_to": 19.86,
+   "largest_difference_m": 19.7
+  },
+  {
+   "id": "beds differ km 22.86 to 23.04",
+   "kind": "beds differ",
+   "km_from": 22.86,
+   "km_to": 23.04,
+   "largest_difference_m": 29.7
+  },
+  {
+   "id": "beds differ km 23.28 to 23.52",
+   "kind": "beds differ",
+   "km_from": 23.28,
+   "km_to": 23.52,
+   "largest_difference_m": 16.3
+  },
+  {
+   "id": "beds differ km 38.88 to 39.72",
+   "kind": "beds differ",
+   "km_from": 38.88,
+   "km_to": 39.72,
+   "largest_difference_m": 21.0
+  },
+  {
+   "id": "beds differ km 41.64 to 43.5",
+   "kind": "beds differ",
+   "km_from": 41.64,
+   "km_to": 43.5,
+   "largest_difference_m": 28.4
+  },
+  {
+   "id": "beds differ km 48.18 to 48.36",
+   "kind": "beds differ",
+   "km_from": 48.18,
+   "km_to": 48.36,
+   "largest_difference_m": 15.9
+  },
+  {
+   "id": "cut of patch-breach km 0.18 to 0.6",
+   "kind": "cut of patch-breach",
+   "km_from": 0.18,
+   "km_to": 0.6,
+   "deepest_below_todays_floor_m": 25.8
+  },
+  {
+   "id": "cut of patch-breach km 0.9 to 1.98",
+   "kind": "cut of patch-breach",
+   "km_from": 0.9,
+   "km_to": 1.98,
+   "deepest_below_todays_floor_m": 28.2
+  },
+  {
+   "id": "cut of patch-breach km 2.28 to 2.46",
+   "kind": "cut of patch-breach",
+   "km_from": 2.28,
+   "km_to": 2.46,
+   "deepest_below_todays_floor_m": 18.0
+  },
+  {
+   "id": "cut of patch-breach km 4.44 to 4.62",
+   "kind": "cut of patch-breach",
+   "km_from": 4.44,
+   "km_to": 4.62,
+   "deepest_below_todays_floor_m": 16.4
+  },
+  {
+   "id": "cut of patch-breach km 4.68 to 4.92",
+   "kind": "cut of patch-breach",
+   "km_from": 4.68,
+   "km_to": 4.92,
+   "deepest_below_todays_floor_m": 41.0
+  },
+  {
+   "id": "cut of patch-breach km 5.04 to 5.28",
+   "kind": "cut of patch-breach",
+   "km_from": 5.04,
+   "km_to": 5.28,
+   "deepest_below_todays_floor_m": 21.0
+  },
+  {
+   "id": "cut of patch-breach km 5.58 to 6.72",
+   "kind": "cut of patch-breach",
+   "km_from": 5.58,
+   "km_to": 6.72,
+   "deepest_below_todays_floor_m": 51.0
+  },
+  {
+   "id": "cut of patch-breach km 6.9 to 7.62",
+   "kind": "cut of patch-breach",
+   "km_from": 6.9,
+   "km_to": 7.62,
+   "deepest_below_todays_floor_m": 23.9
+  },
+  {
+   "id": "cut of patch-breach km 8.04 to 8.46",
+   "kind": "cut of patch-breach",
+   "km_from": 8.04,
+   "km_to": 8.46,
+   "deepest_below_todays_floor_m": 26.7
+  },
+  {
+   "id": "cut of patch-breach km 8.76 to 8.94",
+   "kind": "cut of patch-breach",
+   "km_from": 8.76,
+   "km_to": 8.94,
+   "deepest_below_todays_floor_m": 15.4
+  },
+  {
+   "id": "cut of patch-breach km 9.06 to 11.58",
+   "kind": "cut of patch-breach",
+   "km_from": 9.06,
+   "km_to": 11.58,
+   "deepest_below_todays_floor_m": 46.5
+  },
+  {
+   "id": "cut of patch-breach km 11.88 to 14.22",
+   "kind": "cut of patch-breach",
+   "km_from": 11.88,
+   "km_to": 14.22,
+   "deepest_below_todays_floor_m": 87.3
+  },
+  {
+   "id": "cut of patch-breach km 14.82 to 16.32",
+   "kind": "cut of patch-breach",
+   "km_from": 14.82,
+   "km_to": 16.32,
+   "deepest_below_todays_floor_m": 46.5
+  },
+  {
+   "id": "cut of patch-breach km 16.62 to 16.8",
+   "kind": "cut of patch-breach",
+   "km_from": 16.62,
+   "km_to": 16.8,
+   "deepest_below_todays_floor_m": 14.5
+  },
+  {
+   "id": "cut of patch-breach km 17.22 to 18.54",
+   "kind": "cut of patch-breach",
+   "km_from": 17.22,
+   "km_to": 18.54,
+   "deepest_below_todays_floor_m": 48.5
+  },
+  {
+   "id": "cut of patch-breach km 18.78 to 19.26",
+   "kind": "cut of patch-breach",
+   "km_from": 18.78,
+   "km_to": 19.26,
+   "deepest_below_todays_floor_m": 20.2
+  },
+  {
+   "id": "cut of patch-breach km 19.44 to 19.74",
+   "kind": "cut of patch-breach",
+   "km_from": 19.44,
+   "km_to": 19.74,
+   "deepest_below_todays_floor_m": 16.7
+  },
+  {
+   "id": "cut of patch-breach km 20.16 to 20.4",
+   "kind": "cut of patch-breach",
+   "km_from": 20.16,
+   "km_to": 20.4,
+   "deepest_below_todays_floor_m": 16.6
+  },
+  {
+   "id": "cut of patch-breach km 20.88 to 23.22",
+   "kind": "cut of patch-breach",
+   "km_from": 20.88,
+   "km_to": 23.22,
+   "deepest_below_todays_floor_m": 32.0
+  },
+  {
+   "id": "cut of patch-breach km 24.18 to 24.72",
+   "kind": "cut of patch-breach",
+   "km_from": 24.18,
+   "km_to": 24.72,
+   "deepest_below_todays_floor_m": 36.5
+  },
+  {
+   "id": "cut of patch-breach km 24.9 to 25.08",
+   "kind": "cut of patch-breach",
+   "km_from": 24.9,
+   "km_to": 25.08,
+   "deepest_below_todays_floor_m": 16.3
+  },
+  {
+   "id": "cut of patch-breach km 25.74 to 25.98",
+   "kind": "cut of patch-breach",
+   "km_from": 25.74,
+   "km_to": 25.98,
+   "deepest_below_todays_floor_m": 18.6
+  },
+  {
+   "id": "cut of patch-breach km 26.22 to 26.4",
+   "kind": "cut of patch-breach",
+   "km_from": 26.22,
+   "km_to": 26.4,
+   "deepest_below_todays_floor_m": 17.1
+  },
+  {
+   "id": "cut of patch-breach km 27.06 to 27.24",
+   "kind": "cut of patch-breach",
+   "km_from": 27.06,
+   "km_to": 27.24,
+   "deepest_below_todays_floor_m": 18.4
+  },
+  {
+   "id": "cut of patch-breach km 27.6 to 27.78",
+   "kind": "cut of patch-breach",
+   "km_from": 27.6,
+   "km_to": 27.78,
+   "deepest_below_todays_floor_m": 15.1
+  },
+  {
+   "id": "cut of patch-breach km 28.14 to 28.38",
+   "kind": "cut of patch-breach",
+   "km_from": 28.14,
+   "km_to": 28.38,
+   "deepest_below_todays_floor_m": 20.2
+  },
+  {
+   "id": "cut of patch-breach km 28.92 to 29.64",
+   "kind": "cut of patch-breach",
+   "km_from": 28.92,
+   "km_to": 29.64,
+   "deepest_below_todays_floor_m": 22.1
+  },
+  {
+   "id": "cut of patch-breach km 29.88 to 31.08",
+   "kind": "cut of patch-breach",
+   "km_from": 29.88,
+   "km_to": 31.08,
+   "deepest_below_todays_floor_m": 32.0
+  },
+  {
+   "id": "cut of patch-breach km 31.38 to 32.16",
+   "kind": "cut of patch-breach",
+   "km_from": 31.38,
+   "km_to": 32.16,
+   "deepest_below_todays_floor_m": 40.5
+  },
+  {
+   "id": "cut of patch-breach km 32.4 to 32.58",
+   "kind": "cut of patch-breach",
+   "km_from": 32.4,
+   "km_to": 32.58,
+   "deepest_below_todays_floor_m": 19.7
+  },
+  {
+   "id": "cut of patch-breach km 32.7 to 32.88",
+   "kind": "cut of patch-breach",
+   "km_from": 32.7,
+   "km_to": 32.88,
+   "deepest_below_todays_floor_m": 28.2
+  },
+  {
+   "id": "cut of patch-breach km 33.0 to 33.24",
+   "kind": "cut of patch-breach",
+   "km_from": 33.0,
+   "km_to": 33.24,
+   "deepest_below_todays_floor_m": 19.0
+  },
+  {
+   "id": "cut of patch-breach km 33.78 to 36.54",
+   "kind": "cut of patch-breach",
+   "km_from": 33.78,
+   "km_to": 36.54,
+   "deepest_below_todays_floor_m": 57.3
+  },
+  {
+   "id": "cut of patch-breach km 37.38 to 37.68",
+   "kind": "cut of patch-breach",
+   "km_from": 37.38,
+   "km_to": 37.68,
+   "deepest_below_todays_floor_m": 34.3
+  },
+  {
+   "id": "cut of patch-breach km 38.04 to 39.42",
+   "kind": "cut of patch-breach",
+   "km_from": 38.04,
+   "km_to": 39.42,
+   "deepest_below_todays_floor_m": 29.5
+  },
+  {
+   "id": "cut of patch-breach km 39.96 to 40.44",
+   "kind": "cut of patch-breach",
+   "km_from": 39.96,
+   "km_to": 40.44,
+   "deepest_below_todays_floor_m": 20.8
+  },
+  {
+   "id": "cut of patch-breach km 40.62 to 43.26",
+   "kind": "cut of patch-breach",
+   "km_from": 40.62,
+   "km_to": 43.26,
+   "deepest_below_todays_floor_m": 56.8
+  },
+  {
+   "id": "cut of patch-breach km 43.56 to 44.1",
+   "kind": "cut of patch-breach",
+   "km_from": 43.56,
+   "km_to": 44.1,
+   "deepest_below_todays_floor_m": 33.1
+  },
+  {
+   "id": "cut of patch-breach km 44.34 to 44.52",
+   "kind": "cut of patch-breach",
+   "km_from": 44.34,
+   "km_to": 44.52,
+   "deepest_below_todays_floor_m": 15.4
+  },
+  {
+   "id": "cut of patch-breach km 46.14 to 46.38",
+   "kind": "cut of patch-breach",
+   "km_from": 46.14,
+   "km_to": 46.38,
+   "deepest_below_todays_floor_m": 20.0
+  },
+  {
+   "id": "cut of patch-breach km 47.4 to 47.58",
+   "kind": "cut of patch-breach",
+   "km_from": 47.4,
+   "km_to": 47.58,
+   "deepest_below_todays_floor_m": 17.3
+  },
+  {
+   "id": "cut of patch-breach km 50.22 to 50.58",
+   "kind": "cut of patch-breach",
+   "km_from": 50.22,
+   "km_to": 50.58,
+   "deepest_below_todays_floor_m": 23.7
+  },
+  {
+   "id": "cut of patch-breach km 50.82 to 51.3",
+   "kind": "cut of patch-breach",
+   "km_from": 50.82,
+   "km_to": 51.3,
+   "deepest_below_todays_floor_m": 15.6
+  },
+  {
+   "id": "cut of patch-breach km 54.42 to 54.96",
+   "kind": "cut of patch-breach",
+   "km_from": 54.42,
+   "km_to": 54.96,
+   "deepest_below_todays_floor_m": 20.5
+  },
+  {
+   "id": "cut of patch-breach km 59.76 to 59.94",
+   "kind": "cut of patch-breach",
+   "km_from": 59.76,
+   "km_to": 59.94,
+   "deepest_below_todays_floor_m": 18.9
+  },
+  {
+   "id": "cut of patch-breach km 68.16 to 68.34",
+   "kind": "cut of patch-breach",
+   "km_from": 68.16,
+   "km_to": 68.34,
+   "deepest_below_todays_floor_m": 17.0
+  },
+  {
+   "id": "cut of lower-of-two km 0.18 to 1.98",
+   "kind": "cut of lower-of-two",
+   "km_from": 0.18,
+   "km_to": 1.98,
+   "deepest_below_todays_floor_m": 94.2
+  },
+  {
+   "id": "cut of lower-of-two km 3.36 to 3.66",
+   "kind": "cut of lower-of-two",
+   "km_from": 3.36,
+   "km_to": 3.66,
+   "deepest_below_todays_floor_m": 15.6
+  },
+  {
+   "id": "cut of lower-of-two km 3.9 to 7.8",
+   "kind": "cut of lower-of-two",
+   "km_from": 3.9,
+   "km_to": 7.8,
+   "deepest_below_todays_floor_m": 144.5
+  },
+  {
+   "id": "cut of lower-of-two km 7.98 to 8.52",
+   "kind": "cut of lower-of-two",
+   "km_from": 7.98,
+   "km_to": 8.52,
+   "deepest_below_todays_floor_m": 30.0
+  },
+  {
+   "id": "cut of lower-of-two km 8.82 to 16.5",
+   "kind": "cut of lower-of-two",
+   "km_from": 8.82,
+   "km_to": 16.5,
+   "deepest_below_todays_floor_m": 129.0
+  },
+  {
+   "id": "cut of lower-of-two km 17.22 to 19.26",
+   "kind": "cut of lower-of-two",
+   "km_from": 17.22,
+   "km_to": 19.26,
+   "deepest_below_todays_floor_m": 46.4
+  },
+  {
+   "id": "cut of lower-of-two km 19.44 to 19.86",
+   "kind": "cut of lower-of-two",
+   "km_from": 19.44,
+   "km_to": 19.86,
+   "deepest_below_todays_floor_m": 20.7
+  },
+  {
+   "id": "cut of lower-of-two km 20.1 to 20.4",
+   "kind": "cut of lower-of-two",
+   "km_from": 20.1,
+   "km_to": 20.4,
+   "deepest_below_todays_floor_m": 20.7
+  },
+  {
+   "id": "cut of lower-of-two km 20.88 to 23.46",
+   "kind": "cut of lower-of-two",
+   "km_from": 20.88,
+   "km_to": 23.46,
+   "deepest_below_todays_floor_m": 42.5
+  },
+  {
+   "id": "cut of lower-of-two km 24.18 to 24.72",
+   "kind": "cut of lower-of-two",
+   "km_from": 24.18,
+   "km_to": 24.72,
+   "deepest_below_todays_floor_m": 36.5
+  },
+  {
+   "id": "cut of lower-of-two km 24.9 to 25.08",
+   "kind": "cut of lower-of-two",
+   "km_from": 24.9,
+   "km_to": 25.08,
+   "deepest_below_todays_floor_m": 16.3
+  },
+  {
+   "id": "cut of lower-of-two km 25.74 to 25.98",
+   "kind": "cut of lower-of-two",
+   "km_from": 25.74,
+   "km_to": 25.98,
+   "deepest_below_todays_floor_m": 18.6
+  },
+  {
+   "id": "cut of lower-of-two km 26.22 to 26.4",
+   "kind": "cut of lower-of-two",
+   "km_from": 26.22,
+   "km_to": 26.4,
+   "deepest_below_todays_floor_m": 17.1
+  },
+  {
+   "id": "cut of lower-of-two km 27.06 to 27.24",
+   "kind": "cut of lower-of-two",
+   "km_from": 27.06,
+   "km_to": 27.24,
+   "deepest_below_todays_floor_m": 18.4
+  },
+  {
+   "id": "cut of lower-of-two km 27.6 to 27.78",
+   "kind": "cut of lower-of-two",
+   "km_from": 27.6,
+   "km_to": 27.78,
+   "deepest_below_todays_floor_m": 15.1
+  },
+  {
+   "id": "cut of lower-of-two km 28.14 to 28.38",
+   "kind": "cut of lower-of-two",
+   "km_from": 28.14,
+   "km_to": 28.38,
+   "deepest_below_todays_floor_m": 20.2
+  },
+  {
+   "id": "cut of lower-of-two km 28.92 to 31.08",
+   "kind": "cut of lower-of-two",
+   "km_from": 28.92,
+   "km_to": 31.08,
+   "deepest_below_todays_floor_m": 29.7
+  },
+  {
+   "id": "cut of lower-of-two km 31.44 to 32.16",
+   "kind": "cut of lower-of-two",
+   "km_from": 31.44,
+   "km_to": 32.16,
+   "deepest_below_todays_floor_m": 40.5
+  },
+  {
+   "id": "cut of lower-of-two km 32.4 to 32.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 32.4,
+   "km_to": 32.58,
+   "deepest_below_todays_floor_m": 19.7
+  },
+  {
+   "id": "cut of lower-of-two km 32.7 to 32.88",
+   "kind": "cut of lower-of-two",
+   "km_from": 32.7,
+   "km_to": 32.88,
+   "deepest_below_todays_floor_m": 28.2
+  },
+  {
+   "id": "cut of lower-of-two km 33.0 to 33.24",
+   "kind": "cut of lower-of-two",
+   "km_from": 33.0,
+   "km_to": 33.24,
+   "deepest_below_todays_floor_m": 19.0
+  },
+  {
+   "id": "cut of lower-of-two km 33.78 to 36.54",
+   "kind": "cut of lower-of-two",
+   "km_from": 33.78,
+   "km_to": 36.54,
+   "deepest_below_todays_floor_m": 57.3
+  },
+  {
+   "id": "cut of lower-of-two km 37.38 to 37.68",
+   "kind": "cut of lower-of-two",
+   "km_from": 37.38,
+   "km_to": 37.68,
+   "deepest_below_todays_floor_m": 34.3
+  },
+  {
+   "id": "cut of lower-of-two km 37.92 to 44.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 37.92,
+   "km_to": 44.58,
+   "deepest_below_todays_floor_m": 79.0
+  },
+  {
+   "id": "cut of lower-of-two km 45.0 to 45.24",
+   "kind": "cut of lower-of-two",
+   "km_from": 45.0,
+   "km_to": 45.24,
+   "deepest_below_todays_floor_m": 15.8
+  },
+  {
+   "id": "cut of lower-of-two km 45.84 to 46.44",
+   "kind": "cut of lower-of-two",
+   "km_from": 45.84,
+   "km_to": 46.44,
+   "deepest_below_todays_floor_m": 31.0
+  },
+  {
+   "id": "cut of lower-of-two km 47.16 to 47.34",
+   "kind": "cut of lower-of-two",
+   "km_from": 47.16,
+   "km_to": 47.34,
+   "deepest_below_todays_floor_m": 17.3
+  },
+  {
+   "id": "cut of lower-of-two km 47.4 to 47.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 47.4,
+   "km_to": 47.58,
+   "deepest_below_todays_floor_m": 21.9
+  },
+  {
+   "id": "cut of lower-of-two km 48.18 to 48.42",
+   "kind": "cut of lower-of-two",
+   "km_from": 48.18,
+   "km_to": 48.42,
+   "deepest_below_todays_floor_m": 23.6
+  },
+  {
+   "id": "cut of lower-of-two km 48.54 to 48.72",
+   "kind": "cut of lower-of-two",
+   "km_from": 48.54,
+   "km_to": 48.72,
+   "deepest_below_todays_floor_m": 16.2
+  },
+  {
+   "id": "cut of lower-of-two km 49.02 to 49.26",
+   "kind": "cut of lower-of-two",
+   "km_from": 49.02,
+   "km_to": 49.26,
+   "deepest_below_todays_floor_m": 14.7
+  },
+  {
+   "id": "cut of lower-of-two km 49.5 to 49.98",
+   "kind": "cut of lower-of-two",
+   "km_from": 49.5,
+   "km_to": 49.98,
+   "deepest_below_todays_floor_m": 17.0
+  },
+  {
+   "id": "cut of lower-of-two km 50.22 to 50.58",
+   "kind": "cut of lower-of-two",
+   "km_from": 50.22,
+   "km_to": 50.58,
+   "deepest_below_todays_floor_m": 23.7
+  },
+  {
+   "id": "cut of lower-of-two km 50.82 to 51.3",
+   "kind": "cut of lower-of-two",
+   "km_from": 50.82,
+   "km_to": 51.3,
+   "deepest_below_todays_floor_m": 14.9
+  },
+  {
+   "id": "cut of lower-of-two km 52.2 to 52.38",
+   "kind": "cut of lower-of-two",
+   "km_from": 52.2,
+   "km_to": 52.38,
+   "deepest_below_todays_floor_m": 17.1
+  },
+  {
+   "id": "cut of lower-of-two km 53.1 to 53.52",
+   "kind": "cut of lower-of-two",
+   "km_from": 53.1,
+   "km_to": 53.52,
+   "deepest_below_todays_floor_m": 16.8
+  },
+  {
+   "id": "cut of lower-of-two km 54.42 to 54.96",
+   "kind": "cut of lower-of-two",
+   "km_from": 54.42,
+   "km_to": 54.96,
+   "deepest_below_todays_floor_m": 20.5
+  },
+  {
+   "id": "cut of lower-of-two km 59.76 to 59.94",
+   "kind": "cut of lower-of-two",
+   "km_from": 59.76,
+   "km_to": 59.94,
+   "deepest_below_todays_floor_m": 18.9
+  },
+  {
+   "id": "cut of lower-of-two km 68.16 to 68.34",
+   "kind": "cut of lower-of-two",
+   "km_from": 68.16,
+   "km_to": 68.34,
+   "deepest_below_todays_floor_m": 25.6
+  }
+ ]
+}
