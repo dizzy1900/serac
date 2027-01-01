@@ -505,7 +505,17 @@ def test_the_program_does_its_disturbances_and_writes_them_down(
                 "MADE_UP_DISTURB": "feed-hangs:60:15,line-lost:80:10,bus-gone:95:8",
             }
             done = subprocess.run(
-                [sys.executable, str(program), "trial", str(out), str(repo_root), "125", "20", "10", "5"],
+                [
+                    sys.executable,
+                    str(program),
+                    "trial",
+                    str(out),
+                    str(repo_root),
+                    "125",
+                    "20",
+                    "10",
+                    "5",
+                ],
                 env=env,
                 capture_output=True,
                 text=True,
