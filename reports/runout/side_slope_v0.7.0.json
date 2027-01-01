@@ -28,6 +28,82 @@
  "runs_missing": 0,
  "runs_that_failed": 0,
  "processor_seconds": 23087,
+ "the solver's tests": {
+  "what": "tests/unit/models/test_runout_solver{,_acceptance,_channels,_pools}.py with --runxfail under each setting (scripts/runout_mend_pytest_plugin.py); met and missed against v0.7.0 by the compiled step",
+  "settings": {
+   "no cosine": {
+    "tests": 535,
+    "met": 478,
+    "missed": 57,
+    "met_in_v0.7.0_and_missed_here": [
+     "test_runout_solver::test_voellmy_terminal_velocity_does_not_depend_on_the_time_step",
+     "test_runout_solver_acceptance::test_a_smooth_bed_steeper_than_it_is_deep_arrives_on_time[60.0]",
+     "test_runout_solver_acceptance::test_flow_from_rest_follows_the_analytic_tanh[0.3-3.0-0.1-300.0-30.0-0.005]",
+     "test_runout_solver_acceptance::test_flow_from_rest_follows_the_analytic_tanh[0.3-3.0-0.1-300.0-60.0-0.015]",
+     "test_runout_solver_acceptance::test_flow_from_rest_follows_the_analytic_tanh[0.5-10.0-0.3-2000.0-30.0-0.005]",
+     "test_runout_solver_acceptance::test_flow_from_rest_follows_the_analytic_tanh[0.5-10.0-0.3-2000.0-60.0-0.015]",
+     "test_runout_solver_acceptance::test_flow_from_rest_follows_the_analytic_tanh[0.5-3.0-0.1-300.0-30.0-0.005]",
+     "test_runout_solver_acceptance::test_flow_from_rest_follows_the_analytic_tanh[0.5-3.0-0.1-300.0-60.0-0.015]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.1-3.0-0.05-1000.0-30.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.1-3.0-0.05-1000.0-60.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.3-3.0-0.1-300.0-30.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.3-3.0-0.1-300.0-60.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.5-10.0-0.3-2000.0-30.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.5-10.0-0.3-2000.0-60.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.5-3.0-0.1-300.0-30.0]",
+     "test_runout_solver_acceptance::test_uniform_flow_holds_the_terminal_speed[0.5-3.0-0.1-300.0-60.0]",
+     "test_runout_solver_channels::test_thin_flow_on_a_steep_slope_holds_the_terminal_speed[0.3-3.0-0.2-500.0-60.0]",
+     "test_runout_solver_channels::test_thin_flow_on_a_steep_slope_holds_the_terminal_speed[0.3-3.0-0.2-500.0-90.0]",
+     "test_runout_solver_channels::test_v04_terminal_speed_converges_at_fixed_channel_width[open]",
+     "test_runout_solver_channels::test_v04_terminal_speed_converges_at_fixed_channel_width[wall]",
+     "test_runout_solver_channels::test_v09_a_genuinely_steep_slope_keeps_its_cos_theta",
+     "test_runout_solver_channels::test_v15_coulomb_stopping_time_and_distance[False]",
+     "test_runout_solver_channels::test_v15_coulomb_stopping_time_and_distance[True]"
+    ],
+    "missed_in_v0.7.0_and_met_here": [
+     "test_runout_solver_acceptance::test_climbing_a_long_steep_ramp_never_adds_energy[0.6-30.0]",
+     "test_runout_solver_acceptance::test_climbing_a_long_steep_ramp_never_adds_energy[1.0-15.0]",
+     "test_runout_solver_acceptance::test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]",
+     "test_runout_solver_acceptance::test_flow_on_a_step_has_paid_for_the_climb[20.0-2-15.0]"
+    ]
+   },
+   "surface cosine": {
+    "tests": 535,
+    "met": 498,
+    "missed": 37,
+    "met_in_v0.7.0_and_missed_here": [],
+    "missed_in_v0.7.0_and_met_here": [
+     "test_runout_solver_acceptance::test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]"
+    ]
+   },
+   "surface cosine side friction": {
+    "tests": 535,
+    "met": 498,
+    "missed": 37,
+    "met_in_v0.7.0_and_missed_here": [
+     "test_runout_solver_channels::test_the_deposit_of_a_stopped_flow_does_not_creep"
+    ],
+    "missed_in_v0.7.0_and_met_here": [
+     "test_runout_solver_acceptance::test_fast_flow_over_a_cliff_in_a_staircase_gains_no_energy[6-15.0]",
+     "test_runout_solver_channels::test_a_flow_that_stops_stays_where_it_stopped"
+    ]
+   },
+   "v070 compiled": {
+    "tests": 535,
+    "met": 497,
+    "missed": 38,
+    "met_in_v0.7.0_and_missed_here": [],
+    "missed_in_v0.7.0_and_met_here": []
+   },
+   "v070 reference": {
+    "tests": 535,
+    "met": 497,
+    "missed": 38,
+    "met_in_v0.7.0_and_missed_here": [],
+    "missed_in_v0.7.0_and_met_here": []
+   }
+  }
+ },
  "runs": [
   {
    "kind": "wave",

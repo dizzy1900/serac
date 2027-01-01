@@ -11,7 +11,7 @@ corridor or on an event of the benchmark, and the solver's own files are not cha
 r.avaflow. An AI agent wrote this, and no person has reviewed it.
 
     nice -n 19 python scripts/runout_side_slope.py run --work DIR [--workers 2] [--only PART]
-    python scripts/runout_side_slope.py report --work DIR
+    python scripts/runout_side_slope.py report --work DIR [--tests FILE]
 
 `run` skips the jobs already in DIR, so it can be stopped and started again.
 """
@@ -449,7 +449,7 @@ def run(work: Path, workers: int, only: str) -> None:
                 sys.stderr.write(f"{done} of {len(todo)}\n")
 
 
-def report(work: Path, out: Path) -> None:
+def report(work: Path, out: Path, tests: Path | None) -> None:
     rows, missing, failed = [], 0, 0
     for job in jobs():
         path = Path(work, key(job) + ".json")
@@ -472,6 +472,12 @@ def report(work: Path, out: Path) -> None:
         "runs_missing": missing,
         "runs_that_failed": failed,
         "processor_seconds": round(sum(r["took_s"] for r in rows)),
+        "the solver's tests": {
+            "what": "tests/unit/models/test_runout_solver{,_acceptance,_channels,_pools}.py with "
+            "--runxfail under each setting (scripts/runout_mend_pytest_plugin.py); met and missed "
+            "against v0.7.0 by the compiled step",
+            "settings": json.loads(tests.read_text(encoding="utf-8")) if tests else None,
+        },
         "runs": rows,
     }
     out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
@@ -483,6 +489,7 @@ def main() -> None:
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--only", default="")
+    parser.add_argument("--tests", type=Path, help="met and missed tests by setting, as JSON")
     parser.add_argument(
         "--out",
         type=Path,
@@ -492,7 +499,7 @@ def main() -> None:
     if asked.what == "run":
         run(asked.work, min(asked.workers, 2), asked.only)
     elif asked.what == "report":
-        report(asked.work, asked.out)
+        report(asked.work, asked.out, asked.tests)
     else:
         sys.stderr.write(f"{len(jobs())} runs\n")
 

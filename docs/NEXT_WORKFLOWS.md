@@ -212,6 +212,8 @@ names off CI's list, as far as they are met.
 
 G8 and G5 are worked on in pull request 40 (solver v0.7.0): do not start them again. It mends most of both, and neither condition is met yet.
 
+Whether steep valley sides should weaken the drive was asked on 1 January 2027 (ADR-0042, proposed; gaps 271 to 273): in a filled valley they should not, v0.7.0 lets them, and at 60 and 30 m cells it moves arrivals by 3 % or less (14 % at 5 m). Do not change the factor on gravity without the friction on a side, which is open (gap 273). The exact cases are a program now: `scripts/runout_side_slope.py`.
+
 ## 6. Build and test the next force inversion (M2)
 
 Config 0.4.0 (`reports/m2/v0.4.0/README.md`) reported some slides backwards. Why is mostly known (`reports/m2/v0.5.0/README.md`), but no test found so far tells a reversed slide from a right one safely

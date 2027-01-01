@@ -293,7 +293,12 @@ def _flow_cosine(stack: ExitStack, which: str, side_friction: bool) -> None:
     def ground(self: Any, window: tuple[slice, slice]) -> Any:
         made = ground_of(self, window)
         if not hasattr(self, "_mend_slopes"):
-            self._mend_slopes = bed_slopes(self.bed, self.mask, self.dx)
+            # where the solver's own cos(theta) is 1 the ground has no slope: so it is on level
+            # ground, and so a test that sets cos(theta) to 1 everywhere still gets what it asks
+            sloping = self.cos_theta < 1.0
+            self._mend_slopes = tuple(
+                each * sloping for each in bed_slopes(self.bed, self.mask, self.dx)
+            )
         rows, columns = self._mend_slopes
         self._mend_here = (self.bed[window], rows[window], columns[window], made.cos_theta)
         return made

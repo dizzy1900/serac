@@ -19,10 +19,11 @@ Then a model along the valley line was tried and not taken up: 204 to 208 are ne
 A second search for arrival times followed: 231 is partly closed, 259 to 261 are new.
 Then the evidence for question Q5 was gathered on made-up beds: 252 to 254 are new.
 Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
+Then it was asked whether steep valley sides should weaken the drive along a valley: 271 to 273 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 215 gaps, 24 are closed, 32 partly closed, 148 still true, and 11 cannot be checked from the repository.** Of the 191 not closed, 85 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-28 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 24 by nobody.
+**Of 218 gaps, 24 are closed, 32 partly closed, 151 still true, and 11 cannot be checked from the repository.** Of the 194 not closed, 87 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+29 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 41 later, and 24 by nobody.
 
 ## The ten that matter most
 
@@ -268,3 +269,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 264 | Pools and drops are early on coarse cells; no rule of the step removes it | still true | life safety | owner Q4 |
 | 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
 | 266 | The reference for drops moves 6 to 28 % with its own ramp | still true | result | nobody: the equations leave a drop open |
+| 271 | In a filled valley with steep sides the solver's drive and waves are too weak; it shows on fine cells only | still true | life safety | owner, no question yet |
+| 272 | On a steep open slope the solver moves flow over the map at its speed along the slope, 15 % too fast at 30 degrees | still true | result | owner, no question yet |
+| 273 | Friction on a steep valley side is not settled, and it weighs more than the drive | still true | life safety | outside person |
