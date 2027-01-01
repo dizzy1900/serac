@@ -452,7 +452,10 @@ def even_boxes(d: F64) -> BOOL:
     if min(d.shape) < COPY_BOX:
         return out
     view = np.lib.stride_tricks.sliding_window_view(d, (COPY_BOX, COPY_BOX))[::2, ::2]
-    enough = np.isfinite(view).sum(axis=(2, 3)) >= COPY_BOX_VALID
+    total = np.pad(np.isfinite(d).astype(np.int64).cumsum(axis=0).cumsum(axis=1), ((1, 0), (1, 0)))
+    k = COPY_BOX
+    count = total[k:, k:] - total[:-k, k:] - total[k:, :-k] + total[:-k, :-k]
+    enough = count[::2, ::2] >= COPY_BOX_VALID
     at = np.argwhere(enough)
     if not at.size:
         return out
@@ -591,11 +594,15 @@ def copied_cells(
         return out, note
     box = (slice(r.min(), r.max() + 1), slice(c.min(), c.max() + 1))
     z = np.where(belt, w.z, np.nan)[box]
+    near = np.isfinite(z)
     for name, source in sources.items():
         hit = np.zeros(z.shape, dtype=bool)
         for dx, dy in offsets:
             for how in HOWS:
-                d = z - source.at(w.x[box] - dx, w.y[box] - dy, how, epsg=epsg)
+                d = np.full(z.shape, np.nan)
+                d[near] = z[near] - source.at(
+                    w.x[box][near] - dx, w.y[box][near] - dy, how, epsg=epsg
+                )
                 hit |= even_boxes(d) | even_patches(d)
         hit |= floor_patches(w, s, n, source, "cubic", epsg=epsg)[box]
         if hit.any():

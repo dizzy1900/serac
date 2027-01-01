@@ -1,17 +1,17 @@
 {
  "provenance": "synthetic",
  "what": "What the reading code says about made-up valleys whose truth is known. Every height is invented. It shows how the code errs on such ground, not how good the real models are (PLAN.md, Amendment 3).",
- "valleys_per_case": 2,
+ "valleys_per_case": 4,
  "cases": [
   {
    "case": "true floor",
    "truth": "right",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "agrees": 2
+    "agrees": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -19,12 +19,12 @@
   {
    "case": "bed 30 m too high",
    "truth": "too high",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "against: too high": 2
+    "against: too high": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -32,12 +32,12 @@
   {
    "case": "bed 50 m too deep",
    "truth": "too deep",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "against: too deep": 2
+    "against: too deep": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -45,12 +45,12 @@
   {
    "case": "bed 30 m too deep",
    "truth": "too deep",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "against: too deep": 2
+    "against: too deep": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -58,12 +58,12 @@
   {
    "case": "bed 12 m too high (inside the limit)",
    "truth": "right",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "agrees": 2
+    "agrees": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -71,12 +71,12 @@
   {
    "case": "slot with walls of 63 degrees",
    "truth": "right",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "agrees": 2
+    "agrees": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -84,12 +84,12 @@
   {
    "case": "real wall 45 m high, seen",
    "truth": "real",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "real": 2
+    "real": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -97,333 +97,28 @@
   {
    "case": "real wall 30 m high, seen",
    "truth": "real",
-   "valleys": 2,
-   "right": 1,
+   "valleys": 4,
+   "right": 0,
    "wrong": 0,
-   "null_or_unknown": 1,
+   "null_or_unknown": 4,
    "says": {
-    "real": 1,
-    "unknown": 1
+    "unknown": 4
    },
    "reasons": {
-    "a rise in one year only": 1
+    "a rise in one year only": 3,
+    "a rise between 5 and 15 m, or gaps at the river": 1
    },
    "units_refused": 0
   },
   {
    "case": "false wall, seen through",
    "truth": "false",
-   "valleys": 2,
-   "right": 2,
-   "wrong": 0,
-   "null_or_unknown": 0,
-   "says": {
-    "false": 2
-   },
-   "reasons": {},
-   "units_refused": 0
-  },
-  {
-   "case": "gap 24 m wide at the floor",
-   "truth": "right",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "null": 2
-   },
-   "reasons": {
-    "too few witnesses saw the floor": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap 24 m wide, bed 60 m too high",
-   "truth": "too high",
-   "valleys": 2,
-   "right": 2,
-   "wrong": 0,
-   "null_or_unknown": 0,
-   "says": {
-    "against: too high": 2
-   },
-   "reasons": {},
-   "units_refused": 0
-  },
-  {
-   "case": "a hole 40 m deep by a wrong match",
-   "truth": "right",
-   "valleys": 2,
-   "right": 2,
-   "wrong": 0,
-   "null_or_unknown": 0,
-   "says": {
-    "agrees": 2
-   },
-   "reasons": {},
-   "units_refused": 0
-  },
-  {
-   "case": "a hole 40 m deep by a wrong match, barrier",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "the rise starts from a hole in the model, not from the river's floor": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "strips that lean by 10 m",
-   "truth": "right",
-   "valleys": 2,
-   "right": 2,
-   "wrong": 0,
-   "null_or_unknown": 0,
-   "says": {
-    "agrees": 2
-   },
-   "reasons": {},
-   "units_refused": 0
-  },
-  {
-   "case": "gap 24 m wide at the floor, barrier",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, bilinear, 24 m wide",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, cubic, 24 m wide",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, nearest, 24 m wide",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, bilinear, moved up 3 m",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from SRTM, bilinear, 24 m wide",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, bilinear, laid 4 m off",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, cubic, laid 4 m off",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, bilinear, whole belt",
-   "truth": "false",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "unknown": 2
-   },
-   "reasons": {
-    "no strip saw the floor here": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, bilinear, 24 m wide, bed",
-   "truth": "right",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "null": 2
-   },
-   "reasons": {
-    "too few witnesses saw the floor": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, cubic, 24 m wide, bed",
-   "truth": "right",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "null": 2
-   },
-   "reasons": {
-    "too few witnesses saw the floor": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "gap filled from GLO-30, nearest, 24 m wide, bed",
-   "truth": "right",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "null": 2
-   },
-   "reasons": {
-    "too few witnesses saw the floor": 2
-   },
-   "units_refused": 0
-  },
-  {
-   "case": "shifted sideways 10 m",
-   "truth": "right",
-   "valleys": 2,
-   "right": 2,
-   "wrong": 0,
-   "null_or_unknown": 0,
-   "says": {
-    "agrees": 2
-   },
-   "reasons": {},
-   "units_refused": 0
-  },
-  {
-   "case": "shifted sideways 20 m",
-   "truth": "right",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "null": 2
-   },
-   "reasons": {
-    "no unit has a reading here": 2
-   },
-   "units_refused": 6
-  },
-  {
-   "case": "shifted sideways 30 m",
-   "truth": "right",
-   "valleys": 2,
-   "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
-   "says": {
-    "null": 2
-   },
-   "reasons": {
-    "no unit has a reading here": 2
-   },
-   "units_refused": 6
-  },
-  {
-   "case": "shifted sideways 10 m, barrier",
-   "truth": "false",
-   "valleys": 2,
-   "right": 1,
+   "valleys": 4,
+   "right": 3,
    "wrong": 0,
    "null_or_unknown": 1,
    "says": {
-    "false": 1,
+    "false": 3,
     "unknown": 1
    },
    "reasons": {
@@ -432,74 +127,473 @@
    "units_refused": 0
   },
   {
-   "case": "shifted sideways 20 m, barrier",
-   "truth": "false",
-   "valleys": 2,
+   "case": "gap 24 m wide at the floor",
+   "truth": "right",
+   "valleys": 4,
    "right": 0,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 4,
    "says": {
-    "unknown": 2
+    "null": 4
    },
    "reasons": {
-    "no strip saw the floor here": 2
+    "too few witnesses saw the floor": 4
    },
-   "units_refused": 6
+   "units_refused": 0
+  },
+  {
+   "case": "gap 24 m wide, bed 60 m too high",
+   "truth": "too high",
+   "valleys": 4,
+   "right": 4,
+   "wrong": 0,
+   "null_or_unknown": 0,
+   "says": {
+    "against: too high": 4
+   },
+   "reasons": {},
+   "units_refused": 0
+  },
+  {
+   "case": "a hole 40 m deep by a wrong match",
+   "truth": "right",
+   "valleys": 4,
+   "right": 4,
+   "wrong": 0,
+   "null_or_unknown": 0,
+   "says": {
+    "agrees": 4
+   },
+   "reasons": {},
+   "units_refused": 0
+  },
+  {
+   "case": "a hole 40 m deep by a wrong match, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "the rise starts from a hole in the model, not from the river's floor": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "the same hole, 260 m long",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "no unit has a reading here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "the same hole, 260 m long, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "the floor rises where the valley narrows: smoothing may have raised it": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "the same hole, 320 m long",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "no unit has a reading here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "the same hole, 320 m long, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "the rise starts from a hole in the model, not from the river's floor": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "a narrow slot begins, strips smoothed",
+   "truth": "right",
+   "valleys": 4,
+   "right": 4,
+   "wrong": 0,
+   "null_or_unknown": 0,
+   "says": {
+    "agrees": 4
+   },
+   "reasons": {},
+   "units_refused": 0
+  },
+  {
+   "case": "a narrow slot begins, strips smoothed, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "the floor rises where the valley narrows: smoothing may have raised it": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "strips that lean by 10 m",
+   "truth": "right",
+   "valleys": 4,
+   "right": 4,
+   "wrong": 0,
+   "null_or_unknown": 0,
+   "says": {
+    "agrees": 4
+   },
+   "reasons": {},
+   "units_refused": 0
+  },
+  {
+   "case": "gap 24 m wide at the floor, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, bilinear, 24 m wide",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, cubic, 24 m wide",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, nearest, 24 m wide",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, bilinear, moved up 3 m",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from SRTM, bilinear, 24 m wide",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, bilinear, laid 4 m off",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, cubic, laid 4 m off",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, bilinear, whole belt",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, bilinear, 24 m wide, bed",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "too few witnesses saw the floor": 2,
+    "one day only": 1,
+    "no unit has a reading here": 1
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, cubic, 24 m wide, bed",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "too few witnesses saw the floor": 3,
+    "no unit has a reading here": 1
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "gap filled from GLO-30, nearest, 24 m wide, bed",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "too few witnesses saw the floor": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "shifted sideways 10 m",
+   "truth": "right",
+   "valleys": 4,
+   "right": 4,
+   "wrong": 0,
+   "null_or_unknown": 0,
+   "says": {
+    "agrees": 4
+   },
+   "reasons": {},
+   "units_refused": 0
+  },
+  {
+   "case": "shifted sideways 20 m",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "no unit has a reading here": 4
+   },
+   "units_refused": 12
+  },
+  {
+   "case": "shifted sideways 30 m",
+   "truth": "right",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "null": 4
+   },
+   "reasons": {
+    "no unit has a reading here": 4
+   },
+   "units_refused": 12
+  },
+  {
+   "case": "shifted sideways 10 m, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 1,
+   "wrong": 0,
+   "null_or_unknown": 3,
+   "says": {
+    "false": 1,
+    "unknown": 3
+   },
+   "reasons": {
+    "level water: it may be a lake behind a real dam, which shows no rise": 3
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "shifted sideways 20 m, barrier",
+   "truth": "false",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "no strip saw the floor here": 4
+   },
+   "units_refused": 12
   },
   {
    "case": "shifted sideways 30 m, barrier",
    "truth": "false",
-   "valleys": 2,
+   "valleys": 4,
    "right": 0,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 4,
    "says": {
-    "unknown": 2
+    "unknown": 4
    },
    "reasons": {
-    "no strip saw the floor here": 2
+    "no strip saw the floor here": 4
    },
-   "units_refused": 6
+   "units_refused": 12
   },
   {
    "case": "avalanche snow, three winter days",
    "truth": "false",
-   "valleys": 2,
+   "valleys": 4,
    "right": 0,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 4,
    "says": {
-    "unknown": 2
+    "unknown": 4
    },
    "reasons": {
-    "a rise between 5 and 15 m, or gaps at the river": 2
+    "a rise on days from December to May only: it may be snow or debris": 4
    },
    "units_refused": 0
   },
   {
    "case": "avalanche snow, winter days and May",
    "truth": "false",
-   "valleys": 2,
+   "valleys": 4,
    "right": 0,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 4,
    "says": {
-    "unknown": 2
+    "unknown": 4
    },
    "reasons": {
-    "a rise between 5 and 15 m, or gaps at the river": 2
+    "a rise on days from December to May only: it may be snow or debris": 4
    },
    "units_refused": 0
   },
   {
    "case": "avalanche snow, winter days, bed",
    "truth": "right",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "agrees": 2
+    "agrees": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -507,27 +601,57 @@
   {
    "case": "lake behind a real dam",
    "truth": "real",
-   "valleys": 2,
+   "valleys": 4,
    "right": 0,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 4,
    "says": {
-    "unknown": 2
+    "unknown": 4
    },
    "reasons": {
-    "level water: it may be a lake behind a real dam, which shows no rise": 2
+    "level water: it may be a lake behind a real dam, which shows no rise": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "lake, the dam 120 m above the listed place",
+   "truth": "real",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "level water: it may be a lake behind a real dam, which shows no rise": 4
+   },
+   "units_refused": 0
+  },
+  {
+   "case": "lake, the dam 180 m above the listed place",
+   "truth": "real",
+   "valleys": 4,
+   "right": 0,
+   "wrong": 0,
+   "null_or_unknown": 4,
+   "says": {
+    "unknown": 4
+   },
+   "reasons": {
+    "level water: it may be a lake behind a real dam, which shows no rise": 4
    },
    "units_refused": 0
   },
   {
    "case": "lake behind a real dam, bed cut through it",
    "truth": "too deep",
-   "valleys": 2,
-   "right": 2,
+   "valleys": 4,
+   "right": 4,
    "wrong": 0,
    "null_or_unknown": 0,
    "says": {
-    "against: too deep": 2
+    "against: too deep": 4
    },
    "reasons": {},
    "units_refused": 0
@@ -535,46 +659,45 @@
   {
    "case": "bridge 12 m wide",
    "truth": "false",
-   "valleys": 2,
-   "right": 0,
+   "valleys": 4,
+   "right": 3,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 1,
    "says": {
-    "unknown": 2
+    "false": 3,
+    "unknown": 1
    },
    "reasons": {
-    "the floor falls through on one day only": 2
+    "level water: it may be a lake behind a real dam, which shows no rise": 1
    },
    "units_refused": 0
   },
   {
    "case": "covered 124 m, mapped as a bridge",
    "truth": "false",
-   "valleys": 2,
+   "valleys": 4,
    "right": 0,
    "wrong": 0,
-   "null_or_unknown": 2,
+   "null_or_unknown": 4,
    "says": {
-    "unknown": 2
+    "unknown": 4
    },
    "reasons": {
-    "a rise between 5 and 15 m, or gaps at the river": 2
+    "a rise between 5 and 15 m, or gaps at the river": 4
    },
    "units_refused": 0
   },
   {
    "case": "covered 124 m, not mapped",
    "truth": "false",
-   "valleys": 2,
+   "valleys": 4,
    "right": 0,
-   "wrong": 0,
-   "null_or_unknown": 2,
+   "wrong": 4,
+   "null_or_unknown": 0,
    "says": {
-    "unknown": 2
+    "real": 4
    },
-   "reasons": {
-    "a rise between 5 and 15 m, or gaps at the river": 2
-   },
+   "reasons": {},
    "units_refused": 0
   }
  ]

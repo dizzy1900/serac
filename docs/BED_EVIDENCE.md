@@ -122,9 +122,11 @@ fail and need a fix by an agent.
 
 **How far the reading part can be trusted.** It was written on 1 January 2027, before any real height
 was held, so that it could not be bent to a wished answer. It was tried on made-up valleys whose truth
-is known ([results, section 11](../reports/bed_evidence/RESULTS.md)). It gave no wrong verdict there
-after its faults were mended, and it often said "I cannot tell": at every gap, at every filled gap,
-under snow, at a lake, at a bridge. Made-up valleys are kinder than real ones. Expect many places to
+is known ([results, section 11](../reports/bed_evidence/RESULTS.md)). A second agent got several
+wrong verdicts out of it; they were mended, one kind is left: a deck or roof over more than 120 m of
+river that no map shows is called a real wall. So look at a picture of a place before you believe a
+"real". It often said "I cannot tell": at every gap, at every filled gap, under snow and at a lake.
+Made-up valleys are kinder than real ones. Expect many places to
 stay `null`.
 
 The account costs nothing. A Sentinel-1 download in this project uses the same kind of account
