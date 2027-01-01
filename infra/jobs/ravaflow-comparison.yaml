@@ -1,5 +1,6 @@
 # serac's runout solver against r.avaflow on made-up ground: portable container-host manifest.
-# Status: designed. The plan is a proposal and not registered; r.avaflow is not built and nothing has been run.
+# Status: designed, for a container host. On one machine the plan was registered and carried out on 31 December 2026 and
+# 1 January 2027, and ended as "comparison not done" (reports/ravaflow_comparison/README.md).
 # The rules are in reports/ravaflow_comparison/PREREGISTRATION.md, and they win over this file.
 #
 # r.avaflow is a separate program under the GNU GPL v3. It is not part of the serac image, and no
@@ -13,9 +14,8 @@ metadata:
   solver: serac-swe-voellmy
   solver_versions: ["0.6.0", "0.7.0"]    # both, because which one to accept is the owner's question
   launch_decision: >-
-    NO-GO as of 2026-12-31. The plan is a proposal, r.avaflow is not built, and a timing run needs the
-    machine until 2027-01-03. The programs that start both solvers are written and refuse until the
-    plan is registered. See `preconditions`.
+    NO-GO as of 2027-01-01. It was run, and the result is written, so the programs refuse to run on.
+    Another try needs a new plan or an amendment; see gap 216 in RELEASE_STATUS.md.
   disclaimer: >-
     Made-up ground only: no event, no real valley, no validation. Two models can agree and both be
     wrong. r.avaflow is run as a one-phase model, which is not what it was made for.
@@ -40,8 +40,8 @@ spec:
       licence: GPL-3.0
       argv: ["python", "scripts/runout_comparison_run.py", "ravaflow", "--all", "--container", "${ravaflow_image}"]
       argv_basis: >-
-        r.avaflow's own options are printed by `python scripts/runout_comparison_run.py show`. They
-        come from its manual; r.avaflow has never accepted them, because nobody has run it.
+        r.avaflow's own options are printed by `python scripts/runout_comparison_run.py show`.
+        Revision 7 takes them, after two were changed (amendment 1 of the plan).
   steps:
     - "Everything in order, with what to do when a step fails: reports/ravaflow_comparison/HOWTO.md."
     - "Register the plan. Make the grids: python scripts/runout_comparison_grids.py write."
@@ -75,14 +75,12 @@ spec:
       for one run, deleted once read. The rest is margin. What is kept is small.
 
   compute:
-    core_hours: {low: 0.1, high: 11}
+    core_hours: {low: 8.5, high: 17}
     basis: >-
-      ASSUMED RATE. The 86 runs make 3.8e9 cell-steps by arithmetic (cells x simulated
-      time x a wave speed of 15 to 40 m/s / 0.4 cells). The rate of r.avaflow is not known; 1e5 to
-      1e7 cell-steps a second is assumed. An emulated processor may be several times slower. Replace
-      this by the time that r.avaflow reports for the first runs.
-    serac_core_hours: {low: 1, high: 4}
-    serac_basis: "Both versions together, at an assumed 0.5 to 2 microseconds a cell-step."
+      Measured in 2026 on one arm64 machine shared with other work: 17.0 core-hours for r.avaflow, half
+      of them for the one repeat that every failed run gets. Before the run 0.1 to 11 was assumed.
+    serac_core_hours: {low: 0.2, high: 0.2}
+    serac_basis: "Measured in the same way: both versions together, 0.18 core-hours."
 
   aws:
     service: Batch

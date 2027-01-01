@@ -96,7 +96,7 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 **At work on 1 January 2027:** seven agents. If a branch is on GitHub, go on from there and do not start a second one.
 
-- `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)). Most of its runs with r.avaflow break the plan's limit on volume.
+- `claude/ravaflow-comparison`: the comparison with r.avaflow was run by its registered plan and ended as "comparison not done", because r.avaflow broke the plan's limit on volume in 80 of 86 runs (pull request [64](https://github.com/dizzy1900/serac/pull/64), waiting to be merged; `reports/ravaflow_comparison/README.md`; 160, 178, 179, 182, 183 and 187 closed; new gaps 216 to 218).
 - `claude/ravaflow-volume`: why they do, and whether a fair comparison is possible (gap 39; new gaps 281 to 283). It contains the branch of pull request 64.
 - `claude/river-levels`: free satellite river levels exist and were compared with every bed. No bed passes R3a at both grids and none is recommended; the levels speak against `patch-breach` where the two beds differ most (`docs/RIVER_LEVELS.md`; Q3, gap 98 partly closed; new gaps 244 to 248).
 - `claude/cell-size`: what smaller cells would cure, what they would cost, and how the cost could come down (Q4; new gaps 267 to 270; ADR-0041).
@@ -209,7 +209,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, 281 to 283 for `claude/ravaflow-volume`, 284 to 286 with ADR-0044 for `claude/silence-is-not-safety`, and 287 to 289 with ADR-0045 for `claude/contract-bounds`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, 281 to 283 for `claude/ravaflow-volume`, 284 to 286 with ADR-0044 for `claude/silence-is-not-safety`, and 287 to 289 with ADR-0045 for `claude/contract-bounds`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
