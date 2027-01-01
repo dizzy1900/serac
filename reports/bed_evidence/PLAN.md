@@ -1,0 +1,341 @@
+# Finer elevation models against serac's river beds: plan
+
+Written on 1 January 2027, **before any height of a finer model was read, fetched or compared with a
+river bed**. An AI agent (Claude) wrote it. No person has reviewed it. It changes no bed, no rule and
+no limit, builds no new bed and runs no solver.
+
+## 1. Why
+
+The runout model needs the ground of the Langtang corridor. Two repaired beds meet launch condition
+L11, `lower-of-two` and `patch-breach`, and in places they differ by more than 100 m. On 1 January
+2027 the owner was asked to accept one (question Q3 of `docs/OWNER_DECISIONS.md`) and answered: wait
+for more evidence. Satellite levels were compared already (`reports/river_levels/`). They can show
+that a bed is too high. They barely test whether a bed was cut too deep, and four of the nine
+barriers that the bed design suspects have no level at all.
+
+Every bed is made from elevation models with cells of 30 m. A model with finer cells, made from other
+measurements, could look into the gorges. This plan says how such models are looked for, what makes
+one usable, and how it is read. **"None can be had" and "it cannot tell" are allowed results.**
+
+## 2. What had been seen when this was written
+
+**The earlier results were known.** The agent that wrote this plan had read, on the same day:
+
+- the bed design and its results (`reports/runout_bed/DESIGN.md`, `RESULTS.md` sections 12 and 13):
+  where the beds differ, which places decide, and what each bed rests on;
+- the plan and the results of the river levels (`reports/river_levels/`), with every verdict: that
+  no bed passes R3a at both grids, that the levels speak against `patch-breach` at km 12.3 to 14.2
+  and at the barriers at km 11.9 and 42.3, and that `lower-of-two` follows the source that agrees
+  best with the levels.
+
+So nothing here is blind to which bed the earlier evidence leans towards. That cannot be undone. It
+is why every rule below is fixed before a finer height is read, and why the rules are built so that
+a finer model can speak against either bed, in either direction.
+
+Seen of the finer models, and no more:
+
+- NASA's public catalogue (CMR): the names, days, outlines and sizes of the High Mountain Asia 8 m
+  files over the corridor's box (2 mosaic tiles, 53 along-track strips, 3 cross-track strips);
+- that their data addresses redirect to NASA's login page without an account;
+- their user guides (NSIDC), for the height reference, the handling of gaps and the stated accuracy;
+- that a small public preview picture exists for each file, and that in the two mosaic previews
+  about one pixel in six has the value 0. No preview was laid over the river or over a bed.
+- what a web search found up to the moment of writing (section 3 and `SOURCES.md`).
+
+**Not seen:** any height of any finer model, at any place; any preview beside the river line; any
+arrival time or reach at Langtang.
+
+## 3. Sources, and what makes one usable
+
+`reports/bed_evidence/SOURCES.md` lists every candidate that was found, also the useless ones, with
+what it measured and when, its cell size, its coverage, its licence as read at its source, its size
+and whether it needs a login. It is finished before any height is compared.
+
+A source is **used for heights** only if all of this holds:
+
+- **U1. Before the event.** Every measurement in it was taken before 26 August 2026, 00:00 UTC. A
+  product with no stated acquisition date is not used.
+- **U2. Independent.** It is not GLO-30, SRTM, ASTER GDEM or AW3D30, and not made from them:
+  NASADEM, MERIT, FABDEM, the TanDEM-X products at 12, 30 or 90 m (GLO-30 is made from the same
+  radar data), the commercial 2.5 and 5 m AW3D (AW3D30 is made from it), and any resampling of
+  these. ASTER stereo time series are not independent of ASTER GDEM and are not used.
+- **U3. Not filled from them, or the filled cells can be told apart.** The source's own paper or
+  guide must say how gaps were treated. If gaps were filled from a coarser model, the source is used
+  only where it carries a mask of filled cells. Section 6 adds a test on the data themselves.
+- **U4. Height reference stated.** Ellipsoid or a named geoid. A "metres above sea level" with no
+  reference is treated as a printed level was (limit 20 m, never a verdict by itself).
+- **U5. Licence read at the source** in this session, and it allows this use. What the licence says
+  about passing data on decides whether derived figures are committed.
+- **U6. Open without an account,** for this run. What needs an account is prepared (section 12) and
+  not touched: no account is made, no login is used, no token is asked for or looked for.
+
+## 4. One frame for every height
+
+Everything is compared as height above the EGM2008 geoid, which is what GLO-30 and all beds use.
+
+| Source | Its reference | Conversion |
+|---|---|---|
+| High Mountain Asia 8 m models | WGS84 ellipsoid, by their user guide | minus the EGM2008 geoid height at the cell, from the PROJ grid `us_nga_egm08_25.tif` (bilinear), the same grid and code as for ICESat-2 |
+| Any other finer model | as its own paper states | to EGM2008 through the ellipsoid, with the PROJ grids; if it stands on EGM96, plus EGM96 minus EGM2008 at the cell |
+| The beds | GLO-30's EGM2008 | none: the beds are taken as built |
+
+An ellipsoid height is never compared with a geoid height. The geoid height applied must lie between
+minus 60 m and minus 20 m, as before, or the run stops.
+
+**The user guide says that these models are not tied to the ground:** each strip has its own shift,
+stated as under 5 m for most sensors and more for one. So each file is tied and checked by itself.
+A **unit** is one strip, or one mosaic tile.
+
+**The check on open ground, away from the river, and against no bed.** For each unit, before any
+height of it is read within 300 m of the river line:
+
+- **Reference A, the laser.** ICESat-2 ground heights (ATL08, already held, converted as in the river
+  levels plan) where the canopy is under 2 m. The unit's value is the median of its valid cells
+  within 50 m of the segment's centre.
+- **Reference B, the radar where it is its own data.** Raw GLO-30 cells that are TanDEM-X data by
+  the filling mask, with a stated height error of at most 2 m. The unit's value is the mean of its
+  cells under the 30 m cell, where at least three quarters of them are valid.
+- For both: ground sloping less than 10 degrees in GLO-30, more than 300 m from the river line, and
+  below 3,800 m, to keep off glacier ice and most snow.
+- **The tie.** The unit's vertical shift is the median of unit minus reference: from A if A has at
+  least 30 points, else from B if B has at least 200 cells. Otherwise the unit is **not tied** and
+  gives no height. The shift is taken off the whole unit. It is one number per unit. Nothing is
+  tilted, warped or fitted to the river.
+- **Refused:** a unit whose shift is more than 30 m either way (a height reference is probably
+  mixed up, and the run stops until it is found), or whose spread after the shift is more than 5 m
+  (1.4826 times the median absolute deviation).
+- **Cross-check.** Where a unit is tied by A, its median difference to B is reported. More than 3 m
+  means that laser and radar disagree about open ground there, and the unit is marked.
+- **Sideways shift.** It is measured against reference B on slopes of 10 to 40 degrees (the
+  dependence of the height difference on the direction of slope) and reported. It is not corrected.
+  A unit shifted sideways by more than 16 m, two of its cells, is refused. Below that, the lowest
+  ground in a belt of 90 m either side of the river hardly depends on it; the place of a reading
+  along the river is uncertain by as much.
+
+Tying a unit to GLO-30 on open ground does not make it say what GLO-30 says in the gorge: between
+km 6 and km 45 nine tenths of the gorge floor in GLO-30 are patches from other products, and
+reference B uses none of them.
+
+## 5. What a finer model may and may not decide at a narrow gorge floor
+
+These models are made by matching two satellite pictures. They are **surface** models: they give the
+top of whatever the pictures show.
+
+| At the gorge floor | What it does to the model | What follows here |
+|---|---|---|
+| Shadow | the two pictures cannot be matched: a gap, or a wrong height | a gap is a gap: nothing is read into it. A low that stands alone is not believed (section 6) |
+| Water | no texture to match: a gap or noise. Where matched, it is the water surface, not the bed | the bed lies below by an unknown depth. Inside the 15 m limit outside ponds; a pond behind a dam can be deeper |
+| A wall hiding the floor from one picture | a gap exactly at the river | the lowest height beside the gap lies above the floor. It bounds the floor from above and no more |
+| Trees and bushes | the surface is the canopy | the reading is too high. It can make a bed look too deep, never too high |
+| A bridge | the deck, a narrow line above the river | one or two cells wide. Section 6 asks for neighbours, and the committed map extract has no bridges, so one cannot be flagged |
+| Snow, and avalanche snow lying across a stream | the snow surface. Several strips are from winter | a rise of the floor on winter days only is not a barrier (section 8) |
+| Smoothing | matching works on patches of pictures, so a slot narrower than a few cells is rounded off | the reading is too high in a narrow slot. Same direction as trees |
+| Holes filled from a 30 m model | the model would repeat what the beds are made of | the guides of the 8 m models say that nothing was filled. Section 6 tests it on the data |
+| A false start | the pictures were first laid onto SRTM before matching. Where SRTM is wrong by a hundred metres the matching may fail | that shows as a gap, not as SRTM's height. It is one reason why gaps at the false walls would be no surprise |
+| Time | the pictures are from 2002 to 2016 | nothing is said about change since, and nothing about works built later |
+
+So, as with the laser:
+
+- **the lowest believable surface near the river bounds the river from above.** A bed that stands
+  above it is too high there.
+- **a bed can be shown too deep only where the model saw the floor itself,** with no gap at the
+  river and ground rising on both sides. Even then trees, smoothing and water make the reading too
+  high, each by an unknown few metres. All of these make a bed look too deep. So "too deep" gets a
+  wider margin than "too high" (section 8), and it is the weaker finding of the two.
+- **a real dam with a lake behind it does not show as a rise.** The water is flat up to the crest.
+  It shows as a floor that lies far above a bed which was cut through the dam: "too deep".
+- **a finer model cannot say where the bed is under water,** how thick a deposit is, or whether a
+  wall of 2016 still stood in 2026.
+
+## 6. Reading a floor from a finer model
+
+The frame along the river is serac's own, as in the river levels plan: the committed river line, the
+belt of 90 m either side, and steps of 60 m along the river ("bins").
+
+**Cells copied from a 30 m model are dropped first.** In each bin's belt, the unit is compared with
+raw GLO-30, SRTM and AW3D30, each brought to the unit's cells bilinearly and to EGM2008. If the
+differences to one of them have a spread under 0.5 m over at least 100 cells, the unit repeats that
+source there, whatever its guide says: the bin gives no reading for that unit, and the case is
+listed. A matched model differs from any 30 m model by metres on steep ground.
+
+**Supported low.** A cell counts only if at least 3 of its 8 neighbours are valid and within 3 m of
+its height. The unit's **floor reading** in a bin is the lowest such cell in the bin's belt. A bin
+with none has no reading.
+
+**The floor was seen** in a bin if all of this holds: every cell within 24 m of the lowest
+supported cell is valid; at least four fifths of the cells within 30 m of the river line are valid;
+and across the river, on each side of the lowest cell, a valid cell within the belt stands at least
+3 m higher. Otherwise the reading is **one-sided**: it bounds the floor from above and can never
+show a bed to be too deep.
+
+**Like with like.** A bed's cell of 30 or 60 m stands for the mean ground under it. The lowest 8 m
+cell of a V-shaped gorge lies below any such mean. So two readings are kept per bin and unit:
+
+- `fine`: the lowest supported cell, as above;
+- `coarse`: the unit averaged to cells of 30 m first (at least three quarters valid), then the
+  lowest value in the bin's belt.
+
+**The bed's side** is the floor profile of `DESIGN.md`, as in the river levels plan: the lowest
+value of the bed within 90 m of the river line in each bin, at 60 m and at 30 m.
+
+In one bin, for one unit and one bed:
+
+- the bed is **too high** if bed minus `coarse` is more than 15 m;
+- the bed is **too deep** if the floor was seen and `fine` minus bed is more than 15 m plus three
+  times the unit's spread on open ground (section 4);
+- the bed is **within** if the floor was seen, bed minus `coarse` is at most 15 m, and it is not too
+  deep.
+
+"Too high" uses the reading that favours the bed, and so does "too deep". The 15 m is R3a's own.
+
+Works on the river are flagged as before (1 km upstream to 300 m downstream of a mapped dam or
+hydropower way) and shown apart.
+
+## 7. Witnesses
+
+- A **witness** is one unit at one place, if it has a reading in at least 3 bins of the place, or in
+  half of its bins where the place has fewer than 6.
+- **Strips of the same day are one witness** at a place. They come from one overflight.
+- **A mosaic tile is never a second witness.** It is a weighted mean of the strips and has no date.
+  It is read and shown. It counts as one witness only at a place where no strip is a witness, and
+  then the place has one witness, which decides nothing (section 8).
+- A statement about a place needs witnesses on **two different days**; for a barrier, in **two
+  different years** (section 8).
+- A finer model and the laser levels of 1 January are independent of each other. The earlier
+  verdict at a place is printed beside the new one and is not merged into it.
+- The value of a witness for a bed is the median over its bins in the place: of bed minus `coarse`
+  for "too high" and "within", and of `fine` minus bed over its bins with a seen floor for "too
+  deep" (at least 3 such bins, or half).
+
+## 8. The rules
+
+**For a bed at a place:**
+
+- **The finer models speak against the bed: too high.** At least 2 witnesses on different days
+  have it too high, and no witness with a seen floor has it within.
+- **The finer models speak against the bed: too deep.** At least 2 witnesses on different days, each
+  with a seen floor, have it too deep, and no witness with a seen floor has it within.
+- **The finer models agree with the bed.** At least 2 witnesses on different days, each with a seen
+  floor, have it within, and none has it too high or too deep.
+- **`null`, with its reason,** in every other case: no unit reaches the place; gaps at the river;
+  one day only; the witnesses disagree; units not tied.
+
+**For a suspected barrier.** The bed design lists nine places where every 30 m source shows the
+floor rising by 14 to 45 m along the river. For each unit with a seen floor, the **rise** is the
+largest amount by which a bin further down the river stands above a bin further up, within 300 m up
+and down the river of the barrier, on the `fine` reading.
+
+- **False.** At least 2 witnesses on different days see the floor in at least four fifths of the
+  bins, with no two neighbouring bins unseen, and their rise is at most 5 m; and no witness has a
+  rise of 15 m or more. The floor falls through where the 30 m sources draw a wall.
+- **Real.** At least 2 witnesses from different years have a rise of at least 15 m between bins with
+  a seen floor, away from mapped works; and no witness that sees the floor right through has a rise
+  of at most 5 m. "Real" means that the surface along the mapped river rises: rock or debris that
+  the river passes under or round, or a river line drawn off the channel. It is not proof of a dam.
+- **Real, as a dam with water behind it,** is not read from a rise (section 5). It shows as every
+  bed being too deep upstream of the crest, and is reported under that rule.
+- **Unknown,** with its reason, in every other case. That includes a rise between 5 and 15 m, a rise
+  on winter days only, witnesses that disagree (the valley may have changed between them), and gaps.
+
+The 5 m and 15 m are R3a's own two limits. A barrier called false supports every bed that cuts it,
+and all six do at most of the nine. A barrier called real speaks against every bed that cuts it.
+
+**Where the judging is done**, fixed here and computed from the beds alone before any finer height
+is read:
+
+1. the nine barriers: km 5.7, 11.1, 11.9, 15.2, 24.3, 35.1, 36.3, 38.8 and 42.3, each 300 m up and
+   down the river;
+2. the four other deciding places of the river levels plan: km 12.3 to 14.2, 17.1 to 18.3, 21.9 to
+   23.2 and 50.7 to 51.3;
+3. **where the two beds differ most:** every stretch in which the floors of `patch-breach` and
+   `lower-of-two` differ by more than 15 m at 60 m or at 30 m. Bins less than 180 m apart are one
+   stretch, and a stretch is at least 180 m long;
+4. **the deepest cuts:** for each of the two beds and each grid, every stretch in which the bed's
+   floor lies more than 14.1 m (the design's "error") below the floor of today's bed at the same
+   grid, merged the same way. All are judged, and the ten deepest of each bed are printed.
+
+The basin at km 14.8 lies 428 m off the river. It is shown (does the unit have a closed hollow
+there, and how deep) and not judged.
+
+## 9. R3a and every limit stay as they are
+
+- R3a names "independent river or ground levels (ICESat-2, GEDI or surveyed)". A surface model made
+  from pictures is none of these. **R3a is not evaluated again with finer models**, and its outcome
+  of 1 January stands: no bed passes at both grids.
+- The same statistic (median absolute difference over places, share within 15 m), taken on the seen
+  floors of the finer models, is reported as **"not R3a"**, for information.
+- No limit is moved: 5 m, 15 m, 14.1 m, the 20 m for printed levels, the limits of L11.
+
+**This work recommends a bed only if all of this holds:**
+
+1. R3a, as evaluated on 1 January or again with new levels under the river levels plan as it
+   stands, passes for that bed at both grids, in all three variants of that plan, and fails for the
+   other;
+2. over the stretches of section 8, number 3, at least two thirds of the river length has a verdict
+   other than `null` for both beds;
+3. nothing speaks against that bed, too high or too deep, at any place of section 8, in this work
+   or in the results of 1 January, at either grid; and something does against the other.
+
+**With the levels held today, point 1 fails, so this work can recommend no bed whatever the finer
+models show.** It can still say where they speak against a bed or agree with it. The choice is the
+owner's either way.
+
+## 10. Preview pictures
+
+NSIDC serves a small shaded picture of each 8 m file without a login. A picture of shading holds no
+height. It is used for one thing: **where a file has data at all.**
+
+- A pixel of value 0 is taken as a gap. That is an assumption about how the pictures were made; it
+  is checked on the strips, whose pictures must be 0 outside the outline that the catalogue gives.
+- A picture is laid onto the ground by the outline of its file from the catalogue. How well that
+  fits is checked by comparing its shading with shading computed from GLO-30 over the whole picture;
+  no bed is involved.
+- Reported per place of section 8 and per file: the share of preview pixels within 250 m of the
+  river line that are not gaps, and the day of the file.
+- **A preview can show that a file has nothing at a place. It cannot show that the floor was seen:**
+  one pixel of the mosaic previews is about 160 m wide, wider than the gorge. So previews give no
+  verdict of section 8. They say how many days of strips an account would be likely to add at each
+  place, and that number is called an upper bound.
+
+## 11. Fetching
+
+- At most 500 MB in all for this work, at most two processes, one request at a time to each server,
+  with a generic client name. In windows where the server allows it.
+- Each file gets a ledger row: address, time, sha256, size and licence. Raw files go to
+  `data/raw/bed_evidence/` (not in git). `data/raw/river_levels/` is only read.
+- Nothing is fetched that was acquired on or after 26 August 2026.
+
+## 12. What an account would add, and how it is read then
+
+A free NASA Earthdata account opens three things. One command fetches them
+(`scripts/bed_evidence_earthdata.py`); it was written without an account and has never run against
+the live services.
+
+- **The 8 m models themselves.** They are read by this plan, to the letter. The first act is the
+  check of section 4, then the copy test, then the readings.
+- **The original ICESat-2 photons,** also for the crossings that were left out on 1 January. They
+  are read by the river levels plan as it stands, all three variants, and R3a is evaluated again.
+  The photons already held came through another service; where both exist for a pass, they are one
+  witness, and the original files are the ones used.
+- **GEDI.** Its footprint is 25 m wide and it is weak on steep ground. **How a GEDI height is read
+  at the river is not fixed here.** It must be fixed in an amendment to this plan, written after the
+  files are held and before any GEDI height is compared with a bed.
+
+Whoever runs that must say again, in an amendment, what had been seen by then: this plan's null
+results, and the previews.
+
+## 13. A check by someone else
+
+When the results are written, one fresh AI agent with another model gets this plan, the diff and the
+run's rules, and tries to refute the result: a height reference mixed up, a model that is secretly
+filled from one of the four sources, a slope or a bridge read as the floor, one witness counted
+twice, a preview read as a height, a place passed over in silence. What it finds is corrected and
+listed.
+
+## 14. What is not done
+
+- No bed is changed, built anew or tuned. The two beds and today's bed are computed again from the
+  repository's unchanged code and inputs, only to be read, and their fingerprints are compared with
+  `reports/runout_bed/l11.json`.
+- No run of the solver. No observation of the event of 26 August 2026 or of its deposits.
+- Nothing is interpolated between readings, and no reading is turned into a bed.
