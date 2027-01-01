@@ -13,12 +13,11 @@ A bed may let water out at its edge and add ground beside the corridor. `opening
 is wrong with how it declares them (amendment 11), and whether it leaves out part of the mapped
 corridor (amendment 12). Such a bed is not fit for an ensemble, whatever its fill.
 
-Nothing here changes the bed. `terrain.py` builds it.
+Nothing here changes the bed. `terrain.py` builds it, and `bed_choice.py` says which is in force.
 """
 
 from __future__ import annotations
 
-import functools
 import hashlib
 import heapq
 import json
@@ -37,7 +36,6 @@ from serac.models.runout.terrain import (
     DEFAULT_AOI,
     FILL_EPSILON_M,
     CorridorTerrain,
-    corridor_terrain,
     priority_flood_fill,
     rasterise_mask,
     read_corridor_polygons,
@@ -45,12 +43,6 @@ from serac.models.runout.terrain import (
 
 F64 = NDArray[np.float64]
 BOOL = NDArray[np.bool_]
-
-BED_SHA256 = "d33c0ab7b35c069eda7e2a9104f584d9396d87ad5ce6daafc5491be5ed7a3660"
-"""`fingerprint` of the 60 m bed that `terrain.py` builds in this tree. **That bed does not meet the
-limits below**, so no ensemble may run on it. Whoever changes the bed changes this constant, and
-every library of the old bed is then refused. `validate-runout` works it out again wherever the
-corridor elevation model is on disk."""
 
 MAP_FILES = (CORRIDOR_FILENAME, CENTRELINE_FILENAME, TRANSECTS_FILENAME)
 MAP_SHA256 = "f8c4e993a2b03b23963f90ad9ffedef0e42fbcef791ce403aba2ebe0b1dd005e"
@@ -215,12 +207,6 @@ def fingerprint(terrain: CorridorTerrain) -> str:
     for name, value in sorted(declared_openings(terrain).items()):
         digest.update(f"{name}\n".encode() + np.ascontiguousarray(value).tobytes())
     return digest.hexdigest()
-
-
-@functools.lru_cache(maxsize=4)
-def tree_bed(repo: Path, resolution_m: float) -> CorridorTerrain:
-    """The bed the tree builds. Raises `FileNotFoundError` without the corridor elevation model."""
-    return corridor_terrain(repo, resolution_m=resolution_m)
 
 
 def mapped_corridor(repo: Path, terrain: CorridorTerrain) -> BOOL:

@@ -15,6 +15,10 @@ here", which on this corridor would be a claim about safety that no model output
 `reports/runout/langtang_sanity.md` measures that no ensemble member reaches three of the four
 Lhende transects, for structural reasons that bias the model against reaching anywhere.
 
+A forecast that gives only shares of simulations, as the v2 runout forecast does, is **refused as a
+whole** (`ChanceOnlyLossError`). Weighing a place by its chance is not built, and the contract's
+reasons for an undetermined asset have none for this: `no_arrival` would read as "not reached".
+
 Aggregation across assets sums `low` with `low` and `high` with `high`. That is the
 comonotonic bound -- it assumes the parameter errors move together, which is true of them
 (they are the same stated assumptions applied to every asset) and gives the widest honest
@@ -76,13 +80,19 @@ from serac.domain.avoided_loss import (
     ScenarioLoss,
     WarningScenario,
 )
+from serac.domain.chance_only import why_chance_only
 from serac.domain.common import Range
 from serac.domain.events import AssetType
 from serac.domain.forecast import CascadeForecast, TransectArrival
+from serac.errors import SeracError
 
 INSUFFICIENT_INPUT_PREFIX = "INSUFFICIENT INPUT"
 """Written into `AvoidedLossResponse.notes` when the contract's only honest status is
 `not_implemented` even though the computation ran. See the module docstring."""
+
+
+class ChanceOnlyLossError(SeracError):
+    """The forecast gives shares of simulations, and the engine would count each as certain."""
 
 
 class BlockReason(StrEnum):
@@ -421,7 +431,16 @@ def compute_avoided_loss(
 
     `capacities` maps asset id -> installed capacity, read from the AOI record by the caller;
     the exposure contract has no capacity field, so a derived hydropower value needs it.
+
+    A forecast that gives only shares of simulations is refused (`ChanceOnlyLossError`).
     """
+    if marks := why_chance_only(request.forecast):
+        raise ChanceOnlyLossError(
+            "REFUSED, no loss was computed: this forecast lists every place that at least one "
+            "simulation reached, and the loss at each would be counted as if the flow were certain "
+            "to reach it (ADR-0019, decision 10). The loss is not known. It is not zero. "
+            f"Recognised because {'; '.join(marks)}"
+        )
     value_rule = rule or ReplacementValueRule()
     capacity_by_id = capacities or {}
     forecast = request.forecast
