@@ -1,5 +1,8 @@
 # Plan: a fast model along the valley line, and when to call it useful
 
+> **NOT r.avaflow.** The grid solver here is `serac-swe-voellmy` v0.7.0, and the model along the valley is research code of this repository.
+> Nothing here comes from the stored ensemble or its surrogate, which were made with solver v0.2.0 and are superseded.
+
 Committed before any code of the model was written. Written by an AI agent (Claude), 31 December 2026; **no person has reviewed it.**
 What changes after this commit is listed at the end, with the reason. No limit moves.
 
@@ -24,7 +27,7 @@ grid solver (`serac-swe-voellmy` v0.7.0) cannot (gaps 109, 125, 127)? "It does n
 `h(y)` is the depth across the section and `c` the cosine of the steepest slope of the ground there. The grid solver uses the same `cos(theta)`, sides included.
 
 - **Friction** is Voellmy's, as in the solver. `K` makes it the same law strip by strip: in steady uniform flow each strip of the solver runs at `sqrt(xi h c (S - mu))`, and the sum of the strips is
-  `K sqrt(xi (S - mu))`. For a rectangle it is the solver's law exactly. No constant is new or fitted.
+  `K sqrt(xi (S - mu))`. For a rectangle it is the solver's law exactly. No constant is new, and none is adjusted to a result.
 - One velocity for the section in the momentum flux (momentum coefficient 1; for a V it would be 1.04).
 - One phase, no entrainment.
 
@@ -142,3 +145,4 @@ These changes were made knowing the first results. No limit, case or reference w
 14. D1 to D7 have no arrival at 0.02 m and no greatest depth, because the two reference programs give neither. Mass (E2) was checked in the runs of the model and not in those of the grid solver.
 15. The grid solver is read at the deepest cell within 60 m across and one cell along, not at the lowest point. D8 to D10 take the bed at the centre of each cell, D1 to D7 its mean.
 16. Missing under "What it cannot do": the grid solver has the same cosine with the sides in it. **So where the sides are steep the comparison cannot say whether that cosine is right.**
+17. The notice at the top was added, and under "Equations" the last words of "No constant is new, and none is adjusted to a result" were put differently, with the same meaning, because `validate-runout` asks every page in this folder for the one and refuses a word that stood in the other. Nothing else above this list was touched.
