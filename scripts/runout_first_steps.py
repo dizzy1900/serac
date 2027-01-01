@@ -243,6 +243,40 @@ def run_valley(
     }
 
 
+def run_reading(name: str, dx: float, station: int) -> Result:
+    """Added after the plan. What it costs to read an arrival between two outputs a long step apart.
+
+    One run with a CFL number of 0.025, seen at every output and at every 18th, which is as far
+    apart as with 0.45. Each of the 18 places to begin gives an arrival; the flow is the same.
+    """
+    row, every = valley(name), 18
+    x, bed, h, _ = ae.cells_of(row, dx)
+    place = HEAD_M[1] + DOWN_M[station]
+    whole, thinned = ae.Slab(x, dx, place), [ae.Slab(x, dx, place) for _ in range(every)]
+    steps = {"n": 0}
+
+    def probe(t: float, dt: float, water: F64, u: F64, v: F64) -> None:
+        whole.see(t, water[1])
+        thinned[steps["n"] % every].see(t, water[1])
+        steps["n"] += 1
+        if all(watch.arrival is not None for watch in (whole, *thinned)):
+            raise ae.Arrived
+
+    rows = np.ones((3, 1))
+    with ExitStack() as stack:
+        if name == FLATTENS:
+            stack.enter_context(ae.no_cosine())
+        with suppress(ae.Arrived):
+            ae.march(bed * rows, h * rows, t_end=GIVE_UP_S, dx=dx, mu=row.mu, xi=row.xi,
+                     cfl=0.025, probe=probe)  # fmt: skip
+    assert whole.arrival is not None
+    later = [watch.arrival - whole.arrival for watch in thinned if watch.arrival is not None]
+    return {
+        "arrival_s": whole.arrival,
+        "read_later_s": {"mean": float(np.mean(later)), "least": min(later), "most": max(later)},
+    }
+
+
 def march_independent(bed: F64, h: F64, q: F64, dx: float, mu: float, see: Any) -> None:
     """The steps of `ae.reference_row`, on the cells near water only: a wave crosses less than one
     cell a step, and the range is chosen again every 40 steps with 100 cells to spare."""
@@ -415,6 +449,7 @@ JOBS: dict[str, Any] = {
     "start": run_start,
     "stop": run_stop,
     "valley": run_valley,
+    "reading": run_reading,
     "rest": run_rest,
     "run out": run_out,
     "film": run_film,
@@ -473,6 +508,7 @@ def valleys() -> Iterator[Job]:
             for cfl, switches in SETTINGS:
                 yield job("V", "valley", name=name, dx=dx, scheme="solver", cfl=cfl,
                           switches=switches)  # fmt: skip
+            yield job("V", "reading", name=name, dx=dx, station=0)
             for seconds in SHORT_FOR_S:
                 yield job("V", "valley", name=name, dx=dx, scheme="solver", cfl=0.45,
                           switches=[f"early {seconds}"])  # fmt: skip
