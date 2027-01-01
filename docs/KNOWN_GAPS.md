@@ -23,10 +23,12 @@ On 1 January 2027 the older v0 commands got a gate: 256 is closed. A test of the
 Then it was tried whether the solver can be mended of those faults: 262 to 266 are new, and none is closed.
 On 1 January 2027 the published contracts got bounds and a test of their versions: 54, 78, 237 and 249 are closed, 192 is partly closed, 287 to 289 are new.
 The cost and gain of smaller cells were then measured on made-up ground: 267 to 270 are new.
+Then it was asked whether steep valley sides should weaken the drive along a valley: 271 to 273 are new, and none is closed.
+Then it was searched why r.avaflow gains or loses most of its water in the comparison: 281 to 283 are new, and 39 is not closed by it.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 234 gaps, 30 are closed, 34 partly closed, 159 still true, and 11 cannot be checked from the repository.** Of the 204 not closed, 91 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-29 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 47 later, and 24 by nobody.
+**Of 240 gaps, 30 are closed, 34 partly closed, 165 still true, and 11 cannot be checked from the repository.** Of the 210 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+30 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 48 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -281,6 +283,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 268 | Nobody has a safe way to draw ground between 30 m elevation data; finer cells gain nothing | still true | life safety | agent, later |
 | 269 | A steep valley slanting across the grid stops or delays the flow even at 7.5 m | still true | life safety | agent, later |
 | 270 | Costs at 30 and 15 m rest on corrected pieces; no rented machine was timed | still true | running it | agent, later |
+| 271 | Between steep valley sides the solver's drive is up to 25 % too weak | still true | life safety | owner, no question yet |
+| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | owner, no question yet |
+| 273 | Friction on a steep valley side is not settled; whether 271 makes flow late depends on it | still true | life safety | outside person |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
 | 276 | Nobody is told that the feed is dead unless somebody asks; the bus does not show it | still true | life safety | agent, later |
@@ -288,6 +293,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
 | 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
+| 281 | The comparison's rim lies where r.avaflow computes nothing, so its r.avaflow runs say little yet | still true | result | owner: no question yet |
+| 282 | r.avaflow has no closed edge, and water creeps up any wall in it | still true | result | nobody: that is how it works |
+| 283 | The search for r.avaflow's water ran nothing at the plan's size; hydrograph and revision 6 untried | still true | result | agent, later |
 | 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |

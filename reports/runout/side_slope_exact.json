@@ -1,0 +1,587 @@
+{
+ "what": "small waves in a level canal in three dimensions, and steady flow in a cross-section, by finite elements; see scripts/runout_side_slope_exact.py",
+ "provenance": "computed from made-up cross-sections; no observation, no event, no ground",
+ "not": "NOT r.avaflow, and not the solver: no line is shared with either",
+ "written_by": "an AI agent; no person has reviewed it",
+ "gravity_m_s2": 9.81,
+ "check_in_a_rectangle_40_m_deep": [
+  {
+   "wavelength_m": 12000.0,
+   "exact_m_s": 19.807640817750368,
+   "found_m_s": 19.807640998295245,
+   "error": 9.114910604068882e-09
+  },
+  {
+   "wavelength_m": 6000.0,
+   "exact_m_s": 19.803299213955952,
+   "found_m_s": 19.803299838841912,
+   "error": 3.1554639123854145e-08
+  },
+  {
+   "wavelength_m": 3000.0,
+   "exact_m_s": 19.78596889364226,
+   "found_m_s": 19.78597140044162,
+   "error": 1.2669581028745824e-07
+  },
+  {
+   "wavelength_m": 1200.0,
+   "exact_m_s": 19.666249878767996,
+   "found_m_s": 19.666265252111423,
+   "error": 7.81711994912726e-07
+  },
+  {
+   "wavelength_m": 600.0,
+   "exact_m_s": 19.26016117240636,
+   "found_m_s": 19.260218970139636,
+   "error": 3.0008956186655666e-06
+  },
+  {
+   "wavelength_m": 300.0,
+   "exact_m_s": 17.90729167439515,
+   "found_m_s": 17.90747914976654,
+   "error": 1.046921973468784e-05
+  },
+  {
+   "wavelength_m": 150.0,
+   "exact_m_s": 14.77619927673357,
+   "found_m_s": 14.776662387256582,
+   "error": 3.134165385421106e-05
+  }
+ ],
+ "small_waves_40_m_deep": {
+  "rectangle 120 m": {
+   "depth_m": 40.0,
+   "area_m2": 4800.0,
+   "surface_width_m": 120.0,
+   "long_wave_speed_sqrt_gA_over_B_m_s": 19.809088823063014,
+   "waves": [
+    {
+     "wavelength_m": 12000.0,
+     "wavelength_over_width": 100.0,
+     "speed_m_s": 19.807640998295245,
+     "over_long_wave_speed": 0.9999269110870923
+    },
+    {
+     "wavelength_m": 6000.0,
+     "wavelength_over_width": 50.0,
+     "speed_m_s": 19.803299838841912,
+     "over_long_wave_speed": 0.9997077612063427
+    },
+    {
+     "wavelength_m": 3000.0,
+     "wavelength_over_width": 25.0,
+     "speed_m_s": 19.78597140044162,
+     "over_long_wave_speed": 0.9988329890976874
+    },
+    {
+     "wavelength_m": 1200.0,
+     "wavelength_over_width": 10.0,
+     "speed_m_s": 19.666265252111423,
+     "over_long_wave_speed": 0.9927899979536006
+    },
+    {
+     "wavelength_m": 600.0,
+     "wavelength_over_width": 5.0,
+     "speed_m_s": 19.260218970139636,
+     "over_long_wave_speed": 0.9722920191925057
+    },
+    {
+     "wavelength_m": 300.0,
+     "wavelength_over_width": 2.5,
+     "speed_m_s": 17.90747914976654,
+     "over_long_wave_speed": 0.9040031729736858
+    },
+    {
+     "wavelength_m": 150.0,
+     "wavelength_over_width": 1.25,
+     "speed_m_s": 14.776662387256582,
+     "over_long_wave_speed": 0.7459536639591743
+    }
+   ],
+   "swing_across_sigma2_depth_over_g": [
+    0.8176349140695139,
+    2.0326607037717244
+   ]
+  },
+  "V, sides 1.0": {
+   "depth_m": 40.0,
+   "area_m2": 1599.9949012499999,
+   "surface_width_m": 79.97999999999956,
+   "long_wave_speed_sqrt_gA_over_B_m_s": 14.008869935687214,
+   "waves": [
+    {
+     "wavelength_m": 12000.0,
+     "wavelength_over_width": 150.03750937734515,
+     "speed_m_s": 14.008358229614451,
+     "over_long_wave_speed": 0.9999634727087116
+    },
+    {
+     "wavelength_m": 6000.0,
+     "wavelength_over_width": 75.01875468867257,
+     "speed_m_s": 14.006823538002061,
+     "over_long_wave_speed": 0.9998539212874024
+    },
+    {
+     "wavelength_m": 3000.0,
+     "wavelength_over_width": 37.509377344336286,
+     "speed_m_s": 14.000691180040908,
+     "over_long_wave_speed": 0.9994161730615065
+    },
+    {
+     "wavelength_m": 1200.0,
+     "wavelength_over_width": 15.003750937734516,
+     "speed_m_s": 13.958048739462486,
+     "over_long_wave_speed": 0.996372213000903
+    },
+    {
+     "wavelength_m": 600.0,
+     "wavelength_over_width": 7.501875468867258,
+     "speed_m_s": 13.8096951562633,
+     "over_long_wave_speed": 0.985782237943653
+    },
+    {
+     "wavelength_m": 300.0,
+     "wavelength_over_width": 3.750937734433629,
+     "speed_m_s": 13.271314982276353,
+     "over_long_wave_speed": 0.9473508600767319
+    },
+    {
+     "wavelength_m": 150.0,
+     "wavelength_over_width": 1.8754688672168145,
+     "speed_m_s": 11.719698829969635,
+     "over_long_wave_speed": 0.8365913084904888
+    }
+   ],
+   "swing_across_sigma2_depth_over_g": [
+    1.0009376995404367,
+    2.3269418080619957
+   ]
+  },
+  "V, sides 0.3": {
+   "depth_m": 40.0,
+   "area_m2": 5333.331663375,
+   "surface_width_m": 266.65999999999985,
+   "long_wave_speed_sqrt_gA_over_B_m_s": 14.007313935494562,
+   "waves": [
+    {
+     "wavelength_m": 12000.0,
+     "wavelength_over_width": 45.00112502812573,
+     "speed_m_s": 14.005507948628278,
+     "over_long_wave_speed": 0.999871068295135
+    },
+    {
+     "wavelength_m": 6000.0,
+     "wavelength_over_width": 22.500562514062864,
+     "speed_m_s": 14.000088688706155,
+     "over_long_wave_speed": 0.9994841804201948
+    },
+    {
+     "wavelength_m": 3000.0,
+     "wavelength_over_width": 11.250281257031432,
+     "speed_m_s": 13.978391888815729,
+     "over_long_wave_speed": 0.9979352182144255
+    },
+    {
+     "wavelength_m": 1200.0,
+     "wavelength_over_width": 4.500112502812573,
+     "speed_m_s": 13.825701473241573,
+     "over_long_wave_speed": 0.987034454779172
+    },
+    {
+     "wavelength_m": 600.0,
+     "wavelength_over_width": 2.2500562514062863,
+     "speed_m_s": 13.273766516538066,
+     "over_long_wave_speed": 0.9476311145495436
+    },
+    {
+     "wavelength_m": 300.0,
+     "wavelength_over_width": 1.1250281257031431,
+     "speed_m_s": 11.308874590022349,
+     "over_long_wave_speed": 0.8073549748439376
+    },
+    {
+     "wavelength_m": 150.0,
+     "wavelength_over_width": 0.5625140628515716,
+     "speed_m_s": 8.204044887539398,
+     "over_long_wave_speed": 0.585697223987415
+    }
+   ],
+   "swing_across_sigma2_depth_over_g": [
+    0.1237979969825625,
+    0.3103486838882522
+   ]
+  },
+  "parabola": {
+   "depth_m": 40.0,
+   "area_m2": 4266.489964371276,
+   "surface_width_m": 159.97999999999956,
+   "long_wave_speed_sqrt_gA_over_B_m_s": 16.17472932305511,
+   "waves": [
+    {
+     "wavelength_m": 12000.0,
+     "wavelength_over_width": 75.0093761720217,
+     "speed_m_s": 16.173738861779533,
+     "over_long_wave_speed": 0.9999387648933225
+    },
+    {
+     "wavelength_m": 6000.0,
+     "wavelength_over_width": 37.50468808601085,
+     "speed_m_s": 16.17076860584161,
+     "over_long_wave_speed": 0.9997551293048313
+    },
+    {
+     "wavelength_m": 3000.0,
+     "wavelength_over_width": 18.752344043005426,
+     "speed_m_s": 16.158904500036424,
+     "over_long_wave_speed": 0.9990216329001481
+    },
+    {
+     "wavelength_m": 1200.0,
+     "wavelength_over_width": 7.500937617202171,
+     "speed_m_s": 16.076606120578795,
+     "over_long_wave_speed": 0.9939335490247461
+    },
+    {
+     "wavelength_m": 600.0,
+     "wavelength_over_width": 3.7504688086010853,
+     "speed_m_s": 15.792989287050512,
+     "over_long_wave_speed": 0.9763989845900868
+    },
+    {
+     "wavelength_m": 300.0,
+     "wavelength_over_width": 1.8752344043005427,
+     "speed_m_s": 14.798005920083362,
+     "over_long_wave_speed": 0.9148843003505848
+    },
+    {
+     "wavelength_m": 150.0,
+     "wavelength_over_width": 0.9376172021502713,
+     "speed_m_s": 12.25131634709245,
+     "over_long_wave_speed": 0.7574356332275488
+    }
+   ],
+   "swing_across_sigma2_depth_over_g": [
+    0.4211820653493464,
+    1.0883077432697197
+   ]
+  },
+  "trough 60 m, sides 1.0": {
+   "depth_m": 40.0,
+   "area_m2": 3999.8333573437503,
+   "surface_width_m": 139.97999999999956,
+   "long_wave_speed_sqrt_gA_over_B_m_s": 16.742582903053695,
+   "waves": [
+    {
+     "wavelength_m": 12000.0,
+     "wavelength_over_width": 85.72653236176623,
+     "speed_m_s": 16.741485016059347,
+     "over_long_wave_speed": 0.9999344254706275
+    },
+    {
+     "wavelength_m": 6000.0,
+     "wavelength_over_width": 42.863266180883116,
+     "speed_m_s": 16.738192769373594,
+     "over_long_wave_speed": 0.9997377863555748
+    },
+    {
+     "wavelength_m": 3000.0,
+     "wavelength_over_width": 21.431633090441558,
+     "speed_m_s": 16.725045338981978,
+     "over_long_wave_speed": 0.9989525174118434
+    },
+    {
+     "wavelength_m": 1200.0,
+     "wavelength_over_width": 8.572653236176624,
+     "speed_m_s": 16.63396705636702,
+     "over_long_wave_speed": 0.9935125991422229
+    },
+    {
+     "wavelength_m": 600.0,
+     "wavelength_over_width": 4.286326618088312,
+     "speed_m_s": 16.321700318698046,
+     "over_long_wave_speed": 0.9748615499297373
+    },
+    {
+     "wavelength_m": 300.0,
+     "wavelength_over_width": 2.143163309044156,
+     "speed_m_s": 15.244313626271124,
+     "over_long_wave_speed": 0.9105114613761716
+    },
+    {
+     "wavelength_m": 150.0,
+     "wavelength_over_width": 1.071581654522078,
+     "speed_m_s": 12.563211186245473,
+     "over_long_wave_speed": 0.7503747336352778
+    }
+   ],
+   "swing_across_sigma2_depth_over_g": [
+    0.5425935907651231,
+    1.3263536914560157
+   ]
+  }
+ },
+ "mesh_halved_V_sides_1.0": {
+  "depth_m": 40.0,
+  "area_m2": 1599.9899024999997,
+  "surface_width_m": 79.97999999999956,
+  "long_wave_speed_sqrt_gA_over_B_m_s": 14.008848052213324,
+  "waves": [
+   {
+    "wavelength_m": 12000.0,
+    "wavelength_over_width": 150.03750937734515,
+    "speed_m_s": 14.008336615537777,
+    "over_long_wave_speed": 0.9999634918821562
+   },
+   {
+    "wavelength_m": 6000.0,
+    "wavelength_over_width": 75.01875468867257,
+    "speed_m_s": 14.006802745174944,
+    "over_long_wave_speed": 0.999853998913347
+   },
+   {
+    "wavelength_m": 3000.0,
+    "wavelength_over_width": 37.509377344336286,
+    "speed_m_s": 14.000673632867647,
+    "over_long_wave_speed": 0.9994164816896286
+   },
+   {
+    "wavelength_m": 1200.0,
+    "wavelength_over_width": 15.003750937734516,
+    "speed_m_s": 13.958053744325737,
+    "over_long_wave_speed": 0.9963741267163246
+   },
+   {
+    "wavelength_m": 600.0,
+    "wavelength_over_width": 7.501875468867258,
+    "speed_m_s": 13.809777890058728,
+    "over_long_wave_speed": 0.9857896836761575
+   },
+   {
+    "wavelength_m": 300.0,
+    "wavelength_over_width": 3.750937734433629,
+    "speed_m_s": 13.27167342332223,
+    "over_long_wave_speed": 0.9473779267114955
+   },
+   {
+    "wavelength_m": 150.0,
+    "wavelength_over_width": 1.8754688672168145,
+    "speed_m_s": 11.720889042260993,
+    "over_long_wave_speed": 0.8366775768125456
+   }
+  ],
+  "swing_across_sigma2_depth_over_g": [
+   1.001520419705866,
+   2.33002813648552
+  ]
+ },
+ "steady_flow_24_m_deep_fall_0.05_xi_800": {
+  "V, sides 1.0; mu 0.0; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 575.9959016666667,
+   "wetted_perimeter_m": 67.86819618802733,
+   "hydraulic_radius_m": 8.486978202144682,
+   "drive_over_weight_along_valley": 1.0000000007879168,
+   "mean_speed_m_s": 18.413696643042513,
+   "slowest_m_s": 18.41322895229102,
+   "fastest_m_s": 18.41393157418069,
+   "plug_speed_m_s": 18.4134617379756,
+   "mean_over_plug": 1.0000127572463156
+  },
+  "V, sides 1.0; mu 0.0; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 575.9959016666667,
+   "wetted_perimeter_m": 67.86819618802733,
+   "hydraulic_radius_m": 8.486978202144682,
+   "drive_over_weight_along_valley": 1.0000000000002878,
+   "mean_speed_m_s": 18.877748415997292,
+   "slowest_m_s": 17.973582650346188,
+   "fastest_m_s": 19.345367311238263,
+   "plug_speed_m_s": 18.4134617379756,
+   "mean_over_plug": 1.0252145242773203
+  },
+  "V, sides 1.0; mu 0.03; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 575.9959016666667,
+   "wetted_perimeter_m": 67.86819618802733,
+   "hydraulic_radius_m": 8.486978202144682,
+   "drive_over_weight_along_valley": 1.0000000002991527,
+   "mean_speed_m_s": 7.1665694204508155,
+   "slowest_m_s": 7.165506240976332,
+   "fastest_m_s": 7.166804468476917,
+   "plug_speed_m_s": 7.166334442969556,
+   "mean_over_plug": 1.000032789075521
+  },
+  "V, sides 1.0; mu 0.03; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 575.9959016666667,
+   "wetted_perimeter_m": 67.86819618802733,
+   "hydraulic_radius_m": 8.486978202144682,
+   "drive_over_weight_along_valley": 1.000000000000212,
+   "mean_speed_m_s": 7.601984645724283,
+   "slowest_m_s": 5.5509599857247265,
+   "fastest_m_s": 8.071271948783082,
+   "plug_speed_m_s": 7.166334442969556,
+   "mean_over_plug": 1.0607912184704296
+  },
+  "V, sides 0.3; mu 0.0; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 1919.9959704999999,
+   "wetted_perimeter_m": 167.02575354542043,
+   "hydraulic_radius_m": 11.495209150353467,
+   "drive_over_weight_along_valley": 1.000000000714017,
+   "mean_speed_m_s": 21.431183605946938,
+   "slowest_m_s": 21.424783618883183,
+   "fastest_m_s": 21.43260611221077,
+   "plug_speed_m_s": 21.429761571053962,
+   "mean_over_plug": 1.00006635794282
+  },
+  "V, sides 0.3; mu 0.0; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 1919.9959704999999,
+   "wetted_perimeter_m": 167.02575354542043,
+   "hydraulic_radius_m": 11.495209150353467,
+   "drive_over_weight_along_valley": 1.000000000000226,
+   "mean_speed_m_s": 23.230160189533034,
+   "slowest_m_s": 15.812438120716207,
+   "fastest_m_s": 25.26420396915998,
+   "plug_speed_m_s": 21.429761571053962,
+   "mean_over_plug": 1.0840139360631498
+  },
+  "V, sides 0.3; mu 0.03; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 1919.9959704999999,
+   "wetted_perimeter_m": 167.02575354542043,
+   "hydraulic_radius_m": 11.495209150353467,
+   "drive_over_weight_along_valley": 1.0000000003114593,
+   "mean_speed_m_s": 13.098830641911233,
+   "slowest_m_s": 13.096584200490584,
+   "fastest_m_s": 13.099509061767746,
+   "plug_speed_m_s": 13.098151824813714,
+   "mean_over_plug": 1.0000518254106838
+  },
+  "V, sides 0.3; mu 0.03; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 1919.9959704999999,
+   "wetted_perimeter_m": 167.02575354542043,
+   "hydraulic_radius_m": 11.495209150353467,
+   "drive_over_weight_along_valley": 1.0000000000001479,
+   "mean_speed_m_s": 14.24716588171324,
+   "slowest_m_s": 10.920301206435841,
+   "fastest_m_s": 15.466044629038329,
+   "plug_speed_m_s": 13.098151824813714,
+   "mean_over_plug": 1.0877233729053883
+  },
+  "parabola; mu 0.0; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 1982.8235867359638,
+   "wetted_perimeter_m": 135.38741981910152,
+   "hydraulic_radius_m": 14.645552662022231,
+   "drive_over_weight_along_valley": 1.00000000030406,
+   "mean_speed_m_s": 24.18946561981776,
+   "slowest_m_s": 24.186753420286006,
+   "fastest_m_s": 24.19039298173768,
+   "plug_speed_m_s": 24.188658479008996,
+   "mean_over_plug": 1.000033368564423
+  },
+  "parabola; mu 0.0; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 1982.8235867359638,
+   "wetted_perimeter_m": 135.38741981910152,
+   "hydraulic_radius_m": 14.645552662022231,
+   "drive_over_weight_along_valley": 1.0000000000000835,
+   "mean_speed_m_s": 25.622223979571814,
+   "slowest_m_s": 21.375363041340524,
+   "fastest_m_s": 27.266435196621497,
+   "plug_speed_m_s": 24.188658479008996,
+   "mean_over_plug": 1.0592660193125993
+  },
+  "parabola; mu 0.03; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 1982.8235867359638,
+   "wetted_perimeter_m": 135.38741981910152,
+   "hydraulic_radius_m": 14.645552662022231,
+   "drive_over_weight_along_valley": 1.0000000001830507,
+   "mean_speed_m_s": 14.634158608999268,
+   "slowest_m_s": 14.63326517759328,
+   "fastest_m_s": 14.634739507893473,
+   "plug_speed_m_s": 14.63359423776324,
+   "mean_over_plug": 1.0000385668228091
+  },
+  "parabola; mu 0.03; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 1982.8235867359638,
+   "wetted_perimeter_m": 135.38741981910152,
+   "hydraulic_radius_m": 14.645552662022231,
+   "drive_over_weight_along_valley": 1.0000000000000704,
+   "mean_speed_m_s": 15.753541849053711,
+   "slowest_m_s": 14.052307501039751,
+   "fastest_m_s": 16.910594638080028,
+   "plug_speed_m_s": 14.63359423776324,
+   "mean_over_plug": 1.0765326407917168
+  },
+  "trough 60 m, sides 1.0; mu 0.0; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 2015.809332833333,
+   "wetted_perimeter_m": 127.73290603798081,
+   "hydraulic_radius_m": 15.7814410973625,
+   "drive_over_weight_along_valley": 1.0000000006560443,
+   "mean_speed_m_s": 25.1099049847788,
+   "slowest_m_s": 25.107999733099653,
+   "fastest_m_s": 25.110719166904012,
+   "plug_speed_m_s": 25.109162635861622,
+   "mean_over_plug": 1.0000295648615585
+  },
+  "trough 60 m, sides 1.0; mu 0.0; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 2015.809332833333,
+   "wetted_perimeter_m": 127.73290603798081,
+   "hydraulic_radius_m": 15.7814410973625,
+   "drive_over_weight_along_valley": 1.0000000000003175,
+   "mean_speed_m_s": 26.529296705681364,
+   "slowest_m_s": 23.25017856372398,
+   "fastest_m_s": 28.06524379889722,
+   "plug_speed_m_s": 25.109162635861622,
+   "mean_over_plug": 1.0565584002308173
+  },
+  "trough 60 m, sides 1.0; mu 0.03; viscosity 100000": {
+   "slides": true,
+   "viscosity_m2_s": 100000.0,
+   "area_m2": 2015.809332833333,
+   "wetted_perimeter_m": 127.73290603798081,
+   "hydraulic_radius_m": 15.7814410973625,
+   "drive_over_weight_along_valley": 1.000000000288627,
+   "mean_speed_m_s": 14.423386404816299,
+   "slowest_m_s": 14.42241701779227,
+   "fastest_m_s": 14.423990300430683,
+   "plug_speed_m_s": 14.42277358371919,
+   "mean_over_plug": 1.0000424898230256
+  },
+  "trough 60 m, sides 1.0; mu 0.03; viscosity 50": {
+   "slides": true,
+   "viscosity_m2_s": 50.0,
+   "area_m2": 2015.809332833333,
+   "wetted_perimeter_m": 127.73290603798081,
+   "hydraulic_radius_m": 15.7814410973625,
+   "drive_over_weight_along_valley": 1.0000000000001807,
+   "mean_speed_m_s": 15.650078857933334,
+   "slowest_m_s": 13.7514404028795,
+   "fastest_m_s": 16.864527725816536,
+   "plug_speed_m_s": 14.42277358371919,
+   "mean_over_plug": 1.0850949553558518
+  }
+ }
+}
