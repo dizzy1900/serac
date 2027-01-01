@@ -41,8 +41,9 @@ and its own replacement values through `AvoidedLossRequest` and reads
   serac's own data is the output of stated assumptions applied to a hazard input that is
   itself unvalidated.
 * **Not an underwriting model, a rating basis, or a reserve calculation.** The intervals do
-  not represent a loss distribution: they are the span implied by the stated parameter ranges,
-  summed comonotonically across assets.
+  not represent a loss distribution: they are the span implied by the stated parameter ranges.
+  A total is the sum of the assets' low ends and of their high ends, which is not a range with a
+  known chance (`serac.cascade.compute`, gap 54).
 * **Not a life-safety count.** Expected fatalities and lives-in-warned-zone are always `null`.
   The settlements in `data/aoi/lhende-khola-trishuli/exposed_assets.geojson` carry resident
   population ranges with no `best`, nothing covers travellers, traders or workers, and serac has
