@@ -99,6 +99,8 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 **A sixth river bed, `patch-breach`, is built and judged** ([75](https://github.com/dizzy1900/serac/pull/75); option B of Q3; gaps 239 to 241; section 13 of `reports/runout_bed/RESULTS.md`). It is `glo-breach` with longer cuts through patched ground. It meets L11 at both grids, which was expected and is weak evidence, and fails nine of its own rules at 60 m. **The owner has accepted no bed.** The solver was not run on it.
 
+**The launcher is ready for either bed that meets L11** ([79](https://github.com/dizzy1900/serac/pull/79), gaps 255 to 258). It builds `lower-of-two` and `patch-breach` by name and runs on neither: today's bed stays in force and refused until an amendment, the code and the owner's own entry all name another. `docs/FROM_ANSWER_TO_RUN.md` has the steps after the answer to Q3.
+
 **Arrival times of past flows down their valleys** were collected that day ([70](https://github.com/dizzy1900/serac/pull/70), `docs/ARRIVAL_TIMES.md`, gaps 229 to 233). No band can be given; the table waits for a person's check.
 
 The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.

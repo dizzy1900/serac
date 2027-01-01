@@ -15,8 +15,8 @@ Then the chance of arrival and four volume classes were built into the forecast:
 Then a sixth river bed was built and judged: 239 to 241 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 192 gaps, 22 are closed, 30 partly closed, 129 still true, and 11 cannot be checked from the repository.** Of the 170 not closed, 79 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 34 later, and 21 by nobody.
+**Of 196 gaps, 22 are closed, 30 partly closed, 133 still true, and 11 cannot be checked from the repository.** Of the 174 not closed, 80 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+23 wait for somebody outside, 1 could be taken by an agent now, 12 after the timing run, which ended on 31 December 2026, 36 later, and 22 by nobody.
 
 ## The ten that matter most
 
@@ -239,3 +239,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 239 | The sixth river bed meets L11 as expected; that is weak evidence, and it fails nine own rules | still true | life safety | owner Q3 |
 | 240 | The solver has never run on the sixth river bed | still true | result | owner Q3 |
 | 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
+| 255 | The gate on a river bed cannot tell who wrote the owner's answer | still true | result | nobody: git cannot show it |
+| 256 | The older v0 commands run on today's bed without any gate | still true | result | agent, later |
+| 257 | The hashes of the two candidate beds were made on one Mac only | still true | running it | agent, later |
+| 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
