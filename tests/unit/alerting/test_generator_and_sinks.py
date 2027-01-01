@@ -263,7 +263,7 @@ def test_urgency_is_measured_from_the_send_time(
 
 def test_an_evacuation_is_never_labelled_future(validator: CapValidator) -> None:
     """Relays drop `Future`, and serac does not send again as the flow gets closer."""
-    info = _info(_arriving((600.0, 700.0)), 0.0, validator)
+    info = _info(_arriving((300.0, 350.0)), 0.0, validator)
     assert "Evacuate" in info.response_type
     assert info.urgency == "Expected"
 
@@ -329,13 +329,13 @@ def test_a_current_forecast_is_not_marked_stale(validator: CapValidator) -> None
 
 
 def test_an_alert_outlives_the_latest_arrival_it_warns_about(validator: CapValidator) -> None:
-    forecast = _arriving((10.0, 30.0), (420.0, 500.0))
+    forecast = _arriving((10.0, 30.0), (300.0, 340.0))
     info = _info(forecast, 3.0, validator)
     assert info.expires is not None
-    assert info.expires > forecast.origin_time_utc + timedelta(minutes=500)
+    assert info.expires > forecast.origin_time_utc + timedelta(minutes=340)
     short = _info(forecast, 3.0, validator, expires_after=timedelta(minutes=5))
     assert short.expires is not None
-    assert short.expires > forecast.origin_time_utc + timedelta(minutes=500)
+    assert short.expires > forecast.origin_time_utc + timedelta(minutes=340)
 
 
 # -- the conditional surge has a block of its own -------------------------------------------------
@@ -441,7 +441,7 @@ def test_a_surge_is_likely_only_when_the_dam_and_the_forecast_both_are(
 def test_a_likely_surge_whose_window_is_open_is_not_hidden_behind_a_distant_flow(
     validator: CapValidator,
 ) -> None:
-    forecast = _arriving((400.0, 500.0), damming=_damming(probability=(1.0, 1.0)))
+    forecast = _arriving((300.0, 360.0), damming=_damming(probability=(1.0, 1.0)))
     surge = _surge(_message(forecast, 60.0, validator))
     assert surge is not None
     assert surge.urgency == "Expected"
@@ -1091,8 +1091,11 @@ def test_a_message_sent_before_its_forecast_was_issued_is_refused(validator: Cap
 
 
 def test_an_arrival_no_calendar_can_hold_is_refused_not_a_crash(validator: CapValidator) -> None:
+    """The one time without an upper limit: when a dam breaks (gap 287)."""
+    damming = _damming()
+    damming["breach_time_after_formation_min"].update(high=1e12)
     with pytest.raises(CapGenerationError, match="date"):
-        _message(_arriving((10.0, 1e12)), 5.0, validator)
+        _message(_arriving((10.0, 30.0), damming=damming), 5.0, validator)
 
 
 def test_a_zoned_origin_that_skipped_validation_does_not_shift_arrivals(
@@ -1137,7 +1140,7 @@ def test_a_message_read_back_from_its_xml_is_judged_like_the_one_that_was_sent(
     if case == "stale":
         forecast = forecast.model_copy(update={"damming": None})
     elif case == "part":  # a flow still possible after the surge block has expired
-        forecast = _arriving((10.0, 600.0), damming=_damming(), tier=ConfidenceTier.low)
+        forecast = _arriving((10.0, 360.0), damming=_damming(), tier=ConfidenceTier.low)
     message = _message(forecast, 240.0 if case == "stale" else 5.0, validator)
     now = message.sent
     if case == "expired":

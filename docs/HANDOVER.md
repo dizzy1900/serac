@@ -94,18 +94,21 @@ As of 31 December. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027:** five agents. If a branch is on GitHub, go on from there and do not start a second one.
+**At work on 1 January 2027:** seven agents. If a branch is on GitHub, go on from there and do not start a second one.
 
-- `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)).
+- `claude/ravaflow-comparison`: the comparison with r.avaflow, by its registered plan (draft pull request [64](https://github.com/dizzy1900/serac/pull/64)). Most of its runs with r.avaflow break the plan's limit on volume.
+- `claude/ravaflow-volume`: why they do, and whether a fair comparison is possible (gap 39; new gaps 281 to 283). It contains the branch of pull request 64.
 - `claude/river-levels`: whether free, independent river levels exist that can tell the two candidate river beds apart (Q3, rule R3a, gap 98; new gaps 244 to 248).
 - `claude/cell-size`: what smaller cells would cure, what they would cost, and how the cost could come down (Q4; new gaps 267 to 270; ADR-0041).
 - `claude/side-slope-gravity`: whether steep valley sides should weaken the drive along the valley, as they do in the solver today (gaps 109, 206, 263; new gaps 271 to 273; ADR-0042; draft pull request [84](https://github.com/dizzy1900/serac/pull/84)).
-- `claude/feed-unattended`: a live feed that starts itself again and never goes quiet unnoticed (gaps 199, 200, 221; new gaps 274 to 277; ADR-0043 if needed; draft pull request [85](https://github.com/dizzy1900/serac/pull/85)).
+- `claude/silence-is-not-safety`: signs of life along the whole chain, so that nobody takes a dead feed for a quiet valley (gaps 276, 277; new gaps 284 to 286; ADR-0044).
+- `claude/contract-bounds`: bounds, versions and ledger rows that the published contracts lack (gaps 54, 78, 192, 237, 249; new gaps 287 to 289; ADR-0045 if needed).
 
 None of them may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed in the night to 1 January 2027:**
 
+- a supervisor for the live feed, tried with made-up servers only ([85](https://github.com/dizzy1900/serac/pull/85), `docs/UNATTENDED_FEED.md`, ADR-0043, proposed; gap 199 closed; gaps 274 to 277). Its trial at real servers has to wait until the week of measurement ends;
 - the attempt to mend the solver ([82](https://github.com/dizzy1900/serac/pull/82), `reports/runout/SOLVER_MEND.md`, ADR-0040, proposed; gaps 262 to 266). **Nothing that was tried mends any of its four faults at 60 or 30 m cells.** Pools and drops come from the size of the cells. No solver version came of it;
 - a test of these pages by readers who knew nothing, and a gate on the retired v0 commands ([83](https://github.com/dizzy1900/serac/pull/83), gap 256 closed; gaps 278 to 280);
 - a lock: alerts and avoided loss refuse the new forecast until the owner has decided how to speak of a chance ([78](https://github.com/dizzy1900/serac/pull/78), gaps 234 to 236 and 249 to 251);
@@ -122,7 +125,7 @@ None of them may run the solver on the Langtang corridor, accept a bed, move a l
 
 The night before, a live feed landed that goes on after a break, asks for what it missed and can turn to a second server ([63](https://github.com/dizzy1900/serac/pull/63); 194 closed, 195 partly; 199 and 200 are new). It is not shown to be reliable.
 
-**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`, merged in pull request [66](https://github.com/dizzy1900/serac/pull/66); new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. The owner has the place of its log and
+**A week of live seismic reception is being measured,** from 31 December 2026 to **7 January 2027, 19:12 UTC**, by one program on one computer (`reports/live_reception/PLAN_WEEK.md`, merged in pull request [66](https://github.com/dizzy1900/serac/pull/66); new gaps 221 to 225). It ends by itself, and nothing starts it again if it dies. It stopped once, on 1 January from 09:18 to 09:53 UTC, because the disk was nearly full, and was started again as its plan says; that time counts as ours. The owner has the place of its log and
 the commands to look, to go on after a crash and to stop. **While it runs, open no other connection to EarthScope's, GEOFON's or RESIF's live servers.** When it is over: (1) `scripts/live_reception.py week --log LOG.csv --out reports/live_reception/week` makes the figures in a few minutes; (2) check `counts_as_a_week` and whose the breaks were; (3) write them into
 `docs/LIVE_RECEPTION.md` by the plan's rules, with what they do to the 15 s and to the "live" stations (gaps 193, 196, 197); (4) try the feed's restart once at a real server (gap 221); (5) look at the servers again for the 43 stations that were not measured. The figures change no budget and no gate: that is for whoever plans a detector, with the owner (Q18).
 
@@ -206,7 +209,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 281 and ADR-0044. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, and 274 to 277 with ADR-0043 for `claude/feed-unattended`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 290 and ADR-0046. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 216 to 220 are kept for `claude/ravaflow-comparison`, 244 to 248 for `claude/river-levels`, 267 to 270 with ADR-0041 for `claude/cell-size`, 271 to 273 with ADR-0042 for `claude/side-slope-gravity`, 281 to 283 for `claude/ravaflow-volume`, 284 to 286 with ADR-0044 for `claude/silence-is-not-safety`, and 287 to 289 with ADR-0045 for `claude/contract-bounds`. ADR-0039 was never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

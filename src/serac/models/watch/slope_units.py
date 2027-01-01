@@ -51,6 +51,7 @@ from shapely.geometry.base import BaseGeometry
 
 from serac.models.watch import watch_reports_dir
 from serac.models.watch.geometry import slope_aspect
+from serac.models.watch.ledger import DEM_AND_OUTLINES_LICENCE, record_written_file
 from serac.models.watch.raster import GriddedDem, aoi_dem, grid_transform
 
 MIN_SLOPE_DEG: Final[float] = 15.0
@@ -316,6 +317,14 @@ def build_slope_units(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out_path, index=False)
     _write_labels(delin, labels_path(data_dir, aoi_id))
+    for written, name in ((out_path, "index"), (labels_path(data_dir, aoi_id), "labels")):
+        record_written_file(
+            data_dir,
+            written,
+            product_id=f"slope-units/{name}/{aoi_id}",
+            aoi_id=aoi_id,
+            licence=DEM_AND_OUTLINES_LICENCE,
+        )
 
     records_written = 0
     records_path: str | None = None
@@ -332,6 +341,13 @@ def build_slope_units(
         target = data_dir / "interim" / "watch" / f"slope_units_{aoi_id}.jsonl"
         target.write_text(
             "".join(json.dumps(r, sort_keys=True) + "\n" for r in records), encoding="utf-8"
+        )
+        record_written_file(
+            data_dir,
+            target,
+            product_id=f"slope-units/records/{aoi_id}",
+            aoi_id=aoi_id,
+            licence=DEM_AND_OUTLINES_LICENCE,
         )
         records_written = len(records)
         records_path = target.as_posix()

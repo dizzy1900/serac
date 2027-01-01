@@ -225,10 +225,16 @@ class RangeUnit:
     def _check(self, value: Range) -> Range:
         if value.unit != self.unit:
             raise ValueError(f"unit must be {self.unit!r}, got {value.unit!r}")
-        if self.minimum is not None and value.low < self.minimum:
-            raise ValueError(f"must not be below {self.minimum:g} {self.unit}, got {value.low}")
-        if self.maximum is not None and value.high > self.maximum:
-            raise ValueError(f"must not be above {self.maximum:g} {self.unit}, got {value.high}")
+        figures: list[Range | AttributedEstimate] = [value, *value.estimates]
+        for figure in figures:
+            if self.minimum is not None and figure.low < self.minimum:
+                raise ValueError(
+                    f"must not be below {self.minimum:g} {self.unit}, got {figure.low}"
+                )
+            if self.maximum is not None and figure.high > self.maximum:
+                raise ValueError(
+                    f"must not be above {self.maximum:g} {self.unit}, got {figure.high}"
+                )
         return value
 
     def __get_pydantic_core_schema__(
@@ -239,11 +245,22 @@ class RangeUnit:
     def __get_pydantic_json_schema__(
         self, schema: CoreSchema, handler: GetJsonSchemaHandler
     ) -> JsonSchemaValue:
-        properties: dict[str, Any] = {"unit": {"const": self.unit}}
+        # An estimate is a figure of the same quantity: `Range` holds it to the same unit.
+        properties: dict[str, Any] = {
+            "unit": {"const": self.unit},
+            "estimates": {"items": {"properties": {"unit": {"const": self.unit}}}},
+        }
+        limits: dict[str, float] = {}
         if self.minimum is not None:
-            properties["low"] = {"minimum": self.minimum}
+            limits["minimum"] = self.minimum
         if self.maximum is not None:
-            properties["high"] = {"maximum": self.maximum}
+            limits["maximum"] = self.maximum
+        if limits:
+            # `low <= best <= high` is the model's rule, so each of the three is inside them.
+            properties.update({key: dict(limits) for key in ("low", "high", "best")})
+            properties["estimates"]["items"]["properties"].update(
+                {key: dict(limits) for key in ("low", "high")}
+            )
         return {"allOf": [handler(schema)], "properties": properties}
 
 

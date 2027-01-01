@@ -143,7 +143,12 @@ def test_offline_rebuild_reproduces_committed_files(aoi_id: str, repo_root: Path
     committed = read_aoi_dir(repo_root / "data" / "aoi" / aoi_id)
     assert built.aoi == committed.aoi
     assert built.transects == committed.transects
-    assert built.assets == committed.assets
+    # A stored asset keeps the version it was written with, which the contract still accepts.
+    stored = {a.id: a.contract_version for a in committed.assets}
+    assert [
+        a.model_copy(update={"contract_version": stored.get(a.id, a.contract_version)})
+        for a in built.assets
+    ] == committed.assets
 
 
 def test_cli_validate_and_describe(repo_root: Path, tmp_path: Path) -> None:
