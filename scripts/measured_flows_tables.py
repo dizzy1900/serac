@@ -573,7 +573,9 @@ def whole() -> str:
         "Written by `scripts/measured_flows_tables.py` from the records in `measured_flows/`; do"
         " not edit it by hand. What the tables mean is in `MEASURED_FLOWS.md`. Values in italics"
         " are outside the plan's bound of agreement. Written by an AI agent; no person has"
-        " reviewed it. **Nothing here shows that the solver is validated.**",
+        " reviewed it. **Nothing here shows that the solver is validated.** The solver is"
+        " `serac-swe-voellmy` v0.7.0; it is **NOT r.avaflow**. The stored ensemble is from solver"
+        " v0.2.0 and plays no part here.",
     ]
     for title, lines in SECTIONS.values():
         out += ["", f"## {title}", "", *lines]

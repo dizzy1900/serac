@@ -12,7 +12,7 @@ Solver: `serac-swe-voellmy` v0.7.0, as it ships. It is **NOT r.avaflow**.
 > the friction was either taken from what other people used or fitted. Nothing ran on the Langtang
 > corridor or on an event of the hindcast benchmark, and no Langtang arrival or reach was read or
 > written. `solver.py`, `solver_kernel.py`, `params.py`, every bound, default and registered plan
-> are as they were.
+> are as they were. The stored ensemble is from solver v0.2.0 and plays no part here.
 
 ## 1. In short
 
@@ -597,7 +597,14 @@ and section 3.1 says where that is so.
    and gave the 3 by 3 ranges for one point only. The first is mended; the second is not.
 7. The plan's rule of agreement for the transformers and its bound for the gauges turned out to
    say little (3.1, 3.2). They are reported as planned and not replaced by another rule.
-8. **The run at 15 m cells at Malpasset was not made.** The plan allowed it "if cheap". A run at 20 m took 14 to 18 minutes on the shared machine, and the arrival at C was already the same at 60, 30 and 20 m.
+8. **`validate-runout` fails on one check because of this work, and I left it failing.** The suite
+   bars the words "fitted" and "tuned" in every page of this folder, so that no calibration enters
+   without a person reading it. This page and the plan use them, because friction was fitted in
+   the flume case and the plan says which numbers may not be tuned. I did not reword the pages to
+   get past the check, and I did not move them to another folder: a person has to decide. One
+   line was added to the plan after the runs, which says that the stored ensemble is from solver
+   v0.2.0; the suite asks every page for it.
+9. **The run at 15 m cells at Malpasset was not made.** The plan allowed it "if cheap". A run at 20 m took 14 to 18 minutes on the shared machine, and the arrival at C was already the same at 60, 30 and 20 m.
 
 ## 10. What the second agent found
 

@@ -250,3 +250,7 @@ columns used are kept, at 100 Hz.
 
 Two publishers refused the request for the papers that describe the flume best (Iverson et al.
 2010; George and Iverson 2014). They were not obtained another way.
+
+---
+
+*One line added after the runs, on 1 January 2027, and nothing else changed (the plan as it was before any run is commit `b5ad272`): the stored ensemble is from solver v0.2.0 and plays no part here. `validate-runout` asks every page of this folder to say so.*
