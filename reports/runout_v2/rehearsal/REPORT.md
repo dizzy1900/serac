@@ -115,6 +115,10 @@ On the page: steps 14 to 18 were missing; nothing said that the library may have
 - One (`sonnet`) had only the operator's page. It got to L11 and the stability run, and was stopped by the L2 row, which the page did not explain. It named eleven points; all are corrected. **Nobody has followed the corrected page.**
 - One (`opus`) tried to refute the cost figures and the library. The central figures held. The ranges, the days, the dollars and the memory did not, and were written again with its reasons. It did not run the solver, and read some of its findings in the code only. Each was looked up in the code before it was mended.
 
+## What the review found
+
+The agent that reviewed this (Claude, `opus`) added the cost up again without a fitted line, from the nearest measured members: 119 to 132 core-hours at 60 m, against the 136 above. It damaged one real member in each of the 28 entries of its record, in three ways, and in each of its files, and started four launchers at once, one of which was killed. One thing was mended: a record whose own hash had been taken out was refused as a member, but its cost still counted in the budget. Its cost is refused too now.
+
 ## Files
 
 - `member_cost.json`: cost, friction, volume and file sizes of each member. No arrival and no reach.

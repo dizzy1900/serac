@@ -44,7 +44,12 @@ from serac.models.runout.launch import (
     statistics_source_sha256,
 )
 from serac.models.runout.library import RECORDING_SOURCES, solver_source_sha256
-from serac.models.runout.member_run import ChangedMemberError, MemberStore, StoredMember
+from serac.models.runout.member_run import (
+    ChangedMemberError,
+    MemberStore,
+    StoredMember,
+    record_digest,
+)
 from serac.models.runout.params import SOLVER_VERSION
 from serac.models.runout.preregistration import (
     PREREGISTRATION_SHA256,
@@ -891,7 +896,9 @@ def test_the_budget_stops_the_ensemble(tmp_path: Path) -> None:
 
 
 def test_time_spent_on_other_blocks_counts(tmp_path: Path) -> None:
-    _write(tmp_path / "library" / "library-0000" / "run.json", {"core_s": 41 * 3600.0})
+    spent = {"core_s": 41 * 3600.0}
+    spent["digest"] = record_digest(spent)  # type: ignore[assignment]
+    _write(tmp_path / "library" / "library-0000" / "run.json", spent)
     store = _Store(tmp_path, core_s=1.0)
     with pytest.raises(LaunchRefusedError, match="budget"):
         launcher._run(store, block("verification"), [0])
@@ -1513,6 +1520,9 @@ def test_a_changed_cost_of_a_stored_member_is_refused(slope_store: MemberStore) 
     with pytest.raises(ChangedMemberError, match=r"run\.json"):
         _slope_member(slope_store)
     with pytest.raises(LaunchRefusedError, match="changed since it was stored"):
+        launcher._core_s(path)
+    _write(path, {k: v for k, v in _run_json(slope_store).items() if k != "digest"})
+    with pytest.raises(LaunchRefusedError, match="holds no hash"):
         launcher._core_s(path)
 
 

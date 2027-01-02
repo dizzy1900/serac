@@ -78,8 +78,9 @@ from serac.models.runout.terrain import CorridorTerrain
 OUTCOME_FILENAME = "outcome.parquet"
 RUN_FILENAME = "run.json"
 UNFINISHED = ".unfinished"
-DIGEST = "digest"
 """Added to the name of `run.json` until everything else about the member is on disk."""
+DIGEST = "digest"
+"""The entry of `run.json` that holds the hash of all its other entries (`record_digest`)."""
 
 
 def record_digest(document: dict[str, Any]) -> str:

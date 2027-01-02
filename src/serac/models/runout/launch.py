@@ -911,10 +911,10 @@ def _core_s(path: Path) -> float:
     """The core seconds a finished member took. The budget cannot be kept without them."""
     file = _json(path)
     spent = _number(file.content.get("core_s"))
-    if DIGEST in file.content and file.content[DIGEST] != record_digest(file.content):
-        raise LaunchRefusedError(f"{path} was changed since it was stored")
     if not (math.isfinite(spent) and spent > 0.0):
         raise LaunchRefusedError(f"{path} does not say how long its member took: {file.fault}")
+    if file.content.get(DIGEST) != record_digest(file.content):
+        raise LaunchRefusedError(f"{path} was changed since it was stored, or holds no hash")
     return spent
 
 
