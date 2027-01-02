@@ -7,8 +7,8 @@ For the person who starts it. Written on 1 January 2027 by an AI agent (Claude),
 ## What it needs
 
 - **A computer that stays on, awake and online for four days,** with this repository and its environment (`uv sync --all-extras`). On a Mac, `caffeinate -i` below keeps it from sleeping when it is idle, and no more: keep it on power with the lid open.
-- **Disk:** 10 GB free. The trial and its Redis take @@DISK@@; the rest is for what else the computer does, because the feed stops below 200 MB.
-- **Memory:** @@MEM@@
+- **Disk:** 10 GB free. The trial and its Redis take less than 1 GB by an estimate; the rest is for what else the computer does, because the feed stops below 200 MB.
+- **Memory:** 2 GB free, by an estimate for all programs and Redis together. Give Redis no limit below 1 GB: its largest topic alone holds some 190 MB after half a day.
 - **An empty Redis 7 or newer that only this trial uses,** and that writes down what it takes. Start one of its own as below. **Port 6379 may belong to another program:** never use a Redis that you did not start.
 
 ## The commands, in order
