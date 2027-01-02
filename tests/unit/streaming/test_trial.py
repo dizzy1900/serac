@@ -554,6 +554,9 @@ def test_two_trials_on_one_bus_are_refused_though_it_is_still_empty(
     assert not (tmp_path / "t").exists()
     trials._hold_bus("127.0.0.1:6399/0").close()  # it is free again
     trials._hold_bus("127.0.0.1:6399/1").close()
+    monkeypatch.setattr(trials.tempfile, "gettempdir", lambda: str(tmp_path / "none"))
+    with pytest.raises(trials.RefusedError, match="cannot tell whether another trial"):
+        trials._hold_bus("127.0.0.1:6399/0")
 
 
 @pytest.mark.parametrize(

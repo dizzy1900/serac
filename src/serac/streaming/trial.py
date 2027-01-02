@@ -976,7 +976,11 @@ def _hold_bus(bus_name: str) -> IO[Any]:
     the bus empty. Then two detectors share the signal, and neither trial is worth anything."""
     same = bus_name.replace("localhost:", "127.0.0.1:")
     name = hashlib.blake2b(same.encode(), digest_size=8).hexdigest()
-    mine = (Path(tempfile.gettempdir()) / f"serac-trial-{name}.lock").open("a")
+    path = Path(tempfile.gettempdir()) / f"serac-trial-{name}.lock"
+    try:
+        mine = path.open("a")
+    except OSError as exc:  # another user's, for one
+        raise RefusedError(f"cannot tell whether another trial runs on {bus_name}: {exc}") from exc
     try:
         fcntl.flock(mine, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError as exc:
