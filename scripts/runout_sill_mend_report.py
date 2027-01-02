@@ -73,6 +73,7 @@ def make_record(work: Path, tests: Path | None) -> dict[str, Any]:
         "held_back_seed": study.HELD_SEED,
         "held_back_beds": held,
         "processor_hours": round(sum(run["processor_s"] for run in runs) / 3600.0, 2),
+        "runs_that_failed": sum(1 for run in runs if "failed" in run["result"]),
         "tests": tests_of(tests),
         "runs": [
             {"part": run["part"], "kind": run["kind"], "options": run["options"],
@@ -122,8 +123,36 @@ class Record:
         return None
 
     def beds(self, held: bool = False) -> list[str]:
+        """The beds with limits, without one whose flow reaches the station over no pass at all
+        (the reference's share is not above zero): the table of the reference shows that one."""
         names = {run["options"]["bed"] for run in self.find("limit")}
-        return sorted(name for name in names if name.startswith("H") == held)
+        found = []
+        for name in sorted(names):
+            limit = self.limit(name, "reference", REFERENCE_M)
+            unusable = kind_of(name) == "pass" and limit is not None and limit <= 0.0
+            if name.startswith("H") == held and not unusable:
+                found.append(name)
+        return found
+
+    def every_bed(self) -> list[str]:
+        names = {run["options"]["bed"] for run in self.find("limit")}
+        return sorted(name for name in names if not name.startswith("H"))
+
+
+def arrival_at(record: Record, bed: str, amount: float, scheme: str, dx: float,
+               place: float = 0.0, switches: Iterable[str] = (), cfl: float | None = None,
+               ) -> tuple[bool, float | None]:  # fmt: skip
+    """Whether a run with a set amount of water is in the record, whatever part it was made
+    for, and its arrival. Runs that read the arrival at another depth or lay the ground of a
+    cell otherwise are not taken; of several the one that stopped at its arrival comes first."""
+    found = [
+        run for run in record.find("at", bed=bed, amount=amount, scheme=scheme, dx=dx,
+                                   switches=list(switches))
+        if run["options"].get("place", 0.0) == place and run["options"].get("cfl") == cfl
+        and run["options"].get("depth") is None and run["options"].get("rule") is None
+    ]  # fmt: skip
+    found.sort(key=lambda run: bool(run["options"].get("to_the_end")))
+    return (True, decisive(found[0]["result"])) if found else (False, None)
 
 
 def kind_of(bed: str) -> str:
@@ -231,6 +260,68 @@ def t_climb(record: Record) -> str:
     return table(["Run", *(f"{dx:g} m" for dx in cells)], rows)
 
 
+def t_tip(record: Record) -> str:
+    """The share of the head up to which water 0.5 m deep climbs an endless slope, by the height
+    of a cell, `slope * dx`: on such a slope only that product counts."""
+    rows = []
+    runs = record.find("tip")
+    if not runs:
+        return "No such run is in the record."
+    heights = sorted({run["options"]["slope"] * run["options"]["dx"] for run in runs},
+                     reverse=True)  # fmt: skip
+
+    def row(label: str, depth: str, **options: Any) -> None:
+        texts = []
+        for height in heights:
+            found = [
+                run["result"] for run in record.find("tip", **options)
+                if abs(run["options"]["slope"] * run["options"]["dx"] - height) < 1e-9
+                and "failed" not in run["result"]
+            ]  # fmt: skip
+            shares = sorted({round(each["share_reached"][depth], 2) for each in found})
+            texts.append(" and ".join(f"{share:.2f}" for share in shares))
+        rows.append([label, f"{depth} m", *texts])
+
+    one = runs[0]["result"]
+    for depth in ("0.5", "1", "0.1"):
+        rows.append(["**exact**", f"{depth} m",
+                     *(f"**{one['exact_share'][depth]:.2f}**" for _ in heights)])  # fmt: skip
+        row("independent scheme", depth, scheme="reference")
+        row("v0.7.0 with `cos(theta)` = 1", depth, scheme="solver", cosine=False)
+        row("v0.7.0", depth, scheme="solver", cosine=True)
+        for setting in MEASURED[1:]:
+            row(setting, depth, scheme="solver", switches=record.settings[setting])
+    return table(["Run", "Water at least", *(f"{height:g} m" for height in heights)], rows)
+
+
+def t_pass_own(record: Record) -> str:
+    """The limits of the passes against this solver's own on 3.75 m cells, in hundredths of the
+    head; plus is the late side."""
+    rows = []
+    for bed in record.beds():
+        if kind_of(bed) != "pass":
+            continue
+        for surge in surges(bed):
+            fine = record.limit(bed, "solver", REFERENCE_M, surge)
+            other = record.limit(bed, "reference", REFERENCE_M, surge)
+            if fine is None or other is None:
+                continue
+            for dx in CELLS_M:
+                texts = []
+                for setting in MEASURED:
+                    found = [
+                        record.limit(bed, "solver", dx, surge, place, record.settings[setting])
+                        for place in PLACES
+                    ]
+                    texts.append(spread([None if each is None else 100.0 * (fine - each)
+                                         for each in found]))  # fmt: skip
+                rows.append([bed + (", first surge" if surge == "first" else ""),
+                             f"{fine:.3f}", signed(100.0 * (fine - other)), f"{dx:g} m",
+                             *texts])  # fmt: skip
+    head = ["Bed", "v0.7.0 on 3.75 m cells", "The reference against it", "Cells", *MEASURED]
+    return table(head, rows)
+
+
 def t_wedge(record: Record) -> str:
     cells = (60.0, 30.0, 15.0, 7.5, 3.75)
     rows = []
@@ -250,27 +341,33 @@ def t_wedge(record: Record) -> str:
 
 def t_reference(record: Record) -> str:
     rows = []
-    for bed in record.beds():
+    for bed in record.every_bed():
         for surge in surges(bed):
             digits = 3 if kind_of(bed) == "pass" else 2
             fine = [record.limit(bed, "reference", dx, surge) for dx in (15.0, 7.5, 3.75, 1.875)]
             coarse = [record.limit(bed, "reference", dx, surge) for dx in CELLS_M]
-            own = [record.limit(bed, "solver", dx, surge) for dx in (15.0, 7.5)]
+            own = [record.limit(bed, "solver", dx, surge) for dx in (15.0, 7.5, 3.75)]
             verdict = settled(record, bed, surge)
             rows.append([
                 bed + (", first surge" if surge == "first" else ""),
                 *(number(each, digits, "none") for each in (*coarse, *fine)),
                 "" if verdict is None else ("yes" if verdict else "**no**"),
-                *(number(each, digits, "none") for each in own),
+                *(number(each, digits, "") for each in own),
             ])  # fmt: skip
     head = ["Bed", "60 m", "30 m", "15 m", "7.5 m", "3.75 m", "1.875 m", "Settled",
-            "v0.7.0, 15 m", "7.5 m"]  # fmt: skip
+            "v0.7.0, 15 m", "7.5 m", "3.75 m"]  # fmt: skip
     return table(head, rows)
 
 
 def limit_errors(record: Record, bed: str, surge: str, dx: float, setting: str,
-                 places: tuple[float, ...] = PLACES) -> list[float | None]:  # fmt: skip
+                 places: tuple[float, ...] | None = None) -> list[float | None]:  # fmt: skip
+    """The errors of a setting's limits at the places of the grid where v0.7.0 has a limit."""
     switches = record.settings[setting]
+    if places is None:
+        places = tuple(
+            place for place in PLACES
+            if record.limit(bed, "solver", dx, surge, place) is not None
+        )  # fmt: skip
     return [
         error(record, bed, surge, record.limit(bed, "solver", dx, surge, place, switches))
         for place in places
@@ -309,16 +406,17 @@ PASS_LIMIT = {60.0: 5.0, 30.0: 3.0}
 
 
 def verdicts(record: Record, held: bool = False) -> dict[str, dict[str, Any]]:
-    """Section 6 of the plan, for the limits: per kind of bed and setting, whether every settled
-    bed is within the limit at all four places, and whether the error is at most half of
-    v0.7.0's. Pools and sills: 5 % at 60 m and 3 % at 30 m. Passes: 0.05 and 0.03 of the head."""
+    """Section 6 of the plan, for the limits: per kind of bed and setting, and per cell size,
+    whether every settled bed is within the limit at every place of the grid that was run, and
+    on how many beds the error is at most half of v0.7.0's at every place. Pools and sills: 5 %
+    at 60 m and 3 % at 30 m. Passes: 0.05 and 0.03 of the head."""
     out: dict[str, dict[str, Any]] = {}
     for kind in ("pass", "sill", "pools"):
         for setting in MEASURED:
             worst: dict[float, float] = {}
-            missing = halved_everywhere = 0
-            within = True
-            counted = 0
+            missing = counted = 0
+            halved_at = dict.fromkeys(CELLS_M, 0)
+            within = dict.fromkeys(CELLS_M, True)
             for bed in record.beds(held):
                 if kind_of(bed) != kind:
                     continue
@@ -326,7 +424,6 @@ def verdicts(record: Record, held: bool = False) -> dict[str, dict[str, Any]]:
                     if not settled(record, bed, surge):
                         continue
                     counted += 1
-                    halved = True
                     for dx in CELLS_M:
                         found = limit_errors(record, bed, surge, dx, setting)
                         before = limit_errors(record, bed, surge, dx, "v0.7.0")
@@ -335,15 +432,14 @@ def verdicts(record: Record, held: bool = False) -> dict[str, dict[str, Any]]:
                         if real:
                             worst[dx] = max(worst.get(dx, 0.0), max(real))
                         bound = (PASS_LIMIT if kind == "pass" else SILL_LIMIT)[dx]
-                        within &= bool(real) and len(real) == len(found) and max(real) <= bound
-                        for now, was in zip(found, before, strict=True):
-                            halved &= (
-                                now is not None and was is not None and (abs(now) <= 0.5 * abs(was))
-                            )
-                    halved_everywhere += halved
+                        within[dx] &= len(real) == len(found) > 0 and max(real) <= bound
+                        halved_at[dx] += bool(found) and all(
+                            now is not None and was is not None and abs(now) <= 0.5 * abs(was)
+                            for now, was in zip(found, before, strict=True)
+                        )
             out[f"{kind}: {setting}"] = {
                 "beds": counted, "worst": worst, "without_a_limit": missing, "within": within,
-                "beds_halved_at_every_place": halved_everywhere,
+                "beds_halved_at_every_place": halved_at,
             }  # fmt: skip
     return out
 
@@ -358,11 +454,12 @@ def t_verdict(record: Record, held: bool = False) -> str:
             kind, setting, str(found["beds"]),
             *(number(found["worst"].get(dx), 1, "none") for dx in CELLS_M),
             str(found["without_a_limit"]),
-            "yes" if found["within"] else "no",
-            f"{found['beds_halved_at_every_place']} of {found['beds']}",
+            *("yes" if found["within"][dx] else "no" for dx in CELLS_M),
+            *(f"{found['beds_halved_at_every_place'][dx]} of {found['beds']}" for dx in CELLS_M),
         ])  # fmt: skip
     head = ["Rise", "Setting", "Settled beds", "Worst at 60 m", "at 30 m", "Runs without a limit",
-            "Within the plan's limit", "Beds with the error halved everywhere"]  # fmt: skip
+            "Within the limit at 60 m", "at 30 m", "Beds with the error halved at 60 m",
+            "at 30 m"]  # fmt: skip
     return table(head, rows)
 
 
@@ -375,7 +472,9 @@ def amounts(record: Record, bed: str) -> list[tuple[str, float]]:
     named = []
     for amount in found:
         label = f"{amount - limit:+.2f}" if kind_of(bed) == "pass" else f"{amount / limit:.2f}"
-        named.append((label, amount))
+        named.append(
+            ("half the head" if (kind_of(bed), amount) == ("pass", 0.5) else label, amount)
+        )
     return named
 
 
@@ -390,17 +489,16 @@ def t_at(record: Record, held: bool = False) -> str:
     rows = []
     for bed in record.beds(held):
         for label, amount in amounts(record, bed):
-            reference = decisive(record.one("at", part="at", bed=bed, amount=amount,
-                                            scheme="reference"))  # fmt: skip
-            if not record.find("at", bed=bed, amount=amount, scheme="solver", place=0.25):
+            known, reference = arrival_at(record, bed, amount, "reference", REFERENCE_M)
+            if not known or not record.find("at", bed=bed, amount=amount, scheme="solver",
+                                            place=0.25):  # fmt: skip
                 continue
             for dx in CELLS_M:
                 texts = []
                 for setting in MEASURED:
                     times = [
-                        decisive(record.one("at", bed=bed, amount=amount, scheme="solver", dx=dx,
-                                            place=place, switches=record.settings[setting],
-                                            cfl=None, depth=None, rule=None))
+                        arrival_at(record, bed, amount, "solver", dx, place,
+                                   record.settings[setting])[1]
                         for place in PLACES
                     ]  # fmt: skip
                     came = [each for each in times if each is not None]
@@ -554,9 +652,8 @@ def t_steps(record: Record) -> str:
                 texts = []
                 for place in PLACES[::2]:
                     times = [
-                        decisive(record.one("at", bed=bed, amount=amount, scheme="solver", dx=dx,
-                                            place=place, switches=record.settings[setting],
-                                            cfl=cfl, depth=None, rule=None))
+                        arrival_at(record, bed, amount, "solver", dx, place,
+                                   record.settings[setting], cfl)[1]
                         for cfl in (None, 0.225, 0.1)
                     ]  # fmt: skip
                     texts.append(", ".join(number(each, 0) for each in times))
@@ -716,6 +813,8 @@ def tables(record: Record) -> dict[str, str]:
     made: dict[str, Callable[[], str]] = {
         "critical": lambda: t_critical(record),
         "climb": lambda: t_climb(record),
+        "tip": lambda: t_tip(record),
+        "pass own": lambda: t_pass_own(record),
         "wedge": lambda: t_wedge(record),
         "reference": lambda: t_reference(record),
         "limits": lambda: t_limits(record),

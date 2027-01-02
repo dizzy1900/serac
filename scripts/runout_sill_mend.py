@@ -455,6 +455,56 @@ def run_climb(scheme: str, dx: float, switches: list[str] | None = None) -> Resu
     }  # fmt: skip
 
 
+TIP_DEPTHS_M = (0.1, 0.5, 1.0)
+
+
+def run_tip(scheme: str, dx: float, slope: float, switches: list[str] | None = None,
+            cosine: bool = True) -> Result:  # fmt: skip
+    """How high water of a given depth climbs: a block sent up an endless even slope, no friction.
+
+    On an even slope the equations are those of a level floor seen from a frame that is slowed by
+    the pull along the slope, so the front of the block is the fan of a dam break that is carried
+    along. Water `d` deep is found at most `(u + 2 c - 3 sqrt(g d))^2 / 2g` above the front of the
+    block at the start, with `c = sqrt(g h)`; that holds until the fans of front and rear meet,
+    which is later than the highest moment here. The solver's equations weigh `g` by
+    `cos(theta)`, so its own exact value is the same with `g cos(theta)`; with `cosine` false the
+    solver runs with `cos(theta) = 1`. Heights are given as shares of the head `h + u^2 / 2g`.
+    """
+    depth, speed, low, high = 5.0, 40.0, 600.0, 1500.0
+    head = depth + speed**2 / (2.0 * GRAVITY)
+    strip = core.Strip(lambda x: slope * x, 3900.0, (low, high), depth, speed, SMOOTH["mu"],
+                       SMOOTH["xi"], ())  # fmt: skip
+    x, bed, h0, q0 = core.cells(strip, dx)
+    reached = dict.fromkeys(TIP_DEPTHS_M, -math.inf)
+    t_end = 1.3 * (speed + 2.0 * math.sqrt(GRAVITY * depth)) / (GRAVITY * slope)
+
+    def see(t: float, h: F64, q: F64) -> bool:
+        for d in TIP_DEPTHS_M:
+            deep = np.flatnonzero(h >= d)
+            if deep.size:
+                reached[d] = max(reached[d], float(x[deep[-1]]))
+        return t >= t_end
+
+    if scheme == "solver":
+        names = (*(() if cosine else ("no cosine",)), *(switches or ()))
+        core.run_solver(bed, h0, q0, dx, SMOOTH["mu"], SMOOTH["xi"], see, switches=names,
+                        t_end=t_end + 1.0)  # fmt: skip
+    else:
+        core.run_reference(bed, h0, q0, dx, SMOOTH["mu"], SMOOTH["xi"], see, t_end=t_end + 1.0)
+
+    def exact(d: float, weight: float) -> float:
+        g = GRAVITY * weight
+        return float((speed + 2.0 * math.sqrt(g * depth) - 3.0 * math.sqrt(g * d)) ** 2 / (2 * g))
+
+    cos_theta = 1.0 / math.sqrt(1.0 + slope**2)
+    return {
+        "share_reached": {f"{d:g}": slope * (reached[d] - high) / head for d in TIP_DEPTHS_M},
+        "exact_share": {f"{d:g}": exact(d, 1.0) / head for d in TIP_DEPTHS_M},
+        "exact_share_with_cosine": {f"{d:g}": exact(d, cos_theta) / head for d in TIP_DEPTHS_M},
+        "half_a_cell_is_a_share_of": 0.5 * dx * slope / head,
+    }
+
+
 def run_stop(scheme: str, dx: float, switches: list[str] | None = None) -> Result:
     """A long sheet sent up an even slope of 10 % with Coulomb friction alone (`mu` 0.15): the
     speed of its middle after 10 s and when it stops, against `u - a t`. In the reference `a` is
@@ -559,7 +609,7 @@ JOBS: dict[str, Callable[..., Result]] = {
     "limit": run_limit,
     "handed": run_handed,
     "critical": run_critical,
-    "climb": run_climb,
+    "climb": run_climb, "tip": run_tip,
     "stop": run_stop,
     "wedge": run_wedge,
     "energy": run_frictionless_energy,
@@ -664,6 +714,19 @@ def exact(work: Path) -> Iterator[Job]:
             yield job("exact", "climb", scheme="solver", dx=dx, switches=list(names))
             yield job("exact", "stop", scheme="solver", dx=dx, switches=list(names))
             yield job("exact", "wedge", scheme="solver", dx=dx, share=0.8, switches=list(names))
+
+
+def tip(work: Path) -> Iterator[Job]:
+    """The exact climb of water of a given depth, added after the plan (section 4, check 2)."""
+    for slope in (0.2, 0.1):
+        for dx in (60.0, 30.0, 15.0, 7.5, 3.75):
+            yield job("tip", "tip", scheme="reference", dx=dx, slope=slope)
+            for cosine in (True, False):
+                yield job("tip", "tip", scheme="solver", dx=dx, slope=slope, cosine=cosine)
+        for name in MEASURED[1:]:
+            for dx in CELLS_M:
+                yield job("tip", "tip", scheme="solver", dx=dx, slope=slope,
+                          switches=list(SETTINGS[name]))  # fmt: skip
 
 
 def cause(work: Path) -> Iterator[Job]:
@@ -780,6 +843,22 @@ def at(work: Path, names: tuple[str, ...] = USED, places: tuple[float, ...] = PL
                                   place=place, switches=list(SETTINGS[name]))  # fmt: skip
 
 
+def far(work: Path) -> Iterator[Job]:
+    """Harm 6 of the plan: far from the limit, at 1.25 times the reference's depth and on a pass
+    at half the head, the settings of `MEASURED` at four places."""
+    for bed in USED:
+        if bed_of(bed).kind == "pass":
+            amount = 0.5
+        else:
+            amount = next(value for label, value in amounts(work, bed) if label == "1.25")
+        yield job("far", "at", bed=bed, amount=amount, scheme="reference", dx=REFERENCE_M)
+        for dx in CELLS_M:
+            for place in PLACES:
+                for name in MEASURED:
+                    yield job("far", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
+                              place=place, switches=list(SETTINGS[name]))  # fmt: skip
+
+
 def steps(work: Path) -> Iterator[Job]:
     """The arrival at 1.10 times the reference's limit under shorter steps."""
     for bed in ("W1", "W2", "W3", "S1"):
@@ -835,7 +914,7 @@ def held(work: Path) -> Iterator[Job]:
 
 PARTS: dict[str, Callable[[Path], Iterator[Job]]] = {
     "ref": ref, "exact": exact, "cause": cause, "handed": handed, "screen": screen, "mend": mend,
-    "at": at,
+    "at": at, "far": far, "tip": tip,
     "steps": steps, "harm": harm, "held ref": held_ref, "held": held,
 }  # fmt: skip
 """`held ref` and `held` are run only when named with `--only`: the held-back beds come last."""
