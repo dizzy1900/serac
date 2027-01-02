@@ -62,3 +62,72 @@ def test_it_does_not_link_to_a_file_that_gives_a_result_away(repo_root: Path) ->
     text = (repo_root / PAGE).read_text(encoding="utf-8")
     linked = [t for t in LINK.findall(text) if any(name in t for name in CLOSED)]
     assert not linked, f"{PAGE} links to files that the owner is asked to keep closed: {linked}"
+
+
+SHEET = Path("docs/OWNER_SHEET.md")
+GAPS = Path("docs/KNOWN_GAPS.md")
+
+
+def _page_questions(repo_root: Path) -> tuple[set[int], set[int]]:
+    """Open and answered questions of the long page: its form and summary say which are which."""
+    text = (repo_root / PAGE).read_text(encoding="utf-8")
+    form = re.search(r"```text\n(.*?)\n```", text, re.DOTALL)
+    assert form
+    waiting = text.partition("**Not in the form, because they wait:**")[2]
+    asked = re.findall(r"^Q(\d+)[a-z]?\b", form[1], re.MULTILINE) + re.findall(r"\bQ(\d+)", waiting)
+    open_ = {int(n) for n in asked}
+    rows = re.findall(r"^\| \*\*Q(\d+)[a-z]?\*\* \|(.*)$", text, re.MULTILINE)
+    answered = {int(n) for n, rest in rows if "**answered**" in rest}
+    answered |= {int(n) for n in re.findall(r"^- \*\*Q(\d+), ", text, re.MULTILINE)}
+    return open_, answered
+
+
+def test_the_sheet_and_the_page_have_the_same_open_questions(repo_root: Path) -> None:
+    open_, answered = _page_questions(repo_root)
+    assert not open_ & answered
+    page = (repo_root / PAGE).read_text(encoding="utf-8")
+    assert open_ | answered == {int(n) for n in re.findall(r"\bQ(\d+)", page)}
+    sheet = (repo_root / SHEET).read_text(encoding="utf-8")
+    items = [int(n) for n in re.findall(r"^- \*\*Q(\d+)[a-z]?\.?\*\*", sheet, re.MULTILINE)]
+    assert set(items) == open_
+    summary = re.findall(r"^\| \*\*Q(\d+)[a-z]?\*\* \|", page, re.MULTILINE)
+    assert {int(n) for n in summary} - answered <= open_
+
+
+def test_the_sheet_counts_the_gaps_that_wait_as_the_table_does(repo_root: Path) -> None:
+    table = (repo_root / GAPS).read_text(encoding="utf-8")
+    waiting: dict[int, int] = {}
+    for row in re.findall(r"^\| \d+ \| (.+) \|$", table, re.MULTILINE):
+        _, verdict, _, who = row.split(" | ")
+        if verdict == "closed" or not who.startswith("owner"):
+            continue
+        named = {int(n) for n in re.findall(r"Q(\d+)", who)}
+        for low, high in re.findall(r"Q(\d+) to Q(\d+)", who):
+            named |= set(range(int(low), int(high) + 1))
+        for n in named:
+            waiting[n] = waiting.get(n, 0) + 1
+    sheet = (repo_root / SHEET).read_text(encoding="utf-8")
+    items = re.findall(r"^- \*\*Q(\d+)[a-z]?\.?\*\*(.*)$", sheet, re.MULTILINE)
+    assert items
+    for number, line in items:
+        said = re.findall(r"Waiting: (\d+)", line)
+        if said:
+            assert [int(n) for n in said] == [waiting.get(int(number), 0)], f"Q{number}"
+        elif int(number) not in (11, 12):  # split into two lines, and no gap names them
+            assert int(number) not in waiting, f"Q{number} does not say how many gaps wait"
+
+
+def test_the_sheet_is_short_and_safe_for_a_blind_owner(repo_root: Path) -> None:
+    text = (repo_root / SHEET).read_text(encoding="utf-8")
+    assert len(text.splitlines()) <= 60
+    assert "If you will draw the source outlines, stop here" in text.partition("\n## ")[0]
+    for transect in ("rasuwagadhi", "gyirong", "syabrubesi", "betrawati", "galchhi"):
+        assert transect not in text.lower(), transect
+    linked = LINK.findall(text)
+    assert linked
+    assert not [t for t in linked if any(name in t for name in CLOSED)]
+    assert all((repo_root / SHEET.parent / t.partition("#")[0]).is_file() for t in linked)
+
+
+def test_the_sheet_is_linked_from_the_page(repo_root: Path) -> None:
+    assert SHEET.name in LINK.findall((repo_root / PAGE).read_text(encoding="utf-8"))
