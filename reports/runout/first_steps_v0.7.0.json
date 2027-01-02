@@ -1,6 +1,6 @@
 {
  "provenance": "simulated",
- "generated_at": "2027-01-01T23:44:08+00:00",
+ "generated_at": "2027-01-02T00:09:17+00:00",
  "generated_by": "scripts/runout_first_steps.py",
  "plan": "reports/runout/FIRST_STEPS_PLAN.md",
  "solver": "serac-swe-voellmy v0.7.0",
@@ -13,9 +13,9 @@
   20000.0,
   40000.0
  ],
- "runs": 2201,
+ "runs": 2207,
  "runs_that_failed": 0,
- "processor_minutes": 243.2,
+ "processor_minutes": 286.3,
  "start": {
   "depth 0.05, mu 0.02, slope 0.2, xi 500.0": {
    "30 m": {
@@ -14309,6 +14309,21 @@
      "processor_s": 7.26
     }
    },
+   "1.875 m": {
+    "independent scheme": {
+     "arrival_s": [
+      112.1,
+      296.301,
+      687.617,
+      1730.37,
+      4611.67
+     ],
+     "steps": 171328,
+     "steps_in_the_first_60_s": 4421,
+     "ran_to_s": 4611.68,
+     "processor_s": 260.76
+    }
+   },
    "15 m": {
     "CFL 0.05": {
      "arrival_s": [
@@ -14774,6 +14789,21 @@
      "processor_s": 754.26
     }
    },
+   "1.875 m": {
+    "independent scheme": {
+     "arrival_s": [
+      82.8853,
+      204.626,
+      475.827,
+      1213.77,
+      3259.79
+     ],
+     "steps": 154963,
+     "steps_in_the_first_60_s": 5615,
+     "ran_to_s": 3259.82,
+     "processor_s": 234.02
+    }
+   },
    "3.75 m": {
     "independent scheme": {
      "arrival_s": [
@@ -15016,6 +15046,34 @@
      "processor_s": 5.61
     }
    },
+   "7.5 m": {
+    "CFL 0.05": {
+     "arrival_s": [
+      67.0565,
+      177.104,
+      630.038,
+      3374.41,
+      11742.8
+     ],
+     "steps": 267399,
+     "steps_in_the_first_60_s": 6860,
+     "ran_to_s": 11742.8,
+     "processor_s": 1082.72
+    },
+    "independent scheme": {
+     "arrival_s": [
+      66.9425,
+      176.339,
+      628.376,
+      3369.88,
+      11729.3
+     ],
+     "steps": 66858,
+     "steps_in_the_first_60_s": 1733,
+     "ran_to_s": 11729.4,
+     "processor_s": 34.59
+    }
+   },
    "60 m": {
     "exact friction": {
      "arrival_s": [
@@ -15226,21 +15284,6 @@
      "processor_s": 2.22
     }
    },
-   "7.5 m": {
-    "independent scheme": {
-     "arrival_s": [
-      66.9425,
-      176.339,
-      628.376,
-      3369.88,
-      11729.3
-     ],
-     "steps": 66858,
-     "steps_in_the_first_60_s": 1733,
-     "ran_to_s": 11729.4,
-     "processor_s": 34.59
-    }
-   },
    "15 m": {
     "CFL 0.05": {
      "arrival_s": [
@@ -15269,6 +15312,21 @@
      "steps_in_the_first_60_s": 3476,
      "ran_to_s": 11730.7,
      "processor_s": 117.31
+    }
+   },
+   "1.875 m": {
+    "independent scheme": {
+     "arrival_s": [
+      66.9163,
+      176.374,
+      628.567,
+      3370.69,
+      11731.4
+     ],
+     "steps": 267454,
+     "steps_in_the_first_60_s": 6967,
+     "ran_to_s": 11731.5,
+     "processor_s": 417.61
     }
    }
   },
@@ -15736,6 +15794,21 @@
      "processor_s": 170.95
     }
    },
+   "1.875 m": {
+    "independent scheme": {
+     "arrival_s": [
+      162.581,
+      484.126,
+      1145.49,
+      2840.95,
+      7441.38
+     ],
+     "steps": 207280,
+     "steps_in_the_first_60_s": 3550,
+     "ran_to_s": 7441.42,
+     "processor_s": 309.49
+    }
+   },
    "3.75 m": {
     "independent scheme": {
      "arrival_s": [
@@ -16199,6 +16272,21 @@
      "steps_in_the_first_60_s": 959,
      "ran_to_s": 5998.05,
      "processor_s": 21.31
+    }
+   },
+   "1.875 m": {
+    "independent scheme": {
+     "arrival_s": [
+      138.862,
+      390.135,
+      911.942,
+      2271.25,
+      5996.12
+     ],
+     "steps": 189219,
+     "steps_in_the_first_60_s": 3857,
+     "ran_to_s": 5996.14,
+     "processor_s": 283.53
     }
    },
    "15 m": {

@@ -39,8 +39,8 @@ The plan is [`FIRST_STEPS_PLAN.md`](FIRST_STEPS_PLAN.md), committed and pushed b
 **How much of the arrival error is the steps.** Against references on cells of 3.75 m the solver arrives up to 2.1 % late at 60 m cells
 and up to 1.3 % at 30 m. At 2 km the steps make it late and the coarse cells make it early at 60 m, so the two partly cancel, and on the steep
 valleys short steps alone bring the arrival no nearer to the reference.
-From 10 km on the steps are at most 0.33 points, towards early, and what stays is up to 1.7 points late at 60 m. That is the cells, or a difference between the solver and the scheme of the reference, which
-is up to 0.8 %. Curing the steps would not cure the arrival there: it would make it slightly later.
+From 10 km on the steps are at most 0.33 points, towards early, and what stays is up to 1.7 points late at 60 m. On the steeper valleys that is the
+cells (section 4). Curing the steps would not cure the arrival there: it would make it slightly later.
 
 ## 2. Where this page leaves the plan
 
@@ -54,7 +54,6 @@ is up to 0.8 %. Curing the steps would not cure the arrival there: it would make
    by the same 2.5 m. An even sheet at 0.99 of its yield was run beside it and is the real test.
 5. **"Worse by more than one point" for tests that stay missed** was read from the number in each message, by hand.
 6. **The solver was not run on 3.75 m cells.** It would have taken several hours of processor time, and the references agreed without it.
-   Its runs on 7.5 m cells for three valleys, and the independent scheme on 1.875 m, end after this was written (section 4).
 7. **Two harms of the plan were not measured:** whether a depth is mended below zero more often, and mass in the runs on valleys,
    sheets, pools and the bowl. The bowl's limit of 1 % is passed by v0.7.0 itself, so it could not be applied as written.
 8. **The tests of "both" ran before a small repair of the switch** for steps taken by hand. It touches only tests of the compiled step, which are
@@ -160,8 +159,10 @@ at a CFL number of 0.45, then (in brackets) the part from the steps and the part
 
 In seconds the whole error at 60 m is 0.5 to 1.6 s at 2 km, 7 to 8 s at 10 km on the steep valleys, and 29 to 76 s at 40 km.
 
-**Are the references good enough?** The independent scheme changes by at most 0.21 % between 7.5 and 3.75 m. The solver itself on 15 m
-cells with a CFL number of 0.05 is within 0.8 % of it at every station, and on 7.5 m within 0.33 % where it was run. Both are inside the 1 % that the plan
+**Are the references good enough?** The independent scheme changes by at most 0.21 % from 7.5 to 3.75 m cells, and by at most 0.33 % to
+1.875 m (the 3 % valley at 40 km; 0.15 % elsewhere). The solver with a CFL number of 0.05 is within 0.8 % of it on 15 m cells and within 0.42 % on
+7.5 m. On the three steeper valleys from 5 km on that distance roughly halves from 15 to 7.5 m, so there what stays does come from
+the cells. At 2 km and on the 3 % valley it does not shrink as clearly. All of it is inside the 1 % that the plan
 set, so every station counts as settled. A step part below about 0.3 % is no larger than that spread, but it is a difference between
 two runs on the same cells and does not use the reference. Between 20 and 40 km the time of the kinematic front is 4,527, 3,698, 2,870
 and 2,044 s on the four even slopes, and the reference takes 4,576, 3,726, 2,881 and 2,048 s: within 1.1 %.
@@ -205,10 +206,11 @@ Growth 0.45 and 0.05 were not put through the tests.
   | 15 m | 1,281 s | 1,255 s, -2.0 % | 1,291 s, +0.7 % | 1,278 s, -0.3 % | 1,520 s, +18.7 % | 1,755 s, +37.0 % | 1,952 s, +52.4 % |
   | 30 m | 1,453 s | 1,388 s, -4.5 % | 1,484 s, +2.1 % | 1,467 s, +0.9 % | 1,777 s, +22.3 % | 2,072 s, +42.5 % | 2,691 s, +85.1 % |
   | 45 m | 1,514 s | 1,462 s, -3.5 % | 1,609 s, +6.3 % | 1,524 s, +0.7 % | 1,991 s, +31.5 % | 2,261 s, +49.3 % | 2,626 s, +73.4 % |
+
   Exact friction is sooner at every placement. The centred drive is sooner at one placement and later at three, and v0.7.0
   itself misses the limit of 1,290 s with the grid moved 15 m. Shorter steps make the water later by 14 % and more at every placement, and it still
-  arrives. Moving the grid by less than a cell
-  changes the arrival of v0.7.0 by up to 18 %.
+  arrives. Moving the grid by less than a cell changes the
+  arrival of v0.7.0 by up to 18 %.
 - **Steep smooth bed** (`test_a_smooth_bed_steeper_than_it_is_deep_arrives_on_time[60.0]`): 11 % late against 10 allowed, with exact
   friction. v0.7.0 meets it at every CFL number tried.
 - **Stopped deposit** (`test_the_deposit_of_a_stopped_flow_does_not_creep`): at 60 m cells with exact friction alone, three cells at the foot
@@ -291,7 +293,8 @@ tables again with its own programs. **The recommendation stood. Several of the r
 4. The stopped deposit was described as left moving. It slumps once and rests. Corrected.
 5. Lower ends of five ranges in section 3 were those of 30 m cells; "1.2 to 1.9 s", "0.3 to 0.5 s" and "up to 7" were off. Corrected.
 6. "No mend is mended" stood below a row that met all limits. Corrected, and the CFL number 0.1 is in the table.
-7. "What stays comes from the cells", "mass in every run" and "1.4 points" said more than was shown. Corrected.
+7. "What stays comes from the cells", "mass in every run" and "1.4 points" said more than was shown. Corrected; for the cells, the runs on 7.5 m
+   that ended later show it on the steeper valleys.
 8. The known error of section 3 was not in the record, and three departures from the plan were not named. Done.
 
 It tried to refute, and could not: the derivation, the code of the switches (one mistake looked for in each), the one-column numbers, the tables of section 4, the lists
