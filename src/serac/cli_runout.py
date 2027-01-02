@@ -302,6 +302,7 @@ def launch_v2_command(
 ) -> None:
     """Run the pre-registered v2 ensemble. Refuses until every launch condition holds."""
     from serac.models.runout.launch import LaunchRefusedError, check_conditions, launch
+    from serac.models.runout.member_run import ChangedMemberError
     from serac.validation.runout_v2 import first_verification_failures
 
     if check:
@@ -311,7 +312,7 @@ def launch_v2_command(
         raise typer.Exit(0 if all(c.holds for c in conditions) else 1)
     try:
         progress = launch(repo, block, limit=limit, pilot=pilot, judge=first_verification_failures)
-    except LaunchRefusedError as exc:
+    except (LaunchRefusedError, ChangedMemberError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
     typer.echo(
@@ -320,14 +321,31 @@ def launch_v2_command(
     )
 
 
+@app.command("record-pilot-v2")
+def record_pilot_command(repo: RepoOpt = Path(".")) -> None:
+    """Write what the finished pilot measured into `launch_evidence.json`. Runs nothing."""
+    from serac.models.runout.launch import EVIDENCE_FILENAME, LaunchRefusedError, record_pilot
+    from serac.models.runout.member_run import ChangedMemberError
+
+    try:
+        hours, size = record_pilot(repo)
+    except (LaunchRefusedError, ChangedMemberError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"wrote the pilot rows of {EVIDENCE_FILENAME}")
+    typer.echo("for the row 'Timing pilot' of section 10 of the plan:")
+    typer.echo(f"{hours:.2f} core-hours, {size:.0f} bytes")
+
+
 @app.command("assemble-v2")
 def assemble_v2_command(repo: RepoOpt = Path(".")) -> None:
     """Write the v2 library, and the calibration report, from the finished blocks."""
     from serac.models.runout.launch import LaunchRefusedError, assemble
+    from serac.models.runout.member_run import ChangedMemberError
 
     try:
         typer.echo(str(assemble(repo)))
-    except LaunchRefusedError as exc:
+    except (LaunchRefusedError, ChangedMemberError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
 
