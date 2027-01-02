@@ -1,7 +1,7 @@
 # From the owner's answer to the first member
 
 The owner decides in Q3 which river bed may carry the new ensemble. This page lists what follows, who does it and how long it takes. **It answers nothing for the owner, and no bed is accepted.**
-An AI agent wrote it on 31 December 2026, and no person has reviewed it. The steps were tried on made-up valleys only. The solver was not run at Langtang.
+An AI agent wrote it on 31 December 2026, and no person has reviewed it. On 1 January 2027 steps 3 to 7 and 11 to 18 were carried out on a made-up valley of the real size, with few members, and the page was corrected ([report](../reports/runout_v2/rehearsal/REPORT.md)). Nobody has followed the corrected page. The solver was not run at Langtang.
 
 **In short:** carrying out the answer to Q3 is an hour of work. The first member still has to wait, because four other conditions are not met. Two of them need more answers from the owner (Q4 and Q5).
 
@@ -21,7 +21,7 @@ Both beds that meet L11 can be built by name, `lower-of-two` and `patch-breach`,
 
 ## The steps
 
-Times of the solver are estimates, explained below. The others are an agent's guess, unless it says "measured".
+Times of the solver are from [Time and disk](#time-and-disk). The others are an agent's guess, unless it says "measured".
 
 | | Step | Who | Time |
 |---|---|---|---|
@@ -114,20 +114,15 @@ The four other conditions are L2 to L5. The table also lists L9, which step 5 me
 
 ## Time and disk
 
-From `uv run python scripts/runout_bed_runs.py estimate`. **Nothing of this was measured on either bed.** All 884 registered runs, one process:
+Measured on 1 January 2027 with 32 real members on a made-up valley that has exactly the cells of a candidate bed ([the rehearsal](../reports/runout_v2/rehearsal/REPORT.md)). **Nothing of this was measured on either bed.** All 884 registered runs:
 
-| Bed | Main grid | Cells | Core-hours: low, central, high | MB |
+| Main grid | Core-hours | Days, one process on a busy laptop | Files | Plan's stops |
 |---|---|---|---|---|
-| today's | 60 m | 900,096 | 13, 33, 73 | 165 to 389 |
-| either candidate | 60 m | 1,203,579 | 13, 35, 98 | 165 to 520 |
-| today's | 30 m | 3,572,040 | 83, 264, 633 | 578 to 1,291 |
-| either candidate | 30 m | 4,812,210 | 83, 282, 854 | 578 to 1,739 |
+| 60 m, as registered | **136** (80 to 200) | 8 (4 to 11) | 293 MB | 40 core-hours, 512 MB |
+| 30 m, with its check at 15 m | **1,110** (540 to 1,980) | 63 (30 to 111) | 689 MB and the check | the same |
 
-- **So at 60 m the plan's stop at 40 core-hours may or may not hold, and at 30 m it does not.** Q4 gives 60 to 75 hours for 60 m: it scales one member (friction 0.05) on the corridor to all. That lies in the range.
-- **The table is too low** (1 January 2027). Its members stop when the flow rests, and the registered ones do not. Timed as registered on the same made-up valley, all 884 runs take about 94 core-hours at 60 m and 640 at 30 m on a busy laptop, and about two thirds of that on a quiet one ([`CELL_SIZE.md`](../reports/runout/CELL_SIZE.md), gap 267).
-- **Seconds of a member**, on today's grid: 40, 96 and 209 at 60 m, and 345, 1,100 and 2,644 at 30 m. They are from a made-up valley of Langtang's size with solver v0.7.0 (`reports/runout_benchmark/cost_v0.7.0.json`). The 209 is not. The valley gives 184 there. One member of four hours on
-  the corridor with v0.6.0, times 1.5 for six hours and 1.35 for the newer solver, gives more, so the larger figure is used. Members with very low friction may cost more than that.
-- **The larger grid.** A candidate has 1.34 times (30 m: 1.35) the cells, because it needs the whole area and not the window that today's bed is cropped to. Low: no dearer, because the solver steps only round the water.
-  Central: the recorder alone is dearer, a fifth of a step, timed on a made-up valley on a busy machine. High: everything is dearer in proportion.
-- **Disk.** Low is the average member of the v0 ensemble, 168 kB, and four times that at 30 m. High is the plan's upper figure times the cells. On a made-up valley a grid twice as large made a member less than 15 % larger.
-- **Memory.** Building a candidate took up to 2.1 GB at 60 m and 3.4 GB at 30 m, and 18 to 33 s (measured). Today's bed took 0.5 and 0.9 GB. So run one process at a time on a machine with 8 GB.
+- **At either grid the pilot will project more than 40 core-hours, and the launcher will then refuse the library.** So Q4 has to settle the stop as well as the grid, before step 12.
+- **One member** took 91 to 727 s at 60 m and 35 to 113 min at 30 m. Low friction and large volume cost most.
+- **Memory:** have 4.5 GB free for the launcher. Run one process at a time on a machine with 8 GB.
+- **Every start of the launcher** checks all conditions first and builds both beds: 1 to 3 min.
+- `uv run python scripts/runout_bed_runs.py estimate` prints an older and much lower estimate (35 core-hours at 60 m). Its members stop when the flow rests, and the registered ones do not.
