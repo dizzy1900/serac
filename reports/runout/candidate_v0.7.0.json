@@ -8919,6 +8919,40 @@
     "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]": "assert 0.00609625260196905 < (0.1 * 0.05962151635472318",
     "test_runout_solver_pools::test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0[high-3 m every 400 m]": "AssertionError: -0.3757, and v0.7.0 gave -0.3583"
    }
+  },
+  "candidate, all": {
+   "tests": 549,
+   "missed": 35,
+   "lost": [
+    "test_runout_solver_acceptance::test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]",
+    "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[1.2]",
+    "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[2.0]",
+    "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]",
+    "test_runout_solver_channels::test_v16_the_centre_of_mass_moves_at_momentum_over_mass[0.2]",
+    "test_runout_solver_pools::test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0[high-3 m every 400 m]",
+    "test_runout_solver_pools::test_pools_that_should_hold_water_back_do_not_let_it_through_sooner"
+   ],
+   "gained": [
+    "test_runout_solver_acceptance::test_a_front_follows_a_channel_carved_through_faces[EED]",
+    "test_runout_solver_acceptance::test_a_front_follows_a_channel_carved_through_faces[EEEED]",
+    "test_runout_solver_acceptance::test_climbing_an_even_slope_never_adds_energy[0.1]",
+    "test_runout_solver_acceptance::test_climbing_an_even_slope_never_adds_energy[0.2]",
+    "test_runout_solver_acceptance::test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed",
+    "test_runout_solver_acceptance::test_v13_discharge_over_a_sill[10.0]",
+    "test_runout_solver_acceptance::test_v13_discharge_over_a_sill[2.5]",
+    "test_runout_solver_acceptance::test_v13_discharge_over_a_sill[20.0]",
+    "test_runout_solver_acceptance::test_v13_discharge_over_a_sill[5.0]",
+    "test_runout_solver_channels::test_v16_in_subcritical_flow_down_a_stepped_bed"
+   ],
+   "said": {
+    "test_runout_solver_acceptance::test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]": "assert 0.8952060978109566 == 1.0 \u00b1 0.1",
+    "test_runout_solver_channels::test_v16_the_centre_of_mass_moves_at_momentum_over_mass[0.2]": "AssertionError: [-0.0035438127285202237, -0.0023731561366622245]",
+    "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[1.2]": "assert 0.00735780964548306 < (0.1 * 0.05962151635472318",
+    "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[2.0]": "assert 0.010358805424557811 < (0.1 * 0.05962151635472318",
+    "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]": "assert 0.014980949360468534 < (0.1 * 0.05962151635472318",
+    "test_runout_solver_pools::test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0[high-3 m every 400 m]": "AssertionError: -0.3801, and v0.7.0 gave -0.3583",
+    "test_runout_solver_pools::test_pools_that_should_hold_water_back_do_not_let_it_through_sooner": "assert 1260.905411199206 >= (0.99 * 1303.0"
+   }
   }
  },
  "classes_of_lost_tests": {
@@ -8965,6 +8999,18 @@
   "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[0.6]": [
    "b",
    "the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does"
+  ],
+  "test_runout_solver_acceptance::test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]": [
+   "a",
+   "a front that runs up a slope of 0.1 at 60 m lifts its centre of mass to 0.90 of the velocity head, where v0.7.0 gives 0.93 and the test allows 0.90 to 1.10"
+  ],
+  "test_runout_solver_channels::test_v16_the_centre_of_mass_moves_at_momentum_over_mass[0.2]": [
+   "a",
+   "counted as a fault by the plan's rule, though the drift is less than half of v0.7.0's at both cell sizes (0.35 and 0.24 % against 0.83 and 0.51 %; 5 % allowed): the test also asks that it falls by 35 % from 60 to 30 m, and it falls by 33 %"
+  ],
+  "test_runout_solver_pools::test_pools_that_should_hold_water_back_do_not_let_it_through_sooner": [
+   "a",
+   "behind pools of 4 m every 560 m at 60 m the candidate is 3.2 % earlier than v0.7.0, whose own arrival is the test's limit"
   ]
  },
  "runs": 1557,
@@ -9036,6 +9082,11 @@
     "limit": "H10 cost",
     "building": "none: a step on 60 cells a side: 10.2 ms, 1.06 times the plain step; a step on 200 cells a side: 58.1 ms, 1.05 times the plain step",
     "held": "not measured"
+   },
+   {
+    "limit": "H1 tests",
+    "held": "the tests are not held back",
+    "building": "HARM: 7 lost, 4 of them a fault of the scheme; 10 gained"
    }
   ],
   "stands_in_the_way": [
@@ -9046,7 +9097,8 @@
    "H7 the other side (held)",
    "H8 strips without sides (building)",
    "H9 the flood (building)",
-   "H9 the flood (held)"
+   "H9 the flood (held)",
+   "H1 tests (building)"
   ],
   "ready": false
  },

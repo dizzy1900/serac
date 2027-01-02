@@ -15,8 +15,8 @@ The plan is `CANDIDATE_PLAN.md`, committed and pushed before any program or run 
 
 ## 1. In short
 
-1. **The recommendation is: not ready to be put to the owner as the next version.** The candidate passes four limits of harm
-   that the plan fixed before it was built, and it misses the plan's mark for "better" in valleys with sides. Section 6 has
+1. **The recommendation is: not ready to be put to the owner as the next version.** The candidate passes five limits of harm
+   that the plan fixed before it was built (tests, a slab, the other side, strips, the flood), and it misses the plan's mark for "better" in valleys with sides. Section 6 has
    every limit; section 11 says what stands in the way, in order.
 2. **The candidate** is `velocity slopes` with `carried momentum`: both velocities get a limited slope in each cell, and
    the momentum along a face goes with the water that crosses it instead of HLL's average. It holds no number. It was
@@ -31,7 +31,8 @@ The plan is `CANDIDATE_PLAN.md`, committed and pushed before any program or run 
    already: from the first to the third transformer 7 to 10 % early becomes 16 to 20 % early. (b) Passes: the limit for crossing at all
    moves to the late side by up to 8 hundredths of the head, and on one held-back pass at 60 m the candidate never crosses where
    the reference does. (c) One slab beside a drop sends twice as much over at one placing, as the start did. (d) Noise on a
-   fast flow is damped more weakly: up to a quarter is left where the test allows a tenth. (e) Pools are not touched at all.
+   fast flow is damped more weakly: up to a quarter is left where the test allows a tenth. Seven of the solver's 549
+   tests are lost and ten gained (section 7). (e) Pools are not touched at all.
 5. **The start of `SILL_MEND.md` and four other ideas were tried and left out** (section 3): the pool switches lose
    tests of films and dams, a limiter over five cells does not bring the noise under the test's tenth, and a sound step of
    second order in time does, but costs 2.5 steps and makes sills and passes later.
@@ -932,6 +933,7 @@ The limits are those of the plan's section 4, as they were written before any ru
 | H8 strips without sides | HARM: an arrival moves by at most 1.06 % | not measured |
 | H9 the flood | HARM: the error of an interval grows by +7.6 to +10.8 points; K 30, 60 m: A to B: -3.4 % to -14.1 %; K 30, 60 m: A to C: -7.1 % to -15.8 %; K 40, 60 m: A to B: -20.1 % to -28.8 %; K 40, 60 m: A to C: -21.9 % to -29.5 % | HARM: the error of an interval grows by +10.1 to +13.5 points; K 30, 30 m: A to B: +2.8 % to -16.2 %; K 30, 30 m: A to C: -7.7 % to -19.8 %; K 30, 60 m, grid turned 30 degrees: A to B: -12.6 % to -22.7 %; K 30, 60 m, grid turned 30 degrees: A to C: -9.6 % to -19.7 % |
 | H10 cost | none: a step on 60 cells a side: 10.2 ms, 1.06 times the plain step; a step on 200 cells a side: 58.1 ms, 1.05 times the plain step | not measured |
+| H1 tests | HARM: 7 lost, 4 of them a fault of the scheme; 10 gained | the tests are not held back |
 <!-- end -->
 
 Read with care:
@@ -964,7 +966,13 @@ Read with care:
 The tests of `tests/unit/models/test_runout_solver*.py`, run with `--runxfail` so that a known miss counts as missed, but
 for `test_runout_solver_compiled.py` and `test_runout_solver_mend.py`, which compare the two steps or test switches and
 mean nothing under a switch. "Lost" is met by v0.7.0 with its compiled step and missed by the scheme. The rows "lost" ran
-only the tests that the start loses.
+only the 28 tests that the start's twelve belong to; the row "all" ran all 549. v0.7.0 misses 38 of the 549.
+
+**The candidate loses seven tests that v0.7.0 meets and gains ten.** Three of the seven are the noise, which is a limit
+that only smearing meets; four are faults of the scheme by the plan's rule, each small, and by H1 one is enough for harm.
+The figures for v0.7.0 in the last column were measured by calling the tests' own functions and are not in the record.
+Gained: the front follows a channel carved through faces (two), climbing an even slope never adds energy (two), the
+discharge over a sill (four) and subcritical flow down a stepped bed (two).
 
 <!-- table tests -->
 | Scheme, tests run | Tests | Missed | Lost | Gained |
@@ -973,11 +981,29 @@ only the tests that the start loses.
 | steady slopes+carried momentum, lost | 28 | 8 | 5 | 0 |
 | steady slopes+carried momentum+slopes beside rest+wide slopes, lost | 28 | 12 | 9 | 0 |
 | velocity slopes+carried momentum+gravity before+two stages, lost | 28 | 5 | 2 | 0 |
+| candidate, all | 549 | 35 | 7 | 10 |
 <!-- end -->
 
 <!-- table lost -->
 |  | Test | What it said | Class | Why |
 |---|---|---|---|---|
+| lost | `test_runout_solver_acceptance::test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]` | assert 0.8952060978109566 == 1.0 ± 0.1 | a | a front that runs up a slope of 0.1 at 60 m lifts its centre of mass to 0.90 of the velocity head, where v0.7.0 gives 0.93 and the test allows 0.90 to 1.10 |
+| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[1.2]` | assert 0.00735780964548306 < (0.1 * 0.05962151635472318 | b | the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does |
+| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[2.0]` | assert 0.010358805424557811 < (0.1 * 0.05962151635472318 | b | the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does |
+| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]` | assert 0.014980949360468534 < (0.1 * 0.05962151635472318 | b | the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does |
+| lost | `test_runout_solver_channels::test_v16_the_centre_of_mass_moves_at_momentum_over_mass[0.2]` | AssertionError: [-0.0035438127285202237, -0.0023731561366622245] | a | counted as a fault by the plan's rule, though the drift is less than half of v0.7.0's at both cell sizes (0.35 and 0.24 % against 0.83 and 0.51 %; 5 % allowed): the test also asks that it falls by 35 % from 60 to 30 m, and it falls by 33 % |
+| lost | `test_runout_solver_pools::test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0[high-3 m every 400 m]` | AssertionError: -0.3801, and v0.7.0 gave -0.3583 | a | the candidate is earlier than v0.7.0 on a bed where v0.7.0 is already early |
+| lost | `test_runout_solver_pools::test_pools_that_should_hold_water_back_do_not_let_it_through_sooner` | assert 1260.905411199206 >= (0.99 * 1303.0 | a | behind pools of 4 m every 560 m at 60 m the candidate is 3.2 % earlier than v0.7.0, whose own arrival is the test's limit |
+| gained | `test_runout_solver_acceptance::test_a_front_follows_a_channel_carved_through_faces[EED]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_a_front_follows_a_channel_carved_through_faces[EEEED]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_climbing_an_even_slope_never_adds_energy[0.1]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_climbing_an_even_slope_never_adds_energy[0.2]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_subcritical_flow_down_a_stepped_bed_moves_at_its_own_speed` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_v13_discharge_over_a_sill[10.0]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_v13_discharge_over_a_sill[2.5]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_v13_discharge_over_a_sill[20.0]` |  |  |  |
+| gained | `test_runout_solver_acceptance::test_v13_discharge_over_a_sill[5.0]` |  |  |  |
+| gained | `test_runout_solver_channels::test_v16_in_subcritical_flow_down_a_stepped_bed` |  |  |  |
 <!-- end -->
 
 The twelve tests that the start loses, one by one. No test was changed.
@@ -991,9 +1017,8 @@ The twelve tests that the start loses, one by one. No test was changed.
 | corners do not lower a dam (three) | met | lost with the wide limiter and the slopes at rest |
 | pools in a diagonal channel, "low, 4 m every 250 m" (two) | met | lost with the slopes at rest |
 
-So of the twelve the candidate loses three, and all three are the noise. **It loses one test that the start keeps**:
-pools in a diagonal channel are no worse than with v0.7.0, on the bed "high, 3 m every 400 m". That is a fault of the
-scheme, a small one: the candidate is 38.0 % early where v0.7.0 is 35.8 % early, and the test allows one point more.
+So of the twelve the candidate loses three, and all three are the noise. The other four that it loses are in the table
+above; the whole set was not run for the start in this work, so whether the start loses them too is not known here.
 
 ## 8. The factor on gravity and the friction on a side were kept apart
 
@@ -1057,9 +1082,11 @@ numerics and says nothing on either question. Two things follow for a reader:
 5. **The noise tests.** Three limits would have to be raised by the owner, or the second-order step in time taken with its
    cost.
 6. **Pools are untouched**, and the switches that help them lose tests.
+7. **Four small faults in the solver's tests** (section 7): two beds with pools a little earlier, a run-up 3 points lower,
+   and a drift that is smaller than v0.7.0's and falls a little too slowly under refinement.
 
 **If the owner wanted it all the same, acceptance would cost**: a compiled form of the two switches in `solver_kernel.py`
-and the tests that hold it equal to the reference step; a decision on the three noise limits and on the one pool test;
+and the tests that hold it equal to the reference step; a decision on the three noise limits and on the four other lost tests;
 every stored record of v0.7.0 made again (the tables of `SOLVER_ERRORS.md`, the verification cases of gap 84, the
 benchmark conditions and the cost per run, which took about four processor-hours when last made); the frozen design and
 the launch record named again; and the warning of ADR-0054 for places behind a rise kept, because pools and passes are

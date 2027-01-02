@@ -19,19 +19,19 @@ The candidate is two switches of `solver_mend.py`, off unless asked for: `veloci
 1. **By the plan's own limits the candidate is not ready.** The limits it passes or misses are in section 6 of the result page, made from the record by a program.
 2. **It gains where the solver is late.** Every sill's limit comes inside the plan's bound, on fourteen sills. In valleys with sides the mean size of the error against a second program falls by a tenth at 30 m cells and by a fifth at 15 m, where the plan asked for a third.
 3. **It costs on the one measured case.** The Malpasset flood arrives 8 to 19 points earlier, and v0.7.0 was early there already.
-4. **It moves passes to the late side**, mends no pool, sends twice as much over beside one slab at one placing, and damps noise on a fast flow more weakly than three tests of the solver allow.
+4. **It moves passes to the late side**, mends no pool, sends twice as much over beside one slab at one placing, and damps noise on a fast flow more weakly than three tests of the solver allow. Of the solver's 549 tests it loses seven and gains ten.
 5. **About v0.7.0 itself**: with the numerical trade of momentum between neighbouring columns removed and nothing else changed, the flood is 6 to 8 points earlier. So a part of v0.7.0's agreement with that flood is that trade, and the flood does not show that v0.7.0's equations with other modellers' friction are right.
 
 ## Options
 
 - **A. Nothing.** v0.7.0 stays. The scoreboard stays as a tool.
-- **B. The candidate as the next version.** It would need a compiled form, a decision of the owner on three test limits, every stored record of v0.7.0 made again, and the warning of ADR-0054 kept. It would be 14 to 23 % early on the only measured case.
+- **B. The candidate as the next version.** It would need a compiled form, a decision of the owner on seven lost tests, every stored record of v0.7.0 made again, and the warning of ADR-0054 kept. It would be 14 to 23 % early on the only measured case.
 - **C. The candidate with a second-order step in time.** It keeps the noise within the tests' limit at the highest speed tried. A step costs 2.5 times as much, and sills and passes are later than with B. Screened only.
 - **D. Keep the scoreboard, and judge any later scheme on it before anything else is built.** No change of the solver.
 
 ## Recommendation
 
-**A and D. Not B, and not C.** The candidate passes four limits of harm that were fixed before it was built. The heaviest is the measured flood: a version must not move away from the only measurement without a second measured flow, or friction that was measured, to say that the move is right. That is a question of evidence, and no program answers it.
+**A and D. Not B, and not C.** The candidate passes five limits of harm that were fixed before it was built. The heaviest is the measured flood: a version must not move away from the only measurement without a second measured flow, or friction that was measured, to say that the move is right. That is a question of evidence, and no program answers it.
 
 What the scoreboard showed beside that is worth more than the candidate: at 30 m cells along the grid a better scheme for momentum gains next to nothing in a valley with sides, because the cells cannot draw the valley. The lateness there is to be met by finer cells or by a mesh that follows the valley, and by the warning of ADR-0054, not by a solver version of this kind.
 

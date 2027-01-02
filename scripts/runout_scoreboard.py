@@ -832,6 +832,22 @@ CLASSES: dict[str, tuple[str, str]] = {
         "a",
         "the candidate is earlier than v0.7.0 on a bed where v0.7.0 is already early",
     ),
+    "test_run_up_lifts_the_centre_of_mass_by_its_velocity_head": (
+        "a",
+        "a front that runs up a slope of 0.1 at 60 m lifts its centre of mass to 0.90 of the "
+        "velocity head, where v0.7.0 gives 0.93 and the test allows 0.90 to 1.10",
+    ),
+    "test_v16_the_centre_of_mass_moves_at_momentum_over_mass": (
+        "a",
+        "counted as a fault by the plan's rule, though the drift is less than half of v0.7.0's at "
+        "both cell sizes (0.35 and 0.24 % against 0.83 and 0.51 %; 5 % allowed): the test also "
+        "asks that it falls by 35 % from 60 to 30 m, and it falls by 33 %",
+    ),
+    "test_pools_that_should_hold_water_back_do_not_let_it_through_sooner": (
+        "a",
+        "behind pools of 4 m every 560 m at 60 m the candidate is 3.2 % earlier than v0.7.0, "
+        "whose own arrival is the test's limit",
+    ),
 }
 """The class of a lost test by section 4 of the plan, H1: (a) a fault of the scheme, (b) a limit
 that only a scheme that smears can meet. A lost test that is not named here counts as (a)."""
