@@ -39,7 +39,7 @@ It has to say: `dir` is the folder `chain-redis` of your home folder; `appendonl
 **3. Start, once:**
 
 ```bash
-caffeinate -i nohup scripts/chain_trial.sh "$HOME/chain-trial" >> "$HOME/chain-trial.out" 2>&1 &
+nohup caffeinate -i scripts/chain_trial.sh "$HOME/chain-trial" >> "$HOME/chain-trial.out" 2>&1 &
 ```
 
 On Linux leave out `caffeinate -i`. **After five minutes** look at it as below. `cat "$HOME/chain-trial.out"` shows nothing if all is well, and `REFUSED`, with the reason, if nothing was started. The kills come by themselves after 72 hours; the report is written after 96.
@@ -64,10 +64,10 @@ Missing stations show as `partly_blind` with their names. The first of the two s
 
 ```bash
 export SERAC_REDIS_URL=redis://127.0.0.1:6399/0
-caffeinate -i nohup .venv/bin/serac stream trial --out "$HOME/chain-trial" --resume >> "$HOME/chain-trial.out" 2>&1 &
+nohup caffeinate -i .venv/bin/serac stream trial --out "$HOME/chain-trial" --resume >> "$HOME/chain-trial.out" 2>&1 &
 ```
 
-- **Redis died, or the computer was started again:** start Redis with the third line of block 1, in the same folder. It reads back what it had written. The stages wait for it. If the program of the trial is gone, too, go on as above.
+- **Redis died, or the computer was started again:** start Redis with the third line of block 1, in the same folder. It reads back what it had written. Wait until `redis-cli -u "$SERAC_REDIS_URL" ping` answers `PONG`. The stages wait for it. If the program of the trial is gone, too, go on as above.
 - **To stop it:** `pkill -TERM -f "stream trial --out"`. It ends the programs that it started, which can take 90 seconds, and writes **no report**. After two minutes `pgrep -f serac.cli_stream` must show no number.
 - **Keep the folder and the Redis data** until somebody has read `report.md`. Then stop Redis with `redis-cli -u "$SERAC_REDIS_URL" shutdown`. For another trial take two new folders.
 
@@ -80,12 +80,13 @@ for port in 18001 18002; do nohup .venv/bin/python tests/unit/streaming/made_up_
 SERAC_TRIAL_SERVERS=127.0.0.1:18001,127.0.0.1:18002 scripts/chain_trial.sh "$HOME/chain-rehearsal" --duration 20m --first-kill 6m --between 3m
 ```
 
-It has to end with `PASSED`; else read which rule failed. Then put all of it away, and begin again with block 1:
+It has to end with `PASSED`; else read which rule failed. Then put all of it away, under other names if there was a rehearsal before, and begin again with block 1:
 
 ```bash
 pkill -f made_up_seedlink.py
 redis-cli -u "$SERAC_REDIS_URL" shutdown
 mv "$HOME/chain-redis" "$HOME/chain-redis-of-the-rehearsal"
+mv "$HOME/chain-rehearsal" "$HOME/chain-rehearsal-done"
 ```
 
 ## What not to conclude

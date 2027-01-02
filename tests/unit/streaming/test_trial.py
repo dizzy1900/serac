@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import typer
 from made_up_bus import serving
 from made_up_signal import envelopes
 from typer.testing import CliRunner
@@ -289,6 +290,9 @@ def test_the_page_for_the_start_can_be_pasted_into_the_shell_of_a_mac(repo_root:
         bare = re.sub(r"'[^']*'|\"[^\"]*\"", "", line)
         assert not re.search(r"[*?\[]", bare.replace("$?", "")), line
         assert "6379" not in line and "localhost" not in line, line
+    for line in "".join(blocks).splitlines():
+        # The other way round the end of the terminal ends caffeinate, and the computer may sleep.
+        assert "caffeinate" not in line or line.startswith("nohup caffeinate -i "), line
     for name in re.findall(r"(?:scripts|tests)/[\w/]+\.(?:sh|py)", "".join(blocks)):
         assert (repo_root / name).is_file(), name
 
@@ -540,11 +544,29 @@ def test_a_trial_is_not_gone_on_with_on_another_bus(tmp_path: Path) -> None:
     assert [p.name for p in tmp_path.iterdir()] == ["plan.json"]
 
 
+def test_the_command_line_says_which_bus_it_is(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without it neither another trial nor another bus is noticed."""
+    told: list[str] = []
+
+    def run(*_: object, bus_name: str, **__: object) -> None:
+        told.append(bus_name)
+        raise trials.RefusedError("enough")
+
+    monkeypatch.setenv("SERAC_REDIS_URL", "redis://127.0.0.1:1/3")
+    monkeypatch.setattr(trials, "run", run)
+    monkeypatch.setattr(signal, "signal", lambda *_: None)
+    with pytest.raises(typer.Exit):
+        cli_stream._run_trial(PLAN, tmp_path, Commands({}, [], []), "")
+    assert told == ["127.0.0.1:1/3"]
+
+
 def test_two_trials_on_one_bus_are_refused_though_it_is_still_empty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Started twice within a second. Both found the bus empty, and both went on."""
-    monkeypatch.setattr(trials.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(trials, "LOCKS", tmp_path)
     nothing = Commands({}, [], [])
     with (
         trials._hold_bus("127.0.0.1:6399/0"),
@@ -552,9 +574,12 @@ def test_two_trials_on_one_bus_are_refused_though_it_is_still_empty(
     ):
         trials.run(PLAN, tmp_path / "t", nothing, InMemoryBus(), print, bus_name="localhost:6399/0")
     assert not (tmp_path / "t").exists()
+    for other in ("[::1]:6399/0", "127.1:6399/0"):
+        with trials._hold_bus("127.0.0.1:6399/0"), pytest.raises(trials.RefusedError):
+            trials._hold_bus(other)
     trials._hold_bus("127.0.0.1:6399/0").close()  # it is free again
     trials._hold_bus("127.0.0.1:6399/1").close()
-    monkeypatch.setattr(trials.tempfile, "gettempdir", lambda: str(tmp_path / "none"))
+    monkeypatch.setattr(trials, "LOCKS", tmp_path / "none")
     with pytest.raises(trials.RefusedError, match="cannot tell whether another trial"):
         trials._hold_bus("127.0.0.1:6399/0")
 

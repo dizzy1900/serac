@@ -451,9 +451,12 @@ def _bus_obstacle(bus: str) -> str | None:
                 get_settings().serac_redis_url, socket_timeout=5, socket_connect_timeout=5
             )
             with contextlib.closing(client):
-                client.ping()
                 try:
-                    return _refuses(client.info("memory"), client.info("persistence"))
+                    client.ping()
+                except redis.ResponseError as exc:  # as when it cannot write on its disk
+                    return f"the bus answers with an error: {exc}"
+                try:
+                    return _refuses(client.info("memory"))
                 except redis.ResponseError:
                     return None  # it answers and may not be asked this: the stage will find out
         except redis.RedisError as exc:
@@ -461,15 +464,14 @@ def _bus_obstacle(bus: str) -> str | None:
     return None
 
 
-def _refuses(memory: Mapping[str, Any], persistence: Mapping[str, Any]) -> str | None:
+def _refuses(memory: Mapping[str, Any]) -> str | None:
     """Why a Redis that answers would take no message, by what it says of itself, or None. A
     program that is started on one ends at once, and each time the next start waits longer."""
     limit = int(memory.get("maxmemory", 0))
     counted = int(memory.get("used_memory", 0)) - int(memory.get("mem_not_counted_for_evict", 0))
-    if limit and counted > limit and memory.get("maxmemory_policy") == "noeviction":
+    policy = str(memory.get("maxmemory_policy"))  # volatile: serac's messages never expire
+    if limit and counted > limit and policy.startswith(("noeviction", "volatile-")):
         return f"the bus is full: its limit is {limit / 1e6:.0f} MB"
-    if persistence.get("aof_enabled") and persistence.get("aof_last_write_status") == "err":
-        return "the bus cannot write on its disk, and takes nothing"
     return None
 
 

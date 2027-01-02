@@ -86,16 +86,21 @@ def _redis(port: str, *command: str) -> str:
 def look(out: Path, port: str, redis_dir: Path) -> dict[str, object]:
     line: dict[str, object] = {"utc": f"{datetime.now(tz=UTC):%Y-%m-%dT%H:%M:%SZ}"}
     memory = _memory()
-    running = [
-        text.strip().split(None, 1) for text in _said("ps", "-axo", "pid=,command=").splitlines()
-    ]
-    for name, pattern in PROGRAMS.items():
+    lines = [x.split(None, 2) for x in _said("ps", "-axo", "pid=,ppid=,command=").splitlines()]
+    running = [(x[0], x[2]) for x in lines if len(x) == 3]
+    parent = {x[0]: x[1] for x in lines}
+    parents: dict[str, int] = {}  # of a stage: its supervisor, which names this folder
+    for name, pattern in sorted(PROGRAMS.items(), key=lambda p: not p[0].startswith("supervise_")):
         wanted = re.compile(pattern.format(out=re.escape(str(out))))
         mine = [
             int(pid)
             for pid, command in running
-            if "ython" in command.split()[0] and wanted.search(command)
+            if "ython" in command.split()[0]
+            and wanted.search(command)
+            and (name not in parents or parent[pid] == str(parents[name]))
         ]
+        if name.startswith("supervise_") and len(mine) == 1:
+            parents[name.removeprefix("supervise_")] = mine[0]
         line[name] = sum(memory.get(pid, 0) for pid in mine) if len(mine) == 1 else ""
     pid = _redis(port, "info", "server").partition("process_id:")[2].split("\r")[0].split("\n")[0]
     line["redis"] = memory.get(int(pid), "") if pid.strip().isdigit() else ""
@@ -147,18 +152,20 @@ def table(path: Path, skip_minutes: float = 30.0) -> str:
         f"{skip_minutes:g} minutes; {rate:.0f} records an hour. Four days of the trial: "
         f"{FOUR_DAYS:.0f} records.",
         "",
-        "| | First, MB | Last, MB | Growth, MB an hour | Bytes a record | Grown in four days, MB |",
-        "|---|---|---|---|---|---|",
+        "| | Samples | First, MB | Last, MB | Growth, MB an hour | Bytes a record | "
+        "Grown in four days, MB |",
+        "|---|---|---|---|---|---|---|",
     ]
     names = [*PROGRAMS, "redis", "redis_used_memory", *(f"{t}.bytes" for t in TOPICS)]
     for name in [*names, "redis_files", *FILES]:
-        if sum(bool(lines[i].get(name)) for i in kept) < 3:
+        samples = sum(bool(lines[i].get(name)) for i in kept)
+        if samples < 3:
             continue
         first, last, slope = growth(name)
         each = slope / rate
         out.append(
-            f"| `{name}` | {first / 1e6:.2f} | {last / 1e6:.2f} | {slope / 1e6:.3f} | {each:.0f} | "
-            f"{max(0.0, each * FOUR_DAYS / 1e6):.0f} |"
+            f"| `{name}` | {samples} | {first / 1e6:.2f} | {last / 1e6:.2f} | "
+            f"{slope / 1e6:.3f} | {each:.0f} | {max(0.0, each * FOUR_DAYS / 1e6):.0f} |"
         )
     return "\n".join(out)
 

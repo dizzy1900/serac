@@ -25,7 +25,6 @@ import math
 import os
 import signal
 import subprocess
-import tempfile
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -46,6 +45,8 @@ from serac.streaming.supervisor import read_note
 KILLS = ("feed", "detector", "cap", "question")
 MEASUREMENT_ENDS = datetime(2027, 1, 7, 19, 12, tzinfo=UTC)
 """Until then the week's measurement holds the one connection for each server."""
+LOCKS = Path("/tmp")
+"""Not the folder for temporary files: that one depends on how a shell was started."""
 LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
 
 # The rules of docs/CHAIN_TRIAL.md, in seconds.
@@ -974,12 +975,14 @@ def _hold(out: Path, wait_s: float) -> IO[Any]:
 def _hold_bus(bus_name: str) -> IO[Any]:
     """The lock of the bus on this computer. Two trials that start within some seconds both find
     the bus empty. Then two detectors share the signal, and neither trial is worth anything."""
-    same = bus_name.replace("localhost:", "127.0.0.1:")
-    name = hashlib.blake2b(same.encode(), digest_size=8).hexdigest()
-    path = Path(tempfile.gettempdir()) / f"serac-trial-{name}.lock"
+    host, colon, rest = bus_name.rpartition(":")
+    if colon and (host.strip("[]") in LOOPBACK or host.startswith("127.")):
+        host = "127.0.0.1"
+    name = hashlib.blake2b(f"{host}{colon}{rest}".encode(), digest_size=8).hexdigest()
+    path = LOCKS / f"serac-trial-{os.getuid()}-{name}.lock"
     try:
         mine = path.open("a")
-    except OSError as exc:  # another user's, for one
+    except OSError as exc:
         raise RefusedError(f"cannot tell whether another trial runs on {bus_name}: {exc}") from exc
     try:
         fcntl.flock(mine, fcntl.LOCK_EX | fcntl.LOCK_NB)

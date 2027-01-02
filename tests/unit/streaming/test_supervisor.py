@@ -649,21 +649,22 @@ FULL = {"maxmemory": 100, "used_memory": 130, "maxmemory_policy": "noeviction"}
 
 
 @pytest.mark.parametrize(
-    ("memory", "persistence", "why"),
+    ("memory", "misconf", "why"),
     [
-        (FULL, {}, "the bus is full"),
-        (FULL | {"mem_not_counted_for_evict": 40}, {}, None),
-        (FULL | {"maxmemory": 0}, {}, None),
-        (FULL | {"maxmemory_policy": "allkeys-lru"}, {}, None),
-        ({}, {"aof_enabled": 1, "aof_last_write_status": "err"}, "cannot write on its disk"),
-        ({}, {"aof_enabled": 1, "aof_last_write_status": "ok"}, None),
-        (None, {}, None),
+        (FULL, False, "the bus is full"),
+        (FULL | {"maxmemory_policy": "volatile-lru"}, False, "the bus is full"),
+        (FULL | {"mem_not_counted_for_evict": 40}, False, None),
+        (FULL | {"maxmemory": 0}, False, None),
+        (FULL | {"maxmemory_policy": "allkeys-lru"}, False, None),
+        ({}, True, "MISCONF Errors writing to the AOF file"),
+        ({}, False, None),
+        (None, False, None),
     ],
 )
 def test_a_bus_that_answers_and_takes_nothing_is_waited_for(
     monkeypatch: pytest.MonkeyPatch,
     memory: dict[str, Any] | None,
-    persistence: dict[str, Any],
+    misconf: bool,
     why: str | None,
 ) -> None:
     """A real Redis at its limit answers a PING. Each start on it ended at once, and the pauses
@@ -672,12 +673,14 @@ def test_a_bus_that_answers_and_takes_nothing_is_waited_for(
 
     class Client:
         def ping(self) -> bool:
+            if misconf:  # a real one whose file cannot grow answers a PING so
+                raise redis.ResponseError("MISCONF Errors writing to the AOF file: File too large")
             return True
 
         def info(self, section: str) -> dict[str, Any]:
             if memory is None:
                 raise redis.ResponseError("unknown command")
-            return memory if section == "memory" else persistence
+            return memory
 
         def close(self) -> None: ...
 
