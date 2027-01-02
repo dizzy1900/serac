@@ -1,6 +1,6 @@
 # Next workflows
 
-Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 31 December 2026.
+Each section can be picked up on its own by somebody who has not seen the earlier work. Updated on 1 January 2027; what agents are at work on right now is in `docs/HANDOVER.md`, "At work".
 Solver v0.7.0 was accepted on 31 December 2026 (pull request 40); numbers of v0.6.0 are marked as such. `docs/HANDOVER.md` has the background and `CLAUDE.md` the rules.
 
 **The shortest way to a first usable result of a model is the runout model: 2, 3, 4, then 5.** Without a runout forecast there is no arrival
@@ -15,6 +15,9 @@ Numbers such as 14 and 15 in the text are merged pull requests. `docs/HANDOVER.m
 | 5 | Get the hindcast benchmark ready | a person to draw outlines, and a specialist: nobody is asked for now (Q1, Q9) | no: what an agent could do is done |
 | 6 | Build and test the next force inversion (M2) | the owner: a new plan is proposed, and advises not to run it | no |
 | 7 | Run the corrected slope watch (M3) | the owner: 275 jobs and 11.7 GB | no |
+
+**Once the work of 1 January 2027 has landed**, an agent can take these without the owner: the same three measured flows in r.avaflow, if the owner says yes to Q23 and its image is built again;
+the trial of the whole chain for four days, from 7 January ([how to start it](CHAIN_TRIAL_START.md)); and the finer elevation data, as soon as the owner has made an Earthdata account ([two commands](BED_EVIDENCE.md)).
 
 Later, and nothing waits for them: a third detector plan, which waits for three live stations within 200 km of one Himalayan valley, or a choice to test elsewhere first (`docs/DETECTOR_OPTIONS.md`, `docs/DETECTOR_STATIONS.md`), and
 part 1 of L0 (ADR-0023).
