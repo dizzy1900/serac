@@ -10,10 +10,10 @@ Redis 8.10.3 on one busy Mac, started for this only, with a limit of 200 MB; two
 
 | | Run | What came of it |
 |---|---|---|
-| A | The page, word for word | nine faults in the page, all mended; the new page was @@A2@@ |
+| A | The page, word for word | the faults are listed below and mended; the new page was @@A2@@ |
 | B | All twelve streams at half the rate, 3 h 10 min, four kills in the last hour | **passed** by all rules of the trial ([its own report](../reports/chain_rehearsal/half_rate_3_hours_report.md)). 189 answers, 186 of them `listening`, none of them false. 12,323 records, none lost or doubled; 113 detections and 113 alerts. After each kill it was listening again within 86 s. Each of the three killed links was back after 13 to 14 s, before any question could see it dead. No program was left running |
 | C | The full rate, 21 min | no record lost or doubled, 12 detections and 12 alerts; not judged, because it was stopped by hand |
-| D | Seven harms, in three trials, and one of them again after a mend | below |
+| D | Seven harms, in trials of their own, and one of them again after a mend | below |
 
 ## The harms
 

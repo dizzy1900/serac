@@ -2,7 +2,7 @@
 
 For the person who starts it. Written on 1 January 2027 by an AI agent (Claude), and mended on 2 January after an AI agent had followed it with made-up servers and a real Redis ([`CHAIN_REHEARSAL.md`](CHAIN_REHEARSAL.md)). No person has reviewed it, and **it was never run at a real server.** The rules are in [`CHAIN_TRIAL.md`](CHAIN_TRIAL.md).
 
-**Not before 7 January 2027, 19:12 UTC,** and not while the week's measurement still runs: `pgrep -f scripts/live_reception` must show no number.
+**Not before 7 January 2027, 19:12 UTC,** and not while the week's measurement still runs: `pgrep -f scripts/live_reception` must show no number. No number alone does not mean that the week is over: the measurement also stops when the disk is nearly full, and is then started again.
 
 ## What it needs
 

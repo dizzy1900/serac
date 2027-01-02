@@ -135,7 +135,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
 | 58 | The SeedLink client could not connect to any server; mended, live records received | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
-| 59 | The Redis bus met a real server on one Mac only, three hours at most | partly closed | running it | agent, later |
+| 59 | The Redis bus met a real server on one Mac only, for some three hours | partly closed | running it | agent, later |
 | 60 | Docker Compose was never started | still true | running it | agent, later |
 | 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
 | 62 | Two source records had rules of their own; they share one set now | closed | contract | done: `src/serac/domain/common.py` |
