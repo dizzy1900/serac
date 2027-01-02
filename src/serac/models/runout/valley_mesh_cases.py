@@ -206,10 +206,16 @@ class Valley:
         return np.where(inside, np.maximum(floor + depth - z, 0.0), 0.0)
 
     def mesh(
-        self, along_m: float, across_m: float, *, shift_m: float = 0.0, join: bool = True
+        self,
+        along_m: float,
+        across_m: float,
+        *,
+        shift_m: float = 0.0,
+        wander_m: float = 0.0,
+        join: bool = True,
     ) -> vm.Mesh:
         """Cells about `along_m` long and `across_m` wide; `shift_m` draws the line beside the true
-        one."""
+        one, and `wander_m` to either side of it every 350 m."""
 
         def rows(out: float) -> list[float]:
             return [across_m * (i + 1) for i in range(math.ceil(out / across_m - 1e-9))]
@@ -219,10 +225,11 @@ class Valley:
             count = max(3, round(reach.line.length / along_m))
             s = np.linspace(0.0, reach.line.length, count + 1)
             p = reach.line.points(s)
-            if shift_m:
+            if shift_m or wander_m:
                 t = np.gradient(p, axis=0)
                 t /= np.hypot(t[:, 0], t[:, 1])[:, None]
-                p = p + shift_m * np.stack([-t[:, 1], t[:, 0]], axis=1)
+                beside = shift_m + wander_m * np.sin(2.0 * np.pi * s / 350.0)
+                p = p + beside[:, None] * np.stack([-t[:, 1], t[:, 0]], axis=1)
             width = (self.left_m, self.right_m) if n == 0 else (80.0, 80.0)
             made.append(vm.strips(p, rows(width[0]), rows(width[1]), branch=n))
         pieces = made[0]
@@ -407,6 +414,61 @@ VALLEYS: dict[str, Valley] = {
         ),
     )
 }
+
+
+def _held_back() -> dict[str, Valley]:
+    """Four valleys that were written down before they were run, for the coarse mesh only."""
+
+    def even(value: float) -> Profile:
+        return lambda s: np.full_like(s, value)
+
+    def made(
+        key: str, what: str, line: Line, floor: Profile, half: Profile, lean: float, depth: float,
+        wide_m: float = 80.0,
+    ) -> Valley:  # fmt: skip
+        end = line.length
+        places = (1000.0, 0.5 * (100.0 + end), end - 900.0, end - 400.0)
+        return Valley(
+            key, what, (Reach(line, floor, half=half, lean=even(lean)),), (0, 150.0, 850.0, depth),
+            tuple((0, s) for s in places), left_m=wide_m, right_m=wide_m,
+        )  # fmt: skip
+
+    h1, h2 = winding(80.0, 110.0), winding(250.0, 100.0)
+    h3, h4 = winding(150.0, 90.0, between=350.0), winding(120.0, 90.0, 2, 500.0)
+    middle = np.cumsum([p[0] for p in h3.parts])  # ends of the parts: 1, 3, 5 follow the bends
+
+    def rough(s: F64) -> F64:
+        rise, drop, pool = (float(middle[i]) for i in (1, 3, 5))
+        up = 5.0 * np.exp(-(((s - rise - 175.0) / 60.0) ** 2))
+        down = 20.0 * (1.0 - np.clip((s - drop - 160.0) / 30.0, 0.0, 1.0))
+        hollow = step_between(s, pool + 20.0, pool + 80.0) - step_between(
+            s, pool + 270.0, pool + 330.0
+        )
+        return FALL * (h3.length - s) + up + down - 6.0 * hollow
+
+    def widening(s: F64) -> F64:
+        end = h4.length
+        return 15.0 + 45.0 * (
+            step_between(s, 1000.0, 1200.0) - step_between(s, end - 1100.0, end - 900.0)
+        )
+
+    return {
+        v.key: v
+        for v in (
+            made("H1", "a gorge with bends of 80 m radius, fall 8 %", h1,
+                 falling(0.08 * h1.length, 0.08), even(10.0), 1.0, 15.0),
+            made("H2", "a wide valley with bends of 250 m radius, fall 4 %", h2,
+                 falling(0.04 * h2.length, 0.04), even(40.0), 0.4, 25.0, 160.0),
+            made("H3", "bends of 150 m radius, between them a rise, a drop and a hollow", h3,
+                 rough, even(20.0), 0.7, 20.0),
+            made("H4", "a widening with two bends of 120 m radius in it", h4,
+                 falling(FALL * h4.length), widening, 0.8, 20.0, 120.0),
+        )
+    }  # fmt: skip
+
+
+VALLEYS |= _held_back()
+HELD_BACK = ("H1", "H2", "H3", "H4")
 NEW = ("R200", "R100", "R50", "WIDE", "SIDE", "BANK", "SILL", "DROP", "POOL")
 STRAIGHT = ("A", "B", "C", "D")
 

@@ -12,7 +12,7 @@ Jobs are kept one line each in a scratch folder, so a run that is stopped goes o
     python scripts/runout_valley_mesh.py write   --scratch DIR
 
 Groups: finest (first, its times set the window of the others), mesh, square, calibrate, solver,
-extra, long.
+extra, wander, held back (one part only), long.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ SOLVER_RUNS = (
     *((15.0, a) for a in (0.0, 31.0)),
     (7.5, 31.0),
 )
-GROUPS = ("finest", "mesh", "extra", "solver", "calibrate", "square", "long")
+GROUPS = ("finest", "mesh", "extra", "wander", "solver", "calibrate", "square", "held back", "long")
 EXTRAS: dict[str, dict[str, Any]] = {
     "line 7 m beside": {"shift": 7.0},
     "line 12 m beside": {"shift": 12.0},
@@ -106,12 +106,13 @@ def snapshot(
 
 def mesh_job(
     key: str, along: float, across: float, window: float | None, *, shift: float = 0.0,
+    wander: float = 0.0,
     centres: bool = False, join: bool = True, cfl: float = 0.8,
 ) -> dict[str, Any]:  # fmt: skip
     """The prototype: one run for the arrivals, one to the end of the window for the cost."""
     valley = cases.VALLEYS[key]
     begun = time.process_time()
-    mesh = valley.mesh(along, across, shift_m=shift, join=join)
+    mesh = valley.mesh(along, across, shift_m=shift, wander_m=wander, join=join)
     built = time.process_time() - begun
     if centres:
         import dataclasses
@@ -146,6 +147,7 @@ def mesh_job(
         "along_m": along,
         "across_m": across,
         "line_drawn_beside_by_m": shift,
+        "line_wanders_by_m": wander,
         "ground_read_in_the_middle_only": centres,
         "rows_joined_where_wide": join,
         "cells": mesh.cells,
@@ -308,7 +310,20 @@ Job = Callable[..., dict[str, Any]]
 def jobs(group: str) -> list[tuple[str, Job]]:
     """Name and call of every job; the call gets `window`, the end of the valley's window."""
     found: list[tuple[str, Job]] = []
-    for key in cases.VALLEYS:
+    for key in cases.HELD_BACK if group == "held back" else (*cases.STRAIGHT, *cases.NEW):
+        if group == "held back":
+            found.append((f"{key} finest", partial(mesh_job, key, *FINEST)))
+            for along, across in ((60.0, 20.0), (30.0, 20.0), (40.0, 15.0)):
+                name = f"{key} {along:g}x{across:g}"
+                found.append((name, partial(mesh_job, key, along, across)))
+            for d in (2.5, 1.25):
+                found.append((f"{key} squares {d:g}", partial(square_job, key, d, 0.0)))
+            for a in (0.0, 14.0, 31.0, 45.0):
+                found.append((f"{key} solver 30 at {a:g}", partial(solver_job, key, 30.0, a)))
+        if group == "wander":
+            for along, across in ((60.0, 20.0), WORKING):
+                job = partial(mesh_job, key, along, across, wander=10.0)
+                found.append((f"{key} {along:g}x{across:g}", job))
         if group == "finest":
             found.append((key, partial(mesh_job, key, *FINEST)))
         if group == "mesh":
@@ -355,13 +370,17 @@ def work(scratch: Path, group: str, part: str, only: str | None) -> None:
             continue
         window = None
         if group not in ("finest", "long"):
-            finest = done.get(("finest", name.split()[0]))
-            if finest is None:
+            key = name.split()[0]
+            finest = done.get(
+                ("held back", f"{key} finest") if group == "held back" else ("finest", key)
+            )
+            if finest is None and not name.endswith("finest"):
                 raise SystemExit("run the group `finest` first: it sets the window of the others")
-            window = float(finest["window_s"])
+            window = None if finest is None else float(finest["window_s"])
         begun = time.process_time()
         result = call(window=window)
         entry = {"group": group, "name": name, "result": result}
+        done[group, name] = result
         with (scratch / f"{group}-{mine}-{of}.jsonl").open("a") as out:
             out.write(json.dumps(entry) + "\n")
         say(
@@ -432,7 +451,7 @@ def write(scratch: Path) -> None:
         if missing:
             say("missing", group, missing)
     every = [r for group in groups.values() for r in group.values()]
-    ours = ("finest", "mesh", "extra", "long")
+    ours = ("finest", "mesh", "extra", "wander", "held back", "long")
     mine = [r for group in ours for r in groups.get(group, {}).values() if "along_m" in r]
     tested = checks()
     worst, clipped = max(abs(r["mass_error"]) for r in mine), sum(r["clipped_m3"] for r in mine)
