@@ -989,8 +989,11 @@ The twelve tests that the start loses, one by one. No test was changed.
 | the deposit of a stopped flow does not creep | met | the creep came with `slopes at rest`, which the candidate does not have |
 | a film ahead does not change a front going uphill (two) | met | a fault of `slopes at rest`: it counts a film of 1e-9 m as water |
 | corners do not lower a dam (three) | met | lost with the wide limiter and the slopes at rest |
-| pools in a diagonal channel, "low, 4 m every 250 m" (two) | met | |
-| pools in a diagonal channel no worse than v0.7.0, "high, 3 m every 400 m" | **lost** | **A fault of the scheme, a small one.** The candidate is 38.0 % early where v0.7.0 is 35.8 % early and the test allows one point more |
+| pools in a diagonal channel, "low, 4 m every 250 m" (two) | met | lost with the slopes at rest |
+
+So of the twelve the candidate loses three, and all three are the noise. **It loses one test that the start keeps**:
+pools in a diagonal channel are no worse than with v0.7.0, on the bed "high, 3 m every 400 m". That is a fault of the
+scheme, a small one: the candidate is 38.0 % early where v0.7.0 is 35.8 % early, and the test allows one point more.
 
 ## 8. The factor on gravity and the friction on a side were kept apart
 
