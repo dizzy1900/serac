@@ -48,17 +48,49 @@ The attacks ran on the fictional forecast of `src/serac/alerting/example.py` and
 | S13 | places shuffled; a surge place twice | **broken** | the same surge at one place twice, with two times | held |
 | S14 | XML in names, control and invisible characters, line breaks, Nepali script | XML held, **the rest broken** | `model.name` with a line break and "ALL CLEAR" gave a line of its own | held for names and reasons; free notes go out as they are (gap 346) |
 | S15 | contract 9.0.0, older contracts, one key twice | **broken** | `contract_version` 9.0.0 was read as 0.5.0 | held |
-| S16 | each refusal tried at the other door | **broken** | the loss engine took what the alert refuses for its clock | held, with one exception: the design prior may be asked for losses, and gives none |
+| S16 | each refusal tried at the other door | **broken** | the loss engine took what the alert refuses for its clock | held, with one exception: the design prior may be asked for losses. It has no depths and gives none, and with added depths it is refused |
 | S17 | command lines with unreadable, doubled and refused files; years 1 and 9999 | **broken** | a request with an error ended in a stack trace, and did not say that the answer file beside it was old | held |
 
 Held before as well: numbers that are not finite, a place twice in the arrivals, times that are too far away for a date, a `Cancel` of somebody else's message, a changed signature.
 
-Of the 68 tests written for this, 56 fail on the code of `main`. The other 12 guard what must not change.
+Of the 68 tests written for this first round, 56 fail on the code of `main`. The other 12 pass there too. Five of them look like tests of a mend and are not: the four rounds of made-up loss requests, and the one of two alerts out of order, test what already held.
 
 ## What did not change
 
-`serac underwriting-check`, `validate contracts`, `validate stream` and `validate e2e` were run before and after. The first two print the same, letter for letter. In the other two only measured running times differ. No stored record was rewritten.
-An alert with whole minutes and centimetres, as in the seven stored examples of `tests/unit/alerting/test_texts.py`, came out byte for byte as before. Then the version number of the generator, which stands in every alert, was raised.
+`serac underwriting-check`, `validate contracts`, `validate stream` and `validate e2e` were run before and after. The first two print the same, letter for letter. In the other two only measured running times differ, and in `validate e2e` the identifier of a fictional test alert, which follows the version of the generator, and the fingerprint of a key that is made new each time. No stored record was rewritten.
+An alert with whole minutes and centimetres, as in the seven stored examples of `tests/unit/alerting/test_texts.py`, came out byte for byte as before. Then the version number of the generator, which stands in every alert, was raised. After the second round, the two of the seven that are sent when the flow is over changed once more: they now name the places.
+
+## What a second agent found
+
+A fresh agent with another model (`fable`) was given the sentences, the change and the rules, and told to break what is called held above. It broke several. Each mend below has a test that failed before it.
+
+| # | What it found | Now |
+|---|---|---|
+| S2, S17 | **A mend refused an honest forecast:** one that named "synthetic aperture radar" as its source was called made up, and lost its alert and its loss | mended: the radar is known, and "synthetically", `SYNTHETIC_DATA` and "fictitious" are seen as well |
+| S10 | **A mend could be walked around:** a replayed forecast replaced a live detection message, and the other way round | refused |
+| S16 | The design prior with depths added by hand gave a loss of millions | refused |
+| S1 | Places stood only in the machine-readable part when the dam was unlikely, when every surge window was over, or when only the surge was left | named in the text |
+| S13 | Two surges at one place gave two lines that read as one place with two times; two places with the same start swapped the headline with their order | each line says where its surge starts; the headline no longer follows the order. **The identifier still does** |
+| S12 | The parameter for machines still gave a chance of 0.99999999 as 1 | mended |
+| S3, S7 | Parameters and the severity rule were cut to fewer digits; small depths and shares were printed as zero in the loss table | mended |
+| S5 | A detection dated 99 years ahead gave an alert | refused beyond two minutes, which is what serac already allows two clocks to differ |
+| S14 | The place of a route in a file of texts could hold a line break; three more invisible characters and rows of spaces passed in names | refused |
+| S17 | A file nested 100,000 deep ended in a stack trace; some reasons went to the output stream | refused with exit 2, and the reason goes to the error stream |
+
+Found as well, and **left as it is**:
+
+- **S2. "No transect reached" and "the model does not reach it" are also said when the forecast does not know the place** (gap 344). Changing it changes what the public reads and the text of the loss table.
+- S4. An alert sent a minute before its forecast goes out of date lasts six more hours. The argument `expires_after` has no upper limit in Python; no command offers it.
+- S8. A note with other words ("a fake", "simulated dummy"), or beside an assumption "nothing here is synthetic", is not caught. A block in a supplied language says `TEST` and not that the forecast is fictional.
+- S11. A namespace declared at the root after signing, and the name of the key, are not covered by the signature. No reader of CAP shows either.
+- S14. A name or a reason may hold any words in one line, also "safe"; so may `model.version`, without spaces. A route may copy a sentence of serac's.
+- S15. A time given as a number is read as seconds or milliseconds by its size, and `"10"` as 10.
+- S17. A refused loss leaves the answer file of an earlier run where it is, and says so. Deleting a file that the program did not write in this run seemed worse.
+- A forecast a few seconds ahead of the clock that sends is refused, and tried again only in the live stage.
+
+A scenario's lead time is refused even when the asset at that place cannot be costed. That was reported as too strict, and stays: the row of such an asset shows the lead time too.
+
+Not tried by the second agent: the sink that sends, the detectors, the real valleys, and each mend alone.
 
 ## Left for a person
 

@@ -54,13 +54,21 @@ def _millions(amount: float) -> str:
 def _range(value: Range | None, digits: int = 1) -> str:
     if value is None:
         return "—"
-    return f"{value.low:.{digits}f} to {value.high:.{digits}f} {value.unit}"
+    return f"{_small(value.low, f'.{digits}f')} to {_small(value.high, f'.{digits}f')} {value.unit}"
+
+
+def _small(value: float, spec: str) -> str:
+    """`value` as `spec` says, and never as zero when it is not zero."""
+    text = format(value, spec)
+    if value <= 0 or any(c in "123456789" for c in text):
+        return text
+    return "<" + "1".join(text.rsplit("0", 1))
 
 
 def _fraction(low: float | None, high: float | None) -> str:
     if low is None or high is None:
         return "—"
-    return f"{low:.1%} to {high:.1%}"
+    return f"{_small(low, '.1%')} to {_small(high, '.1%')}"
 
 
 PRIOR_MODEL_NAME = "serac-swe-voellmy-ensemble-prior"

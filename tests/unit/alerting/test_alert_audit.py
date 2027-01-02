@@ -35,13 +35,14 @@ from serac.alerting.generator import (
 )
 from serac.alerting.keys import generate_keypair
 from serac.alerting.signing import says_what_it_carries, verify_cap_signature
+from serac.alerting.texts import RouteText
 from serac.cli_alerting import app
 from serac.domain.cap import CAPMessage
 from serac.domain.detection import DetectionCandidate
 from serac.domain.forecast import FORECAST_CONTRACT_VERSION, CascadeForecast
 from serac.domain.seismic import Sncl
 from serac.ports.clock import VirtualClock
-from serac.streaming.cap_stage import CapStage, UnusableForCapError
+from serac.streaming.cap_stage import CapStage, CapStageError, UnusableForCapError
 from serac.validation.cap import CapValidator
 
 XSD = Path(__file__).resolve().parents[3] / "contracts" / "vendor" / "cap" / "CAP-v1.2.xsd"
@@ -141,7 +142,7 @@ def test_two_words_in_a_file_do_not_make_a_public_evacuation(provenance: str, na
                 _set("model.name", "serac-swe-voellmy-surrogate"),
                 _set("assumptions", []),
             ),
-            "says that it is made up",
+            "holds a word for made-up data",
         ),
     ],
 )
@@ -470,3 +471,191 @@ def test_no_made_up_forecast_breaks_a_sentence(seed: int) -> None:
         assert [
             (i.urgency, i.severity, i.onset, i.expires, i.response_type) for i in other.info
         ] == [(i.urgency, i.severity, i.onset, i.expires, i.response_type) for i in message.info]
+
+
+# --- what the second agent found (`docs/ALERT_AUDIT.md`) ------------------------------------------
+
+
+def _detection(when: datetime) -> DetectionCandidate:
+    return DetectionCandidate(
+        detection_id="made-up-detection",
+        sncl=Sncl(network="XX", station="MADE", location="", channel="BHZ"),
+        detected_at_stream_utc=when,
+        window_start_utc=when,
+        window_end_utc=when,
+        score=1.0,
+        threshold=1.0,
+        detector="made-up",
+        detector_version="0.0.0",
+        is_stub=True,
+    )
+
+
+def _stage() -> CapStage:
+    return CapStage(validator=VALIDATOR, load_key_from_env=False, clock=VirtualClock(ORIGIN))
+
+
+def _said(forecast: CascadeForecast, minutes: float) -> str:
+    message = build_alert(
+        forecast, sent=ORIGIN + timedelta(minutes=minutes), validator=VALIDATOR
+    ).message
+    return "\n".join(f"{i.headline}\n{i.description}" for i in message.info)
+
+
+@pytest.mark.parametrize("first", [None, "a-run"])
+@pytest.mark.parametrize("second", [None, "a-run"])
+def test_a_replay_does_not_take_a_live_detection_away(
+    first: str | None, second: str | None
+) -> None:
+    earlier = _stage().build_detection(_detection(ORIGIN), produced=ORIGIN, replay_run_id=first)
+    forecast = _forecast(lambda d: d.update(detection_id="made-up-detection"))
+
+    def build() -> CAPMessage:
+        return build_alert(
+            forecast,
+            sent=ORIGIN + timedelta(minutes=6),
+            validator=VALIDATOR,
+            supersedes=[_xml(earlier)],
+            replay_run_id=second,
+        ).message
+
+    if first == second:
+        assert build().msg_type == "Update"
+    else:
+        with pytest.raises(CapGenerationError, match="not both live or both from a replay"):
+            build()
+
+
+def test_a_detection_from_the_future_makes_no_alert() -> None:
+    stage = _stage()
+    stage.build_detection(_detection(ORIGIN + timedelta(minutes=1)), produced=ORIGIN)
+    with pytest.raises(CapStageError, match="one of the two clocks is wrong"):
+        stage.build_detection(_detection(ORIGIN + timedelta(minutes=3)), produced=ORIGIN)
+
+
+def test_two_surges_at_one_place_are_told_apart() -> None:
+    def twice(d: dict[str, Any]) -> None:
+        surge = d["damming"]["secondary_surges"][0]
+        other = {**copy.deepcopy(surge), "origin_chainage_km": 7.5}
+        other["arrival_after_breach_min"].update(low=100, best=None, high=300)
+        d["damming"]["secondary_surges"] = [surge, other]
+
+    said = _said(_forecast(twice), 0)
+    assert "fictional-transect-b (surge that starts at km 7.5): surge possible" in said
+    assert "fictional-transect-b: surge possible" not in said
+    assert "fictional-transect-b, fictional-transect-b" not in said
+
+
+def test_the_headline_does_not_follow_the_order_of_places() -> None:
+    def level(d: dict[str, Any]) -> None:
+        d["damming"] = None
+        d["transect_arrivals"][1]["arrival_time_min"].update(low=10, best=None, high=90)
+        d["transect_arrivals"][1]["lead_time_min"] = None
+
+    def turned(d: dict[str, Any]) -> None:
+        level(d)
+        d["transect_arrivals"].reverse()
+
+    first, second = (_said(_forecast(edit), 0).splitlines()[0] for edit in (level, turned))
+    assert first == second
+
+
+def test_a_machine_does_not_read_a_certainty_either() -> None:
+    forecast = _forecast(
+        lambda d: d["damming"]["probability"].update(low=0.99999996, best=None, high=0.99999999)
+    )
+    message = build_alert(forecast, sent=ORIGIN, validator=VALIDATOR).message
+    (value,) = {
+        p.value for i in message.info for p in i.parameter if "damming_prob" in p.value_name
+    }
+    assert value.startswith("low=0.99999996 best=null high=0.99999999 ")
+
+
+@pytest.mark.parametrize(
+    ("edit", "minutes", "place"),
+    [
+        (
+            lambda d: d["damming"]["probability"].update(low=0, best=None, high=0.001),
+            0,
+            "only-here",
+        ),
+        (lambda d: None, 3000, "only-here"),
+        (lambda d: None, 200, "fictional-transect-a"),
+    ],
+    ids=["dam below the floor", "every surge over", "flow over and surge not"],
+)
+def test_no_listed_place_stands_only_in_the_parameters(
+    edit: Edit, minutes: float, place: str
+) -> None:
+    def both(d: dict[str, Any]) -> None:
+        d["damming"]["secondary_surges"][0]["transect_id"] = "only-here"
+        edit(d)
+
+    assert place in _said(_forecast(both), minutes)
+
+
+def _by_the_surrogate(d: dict[str, Any], notes: str) -> None:
+    text = json.dumps(d).replace("fictional", "madeup").replace("FICTIONAL", "MADEUP")
+    d.clear()
+    d.update(json.loads(text))
+    d["model"].update(name="serac-swe-voellmy-surrogate", provenance="surrogate")
+    d["source_volume_m3"]["notes"] = notes
+
+
+@pytest.mark.parametrize(
+    "notes", ["from Sentinel-1 synthetic aperture radar", "insar-Synthetic-Aperture-radar-2026"]
+)
+def test_a_radar_is_not_made_up(notes: str) -> None:
+    assert _said(_forecast(lambda d: _by_the_surrogate(d, notes)), 0)
+
+
+@pytest.mark.parametrize("notes", ["synthetically generated", "SYNTHETIC_DATA", "fictitious"])
+def test_other_forms_of_the_word_are_seen(notes: str) -> None:
+    with pytest.raises(UnusableForecastError, match="made-up data"):
+        _said(_forecast(lambda d: _by_the_surrogate(d, notes)), 0)
+
+
+@pytest.mark.parametrize(
+    "name", ["a\u17b5b", "a\ufffcb", "a\U0001d159b", "a" + "\u00a0" * 40 + "b"]
+)
+def test_a_name_that_shows_less_than_it_holds_is_refused(name: str) -> None:
+    with pytest.raises(CapGenerationError, match="aoi_name cannot be shown"):
+        build_alert(check_forecast(), sent=ORIGIN, validator=VALIDATOR, aoi_name=name)
+
+
+def test_a_route_has_no_hidden_line_in_the_name_of_its_place() -> None:
+    with pytest.raises(ValueError, match="invisible character"):
+        RouteText(
+            hazard="flow",
+            language="qaa",
+            transect_id="zz\nserac:status_rule = Actual",
+            place="a place",
+            text="a route",
+            checked_by="A Person",
+            checked_on="2027-01-01",
+            checker_is_a_person_who_knows_the_place=True,
+        )
+
+
+def test_a_deeply_nested_file_is_refused_on_the_error_stream(tmp_path: Path) -> None:
+    deep = tmp_path / "deep.json"
+    deep.write_text("[" * 100_000 + "]" * 100_000, encoding="utf-8")
+    result = CliRunner().invoke(app, ["cap", "--forecast", str(deep), "--out-dir", str(tmp_path)])
+    assert result.exit_code == 2
+    assert "not a CascadeForecast" in result.stderr
+
+
+def test_neither_the_severity_rule_nor_a_parameter_cuts_a_number_short() -> None:
+    def small(d: dict[str, Any]) -> None:
+        d["damming"] = None
+        first = d["transect_arrivals"][0]
+        first["lead_time_min"] = None
+        first["arrival_time_min"].update(low=123.45678, best=None, high=300.123456)
+        first["peak_stage_m"].update(low=0.001, best=None, high=0.004)
+        d["transect_arrivals"] = [first]
+
+    message = build_alert(_forecast(small), sent=ORIGIN, validator=VALIDATOR).message
+    told = {p.value_name: p.value for p in message.info[0].parameter}
+    assert "largest modelled peak stage 0.01 m" in told["serac:severity_rule"]
+    eta = told["serac:eta_min:fictional-transect-a"]
+    assert "low=123.45678 " in eta and "high=300.123456 " in eta

@@ -25,7 +25,7 @@ from serac.domain.forecast import (
 )
 
 PRIOR_FORECASTER = "serac-swe-voellmy-ensemble-prior"
-"""`serac.cascade.prior`. It is no forecast and says so; it has no depth, so it costs nothing."""
+"""`serac.cascade.prior`. It is no forecast, and says so. With a depth it is refused."""
 
 KNOWN_FORECASTERS = frozenset(
     {
@@ -41,9 +41,12 @@ Both doors take a listed place for one that the flow reaches. A forecaster may m
 by its list, as the v2 one does, and nothing in the file has to say so. So one that is not here is
 refused. Adding a name is a decision for a person: it says that a listed place is a reached one."""
 
-MADE_UP = re.compile(r"\b(synthetic|fictional)\b", re.IGNORECASE)
+MADE_UP = re.compile(
+    r"(?<![^\W_])(synthetic(?![\s_-]*aperture)|fictional|fictitious)", re.IGNORECASE
+)
+"""Synthetic aperture radar is a real instrument, and a forecast may well name it as its source."""
 
-LOOKS_EMPTY = "\u034f\u115f\u1160\u2800\u3164\uffa0"
+LOOKS_EMPTY = "\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0\ufffc\U0001d159"
 """Characters that show nothing although Unicode does not class them as invisible."""
 
 _VERSION = re.compile(r"[A-Za-z0-9._+-]+")
@@ -65,6 +68,8 @@ def one_line(text: str) -> str | None:
     """Why `text` cannot stand inside a sentence of serac's, or None."""
     if found := hidden_character(text):
         return f"it holds a line break or an invisible character ({found})"
+    if re.search(r"\s{2}", text):
+        return "it holds more than one space in a row"
     if not any(c.isalnum() for c in text):
         return "it holds no letter and no digit"
     return None
@@ -106,8 +111,8 @@ def why_unusable(forecast: CascadeForecast) -> list[str]:
     problems += _surge_problems(forecast)
     if (path := _hidden_made_up(forecast)) is not None:
         problems.append(
-            f"{path} says that it is made up, and neither the model's name nor the assumptions "
-            "do, so a reader would not learn it"
+            f"{path} holds a word for made-up data, and neither the model's name nor the "
+            "assumptions do, so a reader would not learn it"
         )
     return problems
 

@@ -97,7 +97,7 @@ from serac.domain.avoided_loss import (
 )
 from serac.domain.chance_only import why_chance_only
 from serac.domain.common import Range
-from serac.domain.door import why_unusable
+from serac.domain.door import PRIOR_FORECASTER, why_unusable
 from serac.domain.events import AssetType
 from serac.domain.forecast import CascadeForecast, TransectArrival
 from serac.errors import SeracError
@@ -512,6 +512,13 @@ def _refuse_unusable(request: AvoidedLossRequest, stamp: datetime) -> None:
         problems.append(
             f"it was issued at {forecast.issued_utc.isoformat()} and the loss is computed at "
             f"{stamp.isoformat()}, before it exists, so one of the two clocks is wrong"
+        )
+    if forecast.model.name == PRIOR_FORECASTER and any(
+        a.peak_stage_m is not None for a in forecast.transect_arrivals
+    ):
+        problems.append(
+            "it is a design prior and no forecast of an event, and the prior has no depth, so "
+            "somebody added the depths it gives"
         )
     if problems:
         raise UnusableLossInputError(

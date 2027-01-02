@@ -357,4 +357,4 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
 | 344 | An alert does not say that the places it does not name are unknown | still true | life safety | owner |
 | 345 | A surge without a date is as young as the forecast, not as the event | still true | life safety | owner |
-| 346 | The doors trust a forecaster's name, free text and added depths; an unsigned `Actual` could not be withdrawn | still true | life safety | agent, later |
+| 346 | The doors trust a forecaster's name and free text; an unsigned `Actual` could not be withdrawn | still true | life safety | agent, later |

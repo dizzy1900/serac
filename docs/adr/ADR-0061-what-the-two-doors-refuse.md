@@ -16,19 +16,20 @@ Everything serac computes reaches people as a CAP alert or as an avoided-loss fi
 |---|---|---|
 | An `Actual` message of any model that is not on `MAY_SAY_ACTUAL`. **The list is empty** | The tier `high` is a word in a file. It made a public order to evacuate out of a fictional forecast | Nothing. A person adds a name, in the code, after a validation |
 | A forecaster that is not on `KNOWN_FORECASTERS` | Both doors take a listed place for a reached one, and a forecaster may mean something else, as the v2 one does (gap 251) | A person looks at what it means, and adds its name |
-| An alert from the design prior | It is no forecast of an event, and says so | Nothing |
+| An alert from the design prior, and a loss from it when it has depths | It is no forecast of an event, and the prior has no depths | Nothing |
 | A breach later after the dam formed than the longest simulation, 360 min | Nothing serac runs could show it, and the alert lasted as long (gap 287) | Give `null`. The surge is then announced without a time, and has to be renewed |
 | A scenario's lead time longer than the arrival it is used for | No warning comes before the origin (gap 289) | Give each place its own lead time, or a scenario that fits |
 | A depth of zero where the flow arrives; a replacement value of zero | Both read as "no loss", and the depth as severity `Minor` | Give `null` for what is not known |
 | A forecast of a newer contract than the program knows; a file that holds one key twice | It can be read in two ways | Update the program; mend the file |
 | The same surge at one place twice | Nobody can tell which counts | Mend the file |
+| A detection dated more than two minutes after the message is sent | One of two clocks is wrong | Mend the clock; the stage tries again |
 | A forecast that calls itself synthetic or fictional only where no reader would see it | The word would not go out with it | Say it in `assumptions` |
 | A loss from a forecast that by the clock does not exist yet | The alert refused it already | Mend the clock |
 | An `Update` of an alert about another valley or another event, resting on a newer forecast, given twice, or mixing a replay with a live message | It takes the earlier warning away | `serac alerting cancel`, which names one message |
 | A message whose XML is not what its fields say (both sinks) | The checks read the fields and the XML goes out | Render it again |
-| A reason for a withdrawal, or a name of the area, with a line break or an invisible character | It could pass for a line of serac's | Write one line |
+| A reason for a withdrawal, a name of the area, or the place of a supplied route, with a line break or an invisible character | It could pass for a line of serac's | Write one line |
 
-Some texts were false by rounding or by leaving something out, and were mended, not refused. The end of a window is given to the next whole minute and not cut to an earlier one. A depth is never shown narrower than it is. A chance just under 1 is not written as 1. A place whose surge window is over is named. A small loss is not printed as `0.00`. A place that the forecast lists for a surge only is no longer called one that the model does not reach. A detection that may come from synthetic records says so.
+Some texts were false by rounding or by leaving something out, and were mended, not refused. The end of a window is given to the next whole minute and not cut to an earlier one. A depth is never shown narrower than it is. A chance just under 1 is not written as 1. A place whose surge window is over is named. A small loss is not printed as `0.00`. A place that the forecast lists for a surge only is no longer called one that the model does not reach. A detection that may come from synthetic records says so. Places whose time is over, or whose dam is unlikely, are named in the text and not only in the parameters. Two surges at one place are told apart.
 
 ## Why these limits need no number
 

@@ -71,12 +71,17 @@ class TextsError(SeracError):
     """The file of texts cannot be used, or not for this message."""
 
 
+def _shown_whole(value: str) -> str:
+    if found := hidden_character(value):
+        raise ValueError(f"holds a line break or an invisible character ({found})")
+    return value
+
+
 def _text(value: str) -> str:
     """One paragraph of finished text. A line break could pass for the text of another place."""
     if value != value.strip() or not any(c.isalpha() for c in value):
         raise ValueError("is blank, has no letters, or starts or ends with a space")
-    if found := hidden_character(value):
-        raise ValueError(f"holds a line break or an invisible character ({found})")
+    _shown_whole(value)
     if _BLANK.fullmatch(value) or _TEMPLATE.search(value):
         raise ValueError("looks like a template that nobody filled in")
     return value
@@ -159,7 +164,7 @@ class MessageText(_Checked):
 class RouteText(_Checked):
     """Where people at one place go, for one hazard, in one language."""
 
-    transect_id: str = Field(min_length=1)
+    transect_id: Annotated[str, AfterValidator(_shown_whole)] = Field(min_length=1)
     place: FinishedText
     text: FinishedText
     checker_is_a_person_who_knows_the_place: SaidYes

@@ -83,8 +83,8 @@ def _build(
     [
         ({}, 0, "beaf6b0c676f723971fceb051c5a3601d131107e969ea266563fd71545b4b6d8"),
         ({}, 1, "af1943353fc19e04ad0e5239ef88a14c06d0ed26125c8563997d98ec2b471901"),
-        ({}, 3, "f2bf6acd4d30e8b23544132602af2fe6fa53f2ec77bc10980daf8cced752dd5d"),
-        ({}, 240, "c8505927865f09a55203bc01aa99e158d86df331da1b85ed76d0cf66a0616991"),
+        ({}, 3, "968aada3f5ca9b6047fc1761a2c214a8d6cbd5286d21cb45a133abbf264b9241"),
+        ({}, 240, "44bdcdc87a1b667520ba7067e55e368e9d5c24b2422a201f243ac6d9ebedd1cf"),
         (
             {"with_footprint": False},
             0,
@@ -106,7 +106,8 @@ def test_without_a_file_the_xml_is_byte_for_byte_what_it_was(
     kwargs: dict[str, Any], hours: float, sha256: str, validator: CapValidator
 ) -> None:
     """Digests of generator 0.7.0. Those of 0.6.0 all still held with its changes (ADR-0061) in
-    place, and only the new number, which each message carries, renewed them: git has them.
+    place, and only the new number, which each message carries, renewed them: git has them. The two
+    sent after the flow was over then changed once more: they name the places it was given for.
     """
     xml = _build(validator, hours=hours, **kwargs).xml
     assert xml is not None

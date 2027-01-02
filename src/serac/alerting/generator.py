@@ -323,9 +323,17 @@ def _chance(value: float) -> str:
     return "just under 1" if text == "1" and value < 1 else text
 
 
+def _number(value: float) -> str:
+    """Six digits when they hold the value, else what does: 0.9999999 is not 1 to a machine."""
+    short = f"{value:g}"
+    if short == "1" and value < 1:
+        return repr(value)
+    return short if math.isclose(float(short), value, rel_tol=1e-9) else f"{value:.12g}"
+
+
 def _triple(value: Range) -> str:
-    best = "null" if value.best is None else f"{value.best:g}"
-    return f"low={value.low:g} best={best} high={value.high:g} unit={value.unit}"
+    best = "null" if value.best is None else _number(value.best)
+    return f"low={_number(value.low)} best={best} high={_number(value.high)} unit={value.unit}"
 
 
 def status_for(forecast: CascadeForecast) -> tuple[CAPStatus, str]:
@@ -348,6 +356,8 @@ class ArrivalWindow:
     transect_id: str
     start: datetime
     end: datetime
+    which: str = ""
+    """Which surge, where the forecast lists two at one place. Empty when there is one."""
 
     def in_force(self, sent: datetime) -> bool:
         return self.end + PASSAGE_MARGIN >= sent
@@ -426,11 +436,15 @@ def possible_surge(forecast: CascadeForecast, sent: datetime) -> PossibleSurge |
     if breach is not None and primaries:
         origin = forecast.origin_time_utc.astimezone(UTC)
         formed_by = max(w.end for w in primaries)
+        places = [s.transect_id for s in damming.secondary_surges]
         windows = [
             ArrivalWindow(
                 surge.transect_id,
                 origin + timedelta(minutes=breach.low + surge.arrival_after_breach_min.low),
                 formed_by + timedelta(minutes=breach.high + surge.arrival_after_breach_min.high),
+                f" (surge that starts at km {_number(surge.origin_chainage_km)})"
+                if places.count(surge.transect_id) > 1
+                else "",
             )
             for surge in damming.secondary_surges
         ]
@@ -441,13 +455,13 @@ def possible_surge(forecast: CascadeForecast, sent: datetime) -> PossibleSurge |
         return PossibleSurge(
             damming.probability,
             damming.lake_volume_m3,
-            [w.transect_id for w in ahead],
+            list(dict.fromkeys(w.transect_id for w in ahead)),
             ahead,
             [w for w in windows if w not in ahead],
         )
     if sent - forecast.issued_utc > UNDATED_FORECAST_VALID_FOR:
         return None
-    transects = [s.transect_id for s in damming.secondary_surges]
+    transects = list(dict.fromkeys(s.transect_id for s in damming.secondary_surges))
     return PossibleSurge(damming.probability, damming.lake_volume_m3, transects, [], [])
 
 
@@ -467,17 +481,18 @@ def severity_for(forecast: CascadeForecast, sent: datetime) -> tuple[CAPSeverity
             "rather than guessed"
         )
     largest = max(stages)
+    shown = Decimal(str(largest)).quantize(Decimal("0.01"), ROUND_CEILING)
     threshold, severity = next(
         (row for row in SEVERITY_BY_STAGE_M if largest >= row[0]), SEVERITY_BY_STAGE_M[-1]
     )
     if unstaged and severity != SEVERITY_BY_STAGE_M[0][1]:
         return "Unknown", (
             f"transect(s) {', '.join(unstaged)} have no modelled peak stage, so severity is "
-            f"Unknown rather than the {severity} that the largest known stage, {largest:.2f} m, "
+            f"Unknown rather than the {severity} that the largest known stage, {shown} m, "
             "would give"
         )
     return severity, (
-        f"largest modelled peak stage {largest:.2f} m (95th percentile) >= {threshold:g} m "
+        f"largest modelled peak stage {shown} m (95th percentile) >= {threshold:g} m "
         f"-> {severity}. THRESHOLDS ARE AN ASSUMPTION: no depth-consequence study for this "
         "corridor was fetched, so they are stated round numbers, not a calibrated relation."
     )
@@ -513,7 +528,7 @@ def timing_for(
     ahead = [w for w in windows if w.in_force(sent)]
     expires, expiry_rule = _expiry(sent, expires_after, ahead)
     if ahead:
-        earliest = min(ahead, key=lambda w: w.start)
+        earliest = min(ahead, key=lambda w: (w.start, w.transect_id))
         minutes = (earliest.start - sent).total_seconds() / 60.0
         band: CAPUrgency = "Immediate" if minutes <= IMMEDIATE_WITHIN_MIN else "Expected"
         when = (
@@ -576,7 +591,7 @@ def surge_timing_for(
             expires=expires,
             expiry_rule=expiry_rule,
         )
-    earliest = min(surge.windows, key=lambda w: w.start)
+    earliest = min(surge.windows, key=lambda w: (w.start, w.transect_id))
     minutes = (earliest.start - sent).total_seconds() / 60.0
     soon = minutes <= EXPECTED_ACTION_WITHIN_MIN and certainty == "Likely"
     band: CAPUrgency = "Expected" if soon else "Future"
@@ -1028,7 +1043,7 @@ def _refuse_wrong_update(
     """An `Update` takes the earlier warning away, so it has to be about the same thing, and newer.
 
     An earlier detection message names no valley, so it is accepted only from the detection that
-    the forecast names. What cannot be shown to match is refused.
+    the forecast names. It is not asked to be older: a forecast that names a detection knows it.
     """
     seen: set[str] = set()
     for own in replaced:
@@ -1036,6 +1051,7 @@ def _refuse_wrong_update(
         if name in seen:
             raise CapGenerationError(f"{name} is given twice as the message to replace")
         seen.add(name)
+        mixed = f"{name} and this message are not both live or both from a replay"
         try:
             infos = read_message(own.document).info
         except ValueError as exc:
@@ -1059,6 +1075,8 @@ def _refuse_wrong_update(
                 f"about {forecast.event_id}. Replacing it would take that warning away"
             )
         if its_detection:
+            if ("-replay-" in name) != replay:
+                raise CapGenerationError(mixed)
             continue
         stamps = _CASCADE_IDENTIFIER.match(name)
         if stamps is None:
@@ -1070,9 +1088,7 @@ def _refuse_wrong_update(
                 "replace a newer one"
             )
         if (stamps[2] is not None) != replay:
-            raise CapGenerationError(
-                f"{name} and this message are not both live or both from a replay"
-            )
+            raise CapGenerationError(mixed)
 
 
 def build_cancel(
@@ -1313,6 +1329,8 @@ def _surge_info(
     lines = _surge_lines(surge)
     if primary_over is not None:
         lines.append(f"About the primary flow: {primary_over}.")
+        if flow_places := ", ".join(a.transect_id for a in forecast.transect_arrivals):
+            lines.append(f"It was modelled to reach: {flow_places}. NOT an all-clear.")
     if not surge.windows:
         lines.append(
             "This forecast cannot say when the dam would breach. The expiry of this block is when "
@@ -1403,7 +1421,7 @@ def _headline(
     windows = primary_windows(forecast)
     ahead = [w for w in windows if w.in_force(sent)]
     if ahead:
-        first = min(ahead, key=lambda w: w.start)
+        first = min(ahead, key=lambda w: (w.start, w.transect_id))
         reach = (
             f"may reach {first.transect_id} from {_clock(first.start)}"
             if first.start > sent
@@ -1452,12 +1470,13 @@ def _surge_lines(surge: PossibleSurge) -> list[str]:
         f"{surge.probability_text}). If it formed and breaches, a surge follows at {surge.where}."
     ]
     lines += [
-        f"  {w.transect_id}: surge possible between {_clock(w.start)} and {_clock_end(w.end)}, "
-        "only if the dam forms and breaches"
+        f"  {w.transect_id}{w.which}: surge possible between {_clock(w.start)} and "
+        f"{_clock_end(w.end)}, only if the dam forms and breaches"
         for w in surge.windows
     ]
     lines += [
-        f"  {w.transect_id}: modelled surge window closed {_clock_end(w.end)}; NOT an all-clear"
+        f"  {w.transect_id}{w.which}: modelled surge window closed {_clock_end(w.end)}; "
+        "NOT an all-clear"
         for w in surge.closed
     ]
     return lines
@@ -1507,6 +1526,8 @@ def _description(
             if highest < SURGE_PROBABILITY_FLOOR
             else f"{given} and is too old to say what became of it."
         )
+        if listed := ", ".join(dict.fromkeys(s.transect_id for s in damming.secondary_surges)):
+            lines.append(f"Places it lists for such a surge: {listed}. NOT an all-clear.")
     return "\n".join([*lines, *_provenance_lines(forecast, status)])
 
 

@@ -102,7 +102,7 @@ def avoided_loss(
             )
         capacities = load_exposure(repo, aoi).capacities if aoi else {}
         result = compute_avoided_loss(request, capacities=capacities, rule=ReplacementValueRule())
-    except (SeracError, ValueError, OSError) as exc:  # pydantic's error is a ValueError
+    except (SeracError, ValueError, OSError, RecursionError) as exc:  # pydantic's: ValueError
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         if out is not None and out.exists():
             typer.secho(

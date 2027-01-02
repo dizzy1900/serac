@@ -363,8 +363,9 @@ def _bad_input(what: str = "") -> Iterator[None]:
     """
     try:
         yield
-    except (SeracError, ValueError, OSError) as exc:  # pydantic's ValidationError is a ValueError
-        typer.secho(f"{what}: {exc}" if what else str(exc), fg=typer.colors.RED)
+    except (SeracError, ValueError, OSError, RecursionError) as exc:
+        # pydantic's ValidationError is a ValueError; json raises RecursionError on deep nesting
+        typer.secho(f"{what}: {exc}" if what else str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(2) from exc
 
 

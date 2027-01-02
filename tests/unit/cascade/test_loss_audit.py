@@ -23,9 +23,12 @@ from serac.cascade.compute import (
     UnusableLossInputError,
     compute_avoided_loss,
 )
-from serac.cascade.table import _money
+from serac.cascade.table import _fraction, _money
+from serac.cascade.table import _range as _shown_range
 from serac.cli_cascade import app
 from serac.domain.avoided_loss import AvoidedLossRequest
+from serac.domain.common import Range
+from serac.domain.door import PRIOR_FORECASTER
 
 Edit = Callable[[dict[str, Any]], None]
 
@@ -205,3 +208,34 @@ def test_no_made_up_request_breaks_a_sentence(seed: int) -> None:
 
 def _depths(rng: random.Random) -> list[float]:
     return [rng.choice([0.001, 1.0, rng.uniform(0.001, 12)]) for _ in range(2)]
+
+
+# --- what the second agent found (`docs/ALERT_AUDIT.md`) ------------------------------------------
+
+
+def test_the_prior_gives_no_loss_when_somebody_adds_depths() -> None:
+    def prior(d: dict[str, Any]) -> None:
+        d["forecast"]["model"]["name"] = PRIOR_FORECASTER
+        d["forecast"]["model"]["provenance"] = "surrogate"
+
+    def without_depth(d: dict[str, Any]) -> None:
+        prior(d)
+        for arrival in d["forecast"]["transect_arrivals"]:
+            arrival["peak_stage_m"] = None
+
+    with pytest.raises(UnusableLossInputError, match="design prior"):
+        _loss(prior)
+    assert _loss(without_depth).determined_asset_ids == []
+
+
+def test_a_small_depth_and_a_small_share_are_not_printed_as_zero() -> None:
+    depth = Range(low=0.0, high=0.004, best=None, unit="m", source_refs=["made-up"])
+    assert _shown_range(depth, 2) == "0.00 to <0.01 m"
+    assert _fraction(0.0, 0.0004) == "0.0% to <0.1%"
+    assert _fraction(0.5, 1.0) == "50.0% to 100.0%"
+
+
+def test_a_deeply_nested_request_is_refused_with_a_reason(tmp_path: Path) -> None:
+    result = _run(tmp_path, "[" * 100_000 + "]" * 100_000)
+    assert result.exit_code == 2
+    assert result.stderr.strip()
