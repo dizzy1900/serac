@@ -8,7 +8,8 @@ Checks, in the order they matter:
    solver version is compared with the one in the tree. A solver replaced on purpose is reported as
    an **unmet criterion** until a new ensemble exists, and its results must say SUPERSEDED.
 2. **No calibration language.** A forbidden-vocabulary grep over `reports/runout/*.md`. The
-   Langtang comparison must never be written up as calibration, tuning or fitting.
+   Langtang comparison must never be written up as calibration, tuning or fitting. Three pages on
+   measured flows may use the words of `ALLOWED_VOCABULARY`, by the owner's answer to Q25.
 3. **The disclaimer.** `NOT r.avaflow` must appear in the model card, in every runout report,
    and in the `assumptions[]` of an emitted `CascadeForecast`.
 4. **Splits disjoint by `run_id`**, read from the metrics document rather than trusted.
@@ -87,6 +88,17 @@ MISS_TARGET = runout_v2.MISS_RATE
 SUPERSEDABLE_REPORTS = (SANITY_FILENAME, "SUMMARY.md", "CASCADE_V0.md")
 """Reports that state results. `ENSEMBLE_FROZEN.md` is not here: it is a design record, says "do
 not edit", and holds no result to supersede (ADR-0024)."""
+
+_MEASURED_FLOWS_WORDS = ("calibrat", "calibration", "tuned", "fitted")
+ALLOWED_VOCABULARY: dict[str, tuple[str, ...]] = {
+    "MEASURED_FLOWS.md": _MEASURED_FLOWS_WORDS,
+    "MEASURED_FLOWS_PLAN.md": _MEASURED_FLOWS_WORDS,
+    "MEASURED_FLOWS_TABLES.md": _MEASURED_FLOWS_WORDS,
+}
+"""Words of `FORBIDDEN_VOCABULARY` that a page may use because the owner allowed it (Q25 of
+`docs/OWNER_DECISIONS.md`, 1 January 2027: these three pages only). Nobody measured the friction
+of the debris flows in the USGS flume, so it was fitted to one of them, and the pages say so.
+Nothing was fitted to Langtang. **Only the owner may add a page or a word.**"""
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -389,6 +401,7 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
 
     # -- 2. no calibration language -----------------------------------------------------------
     offenders: list[str] = []
+    permitted: list[str] = []
     scanned = 0
     card_path = repo / MODEL_CARD
     scan_paths = sorted(reports.glob("*.md"))
@@ -397,8 +410,11 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
     for path in scan_paths:
         scanned += 1
         lowered = path.read_text(encoding="utf-8").lower()
+        allowed = ALLOWED_VOCABULARY.get(path.name, ()) if path.parent == reports else ()
         for word in FORBIDDEN_VOCABULARY:
-            if word in lowered:
+            if word in lowered and word in allowed:
+                permitted.append(f"{path.name}: {word!r}")
+            elif word in lowered:
                 # a sentence that *denies* calibrating is the point of the report, so the grep
                 # is on the word, and any occurrence must be justified by a reviewer, not by
                 # this suite guessing intent
@@ -407,7 +423,8 @@ def run_suite(repo: Path = Path("."), reports_dir: Path | None = None) -> SuiteR
         "no_calibration_language",
         not offenders,
         f"scanned {scanned} file(s) including the model card; "
-        + ("clean" if not offenders else f"forbidden vocabulary: {'; '.join(offenders)}"),
+        + ("clean" if not offenders else f"forbidden vocabulary: {'; '.join(offenders)}")
+        + (f"; allowed by the owner (Q25): {'; '.join(permitted)}" if permitted else ""),
     )
 
     # -- 3. the disclaimer ---------------------------------------------------------------------
