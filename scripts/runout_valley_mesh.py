@@ -19,11 +19,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
 from collections.abc import Callable
 from functools import partial
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +39,7 @@ import runout_square_cells as squares
 
 from serac.models.runout import valley_mesh as vm
 from serac.models.runout import valley_mesh_cases as cases
-from serac.models.runout.params import SOLVER_VERSION
+from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 
 F64 = NDArray[np.float64]
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +54,7 @@ SOLVER_RUNS = (
     *((15.0, a) for a in (0.0, 31.0)),
     (7.5, 31.0),
 )
+GROUPS = ("finest", "mesh", "extra", "solver", "calibrate", "square", "long")
 EXTRAS: dict[str, dict[str, Any]] = {
     "line 7 m beside": {"shift": 7.0},
     "line 12 m beside": {"shift": 12.0},
@@ -369,6 +372,111 @@ def work(scratch: Path, group: str, part: str, only: str | None) -> None:
         )
 
 
+def checks() -> dict[str, Any]:
+    """C1 to C7 of the plan. Each has what was found and whether it met its mark."""
+    found: dict[str, Any] = {}
+
+    def put(name: str, what: str, mark: str, met: bool, values: Any) -> None:
+        found[name] = {"case": what, "mark": mark, "met": bool(met), "found": values}
+        say(name, "met" if met else "MISSED")
+
+    rests = {key: cases.rest(key) for key in ("R100", "R50", "WIDE", "SIDE", "POOL")}
+    still = all(r["largest_speed_m_s"] < 1e-10 and r["clipped_m3"] == 0 for r in rests.values())
+    put("C1", "water at rest with dry banks", "speeds below 1e-10 m/s", still, rests)
+    heap = cases.deposit()
+    put("C3", "a heap that friction holds, in a winding valley", "nothing moves",
+        heap["held: largest change of depth, m"] == 0.0, heap)  # fmt: skip
+    even = [
+        cases.uniform(side, a, c)
+        for side in (0.3, 1.0)
+        for a, c in ((60.0, 10.0), (30.0, 10.0), (30.0, 5.0), (15.0, 5.0), (10.0, 2.5))
+    ]
+    put("C4", "flow in a V, the same all along, after 60 s",
+        "discharge within 1 % (judged on cells 5 m across or less)",
+        all(abs(r["discharge_over_exact"] - 1) < 0.01 for r in even if r["across_m"] <= 5),
+        even)  # fmt: skip
+    dams = [
+        cases.dam_break(side, a, c)
+        for side in (0.3, 1.0)
+        for a, c in ((30.0, 10.0), (15.0, 5.0), (10.0, 2.5))
+    ]
+    put("C5", "dam break in a dry level V without friction",
+        "no mark in the plan; 3 % is the limit that the model along a line missed (ADR-0037). "
+        "Judged on cells 2.5 m across",
+        all(
+            abs(r[name] - 1) < 0.03
+            for r in dams
+            if r["across_m"] == 2.5
+            for name in ("upstream_wave_over_exact", "place_of_10_percent_depth_over_exact")
+        ), dams)  # fmt: skip
+    bowls = [cases.bowl(n) for n in (40, 80, 160)]
+    orders = [math.log2(a["l1_error"] / b["l1_error"]) for a, b in pairwise(bowls)]
+    put("C6", "Thacker's bowl on square cells", "order above 1.5", min(orders) > 1.5,
+        {"runs": bowls, "orders": orders})  # fmt: skip
+    wound = cases.winding_mesh()
+    put("C7", "a straight V on a straight and on a winding mesh", "arrival the same within 1 %",
+        abs(wound["ratio"] - 1) < 0.01, wound)  # fmt: skip
+    return found
+
+
+def write(scratch: Path) -> None:
+    """The record, from the kept jobs and the checks."""
+    import subprocess
+
+    done = kept(scratch)
+    groups: dict[str, dict[str, Any]] = {}
+    for (group, name), result in done.items():
+        groups.setdefault(group, {})[name] = result
+    for group in GROUPS:
+        missing = [name for name, _ in jobs(group) if name not in groups.get(group, {})]
+        if missing:
+            say("missing", group, missing)
+    every = [r for group in groups.values() for r in group.values()]
+    ours = ("finest", "mesh", "extra", "long")
+    mine = [r for group in ours for r in groups.get(group, {}).values() if "along_m" in r]
+    tested = checks()
+    worst, clipped = max(abs(r["mass_error"]) for r in mine), sum(r["clipped_m3"] for r in mine)
+    tested["C2"] = {
+        "case": "mass in every run of the prototype",
+        "mark": "relative change within 1e-12, nothing clipped",
+        "met": worst < 1e-12 and clipped == 0.0,
+        "found": {"runs": len(mine), "largest_relative_change": worst, "clipped_m3": clipped},
+    }
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True, cwd=ROOT
+    ).stdout.strip()
+    record = {
+        "provenance": "simulated",
+        "what_it_is": "Arrivals and costs on made-up valleys. No Langtang arrival or reach was "
+        "read or computed, no event was run, and nothing is r.avaflow. AI agents wrote the "
+        "programs; no person has reviewed them.",
+        "generated_by": "scripts/runout_valley_mesh.py write",
+        "plan": "reports/runout/VALLEY_MESH_PLAN.md",
+        "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",
+        "commit_the_record_was_written_at": commit,
+        "friction": {"mu": cases.MU, "xi": cases.XI},
+        "marks_m": MARKS,
+        "working_mesh_m": WORKING,
+        "finest_mesh_m": FINEST,
+        "valleys": {
+            key: {"what": v.what, "stations": cases.stations_text(v.stations)}
+            for key, v in cases.VALLEYS.items()
+        },
+        "checks": dict(sorted(tested.items())),
+        "processor_hours_of_the_kept_runs": round(
+            sum(
+                r.get("cpu_s", 0.0) + r.get("cpu_all_s", 0.0) + r.get("cpu_to_window_s", 0.0)
+                for r in every
+            )
+            / 3600.0,
+            2,
+        ),
+        "runs": {g: dict(sorted(groups[g].items())) for g in GROUPS if g in groups},
+    }
+    RECORD.write_text(json.dumps(record, indent=1) + "\n")
+    say("written", RECORD.name, RECORD.stat().st_size)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("what", choices=("checks", "run", "write"))
@@ -380,8 +488,10 @@ def main() -> None:
     args.scratch.mkdir(parents=True, exist_ok=True)
     if args.what == "run":
         work(args.scratch, args.group, args.part, args.only)
+    elif args.what == "checks":
+        say(json.dumps(checks(), indent=1))
     else:
-        raise SystemExit("not written yet")
+        write(args.scratch)
 
 
 if __name__ == "__main__":

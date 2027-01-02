@@ -334,10 +334,9 @@ def join_side_valley(main: Pieces, side: Pieces) -> Pieces:
             if part.length < 1e-6:
                 continue
             ends = [(float(x), float(y)) for x, y in (part.coords[0], part.coords[-1])]
-            if a == WALL:
-                if part.length < 1e-3:
-                    continue
-                raise ValueError("an edge of the side valley has lost the cell that it belongs to")
+            if a == WALL:  # of that cell next to nothing was left: a wall for the other one
+                out.edges.append(_Edge(ends[1], ends[0], b, WALL, e.side_b, e.side_a))
+                continue
             out.edges.append(_Edge(ends[0], ends[1], a, b, e.side_a, e.side_b))
     for e in main.edges:
         if e.b != WALL:

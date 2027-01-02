@@ -58,6 +58,33 @@ def test_lines_across_that_meet_end_there() -> None:
         vm.strips(np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 0.1]]), [5.0], [5.0])
 
 
+@pytest.mark.parametrize("size", [(8.0, 5.0), (19.8, 17.5), (47.0, 9.0)])
+def test_a_side_valley_joins_at_any_cell_size(size: tuple[float, float]) -> None:
+    """At 8 x 2.5 m the join once failed: a corner of a cell was left without its cell."""
+    valley = cases.VALLEYS["SIDE"]
+    mesh = valley.mesh(*size)
+    assert closure(mesh) < 1e-3
+    forked = (mesh.b >= 0) & (mesh.branch[mesh.a] != mesh.branch[np.maximum(mesh.b, 0)])
+    # the mouth: the side valley, as wide as its whole rows, cut by the main one at 60 degrees
+    wide = 2.0 * size[1] * math.ceil(80.0 / size[1])
+    assert mesh.normal[forked, 2].sum() == pytest.approx(wide / math.sin(math.pi / 3), rel=1e-3)
+
+
+def test_random_sharp_bends_are_covered_once() -> None:
+    """Radii from 25 m with cells to 160 m from the line, turns of up to 170 degrees."""
+    import shapely
+    from shapely.geometry import Polygon
+
+    draw = np.random.default_rng(5)
+    for _ in range(25):
+        line = cases.winding(draw.uniform(25, 300), draw.uniform(30, 170), 4, draw.uniform(0, 300))
+        s = np.linspace(0.0, line.length, round(line.length / draw.uniform(15, 60)) + 1)
+        rows = [float(v) for v in np.linspace(0.0, draw.uniform(40, 160), 5)[1:]]
+        shapes = [Polygon(ring) for ring in vm.strips(line.points(s), rows, rows).polygons]
+        once = shapely.union_all([shape.buffer(0) for shape in shapes]).area
+        assert sum(shape.area for shape in shapes) == pytest.approx(once, rel=1e-6)
+
+
 @pytest.mark.parametrize("key", ["R50", "WIDE", "SIDE", "POOL"])
 def test_water_at_rest_stays_at_rest(key: str) -> None:
     found = cases.rest(key)
