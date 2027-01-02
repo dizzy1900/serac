@@ -568,3 +568,101 @@ made-up ground and got wrong verdicts out of it. Nine tenths of A3.2's cells ove
 leaning pieces by slopes, three of the six ways in A3.4, the 600 m and the stretch rule in A3.5, and
 the long holes and the narrowing valley in A3.5a come from that. All of it was written before any
 real height was held. Section 12 of `RESULTS.md` lists what it found.
+
+---
+
+# Amendment 4 (1 January 2027, before the ground scan was fetched)
+
+The text above is kept as written. An AI agent (Claude Opus 5.6) wrote this; no person has reviewed
+it. **It changes no rule.** A3.13 and A3.14 stand as they are. It says what will be fetched, which
+places the scan can judge, how one witness without a day is described, and what I expect.
+
+**Seen when this was written.** No point and no height of any scan at the river. Seen were:
+
+- the data page, the DataCite record and the two-page survey report (fetched before this was written;
+  they are documents): file sizes, numbers of points, outlines, and for each file the lowest and the
+  highest height in it. Gorge: -1,374.2 m and 2,529.4 m, so it holds wrong points. Betrawati: 684.7 m
+  and 1,175.4 m. First slope at Syabrubesi: 1,411.3 m and 1,844.4 m; second: 1,423.8 m and 1,704.6 m;
+- `places.json`: how far the beds differ and how deep they were cut, place by place. By its making
+  `lower-of-two` is never the higher one by much, so I know in which direction they differ;
+- the results of 1 January: which bed the river levels lean towards. No finer height has come since;
+- made-up clouds, made-up valleys, and a made-up strip on the real river line (sections 11 and 13 of
+  `RESULTS.md`).
+
+**A4.1. What is fetched.** Four files of DOI 10.5069/G9JQ0Z7V from OpenTopography's open address,
+without an account: the Trishuli gorge (448 million bytes), Betrawati (289), and the two slopes at
+Syabrubesi (117 and 132). With the 30 m tiles and the layers that the beds need (about 550 MB) they
+would pass the 700 MB that this task may write. So **the scans are read in memory and not kept**:
+each is hashed as it arrives and gets a ledger row with `retention: transient`; only its 8 m cells and
+its points within 150 m of the river line are kept, in `data/raw/bed_evidence/scan/`, which git
+ignores. If the source asks for a login, nothing is fetched.
+
+**A4.2. Licence.** The data page says "CC0 1.0" and the DataCite record says the same. The survey
+report inside the dataset says "Use License: Not Provided". The use is open by the first two. Because
+the three do not agree, **no point of the scan is committed**, only figures made from it.
+
+**A4.3. Height reference, from the documents.** The page says "Vertical: WGS 84 Ellipsoid"; the
+report says "Vertical: WGS1984". So section 4's conversion holds: height above the ellipsoid minus
+the EGM2008 geoid height, which adds some 40 m here. If the scan stood on a geoid after all, it
+would stand about 40 m too high after the conversion, and A3.14's check would refuse it. Then it is
+refused. It is not converted another way to make it pass.
+
+**A4.4. What is asked, and where.** The rule as coded: cells of 8 m (A3.13), the check against the
+radar's slopes (A3.14), the copy test, the floor readings of section 6, the value of a witness of
+section 7. Each scan is a unit of its own. Judged places under the outline of the gorge scan, km 45.7
+to 49.9, from `places.json`:
+
+| Kind | Places |
+|---|---|
+| the beds differ by more than 15 m | km 48.18 to 48.36 |
+| cut of `patch-breach` | km 46.14 to 46.38; 47.40 to 47.58 |
+| cut of `lower-of-two` | km 45.84 to 46.44; 47.16 to 47.34; 47.40 to 47.58; 48.18 to 48.42; 48.54 to 48.72; 49.02 to 49.26; 49.50 to 49.98, which runs past the outline |
+
+These are ten; `SOURCES.md` counted six cuts of `lower-of-two` and left out the last. Under the
+Betrawati scan (km 55.0 to 56.0) lies no judged place. The first slope at Syabrubesi touches the top of
+the two cuts at km 31.4 to 32.2 at most; the second lies 750 m from the river and can judge nothing.
+No barrier and no deciding place lies under any scan. **At every other place the answer stays `null`.**
+
+**A4.5. One witness without a day decides nothing** (section 7). Every verdict stays `null`, whatever
+comes out. What the witness shows is described, per bed, in one of three words, from the value that the
+code of section 7 gives at each grid, away from mapped works:
+
+- **contradicts**, with the direction: the value is too high or too deep;
+- **agrees**: the value is "within";
+- **silent**: anything else, with the reason: too few pieces read, or a bound from above only. Also
+  silent if the two grids say different things, as in A3.8.
+
+| If | It would mean | It would not mean |
+|---|---|---|
+| contradicts, too high | the scan saw a surface more than 15 m below the bed there | that the other bed is right there, or anything about a place the scan did not see |
+| contradicts, too deep | the scan saw the floor, and it stood more than 18 m above the bed | that the bed is wrong: trees, debris of 2015 and water all look like this |
+| agrees | the middle of the place lies within the limits | that no piece in it is tens of metres off (`RESULTS.md` section 13) |
+| silent | nothing was learnt | anything for or against a bed |
+| the scan is refused | its place or height could not be confirmed by this rule | that the scan is bad |
+
+**A4.6. If a scan is refused, that is the result.** Then, in a section of its own that says "not by the
+plan", the same cells are read by the same code with the check left out and no shift, and the three
+words are given in inverted commas. Nothing there may be counted as evidence by the plan or carried
+into `heights.json` as a finding.
+
+**A4.7. A check by a second program.** At the middle of km 48.18 to 48.36, 45.84 to 46.44 and 47.40 to
+47.58 a separate program, which shares no code with the first, reads the file again from its source
+with its own geoid step and its own way of laying a point on the river, and prints the lowest
+believable height in the belt. The two must agree to 1 m, or the difference is explained.
+
+**A4.8. What I expect.** Written to be wrong in public:
+
+1. The gorge scan is more likely refused than not, about 60 to 40: few radar cells with a stated error
+   under 2 m lie on slopes of 10 to 40 degrees away from the river, and trees stand on them.
+2. The other three are refused, for too few radar cells.
+3. The height reference is the ellipsoid, as stated: the scan's own slopes lie within 5 m of the
+   radar's after the conversion, whether or not the rule passes it.
+4. The scan is **silent** for both beds at eight or more of the ten places. The mean is under eight
+   points for a cell of 8 m, the floor is hidden from a tripod on a road, and water swallows the laser.
+5. The floor counts as seen in under a tenth of the 60 m pieces between km 45.7 and 49.9.
+6. Where it speaks at all, it says "too high" of a bed or nothing. "Agrees" and "too deep" at no place.
+7. So Q3 will stand where it stood.
+
+**What may be mended.** The code, where the real file breaks it (it reads text, and the file is LAZ;
+it was tried on thousands of points, and the file has 61 million). Each mend is listed in
+`RESULTS.md` with a test that the made-up cloud still gives the same cells. Not a number of a rule.

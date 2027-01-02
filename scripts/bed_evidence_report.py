@@ -317,7 +317,7 @@ def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     if not by_day:
         return None, "no unit has a reading here"
     if set(by_day) == {"mosaic"}:
-        return None, "only the mosaic, which has no date and is one witness"
+        return None, "only a mosaic or a scan, which has no day and is one witness"
     seen_within = [d for d, v in by_day.items() if v["within"]]
     high = [d for d, v in by_day.items() if v["too_high"]]
     deep = [d for d, v in by_day.items() if v["too_deep"]]
@@ -836,12 +836,18 @@ def stage_beds(args: argparse.Namespace) -> None:
 # --- heights --------------------------------------------------------------------------------------
 
 
+def held_scans(repo: Path) -> list[Path]:
+    """Ground scans: cells left by `scripts/bed_evidence_scan.py`, or text files of points."""
+    folder = repo / RAW / "scan"
+    return sorted([*folder.glob("*.cells.npz"), *folder.glob("*.xyz")])
+
+
 def stage_heights(args: argparse.Namespace) -> None:
     """Read every held 8 m window by the plan. With none held, say so and write `null`."""
     repo: Path = args.repo
     windows = sorted((repo / RAW / "hma8m").glob("*.tif"))
     places = json.loads((repo / OUT / "places.json").read_text())["places"]
-    scans = sorted((repo / RAW / "scan").glob("*.xyz"))
+    scans = held_scans(repo)
     if not windows and not scans:
         reason = (
             "no height of a finer model is held: the 8 m models need an Earthdata login; the one "
@@ -879,10 +885,11 @@ def stage_heights(args: argparse.Namespace) -> None:
         "PLAN.md section 9: R3a, as evaluated on 1 January 2027, passes for no bed at both grids "
         "in all three variants, so no finer model can lead to a recommendation."
     )
-    out["before_this_file_is_committed"] = (
-        "The record of the 8 m models points to the NextView licence guidance. Whether figures "
-        "derived from them may be published is for the owner to settle first (BED_EVIDENCE.md)."
-    )
+    if windows:
+        out["before_this_file_is_committed"] = (
+            "The record of the 8 m models points to the NextView licence guidance. Whether figures "
+            "derived from them may be published is for the owner to settle first (BED_EVIDENCE.md)."
+        )
     (repo / OUT / "heights.json").write_text(json.dumps(out, indent=1) + "\n")
     for p in out["places"]:
         said = [p[bed]["verdict"] for bed in BEDS]
