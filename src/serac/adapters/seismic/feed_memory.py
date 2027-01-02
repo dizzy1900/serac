@@ -26,7 +26,7 @@ import contextlib
 import fcntl
 import sqlite3
 import threading
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -354,14 +354,18 @@ class FeedMemory:
         db.execute("PRAGMA journal_mode = WAL")
         db.execute("PRAGMA synchronous = NORMAL")
         if new:
-            with self._transaction():  # all of it or nothing: half a file would be refused
+
+            def make() -> None:  # all of it or nothing: half a file would be refused
                 for statement in SCHEMA.split(";"):
                     db.execute(statement)
                 db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
                 db.execute(f"PRAGMA user_version = {VERSION}")
                 db.executemany("INSERT INTO asked VALUES (?, ?)", sorted(asked))
                 self._facts(streaming_since=str(_us(now)), beat=str(_us(now)))
-        with self._transaction():
+
+            self._in_one(make)
+
+        def write() -> None:
             db.execute(HOLES)
             db.execute(RECEIPTS)
             self._facts(started=str(_us(now)))
@@ -374,6 +378,8 @@ class FeedMemory:
                 )
                 if not new:
                     self._forget(recalled, hole)
+
+        self._in_one(write)
         return None if new else recalled
 
     def _forget(self, recalled: Recalled, hole: Hole) -> None:
@@ -431,20 +437,23 @@ class FeedMemory:
             and _us(beat) - int(facts.get("turned", _us(beat))) > HUNG_S * 1_000_000,
         )
 
-    @contextlib.contextmanager
-    def _transaction(self) -> Iterator[None]:
+    def _in_one(self, work: Callable[[], None]) -> None:
+        """All that `work` writes, or nothing. Afterwards no transaction is open and the lock is
+        free, whatever ended it.
+
+        Not a context manager. A program that is told to stop gets its `SystemExit` between any two
+        steps of Python, so also just after BEGIN, or while a generator has given its turn to the
+        body. Both left the transaction open. Then `close` could not write that the feed had ended,
+        and it read as alive (gap 337)."""
         with self._write:
-            self._db.execute("BEGIN IMMEDIATE")
             try:
-                yield
-            except BaseException:
-                if self._db.in_transaction:  # SQLite has ended it itself if the disk is full
-                    self._db.execute("ROLLBACK")
-                raise
-            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                work()
                 self._db.execute("COMMIT")
             except BaseException:
-                if self._db.in_transaction:  # else no later record could be written either
+                # SQLite has ended it itself if the disk is full. Left open, no later record could
+                # be written.
+                if self._db.in_transaction:
                     self._db.execute("ROLLBACK")
                 raise
 
@@ -480,7 +489,8 @@ class FeedMemory:
     ) -> None:
         """One record that was handed over, all of it or nothing."""
         db = self._db
-        with self._transaction():
+
+        def write() -> None:
             self._put(name, stream)
             db.execute(
                 "INSERT OR REPLACE INTO record (stream, mark, until) VALUES (?, ?, ?)",
@@ -505,10 +515,13 @@ class FeedMemory:
                 db.execute("DELETE FROM number WHERE server != ?", (number[0],))
                 db.execute("INSERT OR REPLACE INTO number VALUES (?, ?, ?, ?)", number)
 
+        self._in_one(write)
+
     def take_back(self, lost: Mapping[str, tuple[StreamMemory, list[bytes]]]) -> None:
         """The consumer has lost these records: they are not known any more, and their streams go
         on from before them. All of it or nothing."""
-        with self._transaction():
+
+        def write() -> None:
             for name, (stream, marks) in lost.items():
                 self._put(name, stream)
                 for table in ("record", "receipt"):
@@ -523,6 +536,8 @@ class FeedMemory:
                 (count,),
             )
 
+        self._in_one(write)
+
     def beat(
         self,
         now: datetime,
@@ -536,7 +551,8 @@ class FeedMemory:
     ) -> None:
         """A sign of life, also when no record comes. `handing_since` is when the consumer got the
         record that it has not given back yet, `turned` when the feed's loop last did anything."""
-        with self._transaction():
+
+        def write() -> None:
             self._facts(
                 beat=str(_us(now)),
                 connected=str(int(connected)),
@@ -554,14 +570,19 @@ class FeedMemory:
                 (str(_us(now)), _us(now)),
             )
 
+        self._in_one(write)
+
     def close(self, now: datetime | None = None) -> None:
         """`now` says that the feed ended in order. Without it the file just stops."""
         if self._lock.closed:
             return
         try:
             if now is not None:
-                with self._transaction():
+
+                def write() -> None:
                     self._facts(ended=str(_us(now)), connected="0")
+
+                self._in_one(write)
         finally:
             with self._write:
                 self._db.close()

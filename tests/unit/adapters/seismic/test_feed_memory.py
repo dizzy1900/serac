@@ -6,6 +6,7 @@ The servers are made up (`Ring` in test_seedlink.py); a "restart" is a new feed 
 
 from __future__ import annotations
 
+import dis
 import shutil
 import sqlite3
 import subprocess
@@ -254,6 +255,56 @@ for n in range(10**9):
         assert memory.recalled is not None
         stream = memory.recalled.streams["S"]
         assert stream.records >= last + 1 and len(stream.marks) == stream.records
+
+
+LOOKS_FOR_SIGNALS = ("RESUME", "CALL", "CALL_FUNCTION_EX", "JUMP_BACKWARD")
+"""After these instructions Python runs the handler of a signal that has come, and nowhere else."""
+
+
+def test_a_stop_at_any_step_leaves_a_file_that_can_say_that_the_feed_ended(tmp_path: Path) -> None:
+    """Gap 337. Python raises the `SystemExit` of a stop after a call, at the beginning of a
+    function or at a turn of a loop. Here it is raised at each such place of a record and a sign
+    of life in turn, also in the library that both use."""
+
+    def stopped_at(step: int, path: Path) -> bool:
+        """False if there are fewer steps than that."""
+        left = step
+        before: dict[Any, str] = {}
+
+        def trace(frame: Any, event: str, _arg: object) -> Any:
+            nonlocal left
+            frame.f_trace_opcodes, frame.f_trace_lines = True, False
+            if event == "opcode":
+                last = before.get(frame)
+                before[frame] = dis.opname[frame.f_code.co_code[frame.f_lasti]]
+                left -= last in LOOKS_FOR_SIGNALS
+                if left == 0:
+                    raise DiesError
+            return trace
+
+        memory = open_memory(path, T0)
+        sys._getframe().f_trace_opcodes = True  # else Python 3.12 gives no opcodes at all
+        try:
+            sys.settrace(trace)
+            try:
+                noted(memory, 1)
+                memory.beat(T0, connected=True, server="a:1", last_error=None)
+            finally:
+                sys.settrace(None)
+        except DiesError:
+            pass
+        assert memory._write.acquire(timeout=1), f"step {step}: the lock is not free"
+        memory._write.release()
+        memory.close(T0 + timedelta(seconds=1))
+        assert read_life(path).ended == T0 + timedelta(seconds=1), f"step {step}"
+        return left <= 0
+
+    was = sys.gettrace()
+    try:
+        steps = next(n for n in range(1, 1000) if not stopped_at(n, tmp_path / f"{n}.sqlite"))
+    finally:
+        sys.settrace(was)
+    assert steps > 30
 
 
 class FeedMemoryContext:

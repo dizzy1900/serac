@@ -1,0 +1,63 @@
+harm,code,began_utc,ended_s,answer_s,condition,why
+Redis stopped for a minute,b52e6fe,2027-01-02T10:25:35Z,61,59,nobody_is_listening,the bus does not answer: XRANGE serac.life failed: Error 61 connecting to 127.0.0.1:6399. Connection refused.
+Redis stopped for a minute,b52e6fe,2027-01-02T10:25:35Z,61,77,listening,
+Redis stopped for a minute,b52e6fe,2027-01-02T10:25:35Z,61,129,listening,
+Redis stopped for a minute,b52e6fe,2027-01-02T10:25:35Z,61,188,listening,
+Redis stopped for a minute,b52e6fe,2027-01-02T10:25:35Z,61,249,listening,
+Redis stopped for a minute,b52e6fe,2027-01-02T10:25:35Z,61,312,listening,
+"Redis killed, back from its file",b52e6fe,2027-01-02T10:31:36Z,2,25,nobody_is_listening,NK.KKN..BHZ: the detector has only 20 s of it without a hole
+"Redis killed, back from its file",b52e6fe,2027-01-02T10:31:36Z,2,67,partly_blind,NK.KKN..BHZ: the detector has only 60 s of it without a hole
+"Redis killed, back from its file",b52e6fe,2027-01-02T10:31:36Z,2,130,listening,
+"Redis killed, back from its file",b52e6fe,2027-01-02T10:31:36Z,2,188,listening,
+"Redis killed, back from its file",b52e6fe,2027-01-02T10:31:36Z,2,249,listening,
+"Redis killed, back empty",b52e6fe,2027-01-02T10:36:38Z,2,35,partly_blind,feed lost a message at 2027-01-02T10:36:51Z
+"Redis killed, back empty",b52e6fe,2027-01-02T10:36:38Z,2,67,partly_blind,feed lost a message at 2027-01-02T10:36:51Z
+"Redis killed, back empty",b52e6fe,2027-01-02T10:36:38Z,2,126,partly_blind,feed lost a message at 2027-01-02T10:36:51Z
+"Redis killed, back empty",b52e6fe,2027-01-02T10:36:38Z,2,188,partly_blind,feed lost a message at 2027-01-02T10:36:51Z
+"Redis killed, back empty",b52e6fe,2027-01-02T10:36:38Z,2,248,partly_blind,feed lost a message at 2027-01-02T10:36:51Z
+Redis frozen for two minutes,b52e6fe,2027-01-02T10:45:34Z,121,114,nobody_is_listening,the bus does not answer: XRANGE serac.life failed: Timeout reading from socket
+Redis frozen for two minutes,b52e6fe,2027-01-02T10:45:34Z,121,122,listening,
+Redis frozen for two minutes,b52e6fe,2027-01-02T10:45:34Z,121,183,listening,
+Redis frozen for two minutes,b52e6fe,2027-01-02T10:45:34Z,121,246,listening,
+Redis frozen for two minutes,b52e6fe,2027-01-02T10:45:34Z,121,310,listening,
+Redis frozen for two minutes,b52e6fe,2027-01-02T10:45:34Z,121,369,listening,
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,69,nobody_is_listening,"feed: it has only just started, at 2027-01-02T10:52:50Z"
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,130,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,192,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,255,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,317,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,380,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,441,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,503,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,565,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,627,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,690,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T10:52:50Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,751,nobody_is_listening,detector: no new sign was seen yet; the last one is from 2027-01-02T10:56:41Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,813,nobody_is_listening,detector: no new sign was seen yet; the last one is from 2027-01-02T10:56:41Z
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,846,listening,
+Redis full for ten minutes,b52e6fe,2027-01-02T10:52:25Z,600,879,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,50,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,111,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,172,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,233,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,294,nobody_is_listening,NK.KKN..BHZ: no fresh signal of it for 310 s
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,355,nobody_is_listening,NK.KKN..BHZ: no fresh signal of it for 371 s
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,416,nobody_is_listening,NK.KKN..BHZ: no fresh signal of it for 431 s
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,467,nobody_is_listening,NK.KKN..BHZ: no fresh signal of it for 483 s
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,536,nobody_is_listening,NK.KKN..BHZ: no fresh signal of it for 552 s
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,590,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,657,listening,
+Both servers cut for seven minutes,b52e6fe,2027-01-02T11:07:15Z,420,713,listening,
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,106,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,170,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,231,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,294,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,357,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,420,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,482,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,545,nobody_is_listening,feed: no new sign was seen yet; the last one is from 2027-01-02T11:28:10Z
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,608,nobody_is_listening,"feed: it has only just started, at 2027-01-02T11:38:16Z"
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,615,listening,
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,680,listening,
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,737,listening,
+Redis full for ten minutes (mended),9722ba0,2027-01-02T11:28:13Z,600,798,listening,
