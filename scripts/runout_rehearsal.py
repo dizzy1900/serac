@@ -130,7 +130,6 @@ def edits(made_up: ModuleType, hashes: dict[str, str]) -> list[Edit]:
         ("design_v2.py", "EXTENSION_MAX = 640", "EXTENSION_MAX = 8"),
         ("design_v2.py", "ENOUGH_ARRIVED = 100", "ENOUGH_ARRIVED = 3"),
         ("ensemble_forecast.py", "MIN_WINDOW_MEMBERS = 128", "MIN_WINDOW_MEMBERS = 3"),
-        ("library.py", "MIN_PAIRS = 10", "MIN_PAIRS = 2"),
         ("launch.py", 'Path("data/events/langtang-lhende-2026.json")', f'Path("{EVENT}")'),
         (
             "member_run.py",
