@@ -279,23 +279,35 @@ def uniform_v(side: float, form: str, across_m: float) -> dict[str, float]:
     is `sqrt(a/B) tanh(sqrt(a B) t + atanh(V0 sqrt(B/a)))`. Started at half the steady speed. The
     discharge is the integral of `h V` over the triangle, taken here by the midpoint rule on
     20,000 strips. The steady value, for comparison, is `2 sqrt(xi a / g) (2/5) H^(5/2) / side`.
+
+    `form` may also be `surface, side friction`: then `a = g (k S - mu k^2 / cos(theta))` and
+    `B = g k / (xi h cos(theta))`, the friction by the area of ground.
     """
     fall, depth, mu, xi, length, t = 0.05, 20.0, 0.03, 800.0, 7000.0, 60.0
     mesh = _v_canal(side, fall, length, 50.0, across_m, depth)
     h = np.maximum(depth - side * np.abs(mesh.y), 0.0)
-    k = factor_in_a_filled_v(form, side, fall)
+    by_area = form == "surface, side friction"
+    k = factor_in_a_filled_v("surface" if by_area else form, side, fall)
     cos = 1.0 / math.sqrt(1.0 + fall * fall + side * side)
-    gain = G * (k * fall - mu * cos)
+    gain = G * (k * fall - mu * (k * k / cos if by_area else cos))
+    xi_here = xi * cos / k if by_area else xi
     out = vr.run(
-        mesh, h, t_end=t, mu=mu, xi=xi, form=form, hu0=0.5 * h * np.sqrt(xi * gain / G * h)
+        mesh,
+        h,
+        t_end=t,
+        mu=mu,
+        xi=xi,
+        form="surface" if by_area else form,
+        side_friction=by_area,
+        hu0=0.5 * h * np.sqrt(xi_here * gain / G * h),
     )
     i = mesh.shape[0] // 2
     found = float((out.hu[i] * mesh.size[1, i]).sum())
     strips = depth * (np.arange(20000) + 0.5) / 20000.0
-    drag = G / (xi * strips)
+    drag = G / (xi_here * strips)
     speed = np.sqrt(gain / drag) * np.tanh(np.sqrt(gain * drag) * t + math.atanh(0.5))
     exact = 2.0 * float((strips * speed).sum()) * (depth / 20000.0) / side
-    steady = 2.0 * math.sqrt(xi * gain / G) * 0.4 * depth**2.5 / side
+    steady = 2.0 * math.sqrt(xi_here * gain / G) * 0.4 * depth**2.5 / side
     return {
         "across_m": across_m,
         "discharge_ratio": found / exact,
@@ -458,6 +470,13 @@ class Valley:
         return np.where(
             inside, np.maximum(self.release_m - self.side(np.abs(y - self.line(x))), 0.0), 0.0
         )
+
+
+def release_volume(valley: Valley) -> float:
+    """The volume of the release, by the midpoint rule on strips of a millimetre."""
+    away: F64 = (np.arange(int(2000.0 * valley.reach_m), dtype=np.float64) + 0.5) / 1000.0
+    section = 2.0 * float(np.maximum(valley.release_m - valley.side(away), 0.0).sum()) / 1000.0
+    return section * (RELEASE_M[1] - RELEASE_M[0])
 
 
 LENGTH_M = 6000.0

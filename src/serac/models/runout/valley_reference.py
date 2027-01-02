@@ -186,9 +186,14 @@ def mesh_along(
 
 @_compiled
 def _flux(
-    hl: float, unl: float, utl: float, hr: float, unr: float, utr: float, g: float
+    hl: float, unl: float, utl: float, hr: float, unr: float, utr: float, g: float, contact: bool
 ) -> tuple[float, float, float]:
-    """HLL for mass and normal momentum; momentum along the edge goes with the mass."""
+    """HLL for mass and normal momentum; momentum along the edge goes with the mass.
+
+    Without `contact` the momentum along the edge is averaged by HLL like the rest. That is
+    plain HLL, which lets neighbouring columns drag each other where no water crosses: a
+    diagnostic, off in every run that is called a reference.
+    """
     if hl <= 0.0 and hr <= 0.0:
         return 0.0, 0.0, 0.0
     cl, cr = math.sqrt(g * hl), math.sqrt(g * hr)
@@ -209,6 +214,13 @@ def _flux(
         span = fast - slow
         mass = (fast * mass_l - slow * mass_r + slow * fast * (hr - hl)) / span
         push = (fast * push_l - slow * push_r + slow * fast * (mass_r - mass_l)) / span
+        if not contact:
+            side_l, side_r = mass_l * utl, mass_r * utr
+            return (
+                mass,
+                push,
+                (fast * side_l - slow * side_r + slow * fast * (hr * utr - hl * utl)) / span,
+            )
     return mass, push, mass * (utl if mass >= 0.0 else utr)
 
 
@@ -233,6 +245,33 @@ def _one_sided(minus: float, here: float, plus: float, has_minus: bool, has_plus
 
 
 @_compiled
+def _surface_factor(h: F64, bed: F64, grad_bed: F64, inverse: F64, i: int, j: int) -> float:
+    """`1 / sqrt(1 + max(0, grad s . grad b))` in a wet cell, from its wet neighbours."""
+    ni, nj = h.shape
+    here = bed[i, j] + h[i, j]
+    wet_m, wet_p = i > 0 and h[i - 1, j] > DRY_M, i < ni - 1 and h[i + 1, j] > DRY_M
+    wet_b, wet_a = j > 0 and h[i, j - 1] > DRY_M, j < nj - 1 and h[i, j + 1] > DRY_M
+    along = _one_sided(
+        bed[i - 1, j] + h[i - 1, j] if wet_m else 0.0,
+        here,
+        bed[i + 1, j] + h[i + 1, j] if wet_p else 0.0,
+        wet_m,
+        wet_p,
+    )
+    across = _one_sided(
+        bed[i, j - 1] + h[i, j - 1] if wet_b else 0.0,
+        here,
+        bed[i, j + 1] + h[i, j + 1] if wet_a else 0.0,
+        wet_b,
+        wet_a,
+    )
+    sx = inverse[0, i, j] * along + inverse[1, i, j] * across
+    sy = inverse[2, i, j] * along + inverse[3, i, j] * across
+    dot = sx * grad_bed[0, i, j] + sy * grad_bed[1, i, j]
+    return 1.0 / math.sqrt(1.0 + max(0.0, dot))
+
+
+@_compiled
 def _rates(
     h: F64,
     hu: F64,
@@ -245,6 +284,8 @@ def _rates(
     grad_bed: F64,
     inverse: F64,
     surface_form: bool,
+    contact: bool,
+    speed_slopes: bool,
     sharp: float,
     i0: int,
     i1: int,
@@ -289,35 +330,18 @@ def _rates(
             if 0 < i < ni - 1:
                 shi[i, j] = _limited(h[i, j] - h[i - 1, j], h[i + 1, j] - h[i, j], sharp)
                 swi[i, j] = _limited(w[i, j] - w[i - 1, j], w[i + 1, j] - w[i, j], sharp)
-                if wet_m and wet_p:
+                if speed_slopes and wet_m and wet_p:
                     sui[i, j] = _limited(u[i, j] - u[i - 1, j], u[i + 1, j] - u[i, j], sharp)
                     svi[i, j] = _limited(v[i, j] - v[i - 1, j], v[i + 1, j] - v[i, j], sharp)
             wet_b, wet_a = j > 0 and h[i, j - 1] > DRY_M, j < nj - 1 and h[i, j + 1] > DRY_M
             if 0 < j < nj - 1:
                 shj[i, j] = _limited(h[i, j] - h[i, j - 1], h[i, j + 1] - h[i, j], sharp)
                 swj[i, j] = _limited(w[i, j] - w[i, j - 1], w[i, j + 1] - w[i, j], sharp)
-                if wet_b and wet_a:
+                if speed_slopes and wet_b and wet_a:
                     suj[i, j] = _limited(u[i, j] - u[i, j - 1], u[i, j + 1] - u[i, j], sharp)
                     svj[i, j] = _limited(v[i, j] - v[i, j - 1], v[i, j + 1] - v[i, j], sharp)
             if surface_form:
-                along = _one_sided(
-                    w[i - 1, j] if wet_m else 0.0,
-                    w[i, j],
-                    w[i + 1, j] if wet_p else 0.0,
-                    wet_m,
-                    wet_p,
-                )
-                across = _one_sided(
-                    w[i, j - 1] if wet_b else 0.0,
-                    w[i, j],
-                    w[i, j + 1] if wet_a else 0.0,
-                    wet_b,
-                    wet_a,
-                )
-                sx = inverse[0, i, j] * along + inverse[1, i, j] * across
-                sy = inverse[2, i, j] * along + inverse[3, i, j] * across
-                dot = sx * grad_bed[0, i, j] + sy * grad_bed[1, i, j]
-                k[i, j] = 1.0 / math.sqrt(1.0 + max(0.0, dot))
+                k[i, j] = _surface_factor(h, bed, grad_bed, inverse, i, j)
     outflow = 0.0
     # edges across the valley, between (i - 1, j) and (i, j); i = 0 is a wall, i = ni lets out
     for i in range(lo, hi + 1):
@@ -350,7 +374,7 @@ def _rates(
                 gf = 0.5 * g * (k[a, j] + k[b, j])
             top = max(wl - hl, wr - hr)
             cut_l, cut_r = max(0.0, wl - top), max(0.0, wr - top)
-            mass, push, slide = _flux(cut_l, unl, utl, cut_r, unr, utr, gf)
+            mass, push, slide = _flux(cut_l, unl, utl, cut_r, unr, utr, gf, contact)
             if i > 0:
                 own = push - 0.5 * gf * cut_l * cut_l
                 lean = 0.5 * g * k[a, j] * (hl + h[a, j]) * (wl - w[a, j])
@@ -396,7 +420,7 @@ def _rates(
                 gf = 0.5 * g * (k[i, a] + k[i, b])
             top = max(wl - hl, wr - hr)
             cut_l, cut_r = max(0.0, wl - top), max(0.0, wr - top)
-            mass, push, slide = _flux(cut_l, unl, utl, cut_r, unr, utr, gf)
+            mass, push, slide = _flux(cut_l, unl, utl, cut_r, unr, utr, gf, contact)
             if j > 0:
                 own = push - 0.5 * gf * cut_l * cut_l
                 lean = 0.5 * g * k[i, a] * (hl + h[i, a]) * (wl - w[i, a])
@@ -419,9 +443,27 @@ def _rates(
 
 @_compiled
 def _rub(
-    h: F64, hu: F64, hv: F64, cos_ground: F64, mu: float, xi: float, dt: float, i0: int, i1: int
+    h: F64,
+    hu: F64,
+    hv: F64,
+    bed: F64,
+    cos_ground: F64,
+    grad_bed: F64,
+    inverse: F64,
+    side_friction: bool,
+    mu: float,
+    xi: float,
+    dt: float,
+    i0: int,
+    i1: int,
 ) -> None:
-    """Voellmy friction over `dt` by the exact solution of `dV/dt = -(A + B V^2)`."""
+    """Voellmy friction over `dt` by the exact solution of `dV/dt = -(A + B V^2)`.
+
+    As v0.7.0 has it: `A = mu g cos(theta)`, `B = g / (xi h)`. With `side_friction`, the stress
+    on the ground times the area of ground, as `SIDE_SLOPE_PLAN.md` derives it:
+    `A = mu g k^2 / cos(theta)`, `B = g k / (xi h cos(theta))`, `k` the surface factor. On an open
+    sheet the two are the same; in a valley that the flow fills the second is larger.
+    """
     ni, nj = h.shape
     for i in range(max(i0 - 2, 0), min(i1 + 2, ni)):
         for j in range(nj):
@@ -434,6 +476,10 @@ def _rub(
                 continue
             hold = mu * GRAVITY * cos_ground[i, j]
             drag = GRAVITY / (xi * depth) if math.isfinite(xi) else 0.0
+            if side_friction:
+                k = _surface_factor(h, bed, grad_bed, inverse, i, j)
+                hold = mu * GRAVITY * k * k / cos_ground[i, j]
+                drag *= k / cos_ground[i, j]
             if hold > 0.0 and drag > 0.0:
                 angle = math.atan(speed * math.sqrt(drag / hold)) - math.sqrt(hold * drag) * dt
                 after = math.sqrt(hold / drag) * math.tan(angle) if angle > 0.0 else 0.0
@@ -460,6 +506,9 @@ def _advance(
     grad_bed: F64,
     inverse: F64,
     surface_form: bool,
+    side_friction: bool,
+    contact: bool,
+    speed_slopes: bool,
     mu: float,
     xi: float,
     cfl: float,
@@ -497,10 +546,10 @@ def _advance(
             t = t_stop
             break
         dt = min(cfl / fastest, t_stop - t)
-        _rub(h, hu, hv, cos_ground, mu, xi, 0.5 * dt, i0, i1)
+        _rub(h, hu, hv, bed, cos_ground, grad_bed, inverse, side_friction, mu, xi, 0.5 * dt, i0, i1)
         out0 = _rates(
             h, hu, hv, bed, area, edge_i, edge_j, k_fixed, grad_bed, inverse,
-            surface_form, sharp, i0, i1, work, rate,
+            surface_form, contact, speed_slopes, sharp, i0, i1, work, rate,
         )  # fmt: skip
         for i in range(lo, hi):
             for j in range(nj):
@@ -520,7 +569,7 @@ def _advance(
         i0a, i1a = max(i0 - 1, 0), min(i1 + 1, ni)
         out1 = _rates(
             h1, hu1, hv1, bed, area, edge_i, edge_j, k_fixed, grad_bed, inverse,
-            surface_form, sharp, i0a, i1a, work, rate,
+            surface_form, contact, speed_slopes, sharp, i0a, i1a, work, rate,
         )  # fmt: skip
         for i in range(lo, hi):
             for j in range(nj):
@@ -532,7 +581,7 @@ def _advance(
                     h[i, j] = 0.0
                 if h[i, j] <= DRY_M:
                     hu[i, j], hv[i, j] = 0.0, 0.0
-        _rub(h, hu, hv, cos_ground, mu, xi, 0.5 * dt, i0, i1)
+        _rub(h, hu, hv, bed, cos_ground, grad_bed, inverse, side_friction, mu, xi, 0.5 * dt, i0, i1)
         t += dt
         counts[0] += 1.0
         counts[1] += 0.5 * dt * (out0 + out1)
@@ -600,6 +649,9 @@ def run(
     mu: float = 0.0,
     xi: float = math.inf,
     form: str | F64 = "ground",
+    side_friction: bool = False,
+    contact: bool = True,
+    speed_slopes: bool = True,
     hu0: F64 | None = None,
     hv0: F64 | None = None,
     cfl: float = 0.3,
@@ -610,9 +662,12 @@ def run(
 ) -> Outcome:
     """Run from `h0` (and a momentum, if given) to `t_end`.
 
-    `form` is `ground`, `surface`, `valley`, or an array of the factor by cell. `watch` is called
-    with `(t, h, hu, hv)` at the start, every `every_s` seconds and at the end; it must not change
-    them, and the run ends early if it returns True.
+    `form` is `ground`, `surface`, `valley`, or an array of the factor by cell. `side_friction`
+    takes the friction by the area of ground (see `_rub`); it is off in every form of the plan.
+    `contact=False` is plain HLL (see `_flux`) and `speed_slopes=False` takes the velocities as
+    constant in a cell, as `solver.py` does: two diagnostics.
+    `watch` is called with `(t, h, hu, hv)` at the start, every `every_s` seconds and at the end;
+    it must not change them, and the run ends early if it returns True.
     """
     ni, nj = mesh.shape
     h = np.ascontiguousarray(h0, dtype=np.float64).copy()
@@ -645,8 +700,9 @@ def run(
         t, i0, i1 = _advance(
             h, hu, hv, mesh.bed, mesh.area, mesh.edge_i, mesh.edge_j, mesh.size,
             np.ascontiguousarray(k_fixed), mesh.cos_ground, mesh.grad_bed, mesh.inverse,
-            surface_form, mu, xi, cfl, sharp, t, t_stop, i0, i1, levels, arrival, peak,
-            work, counts,
+            surface_form, side_friction, contact, speed_slopes, mu, xi, cfl, sharp, t, t_stop,
+            i0, i1,
+            levels, arrival, peak, work, counts,
         )  # fmt: skip
         if watch is not None and watch(t, h, hu, hv):
             break

@@ -110,7 +110,10 @@ def test_thackers_bowl_converges_above_first_order() -> None:
 # -- T6 to T9: a V with a known section ----------------------------------------------------------
 
 
-@pytest.mark.parametrize(("side", "form"), [(1.0, "ground"), (1.0, "valley"), (0.3, "ground")])
+@pytest.mark.parametrize(
+    ("side", "form"),
+    [(1.0, "ground"), (1.0, "valley"), (0.3, "ground"), (1.0, "surface, side friction")],
+)
 def test_flow_in_a_v_follows_each_column(side: float, form: str) -> None:
     found = cases.uniform_v(side, form, 2.0)
     assert found["discharge_ratio"] == pytest.approx(1.0, abs=0.01)
@@ -121,6 +124,22 @@ def test_flow_in_a_v_follows_each_column(side: float, form: str) -> None:
 def test_a_slug_in_a_steep_v_gains_speed_by_its_form(form: str) -> None:
     found = cases.slug(1.0, form, 2.0)
     assert found["speed_ratio"] == pytest.approx(1.0, abs=0.01)
+
+
+def test_friction_by_the_area_of_ground_is_off_unless_asked_for_and_slows_a_filled_v() -> None:
+    valley = cases.VALLEYS["B"]
+    mesh = cases.reference_mesh(valley, 4.0, end_m=1800.0)
+    start = valley.release(mesh.x, mesh.y)
+
+    def flow(by_area: bool) -> float:
+        out = vr.run(
+            mesh, start, t_end=25.0, mu=cases.MU, xi=cases.XI, form="surface", side_friction=by_area
+        )
+        return float(out.hu.sum())
+
+    plain = vr.run(mesh, start, t_end=25.0, mu=cases.MU, xi=cases.XI, form="surface")
+    assert float(plain.hu.sum()) == flow(False)
+    assert flow(True) < 0.9 * flow(False)
 
 
 def test_the_forms_differ_by_the_cosine_of_the_side() -> None:

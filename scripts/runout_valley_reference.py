@@ -62,6 +62,14 @@ ACROSS_M: dict[str, tuple[float, ...]] = {
 """Width of a cell across the valley on the three meshes: finer where the sides are steeper, so
 that the finest mesh rises by 0.3 to 0.5 m from cell to cell. The plan named 2, 1 and 0.5 m for
 all "where the cost allows"; it did not allow it."""
+BY_AREA = "surface, side friction"
+"""Added after the first runs, as a control on the coarse and the middle mesh: the surface factor
+with the friction by the area of ground that `SIDE_SLOPE_PLAN.md` derives. Which friction holds on
+a steep side is open (gap 273); this form and `surface` stand either side of that question."""
+MIXING = ("A", "B", "C", "D")
+"""Added after the first runs: for these valleys the second program is also run with plain HLL,
+which lets columns drag each other, on square cells and on its own coarse and middle mesh. A
+diagnostic of why the solver is late along the grid; never called a reference."""
 SQUARE_M = (30.0, 15.0, 7.5)
 """Added after the first runs: the second program on square cells as coarse as the solver's, to
 tell what any scheme loses on such cells from what this solver loses."""
@@ -106,8 +114,14 @@ def _rounded(values: list[float | None]) -> list[float | None]:
 
 
 def reference_job(
-    key: str, form: str, across_m: float, ends_at: float = PEAK_WINDOW, square: bool = False
-) -> dict[str, Any]:
+    key: str,
+    form: str,
+    across_m: float,
+    ends_at: float = PEAK_WINDOW,
+    square: bool = False,
+    contact: bool = True,
+    speed_slopes: bool = True,
+) -> dict[str, Any]:  # `form` may be BY_AREA: the surface factor with friction by area of ground
     """One run of the second program: arrivals, sections and its own books."""
     valley = cases.VALLEYS[key]
     mesh = cases.reference_mesh(valley, across_m, along_m=across_m if square else None)
@@ -144,7 +158,10 @@ def reference_job(
         t_end=HARD_END_S,
         mu=cases.MU,
         xi=cases.XI,
-        form=form,
+        form="surface" if form == BY_AREA else form,
+        side_friction=form == BY_AREA,
+        contact=contact,
+        speed_slopes=speed_slopes,
         marks=MARKS,
         every_s=1.0,
         watch=watch,
@@ -160,8 +177,11 @@ def reference_job(
         "form": form,
         "across_m": across_m,
         "along_m": across_m if square else 4.0 * across_m,
+        "plain_hll": not contact,
+        "velocities_constant_in_a_cell": not speed_slopes,
         "cells": int(mesh.area.size),
         "arrival_s": arrivals,
+        "release_volume_m3": round(out.volume_start_m3, 1),
         "ends_at_times_the_last_arrival": ends_at,
         "peaks": _peaks(series, arrivals[str(MARKS[0])][-1]),
         "largest_cell_depth_m": [round(float(out.peak_depth[a:b].max()), 3) for a, b in bands],
@@ -214,6 +234,24 @@ def solver_job(key: str, angle: float, dx: float, t_end: float) -> dict[str, Any
             ]
         series.append(row)
 
+    released = valley.release(along, across) * mask
+    common = {
+        "valley": key,
+        "angle_deg": angle,
+        "cells_m": dx,
+        "window_s": round(t_end, 1),
+        "release_volume_m3": round(float(released.sum()) * dx * dx, 1),
+        "wet_cells_across_at_release": round(2.0 * valley.reach_m / dx, 2),
+    }
+    if not released.any():
+        nothing: list[float | None] = [None] * len(cases.STATIONS_M)
+        return common | {
+            "arrival_s": {str(mark): nothing for mark in MARKS},
+            "arrival_by_the_older_rule_s": None,
+            "peaks": [],
+            "note": "the release holds no water at the centres of these cells, so nothing was run",
+            "cpu_s": 0.0,
+        }
     begun = time.process_time()
     result, _, _, _ = march(
         valley.bed(along, across),
@@ -231,17 +269,12 @@ def solver_job(key: str, angle: float, dx: float, t_end: float) -> dict[str, Any
         str(MARKS[1]): _rounded(cases.arrival_at(along.ravel()[near_at], second, cases.STATIONS_M)),
     }
     stored = result.arrival_time_s[(np.abs(along - cases.STATIONS_M[-1]) < dx) & near]
-    return {
-        "valley": key,
-        "angle_deg": angle,
-        "cells_m": dx,
-        "window_s": round(t_end, 1),
+    return common | {
         "arrival_s": arrivals,
         "arrival_by_the_older_rule_s": round(float(np.nanmin(stored)), 3)
         if np.isfinite(stored).any()
         else None,
         "peaks": _peaks(series, arrivals[str(MARKS[0])][-1]),
-        "wet_cells_across_at_release": round(2.0 * valley.reach_m / dx, 2),
         "steps": int(result.steps),
         "mass_error": float(result.flags.mass_error_relative),
         "repaired_m3": float(result.flags.repaired_volume_m3),
@@ -510,9 +543,33 @@ def _reference_jobs() -> list[tuple[str, tuple[Any, ...]]]:
             ]
         jobs.append((f"reference {key} valley {middle}", (key, "valley", middle, PEAK_WINDOW)))
         jobs += [
+            (f"reference {key} {BY_AREA} {across}", (key, BY_AREA, across, PEAK_WINDOW))
+            for across in (coarse, middle)
+        ]
+        jobs += [
             (f"square {key} ground {cell}", (key, "ground", cell, PEAK_WINDOW, True))
             for cell in SQUARE_M
         ]
+        if key in MIXING:
+            jobs += [
+                (f"mixing {key} ground square {cell}", (key, "ground", cell, 1.0, True, False))
+                for cell in SQUARE_M
+            ] + [
+                (f"mixing {key} ground {across}", (key, "ground", across, 1.0, False, False))
+                for across in (coarse, middle)
+            ]
+            jobs += [
+                (
+                    f"mixing {key} ground square {cell} flat speeds",
+                    (key, "ground", cell, 1.0, True, False, False),
+                )
+                for cell in SQUARE_M
+            ] + [
+                (
+                    f"mixing {key} ground {coarse} flat speeds",
+                    (key, "ground", coarse, 1.0, False, False, False),
+                )
+            ]
     cost = {name: cases.VALLEYS[args[0]].reach_m / args[2] ** 3 for name, args in jobs}
     return sorted(jobs, key=lambda job: cost[job[0]])
 
@@ -555,6 +612,11 @@ def _work(kind: str, scratch: Path, part: str, only: str | None) -> None:
 
 def _write(scratch: Path) -> None:
     done = _done(scratch)
+    for name, result in done.items():
+        if name.startswith(("reference ", "square ", "mixing ")):
+            # runs made before these two switches existed were made without them
+            result.setdefault("plain_hll", name.startswith("mixing "))
+            result.setdefault("velocities_constant_in_a_cell", False)
     record = {
         "provenance": "simulated",
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -571,6 +633,9 @@ def _write(scratch: Path) -> None:
             "valleys": {key: valley.what for key, valley in cases.VALLEYS.items()},
             "release_between_m": cases.RELEASE_M,
             "release_depth_m": {key: valley.release_m for key, valley in cases.VALLEYS.items()},
+            "release_volume_m3": {
+                key: round(cases.release_volume(valley), 1) for key, valley in cases.VALLEYS.items()
+            },
             "stations_m": cases.STATIONS_M,
             "mu": cases.MU,
             "xi_m_s2": cases.XI,
@@ -584,6 +649,9 @@ def _write(scratch: Path) -> None:
         },
         "stored_references": [done[name] for name in sorted(done) if name.startswith("stored ")],
         "reference_runs": [done[name] for name in sorted(done) if name.startswith("reference ")],
+        "second_program_with_plain_hll": [
+            done[name] for name in sorted(done) if name.startswith("mixing ")
+        ],
         "reference_on_square_cells": [
             done[name] for name in sorted(done) if name.startswith("square ")
         ],

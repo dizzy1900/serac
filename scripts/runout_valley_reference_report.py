@@ -93,6 +93,16 @@ class Record:
         self.square = {
             (run["valley"], run["across_m"]): run for run in self.data["reference_on_square_cells"]
         }
+        self.mixing = {
+            (
+                run["valley"],
+                run["across_m"],
+                run["along_m"] == run["across_m"],
+                run["velocities_constant_in_a_cell"],
+            ): run
+            for run in self.data["second_program_with_plain_hll"]
+        }
+        self.true_volume: dict[str, float] = self.data["setup"]["release_volume_m3"]
         self.cells = sorted({key[2] for key in self.solver}, reverse=True)
         self.angles = sorted({key[1] for key in self.solver})
 
@@ -148,32 +158,42 @@ def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
     return lines, verdicts
 
 
+BY_AREA = "surface, side friction"
+
+
 def factor(r: Record) -> list[str]:
     lines = [
-        "## 2. The factor on gravity: `ground` against `surface`, both by the reference",
+        "## 2. The factor on gravity, and the friction on a side, both by the reference",
         "",
-        "How much later `ground` (what the solver means to solve) arrives than `surface` (what "
-        "the derivation of ADR-0042 holds right for the drive), on the fine mesh; and the control "
-        "`valley` against `surface` on the middle mesh. Per cent of the `surface` arrival at the "
-        "four stations.",
+        "`ground` is what the solver means to solve. `surface` has the drive that the derivation "
+        "of ADR-0042 holds right and the friction of v0.7.0, which is weaker on a side. `surface, "
+        "side friction` has the same drive and the friction by the area of ground that the same "
+        "derivation asks for, which is stronger on a side; it was added after the first runs, on "
+        "the coarse and the middle mesh only, and is a control and not a reference. Which "
+        "friction holds is open (gap 273). Per cent of the `ground` arrival on the same mesh, at "
+        "the four stations; minus is earlier than `ground`.",
         "",
-        "| Valley | What | `surface`, s at the last station | `ground` against it, % "
-        "| `valley` against it, middle mesh, % |",
-        "|---|---|---|---|---|",
+        "| Valley | What | `ground`, s at the last station, fine mesh | `surface`, fine mesh, % "
+        "| `valley`, middle mesh, % | `surface, side friction`, middle mesh, % |",
+        "|---|---|---|---|---|---|",
     ]
+
+    def against(run: dict[str, Any] | None, base: list[float | None]) -> str:
+        if run is None:
+            return "not run"
+        return ", ".join(pct(a, b) for a, b in zip(run["arrival_s"][MARK], base, strict=True))
+
     for valley, what in r.valleys.items():
         if (valley, "surface") not in r.reference or (valley, "ground") not in r.reference:
             continue
-        surface, ground = r.finest(valley, "surface"), r.finest(valley, "ground")
-        control = "not run"
-        if (valley, "valley") in r.reference:
-            mid = r.middle(valley, "surface")["arrival_s"][MARK]
-            ctl = r.reference[valley, "valley"][0]["arrival_s"][MARK]
-            control = ", ".join(pct(a, b) for a, b in zip(ctl, mid, strict=True))
+        ground = r.finest(valley, "ground")
+        middle = r.middle(valley, "ground")["arrival_s"][MARK]
+        control = r.reference.get((valley, "valley"), [None])[0]
+        by_area = r.reference.get((valley, BY_AREA), [None])[-1]
         lines.append(
-            f"| {valley} | {what} | {surface[LAST]:.1f} | "
-            + ", ".join(pct(a, b) for a, b in zip(ground, surface, strict=True))
-            + f" | {control} |"
+            f"| {valley} | {what} | {ground[LAST]:.1f} | "
+            f"{against(r.reference[valley, 'surface'][-1], ground)} | "
+            f"{against(control, middle)} | {against(by_area, middle)} |"
         )
     return lines
 
@@ -213,6 +233,63 @@ def cells(r: Record) -> list[str]:
                 else ", ".join(pct(a, b) for a, b in zip(run["arrival_s"][MARK], ref, strict=True))
             )
         lines.append(f"| {valley} | second program, square cells | " + " | ".join(row) + " |")
+        for flat, name in (
+            (False, "the same with plain HLL"),
+            (True, "the same with plain HLL and velocities constant in a cell"),
+        ):
+            row = []
+            for dx in r.cells:
+                run = r.mixing.get((valley, dx, True, flat))
+                row.append(
+                    ""
+                    if run is None
+                    else ", ".join(
+                        pct(a, b) for a, b in zip(run["arrival_s"][MARK], ref, strict=True)
+                    )
+                )
+            if any(row):
+                lines.append(f"| {valley} | {name} | " + " | ".join(row) + " |")
+        row = []
+        for dx in r.cells:
+            run = r.solver.get((valley, 0.0, dx))
+            row.append(
+                ""
+                if run is None
+                else f"{100.0 * run['release_volume_m3'] / r.true_volume[valley]:.0f} %"
+            )
+        lines.append(
+            f"| {valley} | volume of the release on the solver's cells, of the true | "
+            + " | ".join(row)
+            + " |"
+        )
+    lines += [
+        "",
+        "**The second program on its own meshes, with the momentum treated as the solver treats "
+        "it.** Arrival at the last station against the reference (`ground`, fine mesh), per cent: "
+        "as it is; with plain HLL, which lets columns drag each other where no water crosses; "
+        "and with the velocities constant in a cell as well. A diagnostic, added after the first "
+        "runs; none of these runs is called a reference.",
+        "",
+        "| Valley | Cells across, m | As it is | Plain HLL | Plain HLL, velocities constant |",
+        "|---|---|---|---|---|",
+    ]
+    for valley in r.valleys:
+        if (valley, "ground") not in r.reference:
+            continue
+        ref = r.finest(valley, "ground")[LAST]
+        for run in r.reference[valley, "ground"][:2]:
+            across = run["across_m"]
+            plain = r.mixing.get((valley, across, False, False))
+            flat = r.mixing.get((valley, across, False, True))
+            if plain is None and flat is None:
+                continue
+            lines.append(
+                f"| {valley} | {across:g} | {pct(run['arrival_s'][MARK][LAST], ref)} | "
+                + ("" if plain is None else pct(plain["arrival_s"][MARK][LAST], ref))
+                + " | "
+                + ("" if flat is None else pct(flat["arrival_s"][MARK][LAST], ref))
+                + " |"
+            )
     return lines
 
 
@@ -282,7 +359,7 @@ def total(r: Record, form: str, mark: str, title: str, text: str) -> list[str]:
 
 def sections(r: Record) -> list[str]:
     lines = [
-        "## 7. The largest section of flow and its speed",
+        "## 8. The largest section of flow and its speed",
         "",
         "The largest volume in a band of 120 m along the line, over 120 m, at the second and the "
         "last station, and the mean speed in the band at that time: the solver over the reference "
@@ -311,7 +388,7 @@ def sections(r: Record) -> list[str]:
         for dx in r.cells:
             for a in r.angles:
                 run = r.solver.get((valley, a, dx))
-                if run is None:
+                if run is None or not run["peaks"]:
                     continue
                 lines.append(
                     f"| {valley} | {dx:g} m | {a:g} | {ratio(run, ref, 1, 'section_m2')} | "
@@ -325,7 +402,7 @@ def stored(r: Record) -> list[str]:
     path = REPORTS / f"oblique_channels_v{SOLVER_VERSION}.json"
     rows = json.loads(path.read_text(encoding="utf-8"))["valleys_arrival_effect"]
     lines = [
-        "## 8. The stored rows of `SOLVER_ERRORS.md` for these two valleys, read again",
+        "## 9. The stored rows of `SOLVER_ERRORS.md` for these two valleys, read again",
         "",
         "The stored record holds each arrival as a ratio to the solver along the grid at 10 m "
         "cells. That run was made again here by the stored script's own function, for its "
@@ -362,7 +439,7 @@ def stored(r: Record) -> list[str]:
 def checks() -> list[str]:
     record = json.loads((REPORTS / "valley_reference_checks.json").read_text(encoding="utf-8"))
     lines = [
-        "## 9. The second program against cases with known answers",
+        "## 10. The second program against cases with known answers",
         "",
         "From `valley_reference_checks.json`. The pass marks are those of the plan's section 4.",
         "",
@@ -403,18 +480,28 @@ def render() -> str:
         angle(r),
         total(
             r,
+            "ground",
+            MARK,
+            "## 5. Cells and angle together: the solver against `ground`",
+            "The solver's whole numerical error against its own equations: per cent of the "
+            "reference (`ground`, fine mesh), the smallest and largest of the four stations.",
+        ),
+        total(
+            r,
             "surface",
             MARK,
-            "## 5. The whole error: the solver against `surface`",
-            "Cells, angle and factor together: per cent of the reference with the factor that the "
-            "derivation holds right, friction as v0.7.0 has it; the smallest and largest of the "
-            "four stations.",
+            "## 6. With the factor as well: the solver against `surface`",
+            "Cells, angle and factor together: per cent of the reference with the drive that the "
+            "derivation holds right and the friction of v0.7.0. Section 2 shows that the friction "
+            "of the same derivation moves this reference to the other side of `ground`, so this "
+            "table is the largest that the solver's lateness can be on these valleys, not its "
+            "lateness.",
         ),
         total(
             r,
             "ground",
             "0.5",
-            "## 6. The same against `ground`, by a depth of 0.5 m",
+            "## 7. Against `ground` again, by a depth of 0.5 m",
             "The arrival of half a metre of depth in a cell, against the reference's, both with "
             "the ground's cosine. In a cell of 60 m half a metre is far more water than in a cell "
             "of the reference, so this measure is hard on coarse cells; it is here to show that "
