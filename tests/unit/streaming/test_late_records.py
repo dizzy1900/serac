@@ -144,6 +144,16 @@ def test_a_clock_that_runs_fast_by_three_samples_a_record_leaves_holes() -> None
     assert detector.gap_resets == 79
 
 
+def test_an_overlap_with_a_drifting_clock_leaves_no_sliver_that_cuts_the_run() -> None:
+    """Found by the random test, seed 4081: one sample of the overlapping record was rounded to
+    lie beside what is held, inside it in time."""
+    feed = [shifted(e, -n * 0.2 * ONE) for n, e in enumerate(records(20))]
+    extra = shifted(cut(946, 55), -1.8 * ONE)
+    detector = DetectorStub()
+    assert len(times([*feed[:11], extra, *feed[11:]], detector)) == 1
+    assert detector.gap_resets == 0
+
+
 def test_a_record_from_the_future_disturbs_nothing() -> None:
     sent = records(80)
     ahead = shifted(copy(sent[0]), timedelta(days=1))

@@ -6,8 +6,10 @@ end of every record. For each feed:
 1. no two detections of one stream lie within the cooldown of each other;
 2. where the samples are the same however often they were sent, every detection of the reference
    has one of the stage within the cooldown of it;
-3. a stage that is started again at random points publishes what one that never stopped does;
-4. the sign of life claims no time of which a sample was never sent.
+3. a stage that is started again at random points, also with a record in hand, publishes what
+   one that never stopped does;
+4. two copies of the stage that read by turns publish no two detections of one event;
+5. the sign of life claims no time of which a sample was never sent.
 
 **The signal is made up and the detector is a stub.** Nothing here says that it detects anything.
 A few seeds run with the tests; `SERAC_LATE_FEEDS` and `SERAC_LATE_SEED` run more.
@@ -15,6 +17,7 @@ A few seeds run with the tests; `SERAC_LATE_FEEDS` and `SERAC_LATE_SEED` run mor
 
 from __future__ import annotations
 
+import contextlib
 import os
 import random
 from dataclasses import dataclass, field
@@ -23,8 +26,9 @@ from itertools import pairwise
 from typing import Any
 
 import numpy as np
+import pytest
 from made_up_signal import KEYS, RATE_HZ, envelopes
-from test_stage_restart import T0, on, run
+from test_stage_restart import T0, Died, kill_at, on, run
 
 from serac.adapters.bus.in_memory import InMemoryBus
 from serac.domain import topics
@@ -210,6 +214,26 @@ def sent_seconds(feed: Feed, upto: int, stream: str) -> np.ndarray:
     return sent
 
 
+def two_copies(rng: random.Random, sent: list[Any], say: str) -> None:
+    """As when a new stage is started and the old one is not dead: each gets a part."""
+    bus = InMemoryBus()
+    copies = [StageRunner(bus, DetectorStub(), consumer=name, batch=7) for name in ("c0", "c1")]
+    at = 0
+    while at < len(sent):
+        step = rng.choice([1, 5, 20, 60])
+        for envelope in sent[at : at + step]:
+            bus.publish(envelope)
+        runner = rng.choice(copies)
+        while runner.step():
+            pass
+        at += step
+    for stream, found in detections(bus).items():
+        mine = sorted(found)
+        assert all(b - a >= COOLDOWN_S - 0.1 for a, b in pairwise(mine)), (
+            f"{say}: two copies, two detections of one event of {stream} {mine}"
+        )
+
+
 def check(seed: int) -> tuple[int, int]:
     """One feed. Returns how many detections the reference and the stage have of it."""
     rng = random.Random(seed)
@@ -245,9 +269,17 @@ def check(seed: int) -> tuple[int, int]:
         step = rng.choice([1, 2, 5, 20, 60, 200])
         for envelope in sent[at : at + step]:
             again.publish(envelope)
-        run(again, DetectorStub(), batch=rng.choice([1, 7, 30]))
+        batch = rng.choice([1, 7, 30])
+        if rng.random() < 0.5:  # it dies at a step of the bus, and another finishes
+            with pytest.MonkeyPatch.context() as patch:
+                name = rng.choice(["after-read", "after-publish", "before-ack", "after-ack"])
+                kill_at(again, patch, name, rng.choice([1, 2, 9]))
+                with contextlib.suppress(Died):
+                    run(again, DetectorStub(), batch=batch)
+        run(again, DetectorStub(), batch=batch)
         at += step
     assert detections(again) == told, f"{say}: a new run decides otherwise"
+    two_copies(rng, sent, say)
 
     counts = [0, 0]
     for stream in {r.stream for r in feed.records}:

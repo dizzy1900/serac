@@ -141,11 +141,41 @@ def _detection_id(stream: str, end_utc: datetime) -> str:
     return f"{DETECTOR_NAME}/{stream}/{end_utc.isoformat()}"
 
 
-def _said(envelope: Envelope[BaseModel]) -> tuple[str | None, str] | None:
+_Said = tuple[str | None, str, datetime]
+"""Replay run, stream and the time at which it fired."""
+
+
+def _said(envelope: Envelope[BaseModel]) -> _Said | None:
     payload = envelope.payload
-    if isinstance(payload, DetectionCandidate):
-        return envelope.replay_run_id, payload.detection_id
+    if isinstance(payload, DetectionCandidate) and payload.detector == DETECTOR_NAME:
+        return envelope.replay_run_id, payload.sncl.key, payload.detected_at_stream_utc
     return None
+
+
+class _SentDetections(Sent):
+    """The stub's detections that are on the bus already."""
+
+    def __init__(self) -> None:
+        super().__init__(topics.DETECTIONS, _said)
+
+    def near(
+        self, bus: MessageBus, envelope: Envelope[BaseModel], cooldown_seconds: float
+    ) -> str | None:
+        """The number of one of the same stream that fired within the cooldown of `envelope`."""
+        if (there := self.number(bus, envelope)) is not None:
+            return there
+        if (wanted := _said(envelope)) is None:
+            return None
+        run, stream, when = wanted
+        for key, number in self._numbers.items():
+            if (
+                isinstance(key, tuple)
+                and key[:2] == (run, stream)
+                and abs((key[2] - when).total_seconds()) < cooldown_seconds
+                and not bus.missing(self.topic, [number])
+            ):
+                return number
+        return None
 
 
 @dataclass(frozen=True)
@@ -266,6 +296,10 @@ class _Channel:
         touched: list[_Piece] = []
         edges = np.flatnonzero(np.diff(np.concatenate([[True], covered, [True]]).astype(np.int8)))
         for first, stop in zip(edges[::2], edges[1::2], strict=True):
+            # One sample left over beside held ones can be rounding, of a clock that drifts. It
+            # would lie inside a held piece and cut its run. Without it there is no hole.
+            if stop - first <= self.tolerance and covered.any():
+                continue
             piece = new if (first, stop) == (0, n) else self._part(new, int(first), int(stop))
             self._add(piece)
             touched.append(piece)
@@ -429,7 +463,7 @@ class DetectorStub(Stage):
         self._apart: set[tuple[str | None, str]] = set()
         """Streams whose last record fitted on nothing and was not the newest."""
         self._answers: dict[str, DetectionCandidate] = {}
-        self._sent = Sent(topics.DETECTIONS, _said)
+        self._sent = _SentDetections()
 
     # --- buffer management ----------------------------------------------------------------
 
@@ -586,9 +620,9 @@ class DetectorStub(Stage):
         self.gap_resets, self.repeated, self.late, self.replaced, self.dropped_s = counted
 
     def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
-        """A copy of a record that is older than what is remembered may fire again where it did:
-        that detection is on the bus already."""
-        return self._sent.number(bus, envelope)
+        """Another copy of this stage may have said it: two that run at once do not know what the
+        other has fired. The bus does. Two that publish at the same instant are not seen."""
+        return self._sent.near(bus, envelope, self.config.cooldown_seconds)
 
     # --- stage ------------------------------------------------------------------------------
 
