@@ -337,6 +337,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner, no question yet |
 | 316 | The stub empties its buffer on a late record, forgets it fired | still true | life safety | agent, later |
 | 317 | Chain mends tried on made-up parts only | still true | running it | agent, later |
-| 321 | Beside mapped works no finer data can get a finding; that closes km 48.2 to 48.4, where the beds differ | still true | result | owner, no question yet |
+| 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner, no question yet |
 | 322 | The copy test takes real flat ground for a copy of a 30 m model | still true | result | agent, later |
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
