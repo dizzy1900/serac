@@ -140,7 +140,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 65 | No GitHub issues exist; everything is in one long list | still true | documents | agent now |
 | 66 | Running the gates changed tracked files | closed | running it | done: `src/serac/validation/drift.py` |
 | 67 | The one promotion record names no approver; it is not in git | not checkable here | documents | nobody: unknown |
-| 68 | Deployment image: never published, one processor type, no GPU build | still true | running it | agent, later |
+| 68 | Deployment image: never published, one processor type, no GPU build | still true | running it | agent, later: owner publishes |
 | 69 | Two job files used options that never existed | closed | running it | done: `tests/unit/test_job_manifests.py` |
 | 70 | `DATA_SOURCES.md` described an older tree | closed | documents | done: `tests/unit/test_data_sources_doc.py` |
 | 71 | Burst listings had no ledger row; new ones get one, the old cannot | closed | documents | done: `src/serac/adapters/eo/asf_bursts.py` |

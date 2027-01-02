@@ -425,6 +425,8 @@ Two sources for one place differ by about five minutes. While they do, no model 
 
 ## Blocks no runout forecast
 
+**Added on 2 January 2027:** later work has overtaken part (a) of Q14 in the table below. A plan for the mass now exists and advises against running it (the addition of 31 December in the same row), so stopping M2 is an answer too.
+
 | | Question | Options, with cost and risk | Recommendation | Unknown |
 |---|---|---|---|---|
 | **Q14** | Run the new plan for M2, which infers force and mass from seismic records? Pull request [42](https://github.com/dizzy1900/serac/pull/42), [plan](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/reports/m2/PREREGISTRATION_v06.md), [ADR-0033](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/docs/adr/ADR-0033-force-and-mass-without-a-direction.md) (proposed). **Added on 31 December:** A new plan for a mass (config 0.7.0, [`reports/m2/PREREGISTRATION_v07.md`](../reports/m2/PREREGISTRATION_v07.md)) is written and not registered, and it advises not to run it: the mass needs a height fallen that nobody has in the first days, it feeds nothing in serac, and it would very probably fail its own test; so the question is now whether M2 may rest without a mass, and whether you have a use for a force alone, which only the 0.6.0 plan would test. | The 0.6.0 plan gives no direction, and **is expected to fail its own mass rule**, which leaves a force alone. (a) Is a force alone worth having? Run it: about 280 MB, at most 10 core-hours, and held-out records are used up. Or mend the mass first. If you want it run, ask for the mass rule to be tried first on the three known slides: once the code exists that takes under one core-hour and uses up nothing. (b) Give a direction when an older slope test passes, and none otherwise? On made-up slides it let no reversed case through, but stayed silent on 38 % of the right ones that drop first. With older settings it missed 9 of 55 reversals. (c) The Mount Steele event was in noise data used earlier: still blind, or not? | (a) Mend the mass first, unless you have a use for a force alone: nothing in serac uses one, and publishing it needs a contract change. (b) No. The plan measures it on new records first. (c) Not blind. **A seismologist should check all three** | whether a proposed way to mend the mass holds. The study in [47](https://github.com/dizzy1900/serac/pull/47) says it does on made-up slides if somebody can say how far the slide fell, and advises a new plan instead of this one. A review by another AI agent agrees with that advice, but expects the mass to read low and asks for ten changes first (ADR-0034). A second review, by an AI agent, found no bound of the new plan looser than before and agrees with (a) |
@@ -463,7 +465,7 @@ On made-up valleys the program can show the flow late, or not at all, where it o
 | Answer | What follows | Cost | Risk |
 |---|---|---|---|
 | **A. Neither** | The faults stay written down. Gap 318 and the smaller ones (262, 272, 295) stop waiting and become facts to live with | none | somebody reads an arrival time, or none, as safe |
-| **B. Warn** | An agent writes and tests a rule that finds places behind a rise, and the output says that an arrival there may be late or missing, or early. Nothing stored changes. Putting it into the published forecast format changes that format, which you would be asked about | agents' work | the rule has never been written and may miss places. Every river bed has rises, so the warning may stand almost everywhere and be ignored |
+| **B. Warn** | An agent writes and tests a rule that finds places behind a rise, and the output says that an arrival there may be late or missing, or early. Nothing stored changes. Putting it into the published forecast format changes that format, which you would be asked about. Gaps 318, 262, 272 and 295 stay as known faults | agents' work | the rule has never been written and may miss places. Every river bed has rises, so the warning may stand almost everywhere and be ignored |
 | **C. Warn, and work on a new version** | The same, and agents try to remove the harm of the mend. You would accept a version later, as in Q2. The smaller faults of gaps 262, 272 and 295 can be taken up in it | agents' work; the program's records measured again, which took about four hours of processor time last time, and every stored timing made again | it may fail, and it changes every arrival a little |
 
 **Recommendation:** yes, which is B. The mend was invented after the causes were seen, was tried on made-up strips only, and loses twelve tests, so it is not ready to be asked for. **Unknown:** how often a real flow meets such a case, and whether a rule for "behind a rise" works on real ground. With B, no further work goes into an earliest-time statement (gap 297); what a forecast says about itself is Q24.
@@ -472,14 +474,14 @@ On made-up valleys the program can show the flow late, or not at all, where it o
 
 *Blind:* yes. **Before NASA's heights are fetched** (the account of Q3).
 
-When the two river beds are compared with finer heights, river near a dam or other hydropower work is skipped, because a structure looks like ground. The rule was written before any height was read, and counts a tunnel too ([plain account](BED_EVIDENCE.md), gap 321). Here the tunnel runs in the rock beside the river, up to some 450 m away, and is the only mapped work named for 14 of the 115 places that are judged.
+When the two river beds are compared with finer heights, river near a dam or other hydropower work is skipped, because a structure looks like ground. The rule was written before any height was read; the code that applies it counts a tunnel too ([plain account](BED_EVIDENCE.md), gap 321). Here the tunnel runs in the rock beside the river, 275 and 456 m away at its two stretches near km 48, and is the only mapped work named for 14 of the 115 places that are judged.
 
 | Answer | What follows | Cost | Risk |
 |---|---|---|---|
 | **Yes: a tunnel does not count;** what stands on the surface still does | A dated change of the rule, before any NASA height. Two mapped things on the river that the code does not count today must then be counted: the weir of the same project, which only the tunnel covers now, and the site of another project (gap 336). Stretches open up, one of them at a suspected false wall | a small change of code | a structure that is on no map is read as ground. And it loosens a rule after it was seen what the rule closes |
 | **No: it counts** | Nothing changes. Those stretches say "cannot tell" from finer heights for good | none | the evidence you are waiting for says nothing there |
 
-**Recommendation:** yes. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
+**Recommendation:** yes. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. With both things of gap 336 counted, 4 of the 14 stay wholly closed and 10 open at least in part (the code's own flagging was run on the map). **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
 
 ### Q29. May an agent move the comparison with what happened at Langtang off the front page?
 
@@ -519,6 +521,8 @@ Two things are known to be wrong or missing and are yours, because they are your
 - An agent's work, not yours: reading swisstopo's terms before the freeze, and saying whether one extra satellite pair is ordered (if Q17 is yes).
 
 ## Form to copy
+
+**A "yes" given from the [short sheet](OWNER_SHEET.md) means the sheet's recommendation.** An agent records it in the words of this form: Q11a state the limit; Q11b yes, with a note; Q12b keep 120; Q14a mend the mass first; Q14b no; Q14c not blind; Q16c drop; Q17 not yet; Q18 only if it decides within 180 s, after asking for live data.
 
 One line for each question that can be answered now. Leave out what you do not want to decide.
 **This form is an answer in words. It is not `owner_decisions.json`, starts nothing, and does not replace that file. Only you may write the file, and not yet.**
