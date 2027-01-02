@@ -19,15 +19,15 @@ The candidate is two switches of `solver_mend.py`, off unless asked for: `veloci
 1. **By the plan's own limits the candidate is not ready.** The limits it passes or misses are in section 6 of the result page, made from the record by a program.
 2. **It gains where the solver is late.** Every sill's limit comes inside the plan's bound, on fourteen sills. In valleys with sides the mean size of the error against a second program falls by a tenth at 30 m cells and by a fifth at 15 m, where the plan asked for a third.
 3. **It moves away from the one measured case, by the reading the plan fixed.** Between the first water at the transformers the Malpasset flood arrives 8 to 19 points earlier. Read at half a metre of water the candidate is nearer at the second transformer in three runs of four and further at the third in all four.
-4. **In fast flow it makes noise grow.** The solver's test of noise runs for one length of time; over five, at Froude numbers of 2 and 4 on a level floor without friction, noise in the depth grows to 1.2 to 8 times, where v0.7.0 leaves at most 19 %. The second agent found this. A step half as long keeps it at 15 to 41 %.
-5. **It moves passes to the late side**, mends no pool, sends twice as much over beside one slab at one placing, Of the solver's 549 tests it loses seven and gains ten.
+4. **In fast flow it makes noise grow.** The solver's test of noise runs for one length of time; over five, at Froude numbers of 2 and 4 on a level floor without friction, noise in the depth grows to 1.2 to 8 times, where v0.7.0 leaves at most 19 %. The second agent found this. A step half as long keeps it at 15 to 41 %. The reviewing agent saw single waves grow up to 16 times, from a Froude number of 1.5 on, and none with a second stage in time (section 12b of the result page).
+5. **It moves passes to the late side**, mends no pool, sends twice as much over beside one slab at one placing. Of the solver's 549 tests it loses seven and gains ten.
 6. **About v0.7.0 itself**: with the momentum along a face carried by the water that crosses it and nothing else changed, the flood is 6 to 8 points earlier at 60 m cells. Whether that means that a part of v0.7.0's agreement with the flood is an error of its scheme is open: the difference does not shrink at 30 m cells.
 
 ## Options
 
 - **A. Nothing.** v0.7.0 stays. The scoreboard stays as a tool.
 - **B. The candidate as the next version.** It would need a compiled form, the growth of noise removed, every stored record of v0.7.0 made again, and the warning of ADR-0054 kept. Its noise grows in fast flow, and it would be 14 to 23 % early on the only measured case.
-- **C. The candidate with a second-order step in time.** At the test's one length it keeps the noise within the limit at the highest speed tried; over five lengths it was not run. A step costs 2.5 times as much, and sills and passes are later than with B. Screened only.
+- **C. The candidate with a second-order step in time.** At the test's one length it keeps the noise within the limit at the highest speed tried; over four lengths, in the reviewing agent's runs, no wave grew. A step costs 2.5 times as much, and sills and passes are later than with B. Screened only.
 - **D. Keep the scoreboard, and judge any later scheme on it before anything else is built.** No change of the solver.
 
 ## Recommendation

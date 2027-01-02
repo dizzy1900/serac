@@ -26,7 +26,7 @@ The plan is `CANDIDATE_PLAN.md`, committed and pushed before any program or run 
    Over five such lengths, with no friction and a level floor, noise in the depth grows to 1.2 to 8 times its size at
    Froude numbers of 2 and 4, where v0.7.0 and the independent scheme leave at most 19 %. At a Froude number of 0.6 it
    dies. It comes with `velocity slopes`, and a shorter step in time weakens it, so the likely cause is slopes in space
-   with one stage in time; that is a reading and not shown. Whether it touches any other figure here is not known.
+   with one stage in time. The reviewing agent's runs bear that out (section 12b): with two stages in time no wave grew. Whether it touches any other figure here is not known.
 4. **What it gains is real and is on the late side.** In valleys with sides it is nearer to the second program in 87 of
    the 99 runs where both arrive, on building and held-back valleys alike, but by 3 to 5 points of 20 to 34 in the mean,
    not by the third that the plan asked for. In ten of the other twelve it is up to 2 points earlier where v0.7.0 was
@@ -1135,7 +1135,7 @@ numerics and says nothing on either question. Two things follow for a reader:
 1. **Noise grows in fast flow.** A solver whose small disturbances grow at Froude numbers of 2 and above, on a level
    floor without friction, cannot be a version as it stands. What it needs is known in outline: a second stage in time,
    or a limiter that does not steepen a wave; the one two-stage form tried here costs 2.5 steps and makes sills and
-   passes later, and was not tried over five lengths. Whether friction as in a real flow tames it above a Froude number
+   passes later. The reviewing agent tried it over four lengths: nothing grew (section 12b). Whether friction as in a real flow tames it above a Froude number
    of 2 is not known.
 2. **The flood.** Between the first water at the transformers the candidate is 14 to 23 % early on the only measured
    case with its published friction, and v0.7.0 is between 3 % late and 13 % early. Read at half a metre the picture is
@@ -1183,6 +1183,42 @@ right sign, also beside a dry cell, and keeps momentum; that the diff touches no
 `params.py`, nor the factor on gravity or the friction on a side. What it did not check: the commands of section 14
 but for `check` and `drawn`; that v0.7.0 is the same to the last digit, by a run; the cause of the slab; the classes of
 the four other lost tests; whether the growth of noise changes any valley or flood figure here.
+
+## 12b. What the reviewing agent repeated and added
+
+The agent that reviewed the pull request made runs of its own. Its programs are not in the repository and the record does not hold these figures.
+
+**Three sills that nobody had seen,** drawn by it before this work began, with a third scheme of its own beside the independent one (the two agree within
+0.8 %). The least depth of release that crosses, in per cent above the mean of those two, at two places of the grid:
+
+| Sill | v0.7.0, 60 m | Candidate, 60 m | v0.7.0, 30 m | Candidate, 30 m |
+|---|---|---|---|---|
+| A: fall 1.2 %, 8 m high | +7.2, +6.2 | +2.2, +1.9 | +4.7, +4.7 | +1.2, +2.2 |
+| B: fall 2.2 %, 11 m high | +5.4, +8.0 | +0.8, +1.9 | +5.1, +5.1 | +1.6, +1.9 |
+| C: fall 0.8 %, 6 m high | +3.4, +3.6 | +0.2, -0.2 | +2.7, +1.8 | +0.2, 0.0 |
+
+So the gain at sills is real.
+
+**The growth of noise, with one smooth wave in place of noise.** A wave of 0.2 % of a depth of 4 m, on a level stream without friction, 30 m cells, the solver's own
+step, over some four lengths of the noise test. The greatest height at any step, as a multiple of the first:
+
+| Froude number, length of the wave | v0.7.0 | Independent scheme | `carried momentum` alone | Candidate | Candidate with `gravity before` and `two stages` |
+|---|---|---|---|---|---|
+| 1.5, 12 cells | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 |
+| 1.5, 24 cells | 1.0 | 1.0 | 1.0 | 3.2 | 1.0 |
+| 3, 12 cells | 1.0 | 1.0 | 1.0 | 13 | 1.0 |
+| 3, 24 cells | 1.0 | 1.0 | 1.0 | 7.4 | 1.0 |
+| 4, 12 cells | 1.0 | 1.0 | 1.0 | 16 | 1.0 |
+| 4, 24 cells | 1.0 | 1.0 | 1.0 | 8.5 | 1.0 |
+
+- **It is worse than this page says:** up to 16 times, and there already at a Froude number of 1.5. At 0.5 nothing grows. Waves of 6 cells die at every speed.
+- **The cause is shown:** `velocity slopes` alone gives the candidate's figures, `carried momentum` alone gives none, and a second stage in time takes the growth
+  away altogether. At the end of the run that scheme leaves about what the independent one leaves.
+- So the first obstacle of section 11 can be met, at the price that section 3 gives for that scheme: 2.5 times the cost of a step, and sills and passes later than with the candidate.
+  **It does not make a version ready:** the flood, the passes, the pools and the valleys stay as they are.
+
+**Against ADR-0059,** which asks that every arrival be within 5 % of its reference for a forecast to keep its promise: the candidate's mean error in valleys with sides is some 30 % at 30 m and 16 to 18 % at
+15 m, so it is far from it there.
 
 ## 13. What is not verified
 
