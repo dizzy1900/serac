@@ -179,6 +179,66 @@ def arrival_tables(data: Record) -> None:
             row(NAMES[place], f"{when:.2f}", *cells)
 
 
+def clocks(data: Record) -> None:
+    section("clocks", "If the two gauges ran on standard time: one hour later, rise of 0.1 m")
+    have = {f"{n}, {c} m": r for c in (120, 60) for n, r in runs(c).items()}
+    truth = arrivals(data)
+    head(
+        "Run",
+        *(
+            f"{NAMES[g]}, {what}"
+            for g in ("shelley", "blackfoot")
+            for what in ("as printed", "one hour later")
+        ),
+    )
+    for key, r in have.items():
+        row(
+            key,
+            *(
+                error(came(r, g), truth[g] + shift, ALLOWED_H[g])
+                for g in ("shelley", "blackfoot")
+                for shift in (0.0, 1.0)
+            ),
+        )
+
+
+def outflow(data: Record) -> None:
+    """The three inflows against the reservoir's own record: rebuilt from the curves in the runs."""
+    section("outflow", "Water out of the reservoir, thousands of acre-feet")
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_flood", REPO / "scripts" / "long_flood_run.py")
+    assert spec is not None and spec.loader is not None
+    program = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = program
+    spec.loader.exec_module(program)
+    curves = {name: program.flood(name) for name in ("middle", "early", "record")}
+    head("Until", "Measured from the stages", *curves)
+    total = 0
+    for when, _, out in data["reservoir"]["stages"][1:]:
+        total += out
+        seconds = 3600.0 * hours(data, when)
+        row(
+            when[-5:],
+            f"{total / 1e3:.0f}",
+            *(f"{g.volume_until(seconds) / program.ACRE_FOOT / 1e3:.0f}" for g in curves.values()),
+        )
+
+
+def steady(data: Record) -> None:
+    section("steady", "The river before the flood: m³/s across each line when the dam fails")
+    lines = ("above_idaho_falls", "shelley", "blackfoot")
+    head("Run", "Let in", *(NAMES[p] for p in lines))
+    let_in = data["river_before_the_flood_ft3_s"]["shelley"] * CUBIC_FOOT
+    for cell in (120, 60):
+        r = runs(cell).get("river")
+        if r is None:
+            continue
+        columns = r["discharge_m3_s"]["columns"]
+        first = r["discharge_m3_s"]["rows"][0]
+        row(f"river, {cell} m", f"{let_in:.0f}", *(f"{first[columns.index(p)]:.0f}" for p in lines))
+
+
 def reaches(data: Record) -> None:
     truth = list(arrivals(data).items())
     section("reaches", "Time of the front from place to place: model over measurement")
@@ -235,7 +295,9 @@ def peaks(data: Record) -> None:
         for p in places:
             q, t = r["peaks"][p]["m3_s"], r["peaks"][p]["h"]
             late = t > r["run"]["simulated_h"] - 1.0
-            cells.append(f"{q / 1e3:.2f} at {t:.1f} h" + (" (still rising)" if late else ""))
+            # the first runs measured these two on lines that part of the flood passed beside
+            short = "at least " if "lines" not in r and p in ("canyon", "shelley") else ""
+            cells.append(f"{short}{q / 1e3:.2f} at {t:.1f} h" + (" (still rising)" if late else ""))
         row(key, *cells)
 
 
@@ -248,16 +310,18 @@ def high_water(data: Record) -> None:
         for x in data["cross_sections"]["rows"]
         if x["at"] is not None
     }
-    first = next(iter(have.values()))
-    today = {x["no"]: x["ground_m"] for x in first["cross_sections"]}
+    today = {x["no"]: x["ground_m"] for r in have.values() for x in r["cross_sections"]}
     head("Section", "Mile", "Depth of 1976 by marks less ground", "Ground today less 1976", *have)
     for no, (mile, mark, ground) in marks.items():
         if no not in today:
             continue
         cells = []
         for r in have.values():
-            level = next(x["level_m"] for x in r["cross_sections"] if x["no"] == no)
-            cells.append("dry" if level is None else f"{level - mark:+.1f}")
+            found = [x["level_m"] for x in r["cross_sections"] if x["no"] == no]
+            if not found:
+                cells.append("not taken")
+            else:
+                cells.append("dry" if found[0] is None else f"{found[0] - mark:+.1f}")
         row(
             str(no),
             f"{mile:g}",
@@ -362,7 +426,10 @@ def predictions(data: Record) -> None:
         return verdict(good, f"{show(a)} and {show(b)}")
 
     def l6(c: int) -> str:
-        v = span(c, ("rough", "smooth"), "blackfoot")
+        names = ("rough", "smooth")
+        v = span(c, names, "blackfoot")
+        if v is None and all(n in sizes[c] for n in names):
+            return "undecided: not reached in one of them"
         return verdict(None if v is None else v >= 30, f"{v:.0f} points" if v is not None else "")
 
     def l7(c: int) -> str:
@@ -384,14 +451,18 @@ def predictions(data: Record) -> None:
             return "no run"
         a, b = (came(sizes[c][n], "idaho_falls") for n in ("unfilled", "middle"))
         if a is None or b is None:
-            return "right: not reached at all" if b is not None else "not reached"
+            return "undecided: not reached in one of them"
         v = 100.0 * (a - b) / b
         return verdict(v > 20, f"{v:+.0f} %")
 
     def l10(c: int) -> str:
         q = next(p["ft3_s"] for p in data["peaks"] if p["id"] == "shelley") * CUBIC_FOOT
-        v = 100.0 * (sizes[c]["middle"]["peaks"]["shelley"]["m3_s"] - q) / q
-        return verdict(10 <= v <= 60, f"{v:+.0f} %")
+        river = data["river_before_the_flood_ft3_s"]["shelley"] * CUBIC_FOOT
+        top = sizes[c]["middle"]["peaks"]["shelley"]["m3_s"]
+        v, flood_only = 100.0 * (top - q) / q, 100.0 * (top - q + river) / (q - river)
+        return verdict(
+            10 <= v <= 60, f"{v:+.0f} % (without the river's own flow {flood_only:+.0f} %)"
+        )
 
     def l11(c: int) -> str:
         good, total = near_marks(data, sizes[c]["middle"])
@@ -421,6 +492,9 @@ def build() -> None:
     what_ran()
     arrival_tables(data)
     gauges(data)
+    clocks(data)
+    outflow(data)
+    steady(data)
     reaches(data)
     peaks(data)
     high_water(data)

@@ -12,10 +12,10 @@
  "breach": "1976-06-05T11:57",
  "arrivals": [
   {"id": "canyon", "place": "In Teton Canyon", "mile": 2.5, "time": "1976-06-05T12:05", "estimated": true, "page": "ofr table 1"},
-  {"id": "teton", "place": "At town of Teton (secs. 24, 25, 36, T. 7 N., R. 40 E.)", "mile": 8.8, "time": "1976-06-05T12:30", "estimated": true, "page": "ofr table 1"},
-  {"id": "sugar_city", "place": "Sugar City", "mile": 12.3, "time": "1976-06-05T13:00", "estimated": true, "page": "ofr table 1", "other": "1:00 p.m. (usbr)"},
+  {"id": "teton", "place": "At town of Teton (secs. 24, 25, 36, T. 7 N., R. 40 E.)", "mile": 8.8, "time": "1976-06-05T12:30", "estimated": true, "page": "ofr table 1", "other": "12:15 p.m. at Wilford, 3 km north on the same road (usbr)"},
+  {"id": "sugar_city", "place": "Sugar City", "mile": 12.3, "time": "1976-06-05T13:00", "estimated": true, "page": "ofr table 1", "other": "1:00 p.m. (usbr); about 1:30 p.m. (damfailures.org, a summary that names Reclamation as its source)"},
   {"id": "rexburg", "place": "Rexburg", "mile": 15.3, "time": "1976-06-05T13:40", "estimated": true, "page": "ofr table 1", "other": "2:30 p.m. (usbr)"},
-  {"id": "henrys_fork", "place": "Henrys Fork near Rexburg gaging station", "mile": 22.6, "time": "1976-06-05T15:30", "estimated": false, "page": "ofr table 1"},
+  {"id": "henrys_fork", "place": "Henrys Fork near Rexburg gaging station", "mile": 22.6, "time": "1976-06-05T15:30", "estimated": false, "page": "ofr table 1", "other": "about 4:00 p.m. (hec page A-2); the gauge was overtopped and gave no record (ofr)"},
   {"id": "menan", "place": "Menan Bridge on Snake River", "mile": 30.6, "time": "1976-06-05T18:00", "estimated": false, "page": "ofr table 1"},
   {"id": "roberts", "place": "Roberts", "mile": 43.1, "time": "1976-06-05T21:00", "estimated": false, "page": "ofr table 1", "other": "early morning hours of June 6: Roberts is flooded (usbr)"},
   {"id": "idaho_falls", "place": "At U.S. Highway 91 bridge at Idaho Falls", "mile": 63.0, "time": "1976-06-06T01:00", "estimated": false, "page": "ofr table 1"},

@@ -140,7 +140,10 @@ def fetch_reports() -> None:
         REPORTS["usgs_ofr_77-765.pdf"][0],
         "Arrivals, peaks, gauge records, reservoir stages and cross-sections of the 1976 flood",
         source=DataSource.source_document,
-        params={"stored": "copied out by hand from page images", "pages": "4, 5, 7, 11, 13, 33-36"},
+        params={
+            "stored": "copied out by hand from page images",
+            "also_from": [REPORTS["hec_rd-5.pdf"][0], REPORTS["usbr_flood_travel_time.pdf"][0]],
+        },
     )
 
 
