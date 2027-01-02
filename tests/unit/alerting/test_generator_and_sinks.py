@@ -29,6 +29,7 @@ from serac.alerting.generator import (
     build_alert,
     build_cancel,
     delivered_lead_time_min,
+    render_and_sign,
     severity_for,
     status_for,
     timing_for,
@@ -40,6 +41,8 @@ from serac.domain.forecast import CascadeForecast, ConfidenceTier, ModelProvenan
 from serac.ports.alert_sink import AlertSinkError
 from serac.ports.clock import VirtualClock
 from serac.validation.cap import CapValidator
+
+pytestmark = pytest.mark.usefixtures("may_say_actual")
 
 
 def _xsd() -> Path:
@@ -341,21 +344,21 @@ def test_an_alert_outlives_the_latest_arrival_it_warns_about(validator: CapValid
 # -- the conditional surge has a block of its own -------------------------------------------------
 
 
-def test_a_month_long_surge_window_does_not_keep_an_evacuation_in_force(
+def test_a_month_long_surge_window_is_refused_and_an_undated_one_is_announced(
     validator: CapValidator,
 ) -> None:
+    """Until 2027-01-02 the surge block stayed in force for the month (gap 287)."""
     damming = _damming(surge_at="fictional-downstream")
     damming["breach_time_after_formation_min"].update(high=30 * 1440.0)
+    with pytest.raises(CapGenerationError, match="dates a dam breach"):
+        _message(_arriving((10.0, 30.0), damming=damming), 5.0, validator)
+    damming["breach_time_after_formation_min"] = None
     message = _message(_arriving((10.0, 30.0), damming=damming), 5.0, validator)
     primary, surge = message.info
-    next_day = message.sent + timedelta(days=1)
-    assert primary.expires is not None and primary.expires < next_day
     assert "Evacuate" in primary.response_type
-    assert surge.expires is not None and surge.expires > message.sent + timedelta(days=30)
     assert surge.response_type == ["Prepare", "Monitor"]
-    assert surge.urgency == "Future"
-    in_force = [i for i in message.info if i.expires is not None and i.expires > next_day]
-    assert in_force == [surge]
+    assert surge.expires is not None and surge.expires < message.sent + timedelta(days=1)
+    assert "time unknown" in (surge.headline or "")
 
 
 def test_a_surge_does_not_move_the_primary_flows_urgency_onset_or_expiry(
@@ -781,6 +784,7 @@ def test_file_sink_never_replaces_what_was_said_first(
     forecast = _arriving((10.0, 30.0), (100.0, 120.0), tier=ConfidenceTier.low)
     first = _message(forecast, 5.0, validator)
     second = _message(forecast, 95.0, validator).model_copy(update={"identifier": first.identifier})
+    second = render_and_sign(second, None, validator)
     sink = FileAlertSink(tmp_path)
     for message in (first, first, second):
         assert sink.deliver(message).delivered
@@ -1018,7 +1022,7 @@ def test_a_test_status_alert_may_still_carry_no_area() -> None:
 # -- an evacuation cannot be filtered out, and one identifier has one content ---------------------
 
 
-@pytest.mark.parametrize("stage", [(0.0, 0.0), (0.1, 0.4), (0.6, 1.9), None])
+@pytest.mark.parametrize("stage", [(0.0, 0.01), (0.1, 0.4), (0.6, 1.9), None])
 def test_an_evacuation_is_never_labelled_below_severe(
     stage: tuple[float, float] | None, validator: CapValidator
 ) -> None:

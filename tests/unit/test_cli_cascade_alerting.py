@@ -519,6 +519,7 @@ def test_withdrawing_a_signed_alert_signs_unless_told_not_to(
     assert "UNSIGNED" in result.output
 
 
+@pytest.mark.usefixtures("may_say_actual")
 @pytest.mark.parametrize("command", ["cancel", "cap"])
 def test_the_cli_refuses_to_withdraw_what_serac_did_not_write(
     command: str, tmp_path: Path, repo_root: Path

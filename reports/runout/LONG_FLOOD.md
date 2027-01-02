@@ -16,7 +16,7 @@ v0.2.0 and plays no part here. Plan, pushed before the program that runs the flo
   In the middle run (60 m cells) the front was 0.4 h late after 9 miles, which is 78 %; 0.4 h early
   after 31 miles (7 %); and 7.0 h late after 112 miles (32 %). Whoever had checked only the first 20 km
   would have learnt little about the last 100.
-- **What the river bed holds at the start matters as much as friction's likely error.** serac's runs
+- **What the river bed holds at the start moves the arrival by about three hours.** serac's runs
   start on dry ground. With the Snake River already flowing, the front came 0.2 h late near Shelley
   instead of 2.8 h (120 m cells), and 0.4 h instead of 3.6 h (60 m). Near Blackfoot a rise of 0.5 m came
   0.4 h early instead of 2.2 h late (120 m), and 0.8 h late instead of 3.9 h (60 m). Upstream, at Menan

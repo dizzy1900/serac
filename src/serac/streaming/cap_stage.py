@@ -34,6 +34,7 @@ from typing import Literal
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import BaseModel
 
+from serac.alerting.currency import CLOCK_SKEW_ALLOWANCE
 from serac.alerting.generator import (
     DEFAULT_EXPIRES_AFTER,
     DEFAULT_SENDER,
@@ -212,6 +213,12 @@ def cap_message_for_detection(
     """
     if sent.tzinfo is None:
         raise CapStageError("sent must be a timezone-aware datetime")
+    if detection.detected_at_stream_utc > sent + CLOCK_SKEW_ALLOWANCE:
+        raise CapStageError(  # worth a retry: this clock may catch up
+            f"{detection.detection_id} was detected at "
+            f"{detection.detected_at_stream_utc.isoformat()}, after this message is sent at "
+            f"{sent.isoformat()}, so one of the two clocks is wrong"
+        )
     status: CAPStatus = "Test"
     info = CAPInfo(
         language="en-US",

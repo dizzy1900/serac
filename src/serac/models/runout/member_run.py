@@ -79,6 +79,17 @@ OUTCOME_FILENAME = "outcome.parquet"
 RUN_FILENAME = "run.json"
 UNFINISHED = ".unfinished"
 """Added to the name of `run.json` until everything else about the member is on disk."""
+DIGEST = "digest"
+"""The entry of `run.json` that holds the hash of all its other entries (`record_digest`)."""
+
+
+def record_digest(document: dict[str, Any]) -> str:
+    """Of everything else in `run.json`, so that a changed cost or hash in it is noticed."""
+    return stable_hash({k: v for k, v in document.items() if k != DIGEST})
+
+
+class ChangedMemberError(RuntimeError):
+    """A finished member whose files are not those that were stored."""
 
 
 @dataclass(frozen=True)
@@ -241,6 +252,17 @@ class MemberStore:
         document = json.loads(path.read_text(encoding="utf-8"))
         if document["input_hash"] != input_hash:
             return None
+        if document.get(DIGEST) != record_digest(document):
+            raise ChangedMemberError(f"{path} is not as it was stored. Nothing is deleted")
+        for name, stored in document["files"].items():
+            file = directory / name
+            if not file.exists() or sha256_of_file(file) != stored:
+                raise ChangedMemberError(
+                    f"{name} of the finished member {run_id} of block {block_name!r} is "
+                    f"{'changed' if file.exists() else 'gone'} since it was stored. It is not used "
+                    "and nothing is deleted. Find out why, then move its folder away: the launcher "
+                    "runs the member again"
+                )
         return StoredMember(
             row=MemberTable.from_arrow(pq.read_table(directory / OUTCOME_FILENAME), self.ids),
             core_s=float(document["core_s"]),
@@ -334,6 +356,9 @@ class MemberStore:
         document["end_status"] = str(row.end_status[0])
         document["core_s"] = time.process_time() - clock
         pq.write_table(row.to_arrow(self.ids), directory / OUTCOME_FILENAME, compression="zstd")
+        document["files"] = {p.name: sha256_of_file(p) for p in sorted(directory.iterdir())}
+        document = json.loads(json.dumps(document))
+        document[DIGEST] = record_digest(document)
         unfinished = directory / (RUN_FILENAME + UNFINISHED)
         unfinished.write_text(
             json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"

@@ -28,6 +28,7 @@ The model needs the ground under the river. Two repaired versions of that ground
 
 - **Q30.** May agents propose corrections to their rule book, `CLAUDE.md` (one wrong sentence, the list of helper roles, some counts and lists), and add one missing check of the landslide detector, each shown to you and void until you accept it? *Recommended:* yes. The check will fail, and the tests on GitHub stay red until you accept that by name. *If no:* both stay as they are. Waiting: 2.
 - **Q21.** Part of Q30: correct one wrong sentence in that book about the placeholder detector. *Recommended:* yes. Nothing more to answer if you said yes to Q30. Waiting: 1.
+- **Q31.** What alerts say, today only in tests. (a) Add to every alert: "Places that are not named here were not assessed or were not reached in the model. That does not mean that they are safe"? (b) Leave as it is that a flood from a broken dam, when nobody can date it, is announced for six hours after the forecast, however old the event is? *Recommended:* yes to both. *If no:* (a) silence about a place can be read as safety; (b) an old event no longer raises it, and a late forecast about a real dam would not either. Waiting: 2.
 - **Q29.** Move the comparison with the real Langtang event off the repository's front page to a page of its own? *Recommended:* yes. Do not open the front page until an agent has moved it and a second one has checked that. *If no:* it stays under a warning, where you may see it by accident. Waiting: 1.
 - **Q24.** Add to every forecast from now on that a real flow may come sooner than the earliest time shown, and may reach places not shown? *Recommended:* yes. Saying for each place why no limits can be given waits until the published format changes anyway. *If no:* forecasts keep only their present label, "unqualified". Waiting: 1.
 
@@ -47,7 +48,7 @@ The model needs the ground under the river. Two repaired versions of that ground
 ## Nothing to answer today
 
 - **Q3** (blind). Which river bed may carry the runs. You said: wait for more evidence. It holds up the first forecast. Three smaller choices come with it (more sources of ground heights); the long page lists them under Q3. Waiting: 19.
-- **Q4** (blind, after Q3). Squares of 30 or 60 m in the model, and how much computing. A timing test comes first. Waiting: 10.
+- **Q4** (blind, after Q3). Squares of 30 or 60 m in the model, and how much computing. A timing test comes first. Waiting: 11.
 - **Q5** (blind, after Q4). What proof is enough for faults of the model whose effect cannot be measured. A specialist should sign the answer, and there is none: you said to go on without one, and can change that any day. Waiting: 3.
 - **Q10** (blind). What counts as the model passing each condition of the test. It waits for a specialist, too. Waiting: 1.
 - Also yours, with no hurry: free accounts for weather and satellite data, described in `docs/CREDENTIALS.md`.
