@@ -282,7 +282,7 @@ def _bends(key: str, radius: float, degrees: float) -> Valley:
 def _straight(
     key: str, lean: float, half: float, fall: float, depth: float, reach: float
 ) -> Valley:
-    """Valleys A to D of `valley_reference_cases`, in the words of this module."""
+    """Valleys A to D of the second program, in the words of this module."""
     line = Line(((6000.0, 0.0),))
     return Valley(
         key,
@@ -582,7 +582,7 @@ def _canal(
 def uniform(lean: float, along_m: float, across_m: float) -> dict[str, float]:
     """C4: flow 20 m deep in a V that falls by 5 %, the same all along, after 60 s.
 
-    Each column follows `dV/dt = a - B V^2` (as `uniform_v` in `valley_reference_cases`)."""
+    Each column follows `dV/dt = a - B V^2` (as `uniform_v` of the second program)."""
     fall, depth, length, t = 0.05, 20.0, 7000.0, 60.0
     mesh, d = _canal(lean, fall, length, depth, along_m, across_m)
     h = np.maximum(depth - lean * d, 0.0)

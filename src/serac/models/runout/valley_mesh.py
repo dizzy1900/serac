@@ -5,7 +5,7 @@ written to find out whether cells that are long along a valley and short across 
 better than square ones. The plan is `reports/runout/VALLEY_MESH_PLAN.md`; what was found is in
 `reports/runout/VALLEY_MESH.md`. An AI agent wrote it and no person has reviewed it.
 
-Equations: those of `solver.py` without entrainment, as in `valley_reference.py`:
+Equations: those of `solver.py` without entrainment, as in the second program (ADR-0050):
 
     d(h)/dt  + div(h U)   = 0
     d(hU)/dt + div(h U U) = - g k h grad(h + b) - h (mu g k + g |U|^2 / (xi h)) U / |U|
@@ -19,7 +19,7 @@ neighbours touch along a halving line of their own from there on (the "straight 
 line). So cells never overlap and leave no hole. Short cells are then joined to a neighbour. A side
 valley has a line of its own, and its cells are cut off at the edge of the main valley's.
 
-**The scheme** is the one of `valley_reference.py` (see its docstring for the literature), written
+**The scheme** is the one of the second program for valleys, written
 again for a list of edges, so that a cell may have any number of neighbours:
 
 * what crosses an edge leaves one cell and enters the other, so mass is exact on any mesh;
