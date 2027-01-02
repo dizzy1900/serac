@@ -603,7 +603,9 @@ and section 3.1 says where that is so.
    the flume case and the plan says which numbers may not be tuned. I did not reword the pages to
    get past the check, and I did not move them to another folder: a person has to decide. One
    line was added to the plan after the runs, which says that the stored ensemble is from solver
-   v0.2.0; the suite asks every page for it.
+   v0.2.0; the suite asks every page for it. **The owner allowed the words later that day**, in
+   this page, its plan and its tables only (Q25 of `docs/OWNER_DECISIONS.md`), and the suite says so
+   in its output. That is a yes to the words and not a review of the pages.
 9. **The run at 15 m cells at Malpasset was not made.** The plan allowed it "if cheap". A run at 20 m took 14 to 18 minutes on the shared machine, and the arrival at C was already the same at 60, 30 and 20 m.
 
 ## 10. What the second agent found
