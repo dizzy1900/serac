@@ -173,6 +173,8 @@ class DiscriminatorDetector(Detector):
         self._last_fired: datetime | None = None
         self._last_scored: datetime | None = None
         self.chunks_seen = 0
+        self.synthetic_seen = False
+        """Whether any record so far was made in code. Every later detection says so."""
         self.windows_scored = 0
         self.channels_without_response: dict[str, str] = {}
         self.channels_that_failed: dict[str, str] = {}
@@ -205,6 +207,7 @@ class DiscriminatorDetector(Detector):
         self._channels.clear()
         self._last_fired = None
         self._last_scored = None
+        self.synthetic_seen = False
 
     def ingest(self, chunk: SeismicTrace) -> None:
         """Buffer one chunk. Refuses counts without a response before a single sample lands."""
@@ -218,6 +221,7 @@ class DiscriminatorDetector(Detector):
         if _component_of(chunk.sncl.channel) is None:
             return
         self.chunks_seen += 1
+        self.synthetic_seen = self.synthetic_seen or chunk.is_synthetic
         key = chunk.sncl.key
         state = self._channels.get(key)
         samples = self._decode(chunk)
@@ -324,7 +328,13 @@ class DiscriminatorDetector(Detector):
                 is_stub=False,
                 input_trace_ids=trace_ids,
                 notes=(
-                    f"mode={self.mode}; response removed to velocity; "
+                    (
+                        "SYNTHETIC INPUT: a record that came here was made in code and is no "
+                        "observation. "
+                        if self.synthetic_seen
+                        else ""
+                    )
+                    + f"mode={self.mode}; response removed to velocity; "
                     f"{BANDPASS_HZ[0]}-{BANDPASS_HZ[1]} Hz at {TARGET_SAMPLING_RATE_HZ} Hz. "
                     "No location: M1 classifies, it does not locate."
                 ),

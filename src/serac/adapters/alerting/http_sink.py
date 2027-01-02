@@ -1,6 +1,6 @@
 """POST a CAP message to an operator-supplied endpoint. Off unless somebody turns it on.
 
-Five interlocks, because an alerting system that can send by accident is worse than one that
+Six interlocks, because an alerting system that can send by accident is worse than one that
 cannot send at all:
 
 1. **No default endpoint.** `HttpAlertSink(endpoint=...)` is required and must be an absolute
@@ -21,6 +21,8 @@ cannot send at all:
    endpoint. Following a 301, 302 or 303 turns the POST into a GET without the alert, so a login
    page that answers 200 used to look like a delivery; a 307 or 308 would hand the alert to a host
    nobody named.
+6. **A message whose fields differ from its XML is not transmitted.** The checks above read the
+   fields, and the XML is what goes out: an expired alert under fresh fields used to be sent.
 
 Transport failures are returned, never raised: a POST that timed out is a fact the replay
 report should carry, not an exception that loses the message.
@@ -32,7 +34,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from serac.alerting.currency import currency_of
-from serac.alerting.signing import is_signed
+from serac.alerting.signing import is_signed, says_what_it_carries
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
 from serac.ports.clock import Clock, WallClock
@@ -109,14 +111,17 @@ class HttpAlertSink(AlertSink):
                 signed=signed,
             )
         currency = currency_of(message, attempted)
-        if not currency.in_force:
+        refused = currency.reason
+        if not says_what_it_carries(message):
+            refused = "its XML is not what its fields say, so nobody can tell which one holds"
+        if refused:
             return AlertDelivery(
                 sink=self.name,
                 identifier=message.identifier,
                 delivered=False,
                 target=self.endpoint,
                 attempted_utc=attempted,
-                detail=f"refused to transmit: {currency.reason}. Nothing was sent.",
+                detail=f"refused to transmit: {refused}. Nothing was sent.",
                 signed=signed,
             )
         poster = self.session

@@ -96,18 +96,18 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 
 **At work on 2 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started on 1 January, the others in the night to 2 January.
 
-- `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
 - `claude/long-flood`: the solver against a measured flood of about 100 km, the dam failure at Teton in 1976 or a better one (gaps 324 to 326, ADR-0055; gap 312);
 - `claude/solver-candidate`: one candidate for a next solver, which carries the speed between cells with a slope, judged on everything the solver was ever measured on at once (gaps 330 to 332, ADR-0057; gaps 306 and 318). Solver v0.7.0 stays in force; a new version is the owner's to accept;
 - `claude/valley-mesh`: whether a mesh that follows a winding valley gives the right arrival where the square grid is late, and at what cost (gaps 333 to 335, ADR-0058; gaps 306, 208 and 269);
 - `claude/forecast-worth`: how often a forecast's bounds would really be missed with today's solver error, and how good a solver must be for them to hold (gaps 338 to 340, ADR-0059). Made-up valleys only;
-- `claude/chain-on-redis`: a rehearsal of the four-day trial on a real Redis of its own, with a made-up signal server, before 7 January (gaps 341 to 343, ADR-0060; gaps 59, 302, 317 and 337);
-- `claude/alert-audit`: an attack on alerts and loss figures, to find where they can say something false (gaps 344 to 346, ADR-0061; gaps 251, 287 and 289).
+- `claude/chain-on-redis`: a rehearsal of the four-day trial on a real Redis of its own, with a made-up signal server, before 7 January (gaps 341 to 343, ADR-0060; gaps 59, 302, 317 and 337).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 2 January 2027:**
 
+- **a dress rehearsal of the first runout forecast, on a made-up valley of the real size** ([103](https://github.com/dizzy1900/serac/pull/103), `reports/runout_v2/rehearsal/REPORT.md`; gap 258 partly closed, gaps 309 to 311). **The chain works with real members, and it costs more than the plan allows**: about 136 core-hours at 60 m against a stop of 40, so Q4 has to settle the stop too. Twelve faults of the launcher and the library were mended, and `docs/FROM_ANSWER_TO_RUN.md` was corrected. No bed was accepted and nothing ran on the corridor. The reviewing agent added the cost up in another way and got 119 to 132 core-hours.
+- **an attack on the alert and the loss figure** ([113](https://github.com/dizzy1900/serac/pull/113), [`docs/ALERT_AUDIT.md`](ALERT_AUDIT.md), ADR-0061, proposed; gap 289 closed, 251 and 287 partly closed, 344 to 346 new). 17 sentences that must always hold were written first, and most could be broken; two words changed in a file made a public order to evacuate out of a made-up forecast. Both doors now refuse what would make them say something false. **No model may say `Actual`, and no new forecaster is taken, until a person puts its name on a list in the code.** The published loss figures did not change. Two findings are for the owner (Q31). A forecaster's name can still be forged, and no person has reviewed this.
 - **the owner's questions on one page** ([110](https://github.com/dizzy1900/serac/pull/110), [`docs/OWNER_SHEET.md`](OWNER_SHEET.md); gap 279 closed, 336 and 337 new). Every open question in sittings of a few minutes, where yes always means the recommendation. Five are new, Q26 to Q30, and none is answered. **Q26 comes before 7 January and Q28 before NASA's heights are fetched.** The reviewing agent reworded two: Q27 asks only whether the output should warn where the valley floor rises, because work on a better solver goes on anyway, and the sheet no longer gives the computed cost beside Q12, which could steer the answer. Ask one question at a time, in chat.
 
 **Landed on 1 January 2027:**
@@ -234,7 +234,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 347, ADR-0062 and Q31. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 309 to 311, 324 to 326 and 330 to 335 and 338 to 346 with ADR-0051, 0055 and 0057 to 0061 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
+**Free numbers.** The next free ones are gap 347, ADR-0062 and Q32. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 324 to 326 and 330 to 335 and 338 to 343 with ADR-0055 and 0057 to 0060 are held by the branches under "At work". ADR-0039, ADR-0046 and ADR-0051 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

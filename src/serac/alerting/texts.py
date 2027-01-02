@@ -20,7 +20,7 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -33,6 +33,7 @@ from pydantic import (
 )
 
 from serac.domain.cap import CAPInfo, CAPKeyValue
+from serac.domain.door import hidden_character, no_repeated_key
 from serac.errors import SeracError
 
 Hazard = Literal["flow", "surge"]
@@ -55,8 +56,6 @@ _BLANK = re.compile(
 _TEMPLATE = re.compile(
     r"[<>{}\[\]$]|%\(|\b(TODO|TB[ACD]|FIXME)\b|(?i:\bx{3,}\b|lorem ipsum|\binsert\b.*\bhere\b)"
 )
-_LOOKS_EMPTY = "\u034f\u115f\u1160\u2800\u3164\uffa0"
-"""Characters that show nothing although Unicode does not class them as invisible."""
 
 _TOOL = re.compile(
     r"^\W*(claude|serac|ai|a\.i|mt|llm|bot|robot|machine|software|gemini|mistral|grok|bing|"
@@ -72,17 +71,17 @@ class TextsError(SeracError):
     """The file of texts cannot be used, or not for this message."""
 
 
+def _shown_whole(value: str) -> str:
+    if found := hidden_character(value):
+        raise ValueError(f"holds a line break or an invisible character ({found})")
+    return value
+
+
 def _text(value: str) -> str:
     """One paragraph of finished text. A line break could pass for the text of another place."""
     if value != value.strip() or not any(c.isalpha() for c in value):
         raise ValueError("is blank, has no letters, or starts or ends with a space")
-    for char in value:
-        # Joiners (U+200C, U+200D) are part of correct spelling in several scripts.
-        if (
-            unicodedata.category(char) in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn")
-            and (char not in "\u200c\u200d")
-        ) or char in _LOOKS_EMPTY:
-            raise ValueError(f"holds a line break or an invisible character (U+{ord(char):04X})")
+    _shown_whole(value)
     if _BLANK.fullmatch(value) or _TEMPLATE.search(value):
         raise ValueError("looks like a template that nobody filled in")
     return value
@@ -165,7 +164,7 @@ class MessageText(_Checked):
 class RouteText(_Checked):
     """Where people at one place go, for one hazard, in one language."""
 
-    transect_id: str = Field(min_length=1)
+    transect_id: Annotated[str, AfterValidator(_shown_whole)] = Field(min_length=1)
     place: FinishedText
     text: FinishedText
     checker_is_a_person_who_knows_the_place: SaidYes
@@ -214,16 +213,10 @@ def _once(what: str, keys: Sequence[object]) -> None:
         raise ValueError(f"{what}: given twice, so nobody can tell which counts: {repeated}")
 
 
-def _no_repeated_key(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    """JSON lets a key appear twice and keeps the last one in silence."""
-    _once("keys", [key for key, _ in pairs])
-    return dict(pairs)
-
-
 def read_texts(document: bytes) -> WarningTexts:
     """The file as `WarningTexts`, or a refusal of all of it."""
     try:
-        raw = json.loads(document.decode("utf-8"), object_pairs_hook=_no_repeated_key)
+        raw = json.loads(document.decode("utf-8"), object_pairs_hook=no_repeated_key)
         return WarningTexts.model_validate(raw)
     except (ValidationError, ValueError, RecursionError) as exc:
         raise TextsError(f"the file of warning texts is refused: {exc}") from exc
