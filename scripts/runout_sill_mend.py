@@ -72,8 +72,9 @@ SETTINGS: dict[str, tuple[str, ...]] = {
 }
 """What is measured as a mend. `v0.7.0` is the solver as it ships, with its compiled step."""
 CANDIDATES = tuple(name for name in SETTINGS if name != "v0.7.0")
-MEASURED = ("v0.7.0", "velocity", "velocity, at rest", "velocity, at rest, wide")
-"""Settings whose limits are found at four places of the grid. The others at one place."""
+MEASURED = ("v0.7.0", "velocity, at rest, wide")
+"""Settings whose limits are found at four places of the grid. The others at one, in the part
+`screen`, which ran first: these were chosen by it (`reports/runout/SILL_MEND.md`, section 5)."""
 COARSE_TO = 0.01
 """How closely a limit is found on 60 and 30 m cells; the reference's own is each bed's `to`."""
 
@@ -197,6 +198,8 @@ def beds() -> dict[str, Bed]:
 
 
 BED_NAMES = ("P1", "P2", "P3", "P4", "S1", "S2", "S3", "S4", "W1", "W2", "W3")
+USED = tuple(name for name in BED_NAMES if name != "P4")
+"""P4 has a reference and nothing more: its flow does not reach the station over any pass."""
 HELD_SEED = 2027010103
 
 
@@ -323,11 +326,12 @@ def run_limit(
 
 def run_handed(
     bed: str, amount: float, dx: float, moment: list[Any], scheme: str = "solver",
-    switches: list[str] | None = None,
+    switches: list[str] | None = None, beyond: bool = False,
 ) -> Result:  # fmt: skip
     """The fine reference up to a moment, then `scheme` on coarse cells from its state.
 
     `moment` is `["time", seconds]` or `["front", name of a mark]`. Times count from the release.
+    With `beyond` the volume that lies beyond the crest at the end is given too.
     """
     this = bed_of(bed)
     strip = this.make(amount)
@@ -340,7 +344,8 @@ def run_handed(
     options = {"switches": tuple(switches or ())} if scheme == "solver" else {}
     found = core.run_strip(
         strip, scheme, dx, arrival=this.arrival, start=core.coarsened(h, q, REFERENCE_M, dx),
-        t_end=this.give_up_s - t0, to_the_end=True, **options,
+        t_end=this.give_up_s - t0, to_the_end=True,
+        beyond=strip.marks.get("crest") if beyond else None, **options,
     )  # fmt: skip
     found["arrival_s"] = [None if each is None else each + t0 for each in found["arrival_s"]]
     return found | {"moment_s": t0}
@@ -636,7 +641,7 @@ def ref(work: Path, names: tuple[str, ...] = BED_NAMES) -> Iterator[Job]:
             for dx in (60.0, 30.0):  # the cells, and not this scheme?
                 yield job("ref", "limit", bed=bed, scheme="reference", dx=dx, surge=surge,
                           to=COARSE_TO)  # fmt: skip
-            for dx in (15.0, 7.5):
+            for dx in (15.0, 7.5, *((REFERENCE_M,) if bed_of(bed).kind == "pass" else ())):
                 yield job("ref", "limit", bed=bed, scheme="solver", dx=dx, surge=surge,
                           to=COARSE_TO)  # fmt: skip
 
@@ -662,31 +667,36 @@ def exact(work: Path) -> Iterator[Job]:
 
 
 def cause(work: Path) -> Iterator[Job]:
-    """One suspect at a time, at one place of the grid, at amounts near the reference's limit."""
-    for bed in ("P1", "P2", "S1", "S2", "W1", "W2"):
+    """One suspect at a time, at one place of the grid, at amounts near the reference's limit.
+
+    A run on a pass or a sill goes on after the arrival, a sill for 1,500 s, so that the most
+    that stood at the station is seen. A run on a wavy floor ends when it arrives."""
+    for bed in ("P2", "S1", "W2"):
+        kind = bed_of(bed).kind
+        more: dict[str, Any] = {"to_the_end": True} if kind != "pools" else {}
+        if kind == "sill":
+            more["give_up_s"] = 1500.0
         for label, amount in amounts(work, bed):
             if label not in ("1.05", "1.25", "+0.05", "-0.05"):
                 continue
             yield job("cause", "at", bed=bed, amount=amount, scheme="reference", dx=REFERENCE_M,
-                      to_the_end=True)  # fmt: skip
+                      **more)  # fmt: skip
             for dx in CELLS_M:
-                yield job("cause", "at", bed=bed, amount=amount, scheme="reference", dx=dx,
-                          to_the_end=True)  # fmt: skip
-                yield job("cause", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
-                          to_the_end=True)  # fmt: skip
+                yield job("cause", "at", bed=bed, amount=amount, scheme="reference", dx=dx, **more)
+                yield job("cause", "at", bed=bed, amount=amount, scheme="solver", dx=dx, **more)
                 for names in ONE_AT_A_TIME:
                     yield job("cause", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
-                              switches=list(names), to_the_end=True)  # fmt: skip
+                              switches=list(names), **more)  # fmt: skip
                 for rule in ("centre", "top"):
                     yield job("cause", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
-                              rule=rule, to_the_end=True)  # fmt: skip
-                for cfl in CFLS[1:]:
+                              rule=rule, **more)  # fmt: skip
+                for cfl in (0.2, 0.1):
                     yield job("cause", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
-                              cfl=cfl, to_the_end=True)  # fmt: skip
+                              cfl=cfl, **more)  # fmt: skip
                 for depth in (0.1, 1.0):
                     for scheme, at in (("solver", dx), ("reference", REFERENCE_M)):
                         yield job("cause", "at", bed=bed, amount=amount, scheme=scheme, dx=at,
-                                  depth=depth, to_the_end=True)  # fmt: skip
+                                  depth=depth, **more)  # fmt: skip
     for bed in ("W1", "W2"):
         for dx in CELLS_M:
             for cfl in (0.45, 0.1):
@@ -697,12 +707,13 @@ def cause(work: Path) -> Iterator[Job]:
 MOMENTS: dict[str, tuple[list[Any], ...]] = {
     "sill": (["time", 5.0], ["time", 10.0], ["time", 20.0], ["time", 30.0], ["time", 45.0],
              ["front", "500 m before the foot"], ["front", "foot"], ["front", "crest"]),
-    "pass": (["time", 5.0], ["front", "toe"], ["front", "crest"]),
+    "pass": (["time", 5.0], ["front", "toe"], ["front", "crest"], ["time", 30.0], ["time", 40.0],
+             ["time", 50.0], ["time", 60.0]),
 }  # fmt: skip
 
 
 def handed(work: Path) -> Iterator[Job]:
-    for bed in ("P1", "P2", "S1", "S2"):
+    for bed in ("P2", "S1"):
         kind = bed_of(bed).kind
         for label, amount in amounts(work, bed):
             if label not in ("1.05", "-0.05", "+0.05"):
@@ -710,8 +721,9 @@ def handed(work: Path) -> Iterator[Job]:
             for dx in CELLS_M:
                 for moment in MOMENTS[kind]:
                     for scheme in ("solver", "reference"):
+                        more = {"beyond": True} if kind == "pass" else {}
                         yield job("handed", "handed", bed=bed, amount=amount, dx=dx,
-                                  moment=moment, scheme=scheme)  # fmt: skip
+                                  moment=moment, scheme=scheme, **more)  # fmt: skip
 
 
 def around(work: Path, bed: str, surge: str) -> list[float] | None:
@@ -725,39 +737,52 @@ def around(work: Path, bed: str, surge: str) -> list[float] | None:
     return [round(0.85 * limit, 4), round(1.15 * limit, 4)]
 
 
-def mend(work: Path, names: tuple[str, ...] = BED_NAMES) -> Iterator[Job]:
-    """The limit of each setting at 60 and 30 m: those of `MEASURED` with the grid at four
-    places, the others at one."""
+def limits(work: Path, names: tuple[str, ...], settings: tuple[str, ...],
+           places: tuple[float, ...], part: str) -> Iterator[Job]:  # fmt: skip
     for bed in names:
         for surge in surges(bed):
             between = around(work, bed, surge)
             if between is None:
                 continue
             for dx in CELLS_M:
-                for name, switches in SETTINGS.items():
-                    for place in PLACES if name in MEASURED else PLACES[:1]:
-                        yield job("mend", "limit", bed=bed, scheme="solver", dx=dx, place=place,
-                                  switches=list(switches), surge=surge, to=COARSE_TO,
+                for name in settings:
+                    for place in places:
+                        yield job(part, "limit", bed=bed, scheme="solver", dx=dx, place=place,
+                                  switches=list(SETTINGS[name]), surge=surge, to=COARSE_TO,
                                   between=between)  # fmt: skip
 
 
-def at(work: Path, names: tuple[str, ...] = BED_NAMES) -> Iterator[Job]:
-    """Arrivals at the fixed amounts, the settings of `MEASURED`, four places."""
+SCREENED = tuple(name for name in SETTINGS if name != "wide")
+
+
+def screen(work: Path) -> Iterator[Job]:
+    """The limit of every setting but one at 60 and 30 m, with the grid at one place."""
+    yield from limits(work, USED, SCREENED, PLACES[:1], "screen")
+
+
+def mend(work: Path) -> Iterator[Job]:
+    """The limits of the settings of `MEASURED` with the grid at the other three places."""
+    yield from limits(work, USED, MEASURED, PLACES[1:], "mend")
+
+
+def at(work: Path, names: tuple[str, ...] = USED, places: tuple[float, ...] = PLACES,
+       part: str = "at") -> Iterator[Job]:  # fmt: skip
+    """Arrivals just beyond the reference's limit, the settings of `MEASURED`."""
     for bed in names:
         for label, amount in amounts(work, bed):
-            if label in ("1.25", "-0.25"):
+            if label not in ("1.05", "1.10", "-0.05", "-0.10", "+0.05"):
                 continue
-            yield job("at", "at", bed=bed, amount=amount, scheme="reference", dx=REFERENCE_M)
+            yield job(part, "at", bed=bed, amount=amount, scheme="reference", dx=REFERENCE_M)
             for dx in CELLS_M:
-                for place in PLACES:
+                for place in places:
                     for name in MEASURED:
-                        yield job("at", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
+                        yield job(part, "at", bed=bed, amount=amount, scheme="solver", dx=dx,
                                   place=place, switches=list(SETTINGS[name]))  # fmt: skip
 
 
 def steps(work: Path) -> Iterator[Job]:
     """The arrival at 1.10 times the reference's limit under shorter steps."""
-    for bed in ("W1", "W2", "W3", "S1", "S2"):
+    for bed in ("W1", "W2", "W3", "S1"):
         wanted = [amount for label, amount in amounts(work, bed) if label == "1.10"]
         for amount in wanted:
             for dx in CELLS_M:
@@ -800,13 +825,17 @@ def held_ref(work: Path) -> Iterator[Job]:
                 yield job("ref", "limit", bed=bed, scheme="reference", dx=dx, surge=surge)
 
 
+HELD_PLACES = PLACES[::2]
+
+
 def held(work: Path) -> Iterator[Job]:
-    yield from mend(work, HELD_NAMES)
-    yield from at(work, HELD_NAMES)
+    """The held-back beds: v0.7.0 and the last setting of `MEASURED`, the grid at two places."""
+    yield from limits(work, HELD_NAMES, (MEASURED[0], MEASURED[-1]), HELD_PLACES, "held")
 
 
 PARTS: dict[str, Callable[[Path], Iterator[Job]]] = {
-    "ref": ref, "exact": exact, "cause": cause, "handed": handed, "mend": mend, "at": at,
+    "ref": ref, "exact": exact, "cause": cause, "handed": handed, "screen": screen, "mend": mend,
+    "at": at,
     "steps": steps, "harm": harm, "held ref": held_ref, "held": held,
 }  # fmt: skip
 """`held ref` and `held` are run only when named with `--only`: the held-back beds come last."""
