@@ -134,3 +134,24 @@ figures of `CELL_SIZE.md` for v0.7.0, which come from another made-up valley of 
 
 At most 2 processes, 15 core-hours, 60 MB. A second agent that had no part in it gets this plan and the change, and tries to refute it.
 Everything that departs from this plan is listed in the result page, `VALLEY_MESH.md`.
+
+## Addendum, 2 January 2027, after the runs of section 6 and before the runs named here
+
+The plan above is as it was. The first results were seen: the working mesh of 30 x 10 m is near the references but takes some
+4 to 6 times the wet cells times steps of v0.7.0 at 30 m, so L4 will be missed. The coarsest mesh, 60 x 20 m, takes less than v0.7.0 at 30 m and is
+nearer on most beds. That choice is made **after** the results, so it proves nothing on those beds. It gets four valleys that no
+program has run yet:
+
+| | Shape |
+|---|---|
+| H1 | a gorge, floor 20 m wide, sides 1.0, fall 8 %, four bends of 110 degrees with a radius of 80 m, release 15 m deep |
+| H2 | a wide valley, floor 80 m, sides 0.4, fall 4 %, four bends of 100 degrees with a radius of 250 m, release 25 m deep |
+| H3 | the normal section with four bends of 90 degrees and 150 m radius, and between them a rise of 5 m, a drop of 20 m and a hollow 6 m deep |
+| H4 | floor 30 m, then 120 m, then 30 m wide, sides 0.8, with two bends of 90 degrees and 120 m radius in the wide part |
+
+Meshes of 60 x 20, 30 x 20 and 40 x 15 m, and the finest; v0.7.0 at 30 m at four angles; square cells of 2.5 and 1.25 m. **Limits for
+60 x 20 m:** last station within 10 % on all four and 5 % in the median (L2), at most half the median error of v0.7.0 at 30 m and nearer on three of
+four (L3), no more wet cells times steps (L4). Prediction: it misses L2 on H1, whose release is 50 m wide, and meets L3 and L4.
+
+Also, on all beds of section 3: a line that wanders by 10 m to either side every 350 m, as a line drawn by hand might, with cells of 30 x 10 and 60 x 20 m.
+Prediction: less than 3 % on floors 40 m wide, up to 10 % in the steep V.
