@@ -15,6 +15,12 @@
     "tied": false,
     "why": "too few radar cells under the scan to check where it lies"
    },
+   "check_by_halves_for_information": {
+    "west": null,
+    "east": null,
+    "south": null,
+    "north": null
+   },
    "refused": true,
    "by_the_plan": false,
    "copy_test": [
@@ -308,6 +314,12 @@
     "tied": false,
     "why": "too few radar cells under the scan to check where it lies"
    },
+   "check_by_halves_for_information": {
+    "west": null,
+    "east": null,
+    "south": null,
+    "north": null
+   },
    "refused": true,
    "by_the_plan": false,
    "copy_test": [
@@ -364,6 +376,12 @@
     "tied": false,
     "why": "too few radar cells under the scan to check where it lies"
    },
+   "check_by_halves_for_information": {
+    "west": null,
+    "east": null,
+    "south": null,
+    "north": null
+   },
    "refused": true,
    "by_the_plan": false,
    "copy_test": [
@@ -396,6 +414,36 @@
     },
     "tied": false,
     "why": "the scan does not lie where the radar has the slopes"
+   },
+   "check_by_halves_for_information": {
+    "west": {
+     "east_m": -6.1,
+     "north_m": -20.1,
+     "sideways_m": 21.0,
+     "up_m": -5.12,
+     "cells": 219
+    },
+    "east": {
+     "east_m": -17.2,
+     "north_m": -3.0,
+     "sideways_m": 17.5,
+     "up_m": -3.09,
+     "cells": 538
+    },
+    "south": {
+     "east_m": -17.8,
+     "north_m": -15.7,
+     "sideways_m": 23.8,
+     "up_m": -2.12,
+     "cells": 263
+    },
+    "north": {
+     "east_m": -17.0,
+     "north_m": 0.7,
+     "sideways_m": 17.0,
+     "up_m": -0.42,
+     "cells": 488
+    }
    },
    "refused": true,
    "by_the_plan": false,

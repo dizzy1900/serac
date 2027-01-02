@@ -309,6 +309,23 @@ def beside(reading: dict[str, Any], floors: dict[str, F64], works: Any) -> dict[
     return out
 
 
+def by_halves(window: Any, ground: Any) -> dict[str, Any]:
+    """The fit of A3.14 on each half of the cells, for information: how firm is the outcome?"""
+    from dataclasses import replace
+
+    seen = np.isfinite(window.z)
+    if not seen.any():
+        return {}
+    x, y = float(np.median(window.x[seen])), float(np.median(window.y[seen]))
+    parts = {
+        "west": window.x < x, "east": window.x >= x, "south": window.y < y, "north": window.y >= y,
+    }  # fmt: skip
+    return {
+        k: lib.sideways_fit([replace(window, z=np.where(half, window.z, np.nan))], ground)
+        for k, half in parts.items()
+    }
+
+
 def describe(
     window: Any, frame: Any, ground: Any, sources: dict[str, Any], floors: dict[str, F64],
     works: Any, places: list[dict[str, Any]],
@@ -337,6 +354,7 @@ def describe(
         else None,
         "cells_with_a_height": int(np.isfinite(window.z).sum()),
         "check": unit.tie,
+        "check_by_halves_for_information": by_halves(window, ground),
         "refused": not by_plan,
         "by_the_plan": by_plan,
         "copy_test": shown.copies,

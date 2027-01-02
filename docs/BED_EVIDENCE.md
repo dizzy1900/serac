@@ -19,8 +19,7 @@ finer cells, made from other measurements, that could look into the gorges.
 
 ## What was found
 
-**Nothing that could be read today. No bed was compared with a finer model, and no bed is
-recommended.**
+**Nothing that could be used. No finding about a bed came out, and no bed is recommended.**
 
 - **One family of finer data covers the whole corridor and is independent of the beds' sources:**
   NASA's "High Mountain Asia" elevation models with cells of 8 m, made from pairs of satellite
@@ -31,11 +30,32 @@ recommended.**
 - **One open product is made from those strips**, "NepalDTM v2.1", by one author, published in
   November 2026 with a paper that has not been reviewed. It was **not used**, for reasons given
   below. Whether it may be used is your choice.
-- **Four small laser scans from the ground** (2015 to 2016, after the earthquake) are open. One lies
-  over 4 km of the gorge below km 45. It was too large for what this run was allowed to write, and
-  one survey alone decides nothing by the plan.
+- **Four small laser scans from the ground** (2015 to 2016, after the earthquake) are open. They were
+  fetched later the same day, and **they tell nothing** (next section).
 - Everything else needs an account or a purchase, lies in the Langtang side valley, or is made from
   the same four sources as the beds. No surveyed cross-section of the river is published.
+
+## The laser scans from the ground
+
+**The laser scan from the ground tells you nothing about which river bed is right: it could not be
+shown to lie where it says it lies, so by the rules it does not count, and it saw nothing at the one
+place under it where the two beds differ by more than 15 m. Question Q3 stands exactly where it
+stood, and the next evidence that could move it still needs the free NASA account.**
+
+- One scan stands over the gorge below km 45. The rule for it was written before anybody saw a height:
+  it must fit the radar's ground on the slopes, to 3 m in height and 16 m sideways. It stands 3.7 m too
+  low and 15.9 m to the side, so it is refused. Whether the scan or the radar is off is not known.
+- The other three have too little radar ground under them to be checked, so they are refused too. None
+  lies over a place that matters for the choice.
+- **Even an accepted scan would have said nothing.** It reaches the river only between about km 47.3 and
+  48.1. Of the ten judged places under its outline it has heights at one stretch, km 47.4 to 47.6, and that one
+  lies beside mapped hydropower works, where the rules allow no finding.
+- Its heights, looked at apart from the rules: near km 47.7 both beds lie a few metres above the lowest
+  surface seen, and there the two beds are nearly the same. So that does not help you to choose either.
+- The data page and the public registry say the data are free to use (CC0); the report inside the
+  data says "Not Provided". So no point of the scan is in this repository.
+
+Details: [results, section 14](../reports/bed_evidence/RESULTS.md).
 
 ## What can be said without the data
 
@@ -58,7 +78,7 @@ metres the method may fail and leave a gap. That would be at the very places in 
 
 ## What it means for the two beds
 
-Nothing new. Nothing found speaks for or against `patch-breach` or `lower-of-two`. What the river
+Nothing new, also after the laser scans. Nothing found speaks for or against `patch-breach` or `lower-of-two`. What the river
 levels said stands as it was ([RIVER_LEVELS.md](RIVER_LEVELS.md)).
 
 The plan's own rule also says: even with the finer data, no bed can be *recommended* by it while no
