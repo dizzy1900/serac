@@ -94,10 +94,14 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first started at 11:43 PST, the next three at 13:51 and the last two at about 14:25.
+**At work on 1 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started at 13:51 PST and the other four at 17:17.
 
 - `claude/valley-reference`: an independent reference for flow in valleys with sides, where the solver was only ever compared with itself (gaps 306 to 308, ADR-0050; gap 208);
 - `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
+- `claude/sill-mend`: the cause of the worst known fault of the solver, flow over passes, sills and pools, and whether an opt-in switch can mend it (gaps 318 to 320, ADR-0054; gaps 252, 294 and 298);
+- `claude/gorge-scan`: the open laser scan of the gorge, read by the rule that was written before anybody saw it, as evidence for the river bed (gaps 321 to 323; gap 292, Q3);
+- `claude/long-flood`: the solver against a measured flood of about 100 km, the dam failure at Teton in 1976 or a better one (gaps 324 to 326, ADR-0055; gap 312);
+- `claude/late-records`: late, repeated and overlapping records in the detector stub, before the trial at real servers (gaps 327 to 329, ADR-0056; gap 316).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
@@ -220,7 +224,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 318, ADR-0054 and Q26. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 306 to 311 with ADR-0050 and 0051 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 330, ADR-0057 and Q26. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 306 to 311 and 318 to 329 with ADR-0050, 0051 and 0054 to 0056 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
