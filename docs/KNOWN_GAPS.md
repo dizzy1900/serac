@@ -38,10 +38,12 @@ Then the solver was compared with three measured flows for the first time (`repo
 Then the open laser scan of the gorge was fetched and refused by its rule: 292 is partly closed, 321 to 323 are new.
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
+Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
+Then the alert and the loss figure were attacked (`docs/ALERT_AUDIT.md`): 289 is closed, 251 and 287 are partly closed, 344 to 346 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 279 gaps, 38 are closed, 38 partly closed, 193 still true, and 10 cannot be checked from the repository.** Of the 241 not closed, 105 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-33 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 74 later, and 25 by nobody.
+**Of 284 gaps, 40 are closed, 40 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 244 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 81 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -139,7 +141,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 65 | No GitHub issues exist; everything is in one long list | still true | documents | agent now |
 | 66 | Running the gates changed tracked files | closed | running it | done: `src/serac/validation/drift.py` |
 | 67 | The one promotion record names no approver; it is not in git | not checkable here | documents | nobody: unknown |
-| 68 | Deployment image: never published, one processor type, no GPU build | still true | running it | owner, no question yet |
+| 68 | Deployment image: never published, one processor type, no GPU build | still true | running it | agent, later: owner publishes |
 | 69 | Two job files used options that never existed | closed | running it | done: `tests/unit/test_job_manifests.py` |
 | 70 | `DATA_SOURCES.md` described an older tree | closed | documents | done: `tests/unit/test_data_sources_doc.py` |
 | 71 | Burst listings had no ledger row; new ones get one, the old cannot | closed | documents | done: `src/serac/adapters/eo/asf_bursts.py` |
@@ -158,7 +160,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 84 | Solver v0.7.0 misses 38 test cases; flow over drops arrives early | still true | life safety | agent, later |
 | 85 | There is no usable runout forecast: 2 of 12 launch conditions hold | still true | life safety | owner Q3 to Q9 |
 | 86 | M1 raises about 116 false alarms a day | still true | life safety | owner Q18 |
-| 87 | Seven faults of M1: six mended, one only tested for; stored model not refitted | partly closed | result | owner, no question yet |
+| 87 | Seven faults of M1: six mended, one only tested for; stored model not refitted | partly closed | result | agent, later |
 | 88 | M1's replacement stopped in development | still true | life safety | owner Q18 |
 | 90 | M2's Earth model is tens of seconds early towards Langtang's stations | still true | result | owner Q14 |
 | 91 | M2 by default rotates motion with the wrong angle, 3 to 8 degrees | still true | result | owner Q14 |
@@ -190,9 +192,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 129 | A slightly wrong Earth model can reverse a slide without noise | still true | result | owner Q14 |
 | 130 | M2's force is a lower bound; new runs now say so for short pushes | partly closed | result | owner Q14 |
 | 131 | M2's mass interval is too narrow; new runs now say so | partly closed | result | owner Q14 |
-| 132 | Lamplugh's published direction and force are missing from the reference set | still true | result | owner, no question yet |
+| 132 | Lamplugh's published direction and force are missing from the reference set | still true | result | agent, later |
 | 133 | Open live stations in the Himalaya are too far apart for 180 s | still true | life safety | owner Q18 |
-| 134 | The 180 s design allows a third station only within about 25 km | still true | life safety | owner, no question yet |
+| 134 | The 180 s design allows a third station only within about 25 km | still true | life safety | owner Q18 |
 | 135 | `LHZ` channels arrive minutes too late for a live detector | still true | life safety | owner Q18 |
 | 136 | Public classifiers may know the test events; scoring asks now, but cannot recognise other names | partly closed | result | agent, later |
 | 137 | M1 v2 waits 1,200 s for the earthquake catalogue; some entries take longer | still true | result | owner Q18 |
@@ -203,10 +205,10 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 142 | The proposed mass probably reads low, and its check cannot show it | still true | result | owner Q14 |
 | 143 | Two fixed numbers of the proposed mass disagree with published slides | still true | result | owner Q14 |
 | 144 | Five things the brief asks of M1 were never built | still true | result | owner Q18 |
-| 145 | No gate says that the deep model misses the brief's bar | still true | result | owner, no question yet |
-| 146 | `serac cube build` writes under `data/` without a ledger row | still true | documents | owner, no question yet |
+| 145 | No gate says that the deep model misses the brief's bar | still true | result | owner Q30 |
+| 146 | `serac cube build` writes under `data/` without a ledger row | still true | documents | agent now |
 | 147 | Two event records contradicted themselves | closed | documents | done: `src/serac/validation/events.py` |
-| 148 | `CLAUDE.md` lacks a subagent role that a job file names | still true | documents | owner, no question yet |
+| 148 | `CLAUDE.md` lacks a subagent role that a job file names | still true | documents | owner Q30 |
 | 149 | Nothing gives a release volume within hours | still true | life safety | nobody: no such method found |
 | 150 | Without a volume, bounds hold on average, not for each size; four classes are built and untested | partly closed | life safety | agent, later |
 | 151 | A new optional field breaks older readers; the two newest are left out while unused | partly closed | contract | agent, later |
@@ -233,7 +235,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 181 | 60 m cells bring even the independent scheme 9 to 26 % early on five of seven test beds | still true | result | owner Q4 |
 | 182 | Both solvers were started on the comparison's grids | closed | result | done: `reports/ravaflow_comparison/rows.jsonl` |
 | 183 | Known now: which time r.avaflow writes, and that no cell was empty | closed | result | done: `reports/ravaflow_comparison/probes.json` |
-| 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | owner, no question yet |
+| 184 | The comparison makes dropping serac's solver harder than keeping it, on purpose | still true | result | nobody: a rule registered before the run |
 | 185 | The winding test valley shows which program still changes, not which is right | still true | result | nobody: no exact answer |
 | 186 | Stored results for beds with drops used two grid places at 30 m, not four | closed | result | done: `reports/runout/drop_places_v0.7.0.json` |
 | 187 | What serac tells r.avaflow, and how it reads the files, was tried and mended | closed | result | done: `src/serac/models/runout/comparison_ravaflow.py` |
@@ -249,7 +251,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 197 | The study's "live" stations may be minutes late; by a stricter rule 3 of the 12 measured fall out | partly closed | result | agent, later |
 | 199 | Nothing restarted the live feed's program; a supervisor does now, tried on made-up servers only | closed | running it | done: `src/serac/streaming/supervisor.py` |
 | 200 | The live feed judges a server by unmeasured numbers; it now returns to a better one | partly closed | running it | agent, later |
-| 204 | A model along the valley line misses its exact test, so it is not used | still true | result | owner, no question yet |
+| 204 | A model along the valley line misses its exact test, so it is not used | still true | result | nobody: it failed its own rule |
 | 205 | Sections read from coarse grids hold the wrong amount of water | still true | result | agent, later |
 | 206 | The cosine on steep valley sides is in both models and was never tested | still true | life safety | agent, later |
 | 207 | The valley-line model comes early; its errors over drops depend on the cells | still true | result | agent, later |
@@ -274,12 +276,12 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 241 | The rule for longer cuts has no brake inside patched ground | still true | result | owner Q3 |
 | 244 | Measured levels are silent at most suspected barriers and barely test deep cuts | still true | life safety | outside person |
 | 245 | R3a's outcome turns on a cloud and on radar heights far above the gorge | still true | result | owner Q3 |
-| 246 | Levels came through convenience services; the original files and GEDI need an account | still true | result | owner, no question yet |
+| 246 | Levels came through convenience services; the original files and GEDI need an account | still true | result | owner Q3 |
 | 247 | The reading of a level from photons is checked on six points and sits 2 m low | still true | result | agent, later |
 | 248 | Printed levels of the river works are nearly absent and state no height system | still true | result | outside person |
 | 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | closed | documents | done: `reports/runout_v2/ERRATA.md` |
 | 250 | Test A's first part sees only gross faults in a volume class | still true | result | nobody: too few check runs |
-| 251 | The alert lock knows a v2 forecast by marks; a file without any passes | still true | life safety | agent, later |
+| 251 | The alert lock knows a v2 forecast by marks; without them only a forged name passes | partly closed | life safety | agent, later |
 | 252 | Over a pass higher than the flow can just climb, the solver arrives up to 77 % early | still true | life safety | agent, later |
 | 253 | Material at rest has no independent reference; beside a drop the coarse grid moves it | still true | life safety | agent, later |
 | 254 | The solver's separate arrival errors do not add up; ten numbers for L2 understate the fault | still true | life safety | owner Q5 |
@@ -290,7 +292,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 259 | Many named sources on past flows did not open | still true | documents | outside person |
 | 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
 | 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
-| 262 | The solver has no thin tip; over a pass its error grows with finer cells | still true | result | owner, no question yet |
+| 262 | The solver has no thin tip; over a pass its error grows with finer cells | still true | result | agent, later |
 | 263 | `cos(theta)` puts more flow over a steep pass than the reference; nobody knows which is right | still true | result | outside person |
 | 264 | Pools and drops are early on coarse cells; no rule of the step removes it | still true | life safety | owner Q4 |
 | 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
@@ -299,33 +301,33 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 268 | Nobody has a safe way to draw ground between 30 m elevation data; finer cells gain nothing | still true | life safety | agent, later |
 | 269 | A steep valley slanting across the grid stops or delays the flow even at 7.5 m | still true | life safety | agent, later |
 | 270 | Costs at 30 and 15 m rest on corrected pieces; no rented machine was timed | still true | running it | agent, later |
-| 271 | Between steep valley sides the solver's drive is up to 25 % too weak | still true | life safety | owner, no question yet |
-| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | owner, no question yet |
+| 271 | Between steep valley sides the solver's drive is up to 25 % too weak | still true | life safety | outside person |
+| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | agent, later |
 | 273 | Friction on a steep valley side is not settled; whether 271 makes flow late depends on it | still true | life safety | outside person |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
 | 276 | The bus shows now who is alive, but nobody is told unless somebody asks | partly closed | life safety | agent, later |
 | 277 | Records that the bus accepted and lost were not asked for again; they are now, or counted | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
-| 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner: no question yet |
-| 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | still true | documents | owner: no question yet |
+| 278 | The front page compares the model with Langtang, which the blind owner must not see | still true | documents | owner Q29 |
+| 279 | Q3 is open, but its page neither marks it "now" nor asks it in the form | closed | documents | done: `docs/OWNER_SHEET.md` |
 | 280 | Pages use words before explaining them; a few are now explained | partly closed | documents | agent, later |
 | 281 | The comparison's rim lies where r.avaflow computes nothing, so its r.avaflow runs say little yet | still true | result | owner Q23 |
 | 282 | r.avaflow has no closed edge, and water creeps up any wall in it | still true | result | nobody: that is how it works |
 | 283 | The search for r.avaflow's water ran nothing at the plan's size; hydrograph and revision 6 untried | still true | result | agent, later |
 | 284 | Signs of life were tried with made-up links only, and every waiting time is a guess | still true | life safety | agent, later |
 | 285 | Nothing restarted the detector or alert stage; a supervisor does now, tried on made-up signal only | closed | running it | done: `src/serac/streaming/supervisor.py` |
-| 286 | Nobody has decided whether and how people are told that the system is blind | still true | life safety | owner, no question yet |
-| 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
+| 286 | Nobody has decided whether and how people are told that the system is blind | still true | life safety | owner Q26 |
+| 287 | A dam-breach time has no upper limit in the contract; alerts beyond 360 min are refused | partly closed | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited past is seen only with git history | partly closed | contract | agent, later |
-| 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
+| 289 | A scenario lead time may exceed the arrival, and losses use it | closed | result | done: `src/serac/cascade/compute.py` |
 | 290 | No finer elevation model is held: the one independent family needs a NASA account, so no bed was compared | still true | result | owner Q3 |
 | 291 | The account command never ran with a token; the part that reads its windows never read a real one | still true | result | agent, later |
 | 292 | The open laser scan of the gorge was refused by its rule: it says nothing about a bed | partly closed | result | agent, later |
-| 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner, no question yet |
+| 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner Q3 |
 | 294 | On a bed with pools the time step moves an arrival by 14 to 85 % | still true | life safety | agent, later |
-| 295 | Stopping flow slides up to 28 m too far; each mend tried loses a test | still true | result | owner, no question yet |
+| 295 | Stopping flow slides up to 28 m too far; each mend tried loses a test | still true | result | agent, later |
 | 296 | The step error 2 km down is mostly the front's thin toe; not proved | still true | result | agent, later |
-| 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner, no question yet |
+| 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner Q24 |
 | 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
 | 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
 | 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
@@ -336,18 +338,23 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 305 | Works are flagged from OpenStreetMap only; the laser point rules were tried on invented files | still true | result | agent, later |
 | 306 | In valleys with sides the solver is late against its equations: 4 to 32 % at 7.5 m | still true | life safety | agent, later |
 | 307 | In a steep valley the right arrival is not known within a quarter, nor which way | still true | life safety | outside person |
-| 308 | The second program for valleys is no reference by its plan's rule; no person checked it | still true | result | owner, no question yet |
+| 308 | The second program for valleys is no reference by its plan's rule; no person checked it | still true | result | outside person |
 | 312 | The solver met three measured flows; none is like serac's flow, and none validates it | still true | result | agent, later |
 | 313 | On flattening ground a debris flow comes too early and runs too far; arrivals barely fix friction | still true | life safety | outside person |
 | 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |
-| 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner, no question yet |
+| 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner Q26 |
 | 316 | A fast clock still leaves holes; the late-record mend is tried on made-up feeds only | partly closed | life safety | agent, later |
 | 317 | Chain mends tried on made-up parts only | still true | running it | agent, later |
-| 318 | Sill late, pools early: cause largely known; the one setting that helps loses 12 tests | still true | life safety | owner, no question yet |
+| 318 | Sill late, pools early: cause largely known; the one setting that helps loses 12 tests | still true | life safety | owner Q27 |
 | 319 | The early crossing of a pass is not a fault of coarse cells; no mend known | still true | life safety | agent, later |
 | 320 | Rises in the floor were studied on strips along the grid only, partly at one placing | still true | result | agent, later |
-| 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner, no question yet |
+| 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner Q28 |
 | 322 | The copy test takes real flat ground for a copy of a 30 m model | still true | result | agent, later |
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
+| 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
+| 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
+| 344 | An alert does not say that the places it does not name are unknown | still true | life safety | owner Q31 |
+| 345 | A surge without a date is as young as the forecast, not as the event | still true | life safety | owner Q31 |
+| 346 | The doors trust a forecaster's name and free text; an unsigned `Actual` could not be withdrawn | still true | life safety | agent, later |

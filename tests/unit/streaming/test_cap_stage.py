@@ -141,6 +141,7 @@ def test_status_by_tier_is_unchanged() -> None:
     assert STATUS_BY_TIER[ConfidenceTier.high] == "Actual"
 
 
+@pytest.mark.usefixtures("may_say_actual")
 def test_a_forecast_payload_uses_build_alert_and_status_by_tier(xsd: Path) -> None:
     clock = VirtualClock(CHECK_TIME)
     stage = CapStage(xsd_path=xsd, clock=clock, load_key_from_env=False)

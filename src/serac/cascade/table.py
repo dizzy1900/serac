@@ -42,19 +42,33 @@ def _money(value: object) -> str:
     year = getattr(value, "price_year", "")
     if low is None or high is None:
         return "—"
-    return f"{low / 1e6:,.2f} to {high / 1e6:,.2f} M {currency} ({year})"
+    return f"{_millions(low)} to {_millions(high)} M {currency} ({year})"
+
+
+def _millions(amount: float) -> str:
+    """Two decimals, and never `0.00` for an amount that is not zero."""
+    text = f"{amount / 1e6:,.2f}"
+    return "<0.01" if text == "0.00" and amount > 0 else text
 
 
 def _range(value: Range | None, digits: int = 1) -> str:
     if value is None:
         return "—"
-    return f"{value.low:.{digits}f} to {value.high:.{digits}f} {value.unit}"
+    return f"{_small(value.low, f'.{digits}f')} to {_small(value.high, f'.{digits}f')} {value.unit}"
+
+
+def _small(value: float, spec: str) -> str:
+    """`value` as `spec` says, and never as zero when it is not zero."""
+    text = format(value, spec)
+    if value <= 0 or any(c in "123456789" for c in text):
+        return text
+    return "<" + "1".join(text.rsplit("0", 1))
 
 
 def _fraction(low: float | None, high: float | None) -> str:
     if low is None or high is None:
         return "—"
-    return f"{low:.1%} to {high:.1%}"
+    return f"{_small(low, '.1%')} to {_small(high, '.1%')}"
 
 
 PRIOR_MODEL_NAME = "serac-swe-voellmy-ensemble-prior"
