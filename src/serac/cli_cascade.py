@@ -18,12 +18,13 @@ from typing import Annotated
 
 import typer
 
-from serac.cascade.compute import ChanceOnlyLossError, compute_avoided_loss
+from serac.cascade.compute import UnusableLossInputError, compute_avoided_loss
 from serac.cascade.damage import ReplacementValueRule
 from serac.cascade.exposure import load_exposure
 from serac.cascade.table import print_loss_table
 from serac.cascade.underwriting import UNDERWRITING_AOI, UNDERWRITING_EVENT, underwriting_table
 from serac.domain.avoided_loss import AvoidedLossRequest
+from serac.domain.door import no_repeated_key
 from serac.errors import SeracError
 from serac.pipelines.e2e import EVENTS, run_e2e
 
@@ -85,18 +86,27 @@ def avoided_loss(
         typer.Option("--aoi", help="Read installed capacities from this AOI's exposure layer."),
     ] = None,
 ) -> None:
-    """Evaluate a caller-supplied request against the committed contract."""
-    request = AvoidedLossRequest.model_validate(
-        json.loads(request_path.read_text(encoding="utf-8"))
-    )
-    capacities = load_exposure(repo, aoi).capacities if aoi else {}
+    """Evaluate a caller-supplied request against the committed contract.
+
+    Exits 2 with the reason, and writes nothing, when the request cannot be read or a figure from
+    it would be false (ADR-0061).
+    """
     try:
+        request = AvoidedLossRequest.model_validate(
+            json.loads(request_path.read_text(encoding="utf-8"), object_pairs_hook=no_repeated_key)
+        )
+        if aoi is not None and aoi != request.forecast.aoi_id:
+            raise UnusableLossInputError(
+                f"REFUSED, no loss was computed: the capacities are to come from {aoi}, and the "
+                f"forecast is about {request.forecast.aoi_id}"
+            )
+        capacities = load_exposure(repo, aoi).capacities if aoi else {}
         result = compute_avoided_loss(request, capacities=capacities, rule=ReplacementValueRule())
-    except ChanceOnlyLossError as exc:
+    except (SeracError, ValueError, OSError) as exc:  # pydantic's error is a ValueError
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         if out is not None and out.exists():
             typer.secho(
-                f"NOT WRITTEN: {out} is from an earlier run and is not about this forecast",
+                f"NOT WRITTEN: {out} is from an earlier run and is not about this request",
                 fg=typer.colors.RED,
                 err=True,
             )

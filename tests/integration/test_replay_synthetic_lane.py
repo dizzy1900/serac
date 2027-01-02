@@ -53,6 +53,7 @@ def test_synthetic_lane_yields_detection_and_valid_cap(repo_root: Path, tmp_path
         assert all(info.area == [] for info in message.info)
         assert message.xml is not None and validator.errors(message.xml) == []
         assert "research output" in (message.info[0].instruction or "")
+        assert "SYNTHETIC INPUT" in (message.info[0].description or "")
         assert envelope.causation_id in {d.message_id for d in detections}
 
     assert (tmp_path / f"{SYNTHETIC_EVENT_ID}.json").exists()
@@ -82,3 +83,4 @@ def test_cap_stub_flag_still_emits_stub_xml(repo_root: Path, tmp_path: Path) -> 
         assert message.sender == "serac-stub@serac.invalid"
         assert message.status == "Test"
         assert message.source == "serac.streaming.cap_stub"
+        assert "SYNTHETIC INPUT" in (message.info[0].description or "")

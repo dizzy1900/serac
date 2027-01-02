@@ -49,6 +49,10 @@ told what it was told:
 * A forecast that gives only shares of simulations (the v2 runout forecast) is refused as a whole:
   `ChanceOnlyForecastError`. It lists places that perhaps one simulation in hundreds reached, and
   the rules above would announce them as places the flow reaches (ADR-0019, decision 10).
+* So is one from which a false sentence would follow (`serac.domain.door`): an unknown forecaster, a
+  newer contract, a depth of zero where the flow arrives, a surge dated beyond every simulation.
+* No input alone makes an `Actual` message: the forecaster must be on `MAY_SAY_ACTUAL`, which is in
+  this file and empty (ADR-0061).
 * Every transect arrival becomes `parameter` blocks: ETA, peak stage, and the lead time
   the alert actually delivers (arrival minus `sent`), each as its own low/best/high triple.
 
@@ -68,6 +72,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
@@ -75,7 +80,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PublicKey,
 )
 
-from serac.adapters.cap.cap12 import read_header, read_sent_text, render
+from serac.adapters.cap.cap12 import read_header, read_message, read_sent_text, render
 from serac.alerting.currency import STALE_PARAMETER
 from serac.alerting.keys import public_key_fingerprint
 from serac.alerting.signing import is_signed, sign_cap_xml, verify_cap_signature
@@ -94,6 +99,7 @@ from serac.domain.cap import (
 )
 from serac.domain.chance_only import why_chance_only
 from serac.domain.common import Range
+from serac.domain.door import PRIOR_FORECASTER, one_line, why_unusable
 from serac.domain.forecast import (
     CascadeForecast,
     ConfidenceTier,
@@ -105,7 +111,7 @@ from serac.errors import SeracError
 from serac.validation.cap import CapValidator
 
 GENERATOR_NAME = "serac.alerting.generator"
-GENERATOR_VERSION = "0.6.0"
+GENERATOR_VERSION = "0.7.0"
 HEADLINE_MORE = " [more]"
 """Ends a headline that had to be cut, so that nobody takes it for the whole message."""
 
@@ -147,6 +153,11 @@ These thresholds are not derived from a depth-consequence study for this corrido
 fetched. They are round numbers chosen so that a metre-scale stage is not called `Extreme`
 and a five-metre stage is not called `Minor`. `serac:severity_rule` says so in the message.
 """
+
+MAY_SAY_ACTUAL: frozenset[str] = frozenset()
+"""The forecasters whose `high` tier may become an `Actual` message, by exact name. **Empty**: no
+serac model is validated against events. The tier is a word in a file, and anybody can write it, so
+it is not enough by itself. Only a person may add a name here, after a validation that names it."""
 
 CERTAINTY_BY_TIER: dict[ConfidenceTier, CAPCertainty] = {
     ConfidenceTier.unqualified: "Unknown",
@@ -233,6 +244,30 @@ class ChanceOnlyForecastError(CapGenerationError):
     """
 
 
+class UnusableForecastError(CapGenerationError):
+    """An alert from this forecast would say something false (`serac.domain.door`)."""
+
+
+NOT_AN_ALL_CLEAR = (
+    "This is not an all-clear. An earlier alert is neither confirmed nor withdrawn by this: see to "
+    "it yourself (`serac alerting cancel`)."
+)
+
+
+def refuse_unusable(forecast: CascadeForecast) -> None:
+    """ADR-0061. The whole forecast is refused, and the caller learns every reason."""
+    problems = why_unusable(forecast)
+    if forecast.model.name == PRIOR_FORECASTER:
+        problems.append(
+            "it is a design prior and no forecast of an event, so there is nothing to warn about"
+        )
+    if problems:
+        raise UnusableForecastError(
+            f"REFUSED, no alert was made from {forecast.forecast_id}: {'; '.join(problems)}. "
+            f"{NOT_AN_ALL_CLEAR}"
+        )
+
+
 def refuse_chance_only(forecast: CascadeForecast) -> None:
     """ADR-0019, decision 10. First of all checks, so that no other refusal hides this one."""
     if marks := why_chance_only(forecast):
@@ -267,6 +302,25 @@ def replay_suffix(replay_run_id: str | None) -> str:
 
 def _clock(when: datetime) -> str:
     return when.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def _clock_end(when: datetime) -> str:
+    """The end of a window, to the next whole minute: cut off, it would read as up to 59 s less."""
+    begun = when.astimezone(UTC).replace(second=0, microsecond=0)
+    return _clock(begun if begun == when else begun + timedelta(minutes=1))
+
+
+def _metres(value: Range) -> str:
+    """A depth in centimetres, never narrower than the range: 4 mm is not 0.00 m."""
+    low = Decimal(str(value.low)).quantize(Decimal("0.01"), ROUND_FLOOR)
+    high = Decimal(str(value.high)).quantize(Decimal("0.01"), ROUND_CEILING)
+    return f"{low}-{high} m"
+
+
+def _chance(value: float) -> str:
+    """A probability as text. Rounding must not make a certainty of it."""
+    text = f"{value:g}"
+    return "just under 1" if text == "1" and value < 1 else text
 
 
 def _triple(value: Range) -> str:
@@ -311,10 +365,13 @@ class PossibleSurge:
     windows: list[ArrivalWindow]
     """One per transect, or empty when nothing in the forecast dates the breach."""
 
+    closed: list[ArrivalWindow]
+    """Places whose surge window is over. They are named, or a reader would miss them."""
+
     @property
     def probability_text(self) -> str:
         low, high = self.probability.low, self.probability.high
-        return f"{low:g}-{high:g}" if low != high else f"{high:g}"
+        return f"{_chance(low)}-{_chance(high)}" if low != high else _chance(high)
 
     @property
     def where(self) -> str:
@@ -382,12 +439,16 @@ def possible_surge(forecast: CascadeForecast, sent: datetime) -> PossibleSurge |
         if not ahead:
             return None
         return PossibleSurge(
-            damming.probability, damming.lake_volume_m3, [w.transect_id for w in ahead], ahead
+            damming.probability,
+            damming.lake_volume_m3,
+            [w.transect_id for w in ahead],
+            ahead,
+            [w for w in windows if w not in ahead],
         )
     if sent - forecast.issued_utc > UNDATED_FORECAST_VALID_FOR:
         return None
     transects = [s.transect_id for s in damming.secondary_surges]
-    return PossibleSurge(damming.probability, damming.lake_volume_m3, transects, [])
+    return PossibleSurge(damming.probability, damming.lake_volume_m3, transects, [], [])
 
 
 def severity_for(forecast: CascadeForecast, sent: datetime) -> tuple[CAPSeverity, str]:
@@ -731,10 +792,12 @@ def build_alert(
     `sent` is when the message goes out, not when the forecast was issued: urgency, onset,
     expiry and lead time are all measured from it. A forecast with nothing left in force is
     refused as an `Actual` alert and marked out of date in any other. One that gives only shares of
-    simulations is refused whatever its status would be (`ChanceOnlyForecastError`).
+    simulations is refused whatever its status would be (`ChanceOnlyForecastError`), and so is one
+    that would make a false alert (`UnusableForecastError`).
 
     `supersedes` holds the CAP XML of earlier messages this one replaces; it becomes an `Update`
-    that references them. `public_key` and `allow_unsigned` are as in `build_cancel`.
+    that references them. Each has to be about this valley and not rest on a newer forecast.
+    `public_key` and `allow_unsigned` are as in `build_cancel`.
 
     `texts` is the content of a file of texts that people wrote and checked, for `Test` messages
     only (`serac.alerting.texts`). It is refused as a whole when any of it cannot be used.
@@ -744,6 +807,9 @@ def build_alert(
     identifier. A signature does not count as content.
     """
     refuse_chance_only(forecast)
+    refuse_unusable(forecast)
+    if aoi_name is not None and (problem := one_line(aoi_name)):
+        raise CapGenerationError(f"aoi_name cannot be shown to a reader: {problem}")
     if sent.tzinfo is None:
         raise CapGenerationError("sent must be a timezone-aware datetime")
     sent = sent.astimezone(UTC)
@@ -761,8 +827,16 @@ def build_alert(
     if expires_after <= timedelta(0):
         raise CapGenerationError(f"expires_after must be positive, got {expires_after}")
     status, status_rule = status_for(forecast)
+    if status == "Actual" and forecast.model.name not in MAY_SAY_ACTUAL:
+        raise UnusableForecastError(
+            f"REFUSED, no alert was made: {status_rule}, and a word in a file is not enough for "
+            f"that. {forecast.model.name!r} is not among the models that may speak to the public "
+            f"(MAY_SAY_ACTUAL in {GENERATOR_NAME}), because it was not validated against events. "
+            f"{NOT_AN_ALL_CLEAR}"
+        )
     checker = validator or CapValidator(xsd_path)
     replaced = _earlier(supersedes, sender, private_key, public_key, allow_unsigned, checker)
+    _refuse_wrong_update(forecast, replaced, replay=replay_run_id is not None)
     try:
         timing = timing_for(forecast, sent, expires_after)
         surge = possible_surge(forecast, sent)
@@ -852,6 +926,8 @@ class OwnAlert:
     """`sent` as it was written: `references` is matched as text."""
 
     signed: bool
+    document: bytes
+    """What was read: of a signed message the bytes that the signature covers."""
 
 
 def read_own_alert(
@@ -904,7 +980,7 @@ def read_own_alert(
             f"{header.identifier} has status {header.status} and no signature, so nothing shows "
             "that serac wrote it"
         )
-    return OwnAlert(header, read_sent_text(raw), signed)
+    return OwnAlert(header, read_sent_text(raw), signed, raw)
 
 
 def _other_key_hint(named: str | None, checked_with: Ed25519PublicKey) -> str:
@@ -942,6 +1018,63 @@ def _earlier(
     return earlier
 
 
+_CASCADE_IDENTIFIER = re.compile(r"serac-cascade-.+?-(\d{8}T\d{6}Z)-\d{8}T\d{6}Z(-replay-)?")
+"""The issue time of the forecast in an identifier that `build_alert` wrote, and the replay mark."""
+
+
+def _refuse_wrong_update(
+    forecast: CascadeForecast, replaced: Sequence[OwnAlert], *, replay: bool
+) -> None:
+    """An `Update` takes the earlier warning away, so it has to be about the same thing, and newer.
+
+    An earlier detection message names no valley, so it is accepted only from the detection that
+    the forecast names. What cannot be shown to match is refused.
+    """
+    seen: set[str] = set()
+    for own in replaced:
+        name = own.header.identifier
+        if name in seen:
+            raise CapGenerationError(f"{name} is given twice as the message to replace")
+        seen.add(name)
+        try:
+            infos = read_message(own.document).info
+        except ValueError as exc:
+            raise CapGenerationError(f"{name} cannot be read: {exc}") from exc
+        said = {(p.value_name, p.value) for info in infos for p in info.parameter}
+        valleys = {value for key, value in said if key == "serac:aoi_id"}
+        events = {value for key, value in said if key == "serac:event_id"} - {"null"}
+        its_detection = (
+            not valleys
+            and forecast.detection_id is not None
+            and ("serac:detection_id", forecast.detection_id) in said
+        )
+        if valleys != {forecast.aoi_id} and not its_detection:
+            raise CapGenerationError(
+                f"{name} is about {', '.join(sorted(valleys)) or 'no named valley'}, and this "
+                f"forecast is about {forecast.aoi_id}. Replacing it would take that warning away"
+            )
+        if forecast.event_id is not None and events and events != {forecast.event_id}:
+            raise CapGenerationError(
+                f"{name} is about the event {', '.join(sorted(events))}, and this forecast is "
+                f"about {forecast.event_id}. Replacing it would take that warning away"
+            )
+        if its_detection:
+            continue
+        stamps = _CASCADE_IDENTIFIER.match(name)
+        if stamps is None:
+            raise CapGenerationError(f"{name} does not say when its forecast was issued")
+        if stamps[1] > identifier_stamp(forecast.issued_utc):
+            raise CapGenerationError(
+                f"{name} rests on a forecast issued at {stamps[1]}, and this one was issued "
+                f"earlier, at {identifier_stamp(forecast.issued_utc)}. An older forecast does not "
+                "replace a newer one"
+            )
+        if (stamps[2] is not None) != replay:
+            raise CapGenerationError(
+                f"{name} and this message are not both live or both from a replay"
+            )
+
+
 def build_cancel(
     earlier: bytes | str,
     *,
@@ -967,6 +1100,8 @@ def build_cancel(
         raise CapGenerationError("sent must be a timezone-aware datetime")
     if not reason.strip():
         raise CapGenerationError("a Cancel must say why the earlier message is withdrawn")
+    if problem := one_line(reason.strip()):
+        raise CapGenerationError(f"the reason cannot be shown to a reader: {problem}")
     checker = validator or CapValidator(xsd_path)
     (own,) = _earlier([earlier], sender, private_key, public_key, allow_unsigned, checker)
     status = own.header.status
@@ -1008,12 +1143,19 @@ def _identified(message: CAPMessage) -> CAPMessage:
 
     CAP 1.2 section 3.2.1: for an Exercise the exercise identifier SHOULD appear in `note`.
     """
-    digest = hashlib.sha256(render(message)).hexdigest()[:12]
+    digest = hashlib.sha256(_rendered(message)).hexdigest()[:12]
     identifier = f"{message.identifier}-{digest}"
     note = message.note
     if message.status == "Exercise":
         note = f"Exercise {identifier}. {note}"
     return message.model_copy(update={"identifier": identifier, "note": note})
+
+
+def _rendered(message: CAPMessage) -> bytes:
+    try:
+        return render(message)
+    except ValueError as exc:  # a control character, which no retry will take out
+        raise CapGenerationError(f"{message.identifier} cannot be written as XML: {exc}") from exc
 
 
 def render_and_sign(
@@ -1023,7 +1165,7 @@ def render_and_sign(
 
     The only way serac puts XML on a message, for forecasts, withdrawals and detections alike.
     """
-    xml = render(message)
+    xml = _rendered(message)
     problems = checker.errors(xml)
     if problems:
         raise CapGenerationError(
@@ -1271,7 +1413,7 @@ def _headline(
     elif timing.stale_reason is not None:
         parts = [f"{STALE_MARKER}, not an all-clear"]
         if windows:
-            parts.append(f"last arrival window closed {_clock(max(w.end for w in windows))}")
+            parts.append(f"last arrival window closed {_clock_end(max(w.end for w in windows))}")
     else:
         parts = ["Rock-ice avalanche and debris flow forecast; no transect reached"]
     if surge is not None:
@@ -1297,12 +1439,8 @@ def _arrival_line(arrival: TransectArrival, window: ArrivalWindow, sent: datetim
     stage = arrival.peak_stage_m
     return (
         f"  {window.transect_id}: flow front arrives between {_clock(window.start)} and "
-        f"{_clock(window.end)} ({left}), "
-        + (
-            f"peak stage {stage.low:.2f}-{stage.high:.2f} m"
-            if stage is not None
-            else "peak stage not modelled"
-        )
+        f"{_clock_end(window.end)} ({left}), "
+        + (f"peak stage {_metres(stage)}" if stage is not None else "peak stage not modelled")
     )
 
 
@@ -1314,9 +1452,13 @@ def _surge_lines(surge: PossibleSurge) -> list[str]:
         f"{surge.probability_text}). If it formed and breaches, a surge follows at {surge.where}."
     ]
     lines += [
-        f"  {w.transect_id}: surge possible between {_clock(w.start)} and {_clock(w.end)}, only "
-        "if the dam forms and breaches"
+        f"  {w.transect_id}: surge possible between {_clock(w.start)} and {_clock_end(w.end)}, "
+        "only if the dam forms and breaches"
         for w in surge.windows
+    ]
+    lines += [
+        f"  {w.transect_id}: modelled surge window closed {_clock_end(w.end)}; NOT an all-clear"
+        for w in surge.closed
     ]
     return lines
 
@@ -1358,7 +1500,7 @@ def _description(
         lines += _surge_lines(surge)
     elif damming is not None and damming.probability.high > 0:
         highest = damming.probability.high
-        given = f"This forecast gave a landslide dam a probability of up to {highest:g}"
+        given = f"This forecast gave a landslide dam a probability of up to {_chance(highest)}"
         lines.append(
             f"{given}, below the {SURGE_PROBABILITY_FLOOR:g} at which serac announces a possible "
             "surge. That limit is an assumption, not a finding that no surge can happen."

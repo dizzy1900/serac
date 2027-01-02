@@ -42,7 +42,13 @@ def _money(value: object) -> str:
     year = getattr(value, "price_year", "")
     if low is None or high is None:
         return "—"
-    return f"{low / 1e6:,.2f} to {high / 1e6:,.2f} M {currency} ({year})"
+    return f"{_millions(low)} to {_millions(high)} M {currency} ({year})"
+
+
+def _millions(amount: float) -> str:
+    """Two decimals, and never `0.00` for an amount that is not zero."""
+    text = f"{amount / 1e6:,.2f}"
+    return "<0.01" if text == "0.00" and amount > 0 else text
 
 
 def _range(value: Range | None, digits: int = 1) -> str:

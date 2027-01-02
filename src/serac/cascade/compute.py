@@ -19,6 +19,11 @@ A forecast that gives only shares of simulations, as the v2 runout forecast does
 whole** (`ChanceOnlyLossError`). Weighing a place by its chance is not built, and the contract's
 reasons for an undetermined asset have none for this: `no_arrival` would read as "not reached".
 
+What else is refused as a whole (`UnusableLossInputError`, ADR-0061): a forecast that
+`serac.domain.door` refuses, one that by the clock does not exist yet, a scenario whose lead time is
+longer than the arrival it would be used for, and a replacement value of zero. None is capped or
+left out, because a figure would then rest on something that nobody said.
+
 **A total is the sum of the assets' low ends and the sum of their high ends** (gap 54).
 
 * What is certain. If each asset's loss lies inside its own range, `L_i <= X_i <= U_i`, then
@@ -92,6 +97,7 @@ from serac.domain.avoided_loss import (
 )
 from serac.domain.chance_only import why_chance_only
 from serac.domain.common import Range
+from serac.domain.door import why_unusable
 from serac.domain.events import AssetType
 from serac.domain.forecast import CascadeForecast, TransectArrival
 from serac.errors import SeracError
@@ -110,6 +116,10 @@ INSUFFICIENT_INPUT_PREFIX = "INSUFFICIENT INPUT"
 
 class ChanceOnlyLossError(SeracError):
     """The forecast gives shares of simulations, and the engine would count each as certain."""
+
+
+class UnusableLossInputError(SeracError):
+    """A figure from this request would say something false. Nothing is computed."""
 
 
 class BlockReason(StrEnum):
@@ -139,6 +149,14 @@ BLOCK_DETAIL: dict[BlockReason, str] = {
         "and serac has no input from which it may derive one"
     ),
 }
+
+
+SURGE_ONLY_DETAIL = (
+    "the forecast gives no arrival of the first flow at this asset's transect, and it lists the "
+    "place for a surge from a dam breach. serac has no depth for that surge, so its loss is not "
+    "known. That is NOT a statement that the asset is safe"
+)
+"""`no_arrival` at a place that the forecast names for a surge: "does not reach it" is false."""
 
 
 def _as_contract_asset(loss: AssetLoss) -> AssetScenarioLoss:
@@ -284,6 +302,21 @@ def _lead_time(arrival: TransectArrival, scenario: WarningScenario) -> Range | N
     return arrival.lead_time_min or scenario.lead_time_min
 
 
+def _refuse_long_lead(arrival: TransectArrival, scenario: WarningScenario) -> None:
+    """The rule that `TransectArrival` holds its own lead time to, for the scenario's (gap 289)."""
+    lead, when = scenario.lead_time_min, arrival.arrival_time_min
+    if arrival.lead_time_min is not None or lead is None:
+        return
+    if lead.low > when.low or lead.high > when.high:
+        raise UnusableLossInputError(
+            f"REFUSED, no loss was computed: the scenario {scenario.scenario_id} states a lead "
+            f"time of {lead.low:g}-{lead.high:g} min, and the forecast gives an arrival of "
+            f"{when.low:g}-{when.high:g} min at {arrival.transect_id}. No warning can be given "
+            "before the origin, so no lead time is longer than the arrival. Give the lead time of "
+            "each place in the forecast, or a scenario that fits every place it is used for"
+        )
+
+
 def _asset_loss(
     item: ExposureItem,
     forecast: CascadeForecast,
@@ -313,7 +346,11 @@ def _asset_loss(
         (a for a in forecast.transect_arrivals if a.transect_id == item.transect_id), None
     )
     if arrival is None:
-        return blocked(BlockReason.no_arrival)
+        loss = blocked(BlockReason.no_arrival)
+        if item.transect_id in _surge_places(forecast):
+            loss = loss.model_copy(update={"blocked_detail": SURGE_ONLY_DETAIL})
+        return loss
+    _refuse_long_lead(arrival, scenario)
     lead = _lead_time(arrival, scenario)
     depth = _depth_interval(arrival)
     if depth is None:
@@ -331,6 +368,7 @@ def _asset_loss(
             flow_depth_m=depth,
         )
 
+    _refuse_zero_value(item.asset_id, value)
     damage_low, damage_high, weighted = _weighted_damage(item.asset_type, depth)
     baseline_low = value.low * damage_low
     baseline_high = value.high * damage_high
@@ -386,6 +424,34 @@ def _asset_loss(
     )
 
 
+def _refuse_zero_value(asset_id: str, value: MoneyRange) -> None:
+    if value.high <= 0:
+        raise UnusableLossInputError(
+            f"REFUSED, no loss was computed: the replacement value of {asset_id} is zero, and the "
+            "asset would be shown with no loss. A value that is not known is null"
+        )
+
+
+def _surge_places(forecast: CascadeForecast) -> list[str]:
+    if forecast.damming is None:
+        return []
+    return list(dict.fromkeys(s.transect_id for s in forecast.damming.secondary_surges))
+
+
+def _surge_not_counted(forecast: CascadeForecast) -> str | None:
+    """What a reader has to know when the forecast speaks of a dam and the figures do not."""
+    damming = forecast.damming
+    if damming is None or damming.probability.high <= 0:
+        return None
+    places = ", ".join(_surge_places(forecast))
+    return (
+        "The forecast gives a chance that a landslide dam forms. No figure here holds a loss from "
+        "its breach"
+        + (f", which the forecast lists for {places}" if places else "")
+        + ". That loss is not known. It is not zero."
+    )
+
+
 def _aggregate(
     losses: list[AssetLoss], scenario: WarningScenario, total: int
 ) -> list[ScenarioLoss]:
@@ -437,6 +503,26 @@ def _aggregate(
     return rows
 
 
+def _refuse_unusable(request: AvoidedLossRequest, stamp: datetime) -> None:
+    forecast = request.forecast
+    if stamp.tzinfo is None:
+        raise UnusableLossInputError("computed_utc must be a timezone-aware datetime")
+    problems = why_unusable(forecast)
+    if stamp < forecast.issued_utc:
+        problems.append(
+            f"it was issued at {forecast.issued_utc.isoformat()} and the loss is computed at "
+            f"{stamp.isoformat()}, before it exists, so one of the two clocks is wrong"
+        )
+    if problems:
+        raise UnusableLossInputError(
+            f"REFUSED, no loss was computed from {forecast.forecast_id}: {'; '.join(problems)}. "
+            "The loss is not known. It is not zero"
+        )
+    for item in request.exposure:
+        if item.replacement_value is not None:
+            _refuse_zero_value(item.asset_id, item.replacement_value)
+
+
 def compute_avoided_loss(
     request: AvoidedLossRequest,
     *,
@@ -450,8 +536,10 @@ def compute_avoided_loss(
     `capacities` maps asset id -> installed capacity, read from the AOI record by the caller;
     the exposure contract has no capacity field, so a derived hydropower value needs it.
 
-    A forecast that gives only shares of simulations is refused (`ChanceOnlyLossError`).
+    A forecast that gives only shares of simulations is refused (`ChanceOnlyLossError`), and so is
+    every input from which a false figure would follow (`UnusableLossInputError`).
     """
+    stamp = computed_utc or datetime.now(tz=UTC)
     if marks := why_chance_only(request.forecast):
         raise ChanceOnlyLossError(
             "REFUSED, no loss was computed: this forecast lists every place that at least one "
@@ -459,6 +547,7 @@ def compute_avoided_loss(
             "to reach it (ADR-0019, decision 10). The loss is not known. It is not zero. "
             f"Recognised because {'; '.join(marks)}"
         )
+    _refuse_unusable(request, stamp)
     value_rule = rule or ReplacementValueRule()
     capacity_by_id = capacities or {}
     forecast = request.forecast
@@ -487,6 +576,8 @@ def compute_avoided_loss(
 
     assumptions = all_assumptions(value_rule)
     assumptions.extend(forecast.assumptions)
+    if (surge := _surge_not_counted(forecast)) is not None:
+        assumptions.append(surge)
     if extra_assumptions:
         assumptions.extend(extra_assumptions)
     assumptions.append(
@@ -505,8 +596,8 @@ def compute_avoided_loss(
             )
         )
 
-    stamp = computed_utc or datetime.now(tz=UTC)
     if not determined_ids:
+        detail = {x.asset_id: x.blocked_detail for x in by_asset if x.scenario_id == baseline_id}
         response = AvoidedLossResponse(
             request_id=request.request_id,
             # `insufficient_input`, not `not_implemented`: the computation *is* implemented and
@@ -526,10 +617,7 @@ def compute_avoided_loss(
             notes=(
                 f"{INSUFFICIENT_INPUT_PREFIX}: the computation ran and costed 0 of "
                 f"{len(request.exposure)} exposed assets. "
-                + "; ".join(
-                    f"{asset_id}: {BLOCK_DETAIL[reason]}"
-                    for asset_id, reason in sorted(undetermined.items())
-                )
+                + "; ".join(f"{asset_id}: {detail[asset_id]}" for asset_id in sorted(undetermined))
                 + ". Every asset appears in by_asset with the input that stopped it, so a "
                 "reader can see which are unassessable rather than inferring zero loss."
             ),
