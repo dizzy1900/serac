@@ -8,7 +8,8 @@ forecast as a whole. Nothing here words an alert, and nothing leaves out a place
 `why_chance_only` looks for any one of several marks, because a file can lose some of them on its
 way: the two fields, the name of the forecaster, the source that each of its ranges names, and the
 sentences that it writes. The version of the contract is not asked. **Limit:** a file from which
-somebody took every mark is a list of numbers like any other, and is not recognised.
+somebody took every mark is not recognised here. `serac.domain.door` then refuses it, unless it
+bears the name of a forecaster that is known there.
 
 This module defines no contract and imports no model.
 """

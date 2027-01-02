@@ -59,7 +59,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 from lxml import etree
 
+from serac.adapters.cap.cap12 import render
 from serac.alerting.keys import public_key_fingerprint
+from serac.domain.cap import CAPMessage
 from serac.errors import SeracError
 
 DS_NS = "http://www.w3.org/2000/09/xmldsig#"
@@ -237,6 +239,29 @@ def signature_key_name(xml: bytes | str) -> str | None:
 def is_signed(xml: bytes | str) -> bool:
     """Whether a `ds:Signature` is present. Says nothing about whether it verifies."""
     return _signature_of(_parse(xml)) is not None
+
+
+def says_what_it_carries(message: CAPMessage) -> bool:
+    """Whether `message.xml` is the rendering of the other fields, whatever its signature.
+
+    A `CAPMessage` holds everything twice: in its fields, which programs read, and in `xml`, which
+    is what goes out and what a signature covers. This does not check the signature.
+    """
+    if not message.xml:
+        return False
+    try:
+        carried = _parse(message.xml)
+        written = _parse(render(message))
+    except (CapSignatureError, ValueError):
+        return False
+    if _uncovered_content(carried) is not None:
+        return False
+    signature = _signature_of(carried)
+    if signature is not None:
+        if signature.getparent() is not carried or signature.getnext() is not None:
+            return False
+        carried.remove(signature)
+    return _c14n(carried) == _c14n(written)
 
 
 def _altered(what: str) -> str:

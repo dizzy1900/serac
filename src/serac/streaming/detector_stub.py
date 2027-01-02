@@ -84,6 +84,13 @@ class UndecodableChunkError(DetectorStubError, UnusableMessageError):
     """The chunk's bytes are not waveform data. Reading them again will not change that."""
 
 
+SYNTHETIC_ALLOWED = (
+    "SYNTHETIC INPUT IS ALLOWED HERE: this may come from waveforms made in code and not from an "
+    "observation."
+)
+"""Starts the notes of such a detection, and the alert about it repeats the notes."""
+
+
 class SyntheticInputRefusedError(DetectorStubError, UnusableMessageError):
     """A synthetic chunk reached the detector without `allow_synthetic`. It stays synthetic."""
 
@@ -771,7 +778,8 @@ class DetectorStub(Stage):
             is_stub=True,
             input_trace_ids=list(piece.ids),
             notes=(
-                f"{STUB_MARKER} Placeholder LP/SP energy ratio with an untuned threshold; "
+                (f"{SYNTHETIC_ALLOWED} " if self.config.allow_synthetic else "")
+                + f"{STUB_MARKER} Placeholder LP/SP energy ratio with an untuned threshold; "
                 "no discriminator, no location, no validated performance."
             ),
         )

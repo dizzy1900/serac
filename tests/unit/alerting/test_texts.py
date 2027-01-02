@@ -77,36 +77,37 @@ def _build(
     return build_alert(forecast, sent=sent, validator=validator, texts=document).message
 
 
+@pytest.mark.usefixtures("may_say_actual")
 @pytest.mark.parametrize(
     ("kwargs", "hours", "sha256"),
     [
-        ({}, 0, "421153e5d335abe3ddd105fbb4b1fe27b17c4251a26330a5844a15f0596c1c93"),
-        ({}, 1, "9a081aff50a16368692f22e1c3f3f5a0c4b8dd2245491a3c32ae457235979c75"),
-        ({}, 3, "13222c212a86049d43bdc4cb03fe6c667cff157ecf1e0048b1c8da77a49e7fd2"),
-        ({}, 240, "77679b8394d08a07405c3f23e38d17643b0f3844a69ccedb638d699611d9a1d7"),
+        ({}, 0, "beaf6b0c676f723971fceb051c5a3601d131107e969ea266563fd71545b4b6d8"),
+        ({}, 1, "af1943353fc19e04ad0e5239ef88a14c06d0ed26125c8563997d98ec2b471901"),
+        ({}, 3, "968aada3f5ca9b6047fc1761a2c214a8d6cbd5286d21cb45a133abbf264b9241"),
+        ({}, 240, "44bdcdc87a1b667520ba7067e55e368e9d5c24b2422a201f243ac6d9ebedd1cf"),
         (
             {"with_footprint": False},
             0,
-            "6462e758b1d72cb04cb1872a2cc6172bff50c3f44cea90dcdb5e5d33ea29d112",
+            "2c9b88e787d6af751cd030704eb63a22bef1cc88ac7f874e8c149839e480216b",
         ),
         (
             {"provenance": ModelProvenance.surrogate, "confidence_tier": ConfidenceTier.low},
             0,
-            "bdba9437c5f317def7f3995a66a3927966f0eac4fa78adef7523c7ea81400a0d",
+            "6f44157708f0ee9e0c5003dabd53bef53dcfc79bca3f120b5717dd0359f959d9",
         ),
         (
             {"provenance": ModelProvenance.simulator, "confidence_tier": ConfidenceTier.high},
             0,
-            "07ea0c44838b71cca131e32cf267e6db1588f185e8e174b9b3187c01db8c9491",
+            "19b181dec551c0b990037ef2cd9c54b36cb355f469c05d69f39bb365219bfadc",
         ),
     ],
 )
 def test_without_a_file_the_xml_is_byte_for_byte_what_it_was(
     kwargs: dict[str, Any], hours: float, sha256: str, validator: CapValidator
 ) -> None:
-    """Digests of generator 0.6.0, which changed the end of long headlines and nothing else.
-
-    Those of 0.5.0, taken before supplied texts existed, held until then: git has them.
+    """Digests of generator 0.7.0. Those of 0.6.0 all still held with its changes (ADR-0061) in
+    place, and only the new number, which each message carries, renewed them: git has them. The two
+    sent after the flow was over then changed once more: they name the places it was given for.
     """
     xml = _build(validator, hours=hours, **kwargs).xml
     assert xml is not None
@@ -206,6 +207,7 @@ def test_an_out_of_date_forecast_gets_no_supplied_warning(validator: CapValidato
     assert "fictional route" not in (message.info[0].instruction or "")
 
 
+@pytest.mark.usefixtures("may_say_actual")
 @pytest.mark.parametrize("tier", [ConfidenceTier.low, ConfidenceTier.high])
 def test_only_a_test_message_takes_supplied_texts(
     tier: ConfidenceTier, validator: CapValidator
