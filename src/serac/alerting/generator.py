@@ -1517,7 +1517,7 @@ def _description(
     if surge is not None:
         # Repeated from the surge block for a reader whose software shows only the first one.
         lines += _surge_lines(surge)
-    elif damming is not None and damming.probability.high > 0:
+    elif damming is not None and (damming.probability.high > 0 or damming.secondary_surges):
         highest = damming.probability.high
         given = f"This forecast gave a landslide dam a probability of up to {_chance(highest)}"
         lines.append(

@@ -659,3 +659,15 @@ def test_neither_the_severity_rule_nor_a_parameter_cuts_a_number_short() -> None
     assert "largest modelled peak stage 0.01 m" in told["serac:severity_rule"]
     eta = told["serac:eta_min:fictional-transect-a"]
     assert "low=123.45678 " in eta and "high=300.123456 " in eta
+
+
+def test_a_place_listed_for_the_surge_of_a_dam_with_no_chance_is_named() -> None:
+    """Found in review: 259 of 1,500 made-up forecasts left such a place out without a word."""
+    edit = _both(
+        _set("damming.probability.low", 0.0),
+        _set("damming.probability.best", 0.0),
+        _set("damming.probability.high", 0.0),
+        _set("damming.secondary_surges.0.transect_id", "only-for-the-surge"),
+    )
+    text = _alert(edit).info[0].description or ""
+    assert "Places it lists for such a surge: only-for-the-surge. NOT an all-clear." in text

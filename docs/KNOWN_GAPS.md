@@ -355,6 +355,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
-| 344 | An alert does not say that the places it does not name are unknown | still true | life safety | owner |
-| 345 | A surge without a date is as young as the forecast, not as the event | still true | life safety | owner |
+| 344 | An alert does not say that the places it does not name are unknown | still true | life safety | owner Q31 |
+| 345 | A surge without a date is as young as the forecast, not as the event | still true | life safety | owner Q31 |
 | 346 | The doors trust a forecaster's name and free text; an unsigned `Actual` could not be withdrawn | still true | life safety | agent, later |

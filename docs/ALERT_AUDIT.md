@@ -92,7 +92,13 @@ A scenario's lead time is refused even when the asset at that place cannot be co
 
 Not tried by the second agent: the sink that sends, the detectors, the real valleys, and each mend alone.
 
+## What the review found
+
+The agent that reviewed this change (Claude, `opus`) tried 1,500 made-up forecasts and 400 made-up loss requests of its own. One sentence did not hold: **S1**, for a place that the forecast lists only for the surge of a dam with a chance of exactly 0. It was not named. Now it is, with a test. Nothing else broke: no window was narrower than the forecast's, no alert ended before a window it names, and the order of places and assets changed no loss.
+
 ## Left for a person
+
+The first two are Q31 in [`OWNER_DECISIONS.md`](OWNER_DECISIONS.md).
 
 1. **An alert does not say that the places it does not name are unknown** (gap 344). Adding a sentence to every alert is not ours to do. Proposed: *"Places that are not named here were not assessed or were not reached in the model. That does not mean that they are safe."*
 2. **A surge without a date is as young as the forecast** (gap 345): six hours from the issue, whatever the age of the event.
