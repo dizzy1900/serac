@@ -1,0 +1,12 @@
+{
+  "what": "Numbers of docs/CHAIN_REHEARSAL.md that are in neither CSV. An AI agent copied them from the output of throwaway scripts on 2 January 2027. The scripts and the files they read were not kept, so these cannot be made again from this repository.",
+  "signal": "synthetic, from made-up servers",
+  "full_topic": {"records": 100000, "topic_bytes": 181268404, "redis_used_bytes": 206387120, "read_back_s": 26.9, "read_back_cpu_s": 16.3, "longest_without_a_beat_s": 0.2},
+  "four_days_of_records_in_the_trial": {"records": 734450, "growth_bytes": 252000000, "judge_s": 2.1},
+  "detector_alone": {"what": "bytes in use by Python after so many records, without a bus", "3750": 6500000, "7500": 8000000, "11250": 9100000, "15000": 9100000, "30000": 9200000},
+  "full_rate_run": {"records_in_the_trials_file": 2689, "missing": 0, "twice": 0, "detections": 12, "alerts": 12},
+  "redis_stopped_killed_emptied": {"distinct_records": 1304, "missing": 0, "lost_by_the_bus_and_asked_again": 975, "distinct_detections": 12, "detections_with_two_alerts": 9},
+  "frozen_full_servers_cut": {"records": 2393, "missing": 0, "twice": 0, "detections": 23, "alerts": 23},
+  "full_again_after_the_mend": {"records": 1081, "missing": 0, "twice": 0, "detections": 12, "alerts": 12},
+  "two_started_within_a_second": {"after_s": 140, "records_in_one_trials_file": 585, "distinct_records": 293, "answers_of_each": 3, "answers_listening": 0}
+}

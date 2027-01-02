@@ -81,6 +81,8 @@ LIVING_DOCS = (
     "docs/KNOWN_GAPS.md",
     "docs/CHAIN_TRIAL.md",
     "docs/CHAIN_TRIAL_START.md",
+    "docs/CHAIN_REHEARSAL.md",
+    "docs/CHAIN_REHEARSAL_PLAN.md",
     "docs/UNATTENDED_FEED.md",
     "docs/SILENCE.md",
     "docs/LIVE_RECEPTION.md",
