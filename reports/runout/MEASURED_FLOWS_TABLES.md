@@ -150,7 +150,7 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 |---|---|---|---|---|---|
 | 2016-06-14 | none | 3.76 | 7.86 | 16.59 | none |
 | 2016-06-15 | 0.84 | 3.88 | 12.65 | 19.57 | none |
-| 2016-06-16 | 0.84 | 3.92 | 11.82 | 15.04 | none |
+| 2016-06-16 | 0.84 | 3.92 | 8.48 | 15.04 | none |
 | 2016-06-21 | 0.86 | 3.99 | 8.74 | 19.91 | none |
 | 2016-06-22 | 0.82 | 3.69 | 6.81 | 10.55 | none |
 | 2016-06-23 | 0.88 | 3.88 | 7.89 | 10.68 | 13.82 |
@@ -334,11 +334,11 @@ Written by `scripts/measured_flows_tables.py` from the records in `measured_flow
 
 | Friction | Reading | Cells | 31.7 m | 65.4 m | 80 m | 89.8 m | All |
 |---|---|---|---|---|---|---|---|
-| of the map reading | map | 0.5 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the map reading | map | 0.25 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the map reading | map | 0.125 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | slope | 0.5 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | slope | 0.25 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | slope | 0.125 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | map | 0.25 m | 3 of 5 | 2 of 5 | 0 of 6 | 0 of 6 | 5 of 22 |
-| no model: the measured times of 14 June as the prediction | none | none | 5 of 5 | 2 of 5 | 1 of 5 | 4 of 5 | 12 of 20 |
+| of the map reading | map | 0.5 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the map reading | map | 0.25 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the map reading | map | 0.125 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | slope | 0.5 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | slope | 0.25 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | slope | 0.125 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | map | 0.25 m | 3 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 6 of 22 |
+| no model: the measured times of 14 June as the prediction | none | none | 5 of 5 | 3 of 5 | 1 of 5 | 4 of 5 | 13 of 20 |

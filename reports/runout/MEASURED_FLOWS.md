@@ -308,7 +308,7 @@ rocks added) and two of 10 m³ (22 and 23 June).
 |---|---|---|---|---|---|
 | 2016-06-14 | none | 3.76 | 7.86 | 16.59 | none |
 | 2016-06-15 | 0.84 | 3.88 | 12.65 | 19.57 | none |
-| 2016-06-16 | 0.84 | 3.92 | 11.82 | 15.04 | none |
+| 2016-06-16 | 0.84 | 3.92 | 8.48 | 15.04 | none |
 | 2016-06-21 | 0.86 | 3.99 | 8.74 | 19.91 | none |
 | 2016-06-22 | 0.82 | 3.69 | 6.81 | 10.55 | none |
 | 2016-06-23 | 0.88 | 3.88 | 7.89 | 10.68 | 13.82 |
@@ -429,24 +429,24 @@ By the rule of the plan, with its own fit (the search ends at the edge in both r
 <!-- table:flume_counts_plan_rule -->
 | Friction | Reading | Cells | 31.7 m | 65.4 m | 80 m | 89.8 m | All |
 |---|---|---|---|---|---|---|---|
-| of the map reading | map | 0.5 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the map reading | map | 0.25 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the map reading | map | 0.125 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | slope | 0.5 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | slope | 0.25 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | slope | 0.125 m | 5 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 8 of 22 |
-| of the slope reading | map | 0.25 m | 3 of 5 | 2 of 5 | 0 of 6 | 0 of 6 | 5 of 22 |
-| no model: the measured times of 14 June as the prediction | none | none | 5 of 5 | 2 of 5 | 1 of 5 | 4 of 5 | 12 of 20 |
+| of the map reading | map | 0.5 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the map reading | map | 0.25 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the map reading | map | 0.125 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | slope | 0.5 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | slope | 0.25 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | slope | 0.125 m | 5 of 5 | 4 of 5 | 0 of 6 | 0 of 6 | 9 of 22 |
+| of the slope reading | map | 0.25 m | 3 of 5 | 3 of 5 | 0 of 6 | 0 of 6 | 6 of 22 |
+| no model: the measured times of 14 June as the prediction | none | none | 5 of 5 | 3 of 5 | 1 of 5 | 4 of 5 | 13 of 20 |
 <!-- /table -->
 
-- **14 of 22 by the first reading, 8 of 22 by the plan's rule, and neither number is worth much.**
+- **14 of 22 by the first reading, 9 of 22 by the plan's rule, and neither number is worth much.**
   The last row of each table uses no model at all: the measured times of 14 June, taken as the
   prediction for the other five flows, score 12 of 20. Of the model's 14, four are at 80 m, three
   of them with an allowed error of 5.6 s, which the spread of the first readings there makes
   meaningless. Without them it is 11 of 18: ten on the steep part and one after it.
 - **On the steep part the fit carries over, and that is the flume more than the solver.** All ten
   first readings at 31.7 and 65.4 m on the other days are within 0.5 s of the model; 14 June's own
-  times give nine of ten. By the plan's rule the model has eight of ten.
+  times give nine of ten. By the plan's rule the model has nine of ten.
 - **More volume arrives earlier, and the model gives about half of it:** at 65.4 m the first
   readings of the 10 m³ flows were 9 % earlier than those of 8 m³; in the model 5 %.
 - **At 80 m, where the channel flattens, the model is early against the body of the flow in all
@@ -517,7 +517,7 @@ By the rule of the plan, with its own fit (the search ends at the edge in both r
 | P6 | laboratory front 20 to 60 % too fast without friction; within 15 % with `xi` 1,000 | 6 % slow to 15 % fast with the planned dry depth, up to 41 % fast with a thinner one; `xi` 1,000 is up to 26 % slow | **wrong** in both halves |
 | P7 | 100 times larger gives the same within 2 % | the same to three digits | right |
 | P8 | the flume's two arrivals can be fitted with `mu` between 0.05 and 0.4 | map reading 0.26, and 0.20 to 0.30 fit within 0.05 s; slope reading at the edge, 0.005. By the plan's rule both at the edge | right for the map reading by the first reading; **wrong** otherwise |
-| P9 | at least 15 of 22 judged arrivals agree; the pad is the worst | 14 of 22, four of them meaningless; 8 of 22 by the plan's rule; the pad is the worst, 0 of 6 | **wrong** |
+| P9 | at least 15 of 22 judged arrivals agree; the pad is the worst | 14 of 22, four of them meaningless; 9 of 22 by the plan's rule; the pad is the worst, 0 of 6 | **wrong** |
 | P10 | the model's highest thickness is 30 % or more too low at 31.7 and 65.4 m | map reading: 21 to 31 % too low for 8 m³, 1 to 21 % for 10 m³; slope reading: 11 % too low to 53 % too high | **wrong** for most runs |
 | P11 | the map reading with the slope reading's friction is 8 to 15 % early at 65.4 m | 13.5 % | right |
 | P12 | 10 m³ arrives less than 5 % earlier than 8 m³ in the model | 4.8 % in the map reading, 5.1 % in the slope reading; the real flows 9 % | right in one reading, **wrong** in the other |
@@ -650,6 +650,12 @@ text; the conversion of Strickler's value to `xi`; the laboratory tables against
 file; the flume's stations, time zero and thickness against its metadata; three runs made again;
 the ledger rows and their hashes; the search for names, addresses and home paths. What it did not
 check: the sources that are not on this machine, the 1,000 Hz tables, the tests.
+
+**Before the merge another agent (Claude Opus 5.6) read the page and repeated part of it.** It read the arrivals out of the flume's tables with
+its own program, ran every flume case again, Malpasset at 60 m with K 30, and three laboratory cases at 2 cm. All agreed but one reading: on 16 June
+at 65.4 m the flow stays above 2 cm for exactly 0.05 s, and the program had lost that to rounding. By the plan's rule the arrival is 8.48 s and
+not 11.82 s. That is mended, with a test, and by that rule the model now has 9 of 22 and not 8. It changes no conclusion. It also shows how little holds that rule:
+one sample of a hundredth of a second moved an arrival by 3.3 s.
 
 ## 11. What is not verified
 

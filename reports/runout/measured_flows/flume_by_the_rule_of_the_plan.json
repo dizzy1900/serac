@@ -89,7 +89,7 @@
    "arrival_by_the_rule_of_the_plan_s": [
     0.845,
     3.925,
-    11.825,
+    8.485,
     15.044,
     null
    ],
@@ -257,7 +257,7 @@
    "left_by_the_outlet_m3": 3.099,
    "steps": 749,
    "simulated_s": 40.0,
-   "wall_s": 0.2,
+   "wall_s": 0.3,
    "mass_error_relative": 2.220446049250313e-16,
    "flags": [
     "stopped at max_time_s"
@@ -290,7 +290,7 @@
    "left_by_the_outlet_m3": 3.125,
    "steps": 1497,
    "simulated_s": 40.0,
-   "wall_s": 2.0,
+   "wall_s": 2.2,
    "mass_error_relative": -3.3306690738754696e-16,
    "flags": [
     "stopped at max_time_s"
@@ -323,7 +323,7 @@
    "left_by_the_outlet_m3": 3.144,
    "steps": 2991,
    "simulated_s": 40.0,
-   "wall_s": 22.4,
+   "wall_s": 20.7,
    "mass_error_relative": -2.220446049250313e-16,
    "flags": [
     "stopped at max_time_s"
@@ -356,7 +356,7 @@
    "left_by_the_outlet_m3": 5.025,
    "steps": 779,
    "simulated_s": 40.0,
-   "wall_s": 0.4,
+   "wall_s": 0.3,
    "mass_error_relative": 0.0,
    "flags": [
     "stopped at max_time_s"
@@ -389,7 +389,7 @@
    "left_by_the_outlet_m3": 5.053,
    "steps": 1554,
    "simulated_s": 40.0,
-   "wall_s": 2.9,
+   "wall_s": 2.2,
    "mass_error_relative": 3.552713678800501e-16,
    "flags": [
     "stopped at max_time_s"
@@ -422,7 +422,7 @@
    "left_by_the_outlet_m3": 5.08,
    "steps": 3104,
    "simulated_s": 40.0,
-   "wall_s": 32.7,
+   "wall_s": 23.5,
    "mass_error_relative": -1.7763568394002506e-16,
    "flags": [
     "stopped at max_time_s"
@@ -455,7 +455,7 @@
    "left_by_the_outlet_m3": 4.399,
    "steps": 833,
    "simulated_s": 40.0,
-   "wall_s": 0.6,
+   "wall_s": 0.4,
    "mass_error_relative": -1.1102230246251565e-16,
    "flags": [
     "stopped at max_time_s"
@@ -488,7 +488,7 @@
    "left_by_the_outlet_m3": 4.453,
    "steps": 1662,
    "simulated_s": 40.0,
-   "wall_s": 4.5,
+   "wall_s": 2.4,
    "mass_error_relative": 1.1102230246251568e-16,
    "flags": [
     "stopped at max_time_s"
@@ -521,7 +521,7 @@
    "left_by_the_outlet_m3": 4.485,
    "steps": 3321,
    "simulated_s": 40.0,
-   "wall_s": 34.8,
+   "wall_s": 22.9,
    "mass_error_relative": 0.0,
    "flags": [
     "stopped at max_time_s"
@@ -554,7 +554,7 @@
    "left_by_the_outlet_m3": 6.356,
    "steps": 864,
    "simulated_s": 40.0,
-   "wall_s": 0.6,
+   "wall_s": 0.4,
    "mass_error_relative": 5.329070518200751e-16,
    "flags": [
     "stopped at max_time_s"
@@ -587,7 +587,7 @@
    "left_by_the_outlet_m3": 6.413,
    "steps": 1723,
    "simulated_s": 40.0,
-   "wall_s": 4.4,
+   "wall_s": 2.9,
    "mass_error_relative": -7.105427357601003e-16,
    "flags": [
     "stopped at max_time_s"
@@ -620,7 +620,7 @@
    "left_by_the_outlet_m3": 6.447,
    "steps": 3441,
    "simulated_s": 40.0,
-   "wall_s": 35.9,
+   "wall_s": 26.6,
    "mass_error_relative": -3.552713678800501e-16,
    "flags": [
     "stopped at max_time_s"
@@ -653,7 +653,7 @@
    "left_by_the_outlet_m3": 5.061,
    "steps": 1536,
    "simulated_s": 40.0,
-   "wall_s": 3.8,
+   "wall_s": 2.0,
    "mass_error_relative": -2.220446049250313e-16,
    "flags": [
     "stopped at max_time_s"
@@ -686,7 +686,7 @@
    "left_by_the_outlet_m3": 7.019,
    "steps": 1591,
    "simulated_s": 40.0,
-   "wall_s": 4.3,
+   "wall_s": 2.1,
    "mass_error_relative": -7.105427357601002e-16,
    "flags": [
     "stopped at max_time_s"

@@ -49,12 +49,14 @@ def test_arrival_needs_the_flow_to_stay(run: ModuleType) -> None:
     assert run.first_lasting(t, np.zeros_like(t), 0.02, 0.05) is None
 
 
-def test_a_reading_that_lasts_exactly_as_long_as_asked_is_not_lost_to_rounding() -> None:
+def test_a_reading_that_lasts_exactly_as_long_as_asked_is_not_lost_to_rounding(
+    run: ModuleType,
+) -> None:
     """On 16 June the flow at 65.4 m stays thick for six readings of a hundredth of a second."""
     t = np.round(np.arange(8.445, 8.60, 0.01), 4)
     thick = np.where((t > 8.48) & (t < 8.54), 0.03, 0.0)
     assert run.first_lasting(t, thick, 0.02, 0.05) == pytest.approx(8.485)
-    assert run.flume_measured()["2016-06-16"]["arrival_by_the_rule_of_the_plan_s"][2] == (
+    assert run.flume_measured()["2016_06_16"]["arrival_by_the_rule_of_the_plan_s"][2] == (
         pytest.approx(8.485, abs=0.005)
     )
 
