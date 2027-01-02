@@ -202,6 +202,8 @@ class _Piece:
     """The records that the window ending here names."""
     held: int = 0
     """So many samples that window has."""
+    joined: bool = False
+    """Whether it follows on the piece before it, without a hole."""
 
 
 @dataclass
@@ -280,11 +282,9 @@ class _Channel:
     def run_of(self, index: int) -> tuple[int, int]:
         """The first and the last piece of the run that holds piece `index`."""
         first = last = index
-        while first > 0 and self.follows(self.pieces[first - 1], self.pieces[first]):
+        while first > 0 and self.pieces[first].joined:
             first -= 1
-        while last + 1 < len(self.pieces) and self.follows(
-            self.pieces[last], self.pieces[last + 1]
-        ):
+        while last + 1 < len(self.pieces) and self.pieces[last + 1].joined:
             last += 1
         return first, last
 
@@ -341,7 +341,10 @@ class _Channel:
                 covered[first:stop] = True
                 continue
             replaced += shared
-            self.pieces.remove(held)
+            at = self.pieces.index(held)
+            del self.pieces[at]
+            if at < len(self.pieces):
+                self.pieces[at].held = 0  # what follows is worked out anew
             if first > offset:
                 self._add(self._part(held, 0, first - offset))
             if stop - offset < held.samples.size:
@@ -412,7 +415,8 @@ class _Channel:
         changed = next((i for i, p in enumerate(self.pieces) if not p.held), len(self.pieces))
         before: _Piece | None = self.pieces[changed - 1] if changed else None
         for piece in self.pieces[changed:]:
-            if before is not None and self.follows(before, piece):
+            piece.joined = before is not None and self.follows(before, piece)
+            if before is not None and piece.joined:
                 piece.since_utc = before.since_utc
                 ids = before.ids
                 if not ids or ids[-1] != piece.trace_id:
@@ -446,7 +450,7 @@ class _Channel:
         """Forget what is too old or too much. Returns the seconds of runs that were dropped."""
         runs: list[list[_Piece]] = []
         for piece in self.pieces:
-            if runs and self.follows(runs[-1][-1], piece):
+            if runs and piece.joined:
                 runs[-1].append(piece)
             else:
                 runs.append([piece])
@@ -463,6 +467,8 @@ class _Channel:
                 break
             dropped.add(index)
             held_s, count = held_s - sizes[index], count - 1
+        for run in runs:
+            run[0].joined = False  # also where its older part was trimmed away
         self.pieces = [p for i, run in enumerate(runs) if i not in dropped for p in run]
         return sum(sizes[i] for i in dropped)
 
