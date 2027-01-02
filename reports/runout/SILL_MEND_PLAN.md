@@ -5,6 +5,8 @@
 Written, committed and pushed before any program for it existed and before any run. An AI agent (Claude Fable 5.2) wrote it.
 **No person has reviewed it.**
 
+> Note added on 2 January 2027, after the runs: the stored ensemble is from solver v0.2.0, is superseded and plays no part here. Nothing else was changed.
+
 **Question.** Solver v0.7.0 crosses a pass that the flow can just climb up to 77 % too early at every cell size (gap 252). It
 crosses a low sill late or never at 60 and 30 m cells (gap 298). It lets water through pools too early on coarse cells (gaps
 212 and 264), and on a bed with pools the length of the time step alone moves an arrival by 14 to 85 % (gap 294). Late or never

@@ -8,6 +8,8 @@ benchmark, and no arrival or reach there was read, computed or written. Nothing 
 The plan is `SILL_MEND_PLAN.md`, committed before any program. The record is `sill_mend_v0.7.0.json`. Every table below is
 made from that record by `scripts/runout_sill_mend_report.py`, and a test fails if one is not.
 
+> Nothing here comes from the stored ensemble or its surrogate, which were made with solver v0.2.0 and are superseded.
+
 ## 1. In short
 
 1. **Sill (gap 298, the late side): the cause is found.** The surge loses its height on the way to the sill, not at the sill.
@@ -949,6 +951,13 @@ messages; repeats of switched runs at 30 m; the cost; the wall. **Nobody has che
   idea, has not been tried.
 - The hand-over runs and the single switches were made with the grid at one place.
 - No person has reviewed the plan, the programs, the record or this page.
+
+**Checked in review on 2 January 2027 by another AI agent** (not a person). It repeated 171 stored runs of the solver, with and
+without switches, at 60 and 30 m: all gave the recorded numbers. It then drew three sills that are not in the plan and wrote a
+scheme of its own (speeds on the faces between cells), which agrees with the reference here within 1 % on the amount of
+water that just crosses. Against the reference on 7.5 m cells v0.7.0 needed 3.2 to 7.6 % more at 60 m and 1.6 to 4.6 % more at 30 m; the
+setting needed 0.5 % less to 5.8 % more at 60 m, outside the 2.8 % of section 6, and 0.7 to 2.7 % more at 30 m, outside its
+0.9 %. So the setting helps on new sills too, but less than on the sills of the plan. That program is not in the repository.
 
 ## 14. To repeat it
 
