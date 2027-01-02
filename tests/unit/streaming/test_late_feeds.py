@@ -4,8 +4,8 @@ The reference knows which samples were sent, puts them in order and applies the 
 end of every record. For each feed:
 
 1. no two detections of one stream lie within the cooldown of each other;
-2. where the samples are the same however often they were sent, and their stamps agree, every detection of the reference
-   has one of the stage within the cooldown of it;
+2. where the samples are the same however often they were sent, and their stamps agree,
+   every detection of the reference has one of the stage within the cooldown of it;
 3. a stage that is started again at random points, also with a record in hand, publishes what
    one that never stopped does;
 4. two copies of the stage that read by turns publish no two detections of one event;
