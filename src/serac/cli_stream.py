@@ -21,10 +21,10 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 import typer
 
@@ -452,8 +452,24 @@ def _bus_obstacle(bus: str) -> str | None:
             )
             with contextlib.closing(client):
                 client.ping()
+                try:
+                    return _refuses(client.info("memory"), client.info("persistence"))
+                except redis.ResponseError:
+                    return None  # it answers and may not be asked this: the stage will find out
         except redis.RedisError as exc:
             return f"the bus does not answer: {type(exc).__name__}"
+    return None
+
+
+def _refuses(memory: Mapping[str, Any], persistence: Mapping[str, Any]) -> str | None:
+    """Why a Redis that answers would take no message, by what it says of itself, or None. A
+    program that is started on one ends at once, and each time the next start waits longer."""
+    limit = int(memory.get("maxmemory", 0))
+    counted = int(memory.get("used_memory", 0)) - int(memory.get("mem_not_counted_for_evict", 0))
+    if limit and counted > limit and memory.get("maxmemory_policy") == "noeviction":
+        return f"the bus is full: its limit is {limit / 1e6:.0f} MB"
+    if persistence.get("aof_enabled") and persistence.get("aof_last_write_status") == "err":
+        return "the bus cannot write on its disk, and takes nothing"
     return None
 
 

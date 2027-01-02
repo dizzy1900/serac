@@ -15,6 +15,7 @@ from collections import Counter
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from typer.testing import CliRunner
@@ -642,6 +643,47 @@ memory.close(now())
     assert done.returncode == 0 and not done.stdout, done.stderr
     result = CliRunner().invoke(app, ["feed-status", str(state)])
     assert result.exit_code == 4 and "STOPPED at" in result.output
+
+
+FULL = {"maxmemory": 100, "used_memory": 130, "maxmemory_policy": "noeviction"}
+
+
+@pytest.mark.parametrize(
+    ("memory", "persistence", "why"),
+    [
+        (FULL, {}, "the bus is full"),
+        (FULL | {"mem_not_counted_for_evict": 40}, {}, None),
+        (FULL | {"maxmemory": 0}, {}, None),
+        (FULL | {"maxmemory_policy": "allkeys-lru"}, {}, None),
+        ({}, {"aof_enabled": 1, "aof_last_write_status": "err"}, "cannot write on its disk"),
+        ({}, {"aof_enabled": 1, "aof_last_write_status": "ok"}, None),
+        (None, {}, None),
+    ],
+)
+def test_a_bus_that_answers_and_takes_nothing_is_waited_for(
+    monkeypatch: pytest.MonkeyPatch,
+    memory: dict[str, Any] | None,
+    persistence: dict[str, Any],
+    why: str | None,
+) -> None:
+    """A real Redis at its limit answers a PING. Each start on it ended at once, and the pauses
+    grew to five minutes, which then also passed after it had room again. It is asked every 10 s."""
+    import redis
+
+    class Client:
+        def ping(self) -> bool:
+            return True
+
+        def info(self, section: str) -> dict[str, Any]:
+            if memory is None:
+                raise redis.ResponseError("unknown command")
+            return memory if section == "memory" else persistence
+
+        def close(self) -> None: ...
+
+    monkeypatch.setattr(redis.Redis, "from_url", lambda *_args, **_options: Client())
+    found = cli_stream._bus_obstacle("redis")
+    assert (found is None) if why is None else (found is not None and why in found)
 
 
 def test_a_second_supervisor_on_one_file_is_refused(
