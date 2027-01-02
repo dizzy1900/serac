@@ -37,7 +37,8 @@ v0.2.0 and plays no part here. Plan, pushed before the program that runs the flo
 Teton Dam in Idaho failed on 5 June 1976 at 11:57. The reservoir's 296 million m³ ran through 8 km
 of canyon, over a plain up to 10 km wide and down the Snake River. The Geological Survey printed
 when the leading edge reached ten places (Ray and Kjelstrom 1978, Open-File Report 77-765). The last
-of them, the gauge near Blackfoot, is 112 miles (180 km) from the dam by that report.
+of them, the gauge near Blackfoot, is 112 miles (180 km) from the dam by that report. That counts every
+bend of the river: straight lines from place to place add up to 138 km (section 11).
 
 The first four times are marked "estimated" there. The report gives no error for any; the ones used
 here are mine and were set before the runs (plan, section 4). The eleventh time, at American Falls
@@ -353,3 +354,19 @@ reviewed again.
 | 9 | The river might not be steady when the flood starts | it was not, near Blackfoot on 60 m cells, and that spoils one number: section 5 |
 | 10 | "Roberts" may mean the river beside the town, 3 km east | not settled; first and median cell differ by about 0.5 h there |
 | 11 | Small ones: a section's range corrected without saying so, two verdicts that would print wrongly if a place were not reached | mended |
+
+## 11. What the reviewing agent repeated and added
+
+The agent that reviewed the pull request made these checks of its own. Its programs are not in the repository.
+
+- **The copied figures.** It read tables 1, 2 and 3 of the survey's report from the page images: every arrival, mile, gauge reading and
+  flow before the flood that is used here is as printed. The report marks five of the **distances** as estimated too, those from Sugar City to
+  Roberts; the data file does not say so. No comparison uses a distance.
+- **The length.** By straight lines from place to place the path is 11 km to the town of Teton, 43 to Menan Bridge, 93 to the gauge near
+  Shelley and 138 to the one near Blackfoot, against 14, 49, 115 and 180 by the report's miles. So this flood is as long as serac's corridor by either count,
+  but read "180 km" as river miles.
+- **The code that lets water in.** A hydrograph that rises for one hour and falls for three was let into a plane channel with a slope of 0.15 % and the middle
+  friction, once by `inflow.py` and once by a scheme of the reviewer's own that shares no line with serac. At 5, 10, 20 and 40 km the arrivals agree within
+  0.6 % at 120 and at 60 m cells, and at 5, 10 and 20 km the greatest depths agree to the centimetre. So on plain ground neither the inflow nor the
+  solver is the reason for the errors above; what remains is the ground, the friction, the river, the inflow as it was guessed, and what the solver
+  does in a channel narrower than a few cells (gap 306), which this check does not touch.
