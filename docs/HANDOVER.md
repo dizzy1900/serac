@@ -94,12 +94,15 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 2 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started on 1 January, the other three in the night to 2 January.
+**At work on 2 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started on 1 January, the others in the night to 2 January.
 
 - `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
 - `claude/long-flood`: the solver against a measured flood of about 100 km, the dam failure at Teton in 1976 or a better one (gaps 324 to 326, ADR-0055; gap 312);
 - `claude/solver-candidate`: one candidate for a next solver, which carries the speed between cells with a slope, judged on everything the solver was ever measured on at once (gaps 330 to 332, ADR-0057; gaps 306 and 318). Solver v0.7.0 stays in force; a new version is the owner's to accept;
-- `claude/valley-mesh`: whether a mesh that follows a winding valley gives the right arrival where the square grid is late, and at what cost (gaps 333 to 335, ADR-0058; gaps 306, 208 and 269).
+- `claude/valley-mesh`: whether a mesh that follows a winding valley gives the right arrival where the square grid is late, and at what cost (gaps 333 to 335, ADR-0058; gaps 306, 208 and 269);
+- `claude/forecast-worth`: how often a forecast's bounds would really be missed with today's solver error, and how good a solver must be for them to hold (gaps 338 to 340, ADR-0059). Made-up valleys only;
+- `claude/chain-on-redis`: a rehearsal of the four-day trial on a real Redis of its own, with a made-up signal server, before 7 January (gaps 341 to 343, ADR-0060; gaps 59, 302, 317 and 337);
+- `claude/alert-audit`: an attack on alerts and loss figures, to find where they can say something false (gaps 344 to 346, ADR-0061; gaps 251, 287 and 289).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
@@ -231,7 +234,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 338, ADR-0059 and Q31. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 309 to 311, 324 to 326 and 330 to 335 with ADR-0051, 0055, 0057 and 0058 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
+**Free numbers.** The next free ones are gap 347, ADR-0062 and Q31. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 309 to 311, 324 to 326 and 330 to 335 and 338 to 346 with ADR-0051, 0055 and 0057 to 0061 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
