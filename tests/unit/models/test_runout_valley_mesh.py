@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import importlib
 import math
 import re
 from pathlib import Path
@@ -152,3 +153,11 @@ def test_a_valley_that_comes_back_on_itself_is_refused() -> None:
     wide = [20.0, 40.0, 400.0]
     with pytest.raises(ValueError, match="comes back on itself"):
         vm.strips(points, wide, wide)
+
+
+def test_every_table_of_the_page_is_the_record(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "scripts"))
+    report = importlib.import_module("runout_valley_mesh_report")
+
+    page = report.PAGE.read_text()
+    assert report.filled(page, report.load()) == page
