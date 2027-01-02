@@ -966,8 +966,9 @@ def _refuse_what_cannot_be_kept(store: Any, which: Block) -> None:
             with ledger.path.open("a"):
                 pass
     except OSError as exc:
+        shut = folder if ledger is None or exc.filename != str(ledger.path) else ledger.path
         raise LaunchRefusedError(
-            f"a member could not be stored: {exc.filename or folder} may not be written to: {exc}"
+            f"a member could not be stored: {shut} may not be written to ({exc.strerror})"
         ) from exc
     free = shutil.disk_usage(store.root).free
     if free < MIN_FREE_BYTES:
