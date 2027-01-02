@@ -1208,6 +1208,10 @@ python scripts/runout_scoreboard.py page
 python scripts/runout_scoreboard.py check
 ```
 
+The fetch adds two lines to the ledger for files it holds already. `record` fills the other columns of section 3 only
+if the screen, and `tests --which lost`, were run for each scheme of that table, named by its switches joined with `+`.
+`check` needs no runs: it makes every table again from the runs that the record holds.
+
 <!-- table cost of the work -->
 |  |  |
 |---|---|
