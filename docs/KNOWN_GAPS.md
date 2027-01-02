@@ -39,9 +39,10 @@ Then the open laser scan of the gorge was fetched and refused by its rule: 292 i
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
 Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
+Then the alert and the loss figure were attacked (`docs/ALERT_AUDIT.md`): 289 is closed, 251 and 287 are partly closed, 344 to 346 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 281 gaps, 39 are closed, 38 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 242 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+**Of 284 gaps, 40 are closed, 40 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 244 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
 35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 81 later, and 27 by nobody.
 
 ## The ten that matter most
@@ -280,7 +281,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 248 | Printed levels of the river works are nearly absent and state no height system | still true | result | outside person |
 | 249 | Two cells in the table of amendment 18 are 0.01 too high; no rule uses them | closed | documents | done: `reports/runout_v2/ERRATA.md` |
 | 250 | Test A's first part sees only gross faults in a volume class | still true | result | nobody: too few check runs |
-| 251 | The alert lock knows a v2 forecast by marks; a file without any passes | still true | life safety | agent, later |
+| 251 | The alert lock knows a v2 forecast by marks; without them only a forged name passes | partly closed | life safety | agent, later |
 | 252 | Over a pass higher than the flow can just climb, the solver arrives up to 77 % early | still true | life safety | agent, later |
 | 253 | Material at rest has no independent reference; beside a drop the coarse grid moves it | still true | life safety | agent, later |
 | 254 | The solver's separate arrival errors do not add up; ten numbers for L2 understate the fault | still true | life safety | owner Q5 |
@@ -316,9 +317,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 284 | Signs of life were tried with made-up links only, and every waiting time is a guess | still true | life safety | agent, later |
 | 285 | Nothing restarted the detector or alert stage; a supervisor does now, tried on made-up signal only | closed | running it | done: `src/serac/streaming/supervisor.py` |
 | 286 | Nobody has decided whether and how people are told that the system is blind | still true | life safety | owner Q26 |
-| 287 | A dam-breach time has no upper limit, and alerts last that long | still true | life safety | agent, later |
+| 287 | A dam-breach time has no upper limit in the contract; alerts beyond 360 min are refused | partly closed | life safety | agent, later |
 | 288 | Eight contracts carry no version; an edited past is seen only with git history | partly closed | contract | agent, later |
-| 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
+| 289 | A scenario lead time may exceed the arrival, and losses use it | closed | result | done: `src/serac/cascade/compute.py` |
 | 290 | No finer elevation model is held: the one independent family needs a NASA account, so no bed was compared | still true | result | owner Q3 |
 | 291 | The account command never ran with a token; the part that reads its windows never read a real one | still true | result | agent, later |
 | 292 | The open laser scan of the gorge was refused by its rule: it says nothing about a bed | partly closed | result | agent, later |
@@ -354,3 +355,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
+| 344 | An alert does not say that the places it does not name are unknown | still true | life safety | owner |
+| 345 | A surge without a date is as young as the forecast, not as the event | still true | life safety | owner |
+| 346 | The doors trust a forecaster's name, free text and added depths; an unsigned `Actual` could not be withdrawn | still true | life safety | agent, later |

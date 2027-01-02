@@ -26,3 +26,51 @@ The list was written after reading the code and committed **before any attack wa
 | S15 | A file that can be read in two ways, or that was written for a newer contract than this code knows, is refused. |
 | S16 | What one door refuses because of what the forecast **is**, the other refuses too. |
 | S17 | A refusal is loud: a plain reason, an exit code that is not 0, and nothing left behind that could pass for an answer. |
+
+## What the attack found
+
+The attacks ran on the fictional forecast of `src/serac/alerting/example.py` and on made-up ones from a seeded generator. "Before" is the code of `main` on 2 January 2027. What is refused now, and why, is in ADR-0061 (proposed).
+
+| # | Attack | Before | Smallest input that broke it | Now |
+|---|---|---|---|---|
+| S1 | one of two surge windows over; places in any order; no place at all | **broken** | two surge places, sent after the window of the first: it was not named | held for the places that the forecast lists |
+| S2 | every text of 160 made-up alerts searched for "safe" and `AllClear`; a place that only a surge reaches | **broken** in the loss figure | an asset at a place that the forecast lists for a surge only: "the model does not reach it" | held for what is said. **What is not said is open:** see below |
+| S3 | windows at odd seconds, other zones, a change to daylight saving | **broken** | a window that ends at 30.9 min was shown to end at 30 | held |
+| S4 | breach times up to 5,000,000 min; a block without an expiry; forecasts issued late | **broken** | breach time of 5,000,000 min: an alert for 3,472 days | held for dated surges. **Open** for one without a date (gap 345) |
+| S5 | `sent` and `computed_utc` before the origin and before the issue | **broken** in the loss figure | `computed_utc` nine days before the origin gave a loss | held |
+| S6 | lead times of 5,000 min, just over and just equal to the arrival, negative | **broken** | lead time 5,000 min for an arrival at 10 to 30 min | held |
+| S7 | values and depths of zero, missing inputs in 240 made-up requests, small amounts | **broken** | replacement value 0 to 0, or depth 0 to 0 where the flow arrives: a costed loss of 0. A loss of 4,000 was printed `0.00` | held |
+| S8 | synthetic records through the detector; the word taken out of the assumptions | **broken** | the synthetic replay: its alerts did not hold the word | held for the word itself, not for a lie |
+| S9 | a file edited by hand | **broken** | `provenance` to `simulator` and `confidence_tier` to `high`: a public `Actual` with `Evacuate` out of the fictional forecast | held: no model may say `Actual` |
+| S10 | another valley, another event, an older forecast, the same message twice, out of order, replay against live | **broken** | an update that names another valley's alert | held |
+| S11 | one letter changed in 160 signed alerts; fields that differ from the XML | signature held, **sink broken** | an alert three days old under fresh fields was transmitted | held |
+| S12 | a forecaster nobody knows, without any mark of v2; a chance of 0.9999999 | **broken** | `model.name` set to any word; the chance was printed as 1 | held unless the name of a known forecaster is forged (gap 251) |
+| S13 | places shuffled; a surge place twice | **broken** | the same surge at one place twice, with two times | held |
+| S14 | XML in names, control and invisible characters, line breaks, Nepali script | XML held, **the rest broken** | `model.name` with a line break and "ALL CLEAR" gave a line of its own | held for names and reasons; free notes go out as they are (gap 346) |
+| S15 | contract 9.0.0, older contracts, one key twice | **broken** | `contract_version` 9.0.0 was read as 0.5.0 | held |
+| S16 | each refusal tried at the other door | **broken** | the loss engine took what the alert refuses for its clock | held, with one exception: the design prior may be asked for losses, and gives none |
+| S17 | command lines with unreadable, doubled and refused files; years 1 and 9999 | **broken** | a request with an error ended in a stack trace, and did not say that the answer file beside it was old | held |
+
+Held before as well: numbers that are not finite, a place twice in the arrivals, times that are too far away for a date, a `Cancel` of somebody else's message, a changed signature.
+
+Of the 68 tests written for this, 56 fail on the code of `main`. The other 12 guard what must not change.
+
+## What did not change
+
+`serac underwriting-check`, `validate contracts`, `validate stream` and `validate e2e` were run before and after. The first two print the same, letter for letter. In the other two only measured running times differ. No stored record was rewritten.
+An alert with whole minutes and centimetres, as in the seven stored examples of `tests/unit/alerting/test_texts.py`, came out byte for byte as before. Then the version number of the generator, which stands in every alert, was raised.
+
+## Left for a person
+
+1. **An alert does not say that the places it does not name are unknown** (gap 344). Adding a sentence to every alert is not ours to do. Proposed: *"Places that are not named here were not assessed or were not reached in the model. That does not mean that they are safe."*
+2. **A surge without a date is as young as the forecast** (gap 345): six hours from the issue, whatever the age of the event.
+3. The stricter and the softer rule for a late breach, and whether an unsigned `Actual` may ever go out: ADR-0061, "Options that are the owner's".
+
+## What was not tried
+
+- Whether a polygon lies in the right valley, or has its coordinates the wrong way round. Nothing at the door knows the valley.
+- A forecast object that Python code changes after it was checked (`model_copy`): files and the bus always check.
+- Very long texts as an attack on the reader's software, and how any phone or relay shows an alert.
+- A stolen key, a wrong clock on the machine that sends, and two operators at once.
+- The words themselves on people who would read them (gap 77).
+- Whether the assumptions behind the loss figure are right (gap 163: damage follows from depth alone). Only their use was attacked.
