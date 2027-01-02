@@ -92,6 +92,7 @@ def test_the_estimate_multiplies_the_growth_after_the_first_half_hour(
     four_days = 29_327 / 13_800 * 96 * 3600
     assert f"| 300 | {300 * four_days / 1e6:.0f} |" in table.split("`trial`")[1].split("\n")[0]
     assert f"| 100 | {100 * four_days / 1e6:.0f} |" in table.split("`records.csv`")[1]
+    assert "31 samples over 0.50 h" in measure.table(path, 30, 60)
     with pytest.raises(SystemExit, match="not enough"):
         measure.table(path, 179)
 

@@ -8,7 +8,7 @@ For the person who starts it. Written on 1 January 2027 by an AI agent (Claude),
 
 - **A computer that stays on, awake and online for four days,** with this repository and its environment (`uv sync --all-extras`). On a Mac, `caffeinate -i` below keeps it from sleeping when it is idle, and no more: keep it on power with the lid open.
 - **Disk:** 10 GB free. The trial and its Redis take less than 1 GB by an estimate; the rest is for what else the computer does, because the feed stops below 200 MB.
-- **Memory:** 2 GB free, by an estimate for all programs and Redis together. Give Redis no limit below 1 GB: its largest topic alone holds some 190 MB after half a day.
+- **Memory:** 3 GB free. All programs and Redis together take some 1.8 GB at the end, by an [estimate](CHAIN_REHEARSAL.md). Give Redis no limit below 1 GB: its largest topic alone holds some 190 MB after half a day.
 - **An empty Redis 7 or newer that only this trial uses,** and that writes down what it takes. Start one of its own as below. **Port 6379 may belong to another program:** never use a Redis that you did not start.
 
 ## The commands, in order
@@ -54,7 +54,7 @@ tail -n 3 "$T/feed.log" "$T/detector.log" "$T/cap.log"
 date -u; df -h .
 ```
 
-Good is: an answer that is at most two minutes older than `date` says, `listening`, and `exit 0`. **An old answer that says `listening` says nothing:** then the program of the trial has died.
+Good is: an answer that is at most three minutes older than `date` says, `listening`, and `exit 0`. **An old answer that says `listening` says nothing:** then the program of the trial has died.
 
 Missing stations show as `partly_blind` with their names. The first of the two servers may not have all twelve (gap 302): a station that never comes means the trial cannot pass, so stop early and say which. Wait two hours before that, because the feed looks at the other server only after a station was silent for an hour. **Look, and touch nothing:** a link that you restart fails the trial.
 

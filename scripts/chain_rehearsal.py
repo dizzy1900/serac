@@ -1,14 +1,15 @@
 """Measure a trial of the chain while it runs, and work out what four days of it would take.
 
     python scripts/chain_rehearsal.py watch OUT_DIR TABLE.csv REDIS_PORT REDIS_DIR
-    python scripts/chain_rehearsal.py table TABLE.csv [MINUTES]
+    python scripts/chain_rehearsal.py table TABLE.csv [MINUTES [UNTIL]]
     python scripts/chain_rehearsal.py harms HARMS.csv
 
 `watch` adds a line of numbers each minute until the folder has a `report.md`: the memory of each
 program of the trial in OUT_DIR, of Redis, the length of each topic and the size of every file. It
-only looks. `table` leaves out the first MINUTES (30), lays a straight line through the rest, and
-multiplies its growth up to the records of four days of the real trial. So what grows with time and
-not with records comes out too large if the run had fewer records an hour than the trial will have.
+only looks. `table` leaves out the first MINUTES (30) and what came after UNTIL, lays a straight
+line through the rest, and multiplies its growth up to the records of four days of the real trial.
+So what grows with time and not with records comes out too large if the run had fewer records an
+hour than the trial will have.
 
 On a Mac memory is what `top` calls MEM: the resident size leaves out what the system
 has compressed, and is far too small on a busy computer.
@@ -129,13 +130,13 @@ def watch(out: Path, table: Path, port: str, redis_dir: Path) -> None:
         time.sleep(EVERY_S)
 
 
-def table(path: Path, skip_minutes: float = 30.0) -> str:
+def table(path: Path, skip_minutes: float = 30.0, until: float = float("inf")) -> str:
     """As Markdown. Megabytes are millions of bytes."""
     with path.open(encoding="utf-8", newline="") as file:
         lines = list(csv.DictReader(file))
     times = [datetime.fromisoformat(line["utc"]) for line in lines]
     hours = [(t - times[0]).total_seconds() / 3600 for t in times]
-    kept = [i for i, h in enumerate(hours) if h * 60 >= skip_minutes]
+    kept = [i for i, h in enumerate(hours) if skip_minutes <= h * 60 <= until]
     if len(kept) < 3 or hours[kept[-1]] <= hours[kept[0]]:
         raise SystemExit(f"{path}: not enough samples after the first {skip_minutes:g} minutes")
 
@@ -194,7 +195,7 @@ def harms(path: Path) -> str:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["watch"] and len(sys.argv) == 6:
         watch(Path(sys.argv[2]).resolve(), Path(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))
-    elif sys.argv[1:2] == ["table"] and len(sys.argv) in (3, 4):
+    elif sys.argv[1:2] == ["table"] and len(sys.argv) in (3, 4, 5):
         sys.stdout.write(table(Path(sys.argv[2]), *map(float, sys.argv[3:])) + "\n")
     elif sys.argv[1:2] == ["harms"] and len(sys.argv) == 3:
         sys.stdout.write(harms(Path(sys.argv[2])) + "\n")

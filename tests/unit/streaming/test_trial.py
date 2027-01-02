@@ -557,8 +557,12 @@ def test_the_command_line_says_which_bus_it_is(
     monkeypatch.setenv("SERAC_REDIS_URL", "redis://127.0.0.1:1/3")
     monkeypatch.setattr(trials, "run", run)
     monkeypatch.setattr(signal, "signal", lambda *_: None)
-    with pytest.raises(typer.Exit):
-        cli_stream._run_trial(PLAN, tmp_path, Commands({}, [], []), "")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(typer.Exit):
+            cli_stream._run_trial(PLAN, tmp_path, Commands({}, [], []), "")
+    finally:
+        get_settings.cache_clear()
     assert told == ["127.0.0.1:1/3"]
 
 
