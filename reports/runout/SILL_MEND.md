@@ -13,16 +13,19 @@ made from that record by `scripts/runout_sill_mend_report.py`, and a test fails 
 1. **Sill (gap 298, the late side): the cause is found.** The surge loses its height on the way to the sill, not at the sill.
    The solver carries the speed of the flow from cell to cell without a slope (first order), and that flattens a surge a
    little at every step. Handing the coarse solver the fine state when the front is at the foot of the sill removes the
-   whole error; handing it over after 5 s leaves it. Giving the speed a limited slope (`velocity slopes`) removes most of it.
-2. **Pools (gaps 212, 264, 294, the early side): the cause is found.** The same smearing, acting the other way. The flux's
-   own diffusion carries thin, slow water over a crest it cannot climb. Scaling that diffusion to a quarter almost removes
-   the error. The length of the time step is a small part on these beds.
-3. **Pass (gap 252): the fault is not shown to be one.** Where a formula exists (how high water of a given depth climbs an
-   endless slope without friction), v0.7.0 on fine cells reaches the exact height and the independent scheme, which was
-   the reference of gap 252, does not settle on it. Against the exact value v0.7.0 on 60 and 30 m cells climbs **too little**,
-   which is the late side. Whether a pass is crossed too early is therefore not known, and no mend was found.
+   lack of depth at the sill (the surge then comes 14 % late and a little too high); handing it over after 5 s leaves it.
+   Giving the speed a limited slope (`velocity slopes`) removes most of the error of the limit.
+2. **Pools (gaps 212, 264, 294, the early side): a part of the cause is found.** The flux's own diffusion carries thin, slow
+   water over a crest it cannot climb. With a quarter of that diffusion 35 to 61 % of the error of the limit is gone at 60 m,
+   which by the plan's rule is a part and not a proof. It is a different smearing from the sill's: the sill's cure barely
+   moves the pools. The length of the time step is a small part on these beds.
+3. **Pass (gap 252): the fault stands, and it is not one of coarse cells.** On 3.75 m cells v0.7.0 still crosses, in its
+   first surge, passes 0.10 to 0.16 of the head higher than the independent scheme does, and the two move apart as the cells
+   get smaller. I first read an exact check as putting the reference in doubt; the second agent showed that reading to be
+   wrong and that a third scheme agrees with the reference (section 10). The water is carried over by the lift that the
+   solver gives a flow at a face for its own speed. No mend was found.
 4. **One setting follows from the causes**: `velocity slopes` + `slopes at rest` + `wide slopes`. With the grid at four places
-   it brings all four sills inside the plan's limit at both cell sizes, and the pools inside or near it at 30 m. At 60 m the
+   it brings the limit of all four sills inside the plan's bound at both cell sizes, and that of the pools near it at 30 m. At 60 m the
    pools stay wrong by up to a quarter of the depth, and just above the limit a sill is still crossed up to 87 % late.
 5. **It is not a mend as it stands.** It loses twelve of the solver's own tests that v0.7.0 meets and gains eight (section 8):
    noise on a fast flow decays much more slowly, a stopped deposit creeps, and flow that is not along the grid gets worse in
@@ -64,7 +67,8 @@ The reference is the independent scheme of `scripts/runout_independent_1d.py` on
 
 On a ramp and on a smooth hump both schemes come to the formula as the cells get smaller. At a wall they do not: they settle on
 two different values, 0.75 and 0.82. The formula assumes no loss of energy, a wall has one, and the equations do not say how
-much. **At a wall there is no reference.**
+much. **At a wall there is no reference.** The setting of section 6 lets too much over on 60 m cells: 1.25 of the exact
+discharge on the hump and 1.12 on the ramp, where v0.7.0 has 1.04 and 0.94.
 
 **A sheet sent up a slope to half its head.** Depth and discharge on the level top against the exact values, in per cent:
 
@@ -101,12 +105,12 @@ cell (`slope * dx`; on such a slope nothing else counts):
 | velocity, at rest, wide | 0.1 m | 1.04 | 1.14 | 1.33 |  |  |  |
 <!-- end -->
 
-v0.7.0 comes to the exact share for water 0.5 m deep and is 0.05 to 0.07 above it for 1 m; the thinnest tip, 0.1 m, it
-does not carry as high as the formula. The independent scheme does not come to the exact share: it is far
-too low on coarse cells and passes the exact value on fine ones, without settling. Its way of balancing the bed is known to
-lose the pull of gravity where the water is thinner than the step between two cells, which is the case at a thin front on a
-steep slope. **So at a pass the independent scheme is not a reference, and this solver on fine cells is the better one.** The
-formula is for an endless slope; a pass has a toe and a crest, so this is a strong hint and not a proof.
+For water 0.5 m deep v0.7.0 comes to the exact share. For 1 m and for 0.1 m the independent scheme on the finest cells is
+the closer one (1.18 against 1.17, and 1.50 against 1.53; v0.7.0 has 1.22 and 1.35). On coarser cells the independent scheme
+is far too low and on middle ones too high. **This table does not decide between the two schemes.** It reads the highest
+single cell that ever held so much water, which is a coarse reading and rewards a spike in one cell. The second agent read the
+same runs by the mean over 60 m, as arrivals are read: on 3.75 m cells both schemes are then within 0.01 of the exact share at
+0.5 m, and the independent scheme is closer at 0.1 and 1 m (section 10; those figures are not in the record).
 
 **What rests must pass nothing.** Volume over the crest from a wedge at rest, in m² per metre of width, within 6,000 s:
 
@@ -120,7 +124,9 @@ formula is for an endless slope; a pass has a toe and a crest, so this is a stro
 <!-- end -->
 
 The reference has no rule for rest and creeps, less on finer cells; on 3.75 m cells it stays below the 3 m² that the plan
-allowed.
+allowed. A sheet under Coulomb friction alone should stop after 12.2 s: the reference on 3.75 m cells stops after 13.9 s, on
+15 m cells after 23.1 s, and on 30 and 60 m cells not within the run (in the record, on no table). So the rows "independent
+scheme, same cells" below say little about coming to rest.
 
 **The limits as the cells get smaller.** The independent scheme on six cell sizes, and v0.7.0 on fine cells:
 
@@ -163,16 +169,16 @@ wavy floor the water passed.
 | independent scheme, 3.75 m | 214; 0.70 m | 214; 0.70 m | 153; 2.23 m | 153; 2.23 m |
 | independent scheme, same cells | 311; 0.55 m | 226; 0.69 m | 160; 2.25 m | 156; 2.24 m |
 | v0.7.0 | never; 0.28 m | 342; 0.36 m | 177; 1.75 m | 165; 1.86 m |
-| CFL number 0.3 |  |  |  |  |
 | CFL number 0.2 | never; 0.26 m | 356; 0.33 m | 177; 1.71 m | 165; 1.85 m |
 | CFL number 0.1 | never; 0.25 m | 368; 0.31 m | 177; 1.69 m | 165; 1.84 m |
-| CFL number 0.05 |  |  |  |  |
 | ground of a cell by its centre | never; 0.16 m | 342; 0.36 m | 180; 1.67 m | 165; 1.86 m |
 | ground of a cell by its top | never; 0.13 m | 636; 0.34 m | 181; 1.83 m | 166; 1.99 m |
 | `all slope` | never; 0.32 m | 293; 0.41 m | 177; 1.74 m | 164; 1.89 m |
 | `dry 0.001` | never; 0.29 m | 340; 0.36 m | 177; 1.76 m | 164; 1.86 m |
 | `exact friction`, `centred drive` | never; 0.25 m | 363; 0.33 m | 177; 1.72 m | 165; 1.84 m |
 | `first order` | never; 0.09 m | never; 0.18 m | 170; 1.30 m | 161; 1.47 m |
+| `gravity before` | 388; 0.52 m | 258; 0.59 m |  |  |
+| `gravity before`, `two stages` | never; 0.24 m | 375; 0.31 m |  |  |
 | `no bare step` | never; 0.28 m | 342; 0.37 m | 177; 1.77 m | 165; 1.86 m |
 | `no cosine` | never; 0.28 m | 343; 0.36 m | 177; 1.75 m | 165; 1.86 m |
 | `no fall gain` | never; 0.29 m | 350; 0.38 m | 178; 1.80 m | 165; 1.86 m |
@@ -217,27 +223,34 @@ The fine run of the reference up to a moment, then the coarse scheme from its st
 | S1 | front: crest | 131 | 238; 0.84 m | 263; 0.66 m | 222; 0.76 m | 220; 0.72 m |
 <!-- end -->
 
-- Handed the fine state when the front is 500 m before the foot, at the foot or at the crest, the coarse solver has no
-  deficit left. Handed it after 5, 10, 20, 30 or 45 s, it has less and less of one. **The error is gathered along the whole
-  way, most of it early, and none of it at the rise.** My guess in the plan gave "at the rise" two chances in five; it was
-  wrong.
-- Of the single switches only two reduce it: `velocity slopes`, and the flux's diffusion scaled down (`viscosity 0.5`,
-  `0.25`). Both act on the same thing. `first order` makes it much worse, which is the same finding from the other side.
-- Not a cause, each within a few hundredths of a metre: the height of the face (ground by centre or top, `all slope`, `no slope
-  part`), the cut at a dry cell, the losses at a step (`no toll`, `no lift`, `no pressure left out`), and friction split from
-  the fluxes.
-- Shorter steps make it slightly worse (CFL numbers 0.2 and 0.1), and `two stages` makes it clearly worse. A reading of that,
-  not measured apart: the error of a single forward step works against the smearing of the flux and hides a part of it;
-  a shorter or a better step takes that away.
+- Handed the fine state when the front is 500 m before the foot, at the foot or at the crest, the coarse solver lacks no
+  depth at the station any more: the peak is 0.73 to 0.84 m at 60 m where the reference has 0.70 m. It is not exact: the
+  arrival is still 11 to 26 % late at 60 m, and the peak is up to a fifth too high. Handed over after 5, 10, 20, 30 or 45 s,
+  it lacks less and less. **The lack of depth is gathered along the whole way, most of it early, and none of it at the
+  rise.** This is one bed, one amount and one place of the grid. My guess in the plan gave "at the rise" two chances in five;
+  it was wrong.
+- The two switches that bring the peak at the station near the reference's are `velocity slopes` and the flux's diffusion
+  scaled down (`viscosity 0.5`, `0.25`). `first order` makes it much worse, which is the same finding from the other side.
+  Smaller effects: without the rule that holds cells at rest (`no hold`) the flow arrives at 60 m, after 470 s, with a peak
+  of 0.35 m; `all slope` arrives sooner at 30 m.
+- The height of the face is not the cause, but it counts: with the ground of a cell taken at its centre or its top the peak
+  at 60 m is lower still (0.16 and 0.13 m against 0.28 m). The cut at a dry cell, the losses at a step (`no toll`, `no lift`,
+  `no pressure left out`) and friction split from the fluxes each move the peak by 0.05 m or less.
+- Shorter steps make it slightly worse (CFL numbers 0.2 and 0.1). `two stages` makes it clearly worse, but that switch is not
+  a sound second-order step and says nothing (section 10). The sound pair, `gravity before` with `two stages`, gives 0.24 m
+  at 60 m, a little below v0.7.0.
+- `gravity before` alone, run after the review, is the largest single effect beside the two above: 0.52 and 0.59 m, and an
+  arrival at 60 m. It reads the slope of the surface before the fluxes move the water. It was not followed up.
 - The independent scheme on the same 60 m cells is late as well, by less.
 
 By the plan's rule a cause is proved when switching it removes two thirds of the error of the limit at both cell sizes at
 three of four places, and the hand-over agrees. `velocity slopes` alone was run with the grid at one place only (section 5):
 there it takes the error of the limit on S1 from 6.6 to 1.9 % at 60 m and from 3.7 % to under 1 % at 30 m, and the same on
 S2. The full setting of section 6, at four places, takes S1 from 5.6 to 6.6 % down to 0 to 2.8 % at 60 m. The hand-over
-agrees. **So the cause is shown, and by the letter of the plan's rule it is proved at one place of the grid, not at three.**
+points the same way. The second agent found that `viscosity 0.25` takes the error of S1 at 60 m from 6.6 to 0.9 % (not in the
+record). **So the cause is shown, and by the letter of the plan's rule it is proved at one place of the grid, not at three.**
 
-### 4.2 Pools: the flux's diffusion carries water over crests
+### 4.2 Pools: the flux's diffusion carries water over crests, and that is a part of it
 
 <!-- table cause W2 -->
 | Run | 1.05: 60 m | 1.05: 30 m | 1.25: 60 m | 1.25: 30 m |
@@ -245,10 +258,8 @@ agrees. **So the cause is shown, and by the letter of the plan's rule it is prov
 | independent scheme, 3.75 m | 2646; 7 of 7 | 2646; 7 of 7 | 1097; 7 of 7 | 1097; 7 of 7 |
 | independent scheme, same cells | 1984; 7 of 7 | 2644; 7 of 7 | 1091; 7 of 7 | 1134; 7 of 7 |
 | v0.7.0 | 863; 7 of 7 | 1256; 7 of 7 | 740; 7 of 7 | 932; 7 of 7 |
-| CFL number 0.3 |  |  |  |  |
 | CFL number 0.2 | 887; 7 of 7 | 1296; 7 of 7 | 741; 7 of 7 | 938; 7 of 7 |
 | CFL number 0.1 | 894; 7 of 7 | 1303; 7 of 7 | 740; 7 of 7 | 938; 7 of 7 |
-| CFL number 0.05 |  |  |  |  |
 | ground of a cell by its centre | 932; 7 of 7 | 1284; 7 of 7 | 779; 7 of 7 | 945; 7 of 7 |
 | ground of a cell by its top | 906; 7 of 7 | 1257; 7 of 7 | 769; 7 of 7 | 947; 7 of 7 |
 | `all slope` | 862; 7 of 7 | 1250; 7 of 7 | 740; 7 of 7 | 932; 7 of 7 |
@@ -273,16 +284,20 @@ agrees. **So the cause is shown, and by the letter of the plan's rule it is prov
 | `wide slopes` | 879; 7 of 7 | 1322; 7 of 7 | 770; 7 of 7 | 978; 7 of 7 |
 <!-- end -->
 
-- `viscosity 0.25` brings the arrival from 863 and 1,256 s to 2,480 and 2,463 s against 2,646 s of the reference. With the
-  diffusion at zero nothing arrived in a trial that is not in the record. **The water that arrives early is carried by the
-  diffusion of the flux.** That is not a switch to keep: a flux with a quarter of its diffusion has no proof that it stays
-  stable.
-- `slopes at rest` removes a quarter to a half of the error of the limit (section 5). The solver gives the depth a slope only
+- Just above the limit `viscosity 0.25` brings the arrival from 863 and 1,256 s to 2,480 and 2,463 s against 2,646 s of the
+  reference. Well above it the same switch is 55 % late at 60 m and 18 % at 30 m (1,703 and 1,291 s against 1,097 s). With
+  the diffusion at zero nothing arrived in a trial that is not in the record.
+- The limit of `viscosity 0.25` was not found in this work. The second agent found it at 60 m with the grid at one place:
+  the error goes from -24.0 to -15.7 % on W1, from -28.5 to -17.1 % on W2 and from -38.9 to -15.0 % on W3 (not in the
+  record). That is 35 to 61 % of it. **By the plan's rule the diffusion of the flux is a part of the cause, not a proved
+  cause**, and it is no switch to keep: a flux with a quarter of its diffusion has no proof that it stays stable.
+- It is not the smearing that makes the sill late. `velocity slopes`, which cures most of the sill, barely moves the pools
+  (section 5).
+- `slopes at rest` removes a tenth to a half of the error of the limit (section 5; least on W3 at 60 m). The solver gives the depth a slope only
   in and beside moving cells; in a pool at rest the depth is flat in each cell, the jumps between cells are large, and the
   diffusion acts on those jumps.
 - The rule that holds cells at rest is not the cause: without it (`no hold`) water comes earlier still.
-- The length of the step is a small part here: CFL numbers 0.2 and 0.1 move the arrival by at most 4 %. `two stages` moves
-  it by 1 %. Gap 294 measured 14 to 85 % in the diagonal channel, which these beds along the grid do not have.
+- The length of the step is a small part here: CFL numbers 0.2 and 0.1 move the arrival by at most 4 %. Gap 294 measured 14 to 85 % in the diagonal channel, which these beds along the grid do not have.
 - The independent scheme on 60 m cells lets water through early as well (1,984 s against 2,646 s), and on 30 m cells it does
   not. So at 60 m part of it is the cells.
 
@@ -332,7 +347,7 @@ Shorter steps at 1.10 times the reference's limit. Each cell: arrival at CFL num
 | W3 | 30 m | velocity, at rest, wide | 2354, 2361, 2379 | 2320, 2377, 2394 |
 <!-- end -->
 
-### 4.3 Pass: it arises while the body of the surge goes over the crest, and it may be no fault
+### 4.3 Pass: it arises while the body of the surge goes over the crest, and finer cells do not remove it
 
 <!-- table cause P2 -->
 | Run | -0.05: 60 m | -0.05: 30 m | +0.05: 60 m | +0.05: 30 m |
@@ -340,10 +355,8 @@ Shorter steps at 1.10 times the reference's limit. Each cell: arrival at CFL num
 | independent scheme, 3.75 m | 308; 634 m² | 308; 634 m² | never; 236 m² | never; 236 m² |
 | independent scheme, same cells | never; 0 m² | never; 276 m² | never; 0 m² | never; 63 m² |
 | v0.7.0 | 87; 890 m² | 78; 853 m² | never; 358 m² | 99; 399 m² |
-| CFL number 0.3 |  |  |  |  |
 | CFL number 0.2 | 81; 990 m² | 77; 895 m² | 109; 468 m² | 96; 435 m² |
 | CFL number 0.1 | 80; 1021 m² | 76; 914 m² | 104; 502 m² | 95; 450 m² |
-| CFL number 0.05 |  |  |  |  |
 | ground of a cell by its centre | 87; 886 m² | 78; 863 m² | never; 356 m² | 99; 400 m² |
 | ground of a cell by its top | 88; 817 m² | 79; 845 m² | never; 329 m² | never; 395 m² |
 | `all slope` | 87; 890 m² | 78; 857 m² | never; 359 m² | 99; 400 m² |
@@ -377,8 +390,9 @@ Shorter steps at 1.10 times the reference's limit. Each cell: arrival at CFL num
   5 and 436 m²). Without it too little crosses on coarse cells.
 - No single switch brings both cell sizes to the reference.
 
-Read against the reference, v0.7.0 crosses passes that are too high. But section 3 found that the reference is not one at a
-pass. Against this solver's own limit on 3.75 m cells the picture turns round. In hundredths of the head, plus is the late side:
+The limits against this solver's own on 3.75 m cells, in hundredths of the head. The third column is the reference against
+the fine solver: **on fine cells v0.7.0 crosses passes 0.10 to 0.16 of the head higher in its first surge than the reference
+does**, and 0.02 to 0.08 higher at all.
 
 <!-- table pass own -->
 | Bed | v0.7.0 on 3.75 m cells | The reference against it | Cells | v0.7.0 | velocity, at rest, wide |
@@ -397,10 +411,10 @@ pass. Against this solver's own limit on 3.75 m cells the picture turns round. I
 | P3 | 1.331 | +3.5 | 30 m | +3.5 | +3.5 |
 <!-- end -->
 
-Two things are not settled and are said plainly: the solver's own limit still rises by about 0.02 for each halving of the
-cells, so it is not settled either; and the exact check is for an endless slope. **What can be said: gap 252 ("crossed up to
-77 % too early at every cell size") rests on a reference that fails the one exact check there is, and against the exact
-value the coarse solver climbs too little.**
+The solver's own limit still rises by about 0.02 for each halving of the cells. So the fault of gap 252 is not one that finer
+cells remove: it lies in the form of the step, and the single switches point at the lift. In an earlier draft I read this table
+and the exact check of section 3 as putting the reference in doubt. That was wrong (section 10): a third scheme, written by
+the second agent, gives the reference's limits within 0.01.
 
 The arrival read at other depths, for completeness:
 
@@ -436,48 +450,49 @@ All are switches of `src/serac/models/runout/solver_mend.py`, off unless asked f
 | `velocity slopes` (existed) | the speed gets a limited slope in each cell, as the depth has. Tried before on pools and passes, not on sills |
 | `slopes at rest` (new) | the depth keeps its slope in cells at rest; it is flat only in and beside a cell without water |
 | `wide slopes` (new) | the limiter of those slopes is van Leer's monotonized central one instead of minmod: still no new peak |
-| `two stages` (new) | Heun's two stages a step; what friction stopped stays stopped |
+| `two stages` (new) | two stages a step and their mean. **Not a sound second-order step**: each stage takes gravity from the depth after its fluxes, so a first-order error is left (section 10) |
 | `viscosity f`, `no hold` (new) | only for finding causes: the flux's diffusion scaled by `f`; no cell held at rest |
 
-None of the mends that the plan named beforehand was built: two stages a step did not help, and the height of the face,
-the rule for rest and the number of steps are not causes. **The setting below was thought of after the causes were seen.** The
+Of the mends that the plan named beforehand none was measured as a mend. Two stages a step (mend a) was built badly, so it
+was not fairly tried. The height of the face, the rule for rest and the number of steps are not the causes. **The setting below was thought of after the causes were seen.** The
 plan forbids a mend invented to suit a result, so this one counts only as far as the held-back beds of section 9 bear it out.
 It holds no number that was chosen: the limiter is a standard one.
 
 A screen with the grid at one place, errors of the limit:
 
 <!-- table limits at one place -->
-| Bed | Cells | v0.7.0 | velocity | at rest | wide | velocity, at rest | velocity, at rest, wide | velocity, at rest, wide, two stages |
+| Bed | Cells | v0.7.0 | velocity | at rest | velocity, at rest | velocity, at rest, wide | velocity, at rest, wide, two stages | velocity, at rest, wide, gravity before, two stages |
 |---|---|---|---|---|---|---|---|---|
-| P1, first surge | 60 m | -4.7 | -3.8 | -4.7 | none | -2.8 | -1.9 | +5.6 |
-| P1, first surge | 30 m | -7.5 | -2.8 | -7.5 | none | -2.8 | 0.0 | 0.0 |
-| P1 | 60 m | +0.9 | +2.8 | +0.9 | none | +2.8 | +2.8 | +10.3 |
-| P1 | 30 m | +0.9 | +2.8 | +0.9 | none | +2.8 | +2.8 | +6.6 |
-| P2, first surge | 60 m | -3.8 | +1.9 | -3.8 | none | +2.8 | +1.9 | +7.5 |
-| P2, first surge | 30 m | -9.4 | -7.5 | -9.4 | none | -8.4 | -8.4 | -0.9 |
-| P2 | 60 m | -2.8 | +3.7 | -3.8 | none | +3.7 | +2.8 | +8.4 |
-| P2 | 30 m | -5.6 | 0.0 | -5.6 | none | -1.9 | -1.9 | +2.8 |
-| P3, first surge | 60 m | -8.4 | -5.6 | -9.4 | none | -5.6 | -5.6 | +1.9 |
-| P3, first surge | 30 m | -8.4 | -3.8 | -10.3 | none | -6.6 | -3.8 | +0.9 |
-| P3 | 60 m | 0.0 | +3.7 | -0.9 | none | +2.8 | +2.8 | +11.2 |
-| P3 | 30 m | 0.0 | +1.9 | -0.9 | none | +1.9 | 0.0 | +7.5 |
-| S1 | 60 m | +6.6 | +1.9 | +7.5 | none | +3.7 | +2.8 | +7.5 |
-| S1 | 30 m | +3.7 | -0.9 | +3.7 | none | -0.9 | -0.9 | +3.7 |
-| S2 | 60 m | +4.7 | +0.9 | +4.7 | none | +0.9 | +0.9 | +7.5 |
-| S2 | 30 m | +2.8 | -0.9 | +2.8 | none | -0.9 | -0.9 | +3.7 |
-| S3 | 60 m | +1.9 | -0.9 | +3.7 | none | 0.0 | 0.0 | +5.6 |
-| S3 | 30 m | +2.8 | -0.9 | +2.8 | none | 0.0 | 0.0 | +2.8 |
-| S4 | 60 m | -0.9 | -4.7 | +1.9 | none | -2.8 | -2.8 | +2.8 |
-| S4 | 30 m | +1.9 | -0.9 | +1.9 | none | 0.0 | -0.9 | +1.9 |
-| W1 | 60 m | -24.0 | -22.6 | -14.5 | none | -15.0 | -6.6 | -4.7 |
-| W1 | 30 m | -17.1 | -18.5 | -8.0 | none | -8.0 | -4.7 | -3.8 |
-| W2 | 60 m | -28.5 | -25.4 | -20.5 | none | -21.9 | -8.9 | -7.0 |
-| W2 | 30 m | -18.5 | -18.5 | -8.9 | none | -8.9 | -5.6 | -4.7 |
-| W3 | 60 m | -38.9 | -39.9 | -35.1 | none | -35.7 | -23.3 | -18.5 |
-| W3 | 30 m | -24.7 | -22.6 | -15.7 | none | -15.7 | -5.6 | -4.7 |
+| P1, first surge | 60 m | -4.7 | -3.8 | -4.7 | -2.8 | -1.9 | +5.6 | +3.7 |
+| P1, first surge | 30 m | -7.5 | -2.8 | -7.5 | -2.8 | 0.0 | 0.0 |  |
+| P1 | 60 m | +0.9 | +2.8 | +0.9 | +2.8 | +2.8 | +10.3 | +8.4 |
+| P1 | 30 m | +0.9 | +2.8 | +0.9 | +2.8 | +2.8 | +6.6 |  |
+| P2, first surge | 60 m | -3.8 | +1.9 | -3.8 | +2.8 | +1.9 | +7.5 | +6.6 |
+| P2, first surge | 30 m | -9.4 | -7.5 | -9.4 | -8.4 | -8.4 | -0.9 |  |
+| P2 | 60 m | -2.8 | +3.7 | -3.8 | +3.7 | +2.8 | +8.4 | +6.6 |
+| P2 | 30 m | -5.6 | 0.0 | -5.6 | -1.9 | -1.9 | +2.8 |  |
+| P3, first surge | 60 m | -8.4 | -5.6 | -9.4 | -5.6 | -5.6 | +1.9 | -0.9 |
+| P3, first surge | 30 m | -8.4 | -3.8 | -10.3 | -6.6 | -3.8 | +0.9 |  |
+| P3 | 60 m | 0.0 | +3.7 | -0.9 | +2.8 | +2.8 | +11.2 | +8.4 |
+| P3 | 30 m | 0.0 | +1.9 | -0.9 | +1.9 | 0.0 | +7.5 |  |
+| S1 | 60 m | +6.6 | +1.9 | +7.5 | +3.7 | +2.8 | +7.5 | +2.8 |
+| S1 | 30 m | +3.7 | -0.9 | +3.7 | -0.9 | -0.9 | +3.7 | 0.0 |
+| S2 | 60 m | +4.7 | +0.9 | +4.7 | +0.9 | +0.9 | +7.5 | +2.8 |
+| S2 | 30 m | +2.8 | -0.9 | +2.8 | -0.9 | -0.9 | +3.7 |  |
+| S3 | 60 m | +1.9 | -0.9 | +3.7 | 0.0 | 0.0 | +5.6 | +0.9 |
+| S3 | 30 m | +2.8 | -0.9 | +2.8 | 0.0 | 0.0 | +2.8 |  |
+| S4 | 60 m | -0.9 | -4.7 | +1.9 | -2.8 | -2.8 | +2.8 | -0.9 |
+| S4 | 30 m | +1.9 | -0.9 | +1.9 | 0.0 | -0.9 | +1.9 |  |
+| W1 | 60 m | -24.0 | -22.6 | -14.5 | -15.0 | -6.6 | -4.7 | -4.7 |
+| W1 | 30 m | -17.1 | -18.5 | -8.0 | -8.0 | -4.7 | -3.8 |  |
+| W2 | 60 m | -28.5 | -25.4 | -20.5 | -21.9 | -8.9 | -7.0 | -7.0 |
+| W2 | 30 m | -18.5 | -18.5 | -8.9 | -8.9 | -5.6 | -4.7 | -4.7 |
+| W3 | 60 m | -38.9 | -39.9 | -35.1 | -35.7 | -23.3 | -18.5 | -17.8 |
+| W3 | 30 m | -24.7 | -22.6 | -15.7 | -15.7 | -5.6 | -4.7 |  |
 <!-- end -->
 
-`wide` alone was not run. `two stages` on top of the setting moves the sills and the passes to the late side and was dropped.
+`wide` alone was not run. The column with `two stages` alone says nothing about a second-order step in time, for the reason
+given above; the last column has the sound pair, run after the review on 60 m cells, and on 30 m cells for S1 and W2 only.
 `velocity, at rest, wide` is at least as good as its parts on nearly every bed, and was measured in full.
 
 ## 6. The setting at four places of the grid
@@ -607,15 +622,18 @@ Against the plan's limits:
 - **Sill.** Limit: met at both cell sizes on all four beds. Halved against v0.7.0: on all four at 30 m, on two of four at 60 m
   (on S4 v0.7.0 had no error to halve at one place, and the setting is 2.8 % early there). Arrival at 1.05 times the limit: at
   30 m within 5 %; **at 60 m up to 87 % late on S1 and 34 % on S2**, where the plan allows 25 %. At 1.10 times: within 15 %.
-  v0.7.0 does not arrive at all at three of four places on S1. **Mended at 30 m, partly at 60 m.**
+  v0.7.0 does not arrive at all at three of four places on S1. **The limit and the arrival are within the plan's bounds at
+  30 m, and not at 60 m. By the plan's own words it is neither "mended" nor "partly mended", because limits of harm are
+  passed (section 7).**
 - **Pools.** Limit: not met at 60 m (up to 27 % early on W3, whose waves are four cells long), not met at 30 m by a little (up
   to 8 % where 3 % is allowed). Halved against v0.7.0 on every bed at 30 m and on two of three at 60 m. Arrival where the
   reference arrives: from 46 % early to 27 % late at 60 m, from 28 % early to 14 % late at 30 m. At 60 m the step counts for
   more than with v0.7.0: between CFL numbers 0.45 and 0.1 the arrival on W2 moves by 22 % (table of section 4.2), where the
-  plan allows 10 %. **Partly mended; at 60 m the sign of the error is no longer known.**
-- **Pass.** Not mended against either reference. Against the independent scheme some limits get better and the crossing of P2
-  where nothing should arrive stops at 30 m. Against this solver on fine cells no limit gets better, and most get worse by 1
-  to 7 hundredths.
+  plan allows 10 %. **Better at both cell sizes and inside no bound; at 60 m the sign of the error is no longer known. Not
+  "partly mended" in the plan's sense, for the same reason.**
+- **Pass.** Not mended. The first-surge limits get better on some beds, and the crossing of P2 where nothing should arrive
+  stops at 30 m. The limits for arriving at all move to the late side by more than the 0.01 that the plan allows: P1 from
+  +0.9 to +1.9 to +2.8 at 60 m, P3 from -0.9 to 0 to +1.9 to +2.8 at 60 m.
 
 ## 7. Harm
 
@@ -710,8 +728,8 @@ the right value is near zero:
 | 3. Mass | none |
 | 4. Smooth valleys | none: at most 0.54 % where 1 % is allowed |
 | 5. The slab beside a drop | **passed on one bed of five**: 244 m² against 123 m² at 60 m for one placing of the drop. On two other beds far less goes over than with v0.7.0 |
-| 6. Other faults | none: the drops change by at most 4 points, nearly all towards the reference; far from the limit every sill and pass is closer to the reference, and no arrival appears or vanishes. W2 at 60 m is up to 27 % late at 1.25 times the limit |
-| 7. The other side | **passed for the pass**, if this solver on fine cells is the reference: most limits 1 to 7 hundredths further to the late side. S4 at 60 m: 2.8 % early where v0.7.0 had -0.9 to +2.8 % |
+| 6. Other faults | none by the plan's bound of 2 points: the drops change by at most 4 points, nearly all towards the reference; far from the limit the sills are closer to the reference and no arrival appears or vanishes. Two get worse: P2 at half the head at 60 m, from 8 to 9 to 10 % late, and W2 at 60 m, up to 27 % late at 1.25 times the limit. On 60 m cells the setting lets 1.25 of the exact discharge over a smooth hump (section 3) |
+| 7. The other side | **passed for the pass**: the limits for arriving at all move 1 to 3 hundredths to the late side on P1 and P3 (section 6). S4 at 60 m: 2.8 % early where v0.7.0 had -0.9 to +2.8 % |
 | 8. Cost | none per step (1.01 and 1.04 times). It has no compiled form: as a switch it runs at the speed of the reference step |
 
 ## 8. The solver's own tests
@@ -775,65 +793,118 @@ drops on time, flow down a stepped bed at its own speed (two), and the discharge
 
 ## 9. The held-back beds
 
-(To come: the runs on the held-back beds are under way.)
+Fourteen beds were drawn by the program from the plan's ranges with the plan's seed: six sills, four passes and four wavy
+floors. They were run only after the setting was frozen by commit `150ad21`, for v0.7.0 and for the setting, with the grid
+at two places on 60 m cells and at one on 30 m cells. Their reference ran on 7.5 and 3.75 m cells only, so "settled" here
+means less than 1 % between those two, which is a harder test than in section 3; seven of the eighteen limits pass it, and
+the second table counts only those. The first shows all. Arrivals at fixed amounts and harm were not measured on these beds.
+
+**The held-back beds bear out the first ones, for the limits.** Sills: v0.7.0 needs 2.8 to 9.4 % too much water at 60 m and
+2.8 to 5.6 % at 30 m; the setting 0.9 to 3.7 % and at most 0.9 %. Pools: v0.7.0 is 19 to 44 % low at 60 m and 11 to 17 % at
+30 m; the setting is within 7 % on three of four beds at 60 m and within 3.7 % on all at 30 m. HW3, whose waves are four
+cells long at 60 m, stays 25 to 32 % low, as W3 did. Passes: as before, the first-surge limits come nearer to the reference
+and the limits for arriving at all move 1 to 5 hundredths to the late side.
 
 <!-- table held limits -->
 | Bed | Cells | v0.7.0 | velocity, at rest, wide |
 |---|---|---|---|
-| HP1, first surge (reference not settled) | 60 m | none | none |
-| HP1, first surge (reference not settled) | 30 m | none | none |
-| HP1 (reference not settled) | 60 m | none | none |
-| HP1 (reference not settled) | 30 m | none | none |
-| HP2, first surge (reference not settled) | 60 m | none | none |
-| HP2, first surge (reference not settled) | 30 m | none | none |
-| HP2 (reference not settled) | 60 m | none | none |
-| HP2 (reference not settled) | 30 m | none | none |
-| HP3, first surge (reference not settled) | 60 m | none | none |
-| HP3, first surge (reference not settled) | 30 m | none | none |
-| HP3 (reference not settled) | 60 m | none | none |
-| HP3 (reference not settled) | 30 m | none | none |
-| HP4, first surge (reference not settled) | 60 m | none | none |
-| HP4, first surge (reference not settled) | 30 m | none | none |
-| HP4 (reference not settled) | 60 m | none | none |
-| HP4 (reference not settled) | 30 m | none | none |
-| HS1 | 60 m | none | none |
-| HS1 | 30 m | none | none |
-| HS2 (reference not settled) | 60 m | none | none |
-| HS2 (reference not settled) | 30 m | none | none |
-| HS3 (reference not settled) | 60 m | none | none |
-| HS3 (reference not settled) | 30 m | none | none |
-| HS4 | 60 m | none | none |
-| HS4 | 30 m | none | none |
-| HS5 (reference not settled) | 60 m | none | none |
-| HS5 (reference not settled) | 30 m | none | none |
-| HS6 (reference not settled) | 60 m | none | none |
-| HS6 (reference not settled) | 30 m | none | none |
-| HW1 (reference not settled) | 60 m | none | none |
-| HW1 (reference not settled) | 30 m | none | none |
-| HW2 (reference not settled) | 60 m | none | none |
-| HW2 (reference not settled) | 30 m | none | none |
-| HW3 (reference not settled) | 60 m | none | none |
-| HW3 (reference not settled) | 30 m | none | none |
-| HW4 (reference not settled) | 60 m | none | none |
-| HW4 (reference not settled) | 30 m | none | none |
+| HP1, first surge (reference not settled) | 60 m | -3.7 | -1.9 to -0.9 |
+| HP1, first surge (reference not settled) | 30 m | -7.5 | -2.8 |
+| HP1 (reference not settled) | 60 m | +0.9 | +2.8 to +3.7 |
+| HP1 (reference not settled) | 30 m | 0.0 | +0.9 |
+| HP2, first surge (reference not settled) | 60 m | -8.4 to -7.5 | -5.6 to -4.7 |
+| HP2, first surge (reference not settled) | 30 m | -10.3 | -9.4 |
+| HP2 (reference not settled) | 60 m | -0.9 to +0.9 | +2.8 |
+| HP2 (reference not settled) | 30 m | -0.9 | 0.0 |
+| HP3, first surge (reference not settled) | 60 m | -5.6 to -4.7 | -5.6 to -3.7 |
+| HP3, first surge (reference not settled) | 30 m | -8.4 | -0.9 |
+| HP3 | 60 m | +0.9 | +2.8 |
+| HP3 | 30 m | 0.0 | +0.9 |
+| HP4, first surge (reference not settled) | 60 m | -6.6 to -5.6 | -1.9 |
+| HP4, first surge (reference not settled) | 30 m | -10.3 | -3.7 |
+| HP4 (reference not settled) | 60 m | -0.9 | +2.8 to +3.8 |
+| HP4 (reference not settled) | 30 m | -1.9 | +1.9 |
+| HS1 | 60 m | +2.8 to +3.7 | +0.9 to +1.9 |
+| HS1 | 30 m | +2.8 | +0.9 |
+| HS2 (reference not settled) | 60 m | +7.5 | +1.9 to +2.8 |
+| HS2 (reference not settled) | 30 m | +3.8 | 0.0 to +0.9 |
+| HS3 (reference not settled) | 60 m | +6.6 | +2.8 |
+| HS3 (reference not settled) | 30 m | +4.7 | +0.9 |
+| HS4 | 60 m | +8.4 to +9.4 | +0.9 to +2.8 |
+| HS4 | 30 m | +5.6 | +0.9 |
+| HS5 (reference not settled) | 60 m | +8.4 | +1.9 to +3.7 |
+| HS5 (reference not settled) | 30 m | +4.7 | +0.9 |
+| HS6 | 60 m | +4.7 | +1.9 to +2.8 |
+| HS6 | 30 m | +2.8 | +0.9 |
+| HW1 (reference not settled) | 60 m | -30.3 to -27.9 | +2.8 to +3.8 |
+| HW1 (reference not settled) | 30 m | -10.8 | +0.9 |
+| HW2 | 60 m | -27.3 to -24.7 | -7.0 to -6.6 |
+| HW2 | 30 m | -17.1 | -3.7 |
+| HW3 | 60 m | -43.6 to -36.3 | -31.5 to -25.4 |
+| HW3 | 30 m | -17.1 | -3.7 |
+| HW4 | 60 m | -19.9 to -19.2 | -4.7 to -2.8 |
+| HW4 | 30 m | -12.2 | -3.7 |
 <!-- end -->
 
 <!-- table held verdict -->
 | Rise | Setting | Settled beds | Worst at 60 m | at 30 m | Runs without a limit | Within the limit at 60 m | at 30 m | Beds with the error halved at 60 m | at 30 m |
 |---|---|---|---|---|---|---|---|---|---|
-| sill | v0.7.0 | 2 | none | none | 0 | no | no | 0 of 2 | 0 of 2 |
-| sill | velocity, at rest, wide | 2 | none | none | 0 | no | no | 0 of 2 | 0 of 2 |
+| pass | v0.7.0 | 1 | 0.9 | 0.0 | 0 | yes | yes | 0 of 1 | 0 of 1 |
+| pass | velocity, at rest, wide | 1 | 2.8 | 0.9 | 0 | yes | yes | 0 of 1 | 0 of 1 |
+| sill | v0.7.0 | 3 | 9.4 | 5.6 | 0 | no | no | 0 of 3 | 0 of 3 |
+| sill | velocity, at rest, wide | 3 | 2.8 | 0.9 | 0 | yes | yes | 2 of 3 | 3 of 3 |
+| pools | v0.7.0 | 3 | 43.6 | 17.1 | 0 | no | no | 0 of 3 | 0 of 3 |
+| pools | velocity, at rest, wide | 3 | 31.5 | 3.7 | 0 | no | no | 2 of 3 | 3 of 3 |
 <!-- end -->
 
 ## 10. What a second agent found
 
-(To come.)
+One fresh agent of the model `opus` was given the plan, the diff and the rules, and was asked to refute the work. It changed
+nothing in the repository. It repeated 22 runs of the record and got the same numbers. What it found, and what was done:
+
+1. **The doubt about the reference at a pass was wrong.** An earlier draft said that the independent scheme fails the exact
+   check of how high water climbs, that v0.7.0 on fine cells is the better reference at a pass, and that gap 252 is in doubt.
+   The agent wrote a third scheme (pressure in the flux, a plain slope term, no balancing of the bed): on 3.75 m cells it
+   gives the pass limits of the independent scheme within 0.01 on P1 to P3 and follows the exact climb. It also showed that
+   my reading of the check, the highest single cell, rewards a spike, and that my own table does not support the sentence for
+   1 m and 0.1 m of water. **Withdrawn** in sections 1, 3, 4.3, 11 and 13 and in ADR-0054; gap 252 stands. The third scheme
+   and its numbers are the agent's; they are not in the record and I did not repeat them.
+2. **"Pools: the cause is found" failed the plan's own rule.** `viscosity 0.25` had only been timed. The agent found its
+   limits at 60 m: 35 to 61 % of the error goes, which is "a part". It also pointed out that the switch is 55 % late well
+   above the limit, and that the sill's cure does not move the pools. **Corrected** in sections 1 and 4.2 and in the ADR.
+3. **`two stages` is not a second-order step**, and its bad result on the sill was the switch's own fault: each stage takes
+   gravity from the depth after its fluxes. Together with `gravity before` it is sound. **Corrected**: the switch is
+   relabelled in `solver_mend.py`, the conclusions drawn from it are withdrawn, and the sound pair was run afterwards: alone it
+   leaves the peak of S1 at 0.24 m at 60 m (v0.7.0: 0.28 m; table of section 4.1), and on top of the setting the sills at
+   60 m are within 2.8 % and the pools a little nearer than with the setting, but the passes are 7 to 8 hundredths late
+   (last column of the table in section 5). So a sound second-order step in time keeps what the setting gains at a sill and
+   behind pools and does not mend a pass; it was run with the grid at one place, mostly at 60 m, and its tests were not run.
+4. **Harm was reported too kindly.** Far from the limit P2 at 60 m gets worse, not better; the limits of a pass for arriving at
+   all move to the late side against the planned reference too; the setting lets too much over a hump on 60 m cells.
+   **Corrected** in sections 3, 6 and 7.
+5. **"Partly mended" was used against the plan's definition**, which asks that no limit of harm is passed. **Corrected** in
+   section 6 and the ADR.
+6. **"The hand-over removes the whole error" was too much**: the arrival stays 11 to 26 % late and the peak comes too high.
+   **Corrected** in sections 1 and 4.1 and in the ADR, whose option D now says "little" and "one bed".
+7. **Three sentences on single switches went beyond the table** (`no hold` and `all slope` do change the sill; the ground of a
+   cell counts for more than "a few hundredths"; `slopes at rest` removes a tenth on W3, not a quarter). **Corrected.**
+8. **The reference does not come to rest on coarse cells under friction**, and the page did not say so. **Added** to section 3.
+9. **`count` on an empty work folder crashed.** **Mended**, with the cause: the part `far` now skips a bed without a reference.
+10. **`check` failed while the record was being added to.** It passes on the committed record; a test holds it.
+
+What it tried without finding a fault: the formula of the exact climb and the moment up to which it holds; `slopes at rest`,
+`wide slopes` and the order of the switches, by reading; v0.7.0 after a switched block, equal on S1; the limit search against
+the arrivals at fixed amounts; the rules of the verdict table; that mass and momentum are kept in a hand-over; the references
+of S1, S2 and W2 against its third scheme (within 2 %); `viscosity 0.25` on S1, which supports the sill's cause (6.6 to 0.9 %).
+
+What it did not reach: the held-back beds; the solver's own tests under the setting and the figures quoted from their
+messages; repeats of switched runs at 30 m; the cost; the wall. **Nobody has checked those but me.**
 
 ## 11. What I expected, and what came
 
 | | Expected in the plan | Came |
 |---|---|---|
-| 1 | The reference's limits settle on S1, S2 and the passes; an even chance on the rest; it creeps less than 3 m² | **Right** as far as it goes: all settle. **But it is no reference at a pass**, which I did not expect |
+| 1 | The reference's limits settle on S1, S2 and the passes; an even chance on the rest; it creeps less than 3 m² | **Right**: all settle |
 | 2 | Pass: handing over at the crest leaves four fifths of the early arrival; it arises on the level reach beyond | **Wrong.** It arises while the body of the surge crosses the crest; handed over after 40 s nothing is left |
 | 2 | The first-surge limit of v0.7.0 is within 0.05 of the reference's at every cell size | **Wrong**: up to 0.094 away, and further on finer cells |
 | 2 | No mend for the pass at 60 and 30 m | **Right** |
@@ -841,7 +912,7 @@ drops on time, flow down a stepped bed at its own speed (two), and the discharge
 | 3 | The independent scheme on 60 m cells is late too, by less than half as much | **Half right**: its peak at the station is lower and its arrival later, by less; its limit on 60 m cells is 3 % *below* its own fine one on S1 |
 | 3 | "At the rise" and "on the way" two chances in five each | **On the way** |
 | 4 | Pools: the error grows wave by wave | **Not measured as such**: the water passes all seven marks in every run; the marks' times are in the record and on no table |
-| 4 | Two stages take away two thirds of what the CFL number does; a twin without friction gains energy | **Wrong** twice: two stages change nothing, and no energy is gained |
+| 4 | Two stages take away two thirds of what the CFL number does; a twin without friction gains energy | **Not tried fairly** (the switch is not sound), and **wrong**: no energy is gained |
 | 4 | The independent scheme on 60 m cells lets water through too | **Right** at 60 m, not at 30 m |
 | 5 | Three chances in five that no mend meets its limit at four places at 60 m | **That is what came** for pools and pass; the sill's limit is met, its arrival just above the limit is not |
 
@@ -860,7 +931,9 @@ drops on time, flow down a stepped bed at its own speed (two), and the discharge
 7. **Not measured**: the head and the discharge at foot and crest over time; the length of the front; arrivals at 1.02 and 0.95
    times the limit; W4, the diagonal channel (the solver's own pool tests of section 8 run in it).
 8. **Causes were switched on P2, S1 and W2 only**, with the grid at one place; CFL numbers 0.3 and 0.05 were left out.
-9. **The held-back beds** were run with the grid at two places, not four, and without arrivals at fixed amounts (section 9).
+9. **The held-back beds** were run with the grid at two places on 60 m cells and at one on 30 m cells, not four, and without
+   arrivals at fixed amounts (section 9). They were first started with two places at 30 m as well and cut back for time; the
+   runs already made at the second place are in the record and are not counted.
 10. **The cost of a step** was measured while the machine was busy with other work, not alone.
 11. Before the long runs the load of the machine was above 14 for the whole hour I waited; the runs then went ahead at the
     lowest priority.
@@ -870,7 +943,10 @@ drops on time, flow down a stepped bed at its own speed (two), and the discharge
 - Everything is one-dimensional flow along the grid on made-up beds. A real river bed is neither.
 - The setting runs only as a switch on the reference step. It has no compiled form and was never run on a real valley or an
   event, so nothing is known about its cost or its effect on the benchmark.
-- Whether v0.7.0 crosses a pass too early or too late is open (section 4.3).
+- The third scheme and the other runs of the second agent (section 10) are not in the record and their programs are not in
+  the repository. I did not repeat them.
+- `two stages` is not a sound second-order step, so a second-order step in time at wet fronts, which the task named as an
+  idea, has not been tried.
 - The hand-over runs and the single switches were made with the grid at one place.
 - No person has reviewed the plan, the programs, the record or this page.
 
@@ -885,4 +961,15 @@ python scripts/runout_sill_mend_report.py page
 python scripts/runout_sill_mend_report.py check
 ```
 
-The parts have to run in that order: the later ones start from the reference's limits.
+The parts have to run in that order: the later ones start from the reference's limits. `sound` was run last. What it cost:
+
+<!-- table cost -->
+|  |  |
+|---|---|
+| Runs in the record | 2023 |
+| Runs that failed | 0 |
+| Processor time of those runs, hours | 10.6 |
+<!-- end -->
+
+The trials before the first part, the solver's tests and the second agent's runs are not in that figure; together they took
+an estimated two to three hours more, inside the 20 that were allowed.
