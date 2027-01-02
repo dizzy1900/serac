@@ -226,17 +226,21 @@ def outflow(data: Record) -> None:
 
 
 def steady(data: Record) -> None:
-    section("steady", "The river before the flood: m³/s across each line when the dam fails")
+    section("steady", "The river before the flood: m³/s across each line in the first 6 hours")
     lines = ("above_idaho_falls", "shelley", "blackfoot")
     head("Run", "Let in", *(NAMES[p] for p in lines))
     let_in = data["river_before_the_flood_ft3_s"]["shelley"] * CUBIC_FOOT
     for cell in (120, 60):
         r = runs(cell).get("river")
-        if r is None:
+        if r is None or "passed_m3" not in r:
             continue
-        columns = r["discharge_m3_s"]["columns"]
-        first = r["discharge_m3_s"]["rows"][0]
-        row(f"river, {cell} m", f"{let_in:.0f}", *(f"{first[columns.index(p)]:.0f}" for p in lines))
+        columns, rows = r["passed_m3"]["columns"], r["passed_m3"]["rows"]
+        last = next(x for x in rows if x[0] >= 6.0)
+        row(
+            f"river, {cell} m",
+            f"{let_in:.0f}",
+            *(f"{last[columns.index(p)] / (3600.0 * last[0]):.0f}" for p in lines),
+        )
 
 
 def reaches(data: Record) -> None:
@@ -295,8 +299,11 @@ def peaks(data: Record) -> None:
         for p in places:
             q, t = r["peaks"][p]["m3_s"], r["peaks"][p]["h"]
             late = t > r["run"]["simulated_h"] - 1.0
-            # the first runs measured these two on lines that part of the flood passed beside
-            short = "at least " if "lines" not in r and p in ("canyon", "shelley") else ""
+            # by the momentum along a line, and in the first runs on lines that were too short
+            old = "passed_m3" not in r
+            short = (
+                "over " if "lines" not in r and p in ("canyon", "shelley") else "~" if old else ""
+            )
             cells.append(f"{short}{q / 1e3:.2f} at {t:.1f} h" + (" (still rising)" if late else ""))
         row(key, *cells)
 

@@ -16,7 +16,6 @@ from types import ModuleType
 
 import numpy as np
 import pytest
-from scipy import ndimage
 
 
 def _script(repo_root: Path, name: str) -> ModuleType:
@@ -87,13 +86,9 @@ def test_no_water_can_pass_beside_a_line(run: ModuleType) -> None:
     near Shelley while 208 million left by the outlet below it. An independent check found it."""
     for cell in (120, 60):
         land = run.ground(cell, False)
-        for name, (kind, at, low, high) in run.Gauges(land, np.zeros_like(land.bed)).lines.items():
-            left = land.mask.copy()
-            left[(at, slice(low, high)) if kind == "row" else (slice(low, high), at)] = False
-            parts, _ = ndimage.label(left)
-            above = set(parts[land.near(*run.DAM, 100.0)]) - {0}
-            assert above, name
-            assert above.isdisjoint(set(parts[land.outflow]) - {0}), (cell, name)
+        for name, above in run.Gauges(land, np.zeros_like(land.bed)).above.items():
+            assert above[land.near(*run.DAM, 100.0)].all(), (cell, name)
+            assert not above[land.outflow].any(), (cell, name)
 
 
 def _flat(run: ModuleType, n: int = 20) -> object:
@@ -118,6 +113,28 @@ def test_a_discharge_is_summed_over_the_line_and_only_inside_the_window(
     small = np.full((6, 15), 1.0)
     assert gauges.discharge("r", part, small, small) == pytest.approx(300.0)  # columns 5, 6, 7
     assert gauges.discharge("r", (slice(0, 5), slice(0, 20)), small, small) == 0.0
+
+
+def test_what_crossed_a_line_is_what_was_let_in_less_what_stands_above(
+    run: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(run, "PLACES", {"p": ("disc", 1050.0, 950.0, 10.0)})
+    monkeypatch.setattr(run, "LINES", {"r": ("row", 950.0, 0.0, 2000.0)})
+    land = _flat(run)
+    land.outflow[19] = True
+    source = np.zeros((20, 20), dtype=bool)
+    source[2, 3:5] = True
+    graph = run.Hydrograph((0.0, 1000.0), (30.0, 30.0))
+    gauges = run.Gauges(land, np.zeros((20, 20)), [run.Source(source, graph)])
+    assert int(gauges.above["r"].sum()) == 10 * 20  # rows 0 to 9; the line is row 10
+    h, still = np.zeros((20, 20)), np.zeros((20, 20))
+    window = (slice(0, 20), slice(0, 20))
+    gauges.watch(0.0, window, h, still, still)
+    h[2, 3] = 0.4  # 4,000 of the 9,000 m3 let in stand above the line, the rest lies below it
+    h[15, 3] = 0.5
+    gauges.watch(300.0, window, h, still, still)
+    assert gauges.passed[-1][1] == pytest.approx(5000.0)
+    assert run.peaks_of(gauges.passed)["r"]["m3_s"] == round(5000.0 / 300.0)
 
 
 def test_arrival_is_a_rise_over_what_lay_there(

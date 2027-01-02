@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 import rasterio
 from numpy.typing import NDArray
+from scipy import ndimage
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO / "src") not in sys.path:
@@ -61,7 +62,7 @@ HOURS_RIVER_60M = 28.0
 """The plan said 40 hours for four runs at 60 m. A run cost three times what was estimated, so two
 are made, and they end when the front has passed the last gauge (`LONG_FLOOD.md`, section 8)."""
 SPIN_UP_H = 72.0
-SAMPLE_S = 600.0
+SAMPLE_S = 300.0
 
 PLACES: dict[str, tuple[Any, ...]] = {
     "canyon": ("floor", 453700.0, 4862950.0, 200.0),
@@ -89,9 +90,11 @@ LINES: dict[str, tuple[str, float, float, float]] = {
     "blackfoot": ("column", 377100.0, 4769000.0, 4783500.0),
 }
 """Lines of cells from edge to edge of the corridor, so that the whole flood crosses them: along a
-row (west to east) or a column (south to north). The discharge is the sum of the momentum across it,
-whatever the angle of the flow. In the first six runs the lines at the canyon and near Shelley were
-too short, and part of the flood passed beside them; those records have no entry `lines`."""
+row (west to east) or a column (south to north). What has crossed a line is exact: the water let in
+above it less the water that stands above it. The sum of the momentum along the line is kept beside
+it, and is too small (`LONG_FLOOD.md`, section 6). The first runs have only that sum (no entry
+`passed_m3`), and in six of them the lines at the canyon and near Shelley were too short as well
+(no entry `lines`)."""
 LINES_NOTE = "every line runs from edge to edge of the corridor"
 
 DAM = (456150.0, 4861600.0)
@@ -236,11 +239,15 @@ class Gauges:
 
     land: Ground
     start: F64
+    sources: list[Source] = field(default_factory=list)
     first: dict[str, list[F64]] = field(default_factory=dict)
     cells: dict[str, tuple[CELLS, CELLS]] = field(default_factory=dict)
     rise: dict[str, F64] = field(default_factory=dict)
     series: list[list[float]] = field(default_factory=list)
     peak: dict[str, list[float]] = field(default_factory=dict)
+    above: dict[str, BOOL] = field(default_factory=dict)
+    passed: list[list[float]] = field(default_factory=list)
+    at_first: dict[str, float] = field(default_factory=dict)
     due: float = 0.0
     told: float = 0.0
 
@@ -257,6 +264,30 @@ class Gauges:
             along, across = (x, self.land.north - at) if kind == "row" else (y, at - self.land.west)
             on = np.nonzero((along >= low) & (along <= high))[0]
             self.lines[name] = (kind, int(across / self.land.dx), int(on[0]), int(on[-1]) + 1)
+            self.above[name] = self.upstream(name)
+
+    def upstream(self, name: str) -> BOOL:
+        """The cells above a line, without the line: those not joined to the outlet."""
+        kind, at, low, high = self.lines[name]
+        left = self.land.mask.copy()
+        left[(at, slice(low, high)) if kind == "row" else (slice(low, high), at)] = False
+        parts, _ = ndimage.label(left)
+        below = set(parts[self.land.outflow].tolist())
+        out: BOOL = left & ~np.isin(parts, list(below - {0}))
+        return out
+
+    def count(self, t: float, window: tuple[slice, slice], h: F64) -> list[float]:
+        """What has crossed each line since the first call, m3."""
+        out = []
+        for name, above in self.above.items():
+            stands = float(h[above[window]].sum()) * self.land.dx**2
+            let_in = sum(
+                s.hydrograph.volume_until(t) * float((s.cells & above).sum()) / float(s.cells.sum())
+                for s in self.sources
+            )
+            self.at_first.setdefault(name, let_in - stands)
+            out.append(let_in - stands - self.at_first[name])
+        return out
 
     def discharge(self, name: str, window: tuple[slice, slice], hu: F64, hv: F64) -> float:
         kind, at, low, high = self.lines[name]
@@ -288,6 +319,9 @@ class Gauges:
                 self.peak[name] = [q, t]
         if t >= self.due:
             self.series.append([round(t / 3600.0, 3), *(round(q) for q in flows)])
+            self.passed.append(
+                [round(t / 3600.0, 4), *(round(v) for v in self.count(t, window, h))]
+            )
             self.due += SAMPLE_S
         if t >= self.told:
             sys.stdout.write(f"  {t / 3600.0:.1f} h at {time.strftime('%H:%M')}\n")
@@ -313,6 +347,18 @@ class Gauges:
                 }
             out[name] = row
         return out
+
+
+def peaks_of(passed: list[list[float]]) -> dict[str, dict[str, float]]:
+    """The largest mean discharge over one interval of `passed`, and the middle of that interval."""
+    table = np.array(passed)
+    out = {}
+    for column, name in enumerate(LINES, start=1):
+        rate = np.diff(table[:, column]) / (np.diff(table[:, 0]) * 3600.0)
+        top = int(np.argmax(rate))
+        middle = 0.5 * (table[top, 0] + table[top + 1, 0])
+        out[name] = {"m3_s": round(float(rate[top])), "h": round(float(middle), 3)}
+    return out
 
 
 def solver(
@@ -474,14 +520,15 @@ def run(cell: int, name: str, hours: float | None = None) -> dict[str, Any]:
         momentum = {"initial_hu": kept["hu"], "initial_hv": kept["hv"]}
         sources += river_sources(land, hours)
         record["river_before"] = facts(before)
-    gauges = Gauges(land, start)
+    gauges = Gauges(land, start, sources)
     result = solver(land, sources, xi, hours, gauges.watch).run(start, **momentum)
     rise = result.max_depth - start
     record.update(
         {
             "run": facts(result),
             "places": gauges.record(),
-            "peaks": {
+            "peaks": peaks_of(gauges.passed),
+            "peaks_by_momentum": {
                 k: {"m3_s": round(q), "h": round(t / 3600.0, 3)}
                 for k, (q, t) in gauges.peak.items()
             },
@@ -490,6 +537,7 @@ def run(cell: int, name: str, hours: float | None = None) -> dict[str, Any]:
             "at_the_closed_edge_km2": round(leaned_on_the_edge(land, rise), 2),
             "cross_sections": high_water(land, result.max_depth),
             "discharge_m3_s": {"columns": ["h", *LINES], "rows": gauges.series},
+            "passed_m3": {"columns": ["h", *LINES], "rows": gauges.passed},
         }
     )
     return record
@@ -498,14 +546,15 @@ def run(cell: int, name: str, hours: float | None = None) -> dict[str, Any]:
 def write(record: dict[str, Any]) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{record['cell_m']}m_{record['case']}.json"
-    series = record["discharge_m3_s"]
-    rows = ",\n   ".join(json.dumps(r) for r in series["rows"])
-    text = json.dumps({**record, "discharge_m3_s": None}, indent=1)
-    columns = json.dumps(series["columns"])
-    text = text.replace(
-        '"discharge_m3_s": null',
-        f'"discharge_m3_s": {{\n  "columns": {columns},\n  "rows": [\n   {rows}\n  ]\n }}',
-    )
+    tables = ("discharge_m3_s", "passed_m3")
+    text = json.dumps({**record, **dict.fromkeys(tables)}, indent=1)
+    for name in tables:
+        rows = ",\n   ".join(json.dumps(r) for r in record[name]["rows"])
+        columns = json.dumps(record[name]["columns"])
+        text = text.replace(
+            f'"{name}": null',
+            f'"{name}": {{\n  "columns": {columns},\n  "rows": [\n   {rows}\n  ]\n }}',
+        )
     path.write_text(text + "\n", encoding="utf-8")
     sys.stdout.write(f"wrote {path.name}\n")
     return path
