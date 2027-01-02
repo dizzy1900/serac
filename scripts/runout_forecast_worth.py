@@ -729,6 +729,48 @@ def sweep_part(count: int = SWEEP_VALLEYS) -> Result:
     }
 
 
+WIDTHS = (0.25, 0.5, 1.0, 1.5, 2.0, 3.0)
+WIDTH_VALLEYS = 400
+
+
+def width_part(count: int = WIDTH_VALLEYS) -> Result:
+    """What if the spread were narrower or wider? The truth's arrivals of the sweep's valleys,
+    stretched in the logarithm about their median, and a solver wrong by `b` everywhere. By the
+    closed form only, which the sweep checks at a stretch of 1. Not in the plan: added to answer
+    "as a function of the width" beyond the widths that the selections happen to have."""
+    law = measured_errors()["sill"]["law"]["constant"]
+    miss: dict[tuple[float, float, str], list[float]] = {}
+    ratio: dict[float, list[float]] = {w: [] for w in WIDTHS}
+    for i in range(count):
+        rng = np.random.default_rng([SEED, 2, i])
+        valley = valley_of(rng, ("even",) * int(rng.integers(6, 13)), law)
+        draws(rng, LIBRARY)
+        truth = travel(valley, *draws(rng, TRUTHS), law=law)[:, -1]
+        logs = np.log(truth[np.isfinite(truth)])
+        for stretch in WIDTHS:
+            wide = np.median(logs) + stretch * (logs - np.median(logs))
+            low, high = np.quantile(wide, [0.05, 0.95])
+            ratio[stretch].append(float(np.exp(high - low)))
+            for b in SWEEP_B:
+                miss.setdefault((stretch, b, "early"), []).append(
+                    float((wide < low + math.log1p(b)).mean())
+                )
+                miss.setdefault((stretch, b, "late"), []).append(
+                    float((wide > high + math.log1p(b)).mean())
+                )
+    return {
+        "valleys": count,
+        "b": list(SWEEP_B),
+        "stretch": list(WIDTHS),
+        "truth_late_over_early": [round(float(np.median(ratio[w])), 2) for w in WIDTHS],
+        "miss": {
+            f"{w}|{side}": [round(float(np.mean(miss[(w, b, side)])), 4) for b in SWEEP_B]
+            for w in WIDTHS
+            for side in ("early", "late")
+        },
+    }
+
+
 def breaking(b: list[float], miss: list[float], level: float, late_side: bool) -> float | None:
     """The smallest error of one sign at which a miss rate passes `level`, between those tried."""
     order = [i for i, x in enumerate(b) if (x >= 0.0) == late_side or x == 0.0]
@@ -901,6 +943,56 @@ def conditioned_part(count: int = CONDITIONED_VALLEYS) -> Result:
     return out
 
 
+CONDITIONED_B = (-0.2, -0.1, -0.05, -0.03, -0.02, -0.01, 0.0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2)
+CONDITIONED_SWEEP_VALLEYS = 200
+
+
+def conditioned_sweep_part(count: int = CONDITIONED_SWEEP_VALLEYS) -> Result:
+    """Even valleys. The solver is right as far as the first place and wrong by `b` on the way from
+    there to the last: what that does to a forecast that is conditioned on the first place. Not in
+    the plan; added to put a number on "an error that depends on the ground"."""
+    law = measured_errors()["sill"]["law"]["constant"]
+    hits = {b: {"early": 0, "late": 0, "judged": 0, "none": 0, "few": 0} for b in CONDITIONED_B}
+    width = []
+    for i in range(count):
+        rng = np.random.default_rng([SEED, 6, i])
+        valley = valley_of(rng, ("even",) * int(rng.integers(6, 13)), law)
+        run = travel(valley, *draws(rng, LIBRARY), law=law)
+        truth = travel(valley, *draws(rng, 4 * CONDITIONED_TRUTHS), law=law)
+        both = np.flatnonzero(np.isfinite(truth[:, 0]) & np.isfinite(truth[:, -1]))
+        for b in CONDITIONED_B:
+            with np.errstate(invalid="ignore"):
+                below = run[:, 0] + (run[:, -1] - run[:, 0]) * (1.0 + b)
+            below = np.where(below <= HORIZON_S, below, np.inf)
+            tally = hits[b]
+            for k in both[:CONDITIONED_TRUTHS]:
+                chosen = (run[:, 0] >= truth[k, 0] * (1.0 - WINDOW)) & (
+                    run[:, 0] <= truth[k, 0] * (1.0 + WINDOW)
+                )
+                if not chosen.any():
+                    tally["none"] += 1
+                    continue
+                found = bounds(below[chosen])
+                if found is None:
+                    tally["few"] += 1
+                    continue
+                tally["judged"] += 1
+                tally["early"] += bool(truth[k, -1] < found[0])
+                tally["late"] += bool(truth[k, -1] > found[2])
+                if b == 0.0:
+                    width.append(found[2] / found[0])
+    return {
+        "valleys": count,
+        "b": list(CONDITIONED_B),
+        "early": [round(hits[b]["early"] / hits[b]["judged"], 4) for b in CONDITIONED_B],
+        "late": [round(hits[b]["late"] / hits[b]["judged"], 4) for b in CONDITIONED_B],
+        "judged": [hits[b]["judged"] for b in CONDITIONED_B],
+        "no_simulation_fits": hits[0.0]["none"],
+        "too_few_for_a_bound": hits[0.0]["few"],
+        "late_over_early_bound": _spread_of(width),
+    }
+
+
 BRANCH_VALLEYS = 1500
 GAPS = ((0.10, 0.20), (0.20, 0.50), (0.50, math.inf))
 BRANCH_KINDS = {
@@ -987,9 +1079,11 @@ def check_part() -> Result:
 
 PARTS: dict[str, Callable[[], Result]] = {
     "sweep": sweep_part,
+    "width": width_part,
     "share": share_part,
     "conditioned": conditioned_part,
     "branches": branches_part,
+    "conditioned sweep": conditioned_sweep_part,
     "check": check_part,
     **{f"family {name}": (lambda name=name: family_part(name)) for name in FAMILIES},
 }
@@ -1010,14 +1104,19 @@ def strip_draws() -> dict[str, tuple[F64, F64, F64]]:
     return {name: draws(rng, STRIP_DRAWS) for name in STRIPS}
 
 
-def run_strip_draw(name: str, index: int) -> Result:
+def run_strip_draw(
+    name: str,
+    index: int,
+    drawn: tuple[F64, F64, F64] | None = None,
+    schemes: tuple[tuple[str, float], ...] | None = None,
+) -> Result:
     """One draw on one strip, by the three schemes. The imports are the solver's own tools."""
     import runout_cell_size as cell_size
     import runout_sill_core as core
 
     bed, depth = STRIPS[name]
     ground, length, stations = cell_size.valley(bed)
-    volume, mu, xi = (float(x[index]) for x in strip_draws()[name])
+    volume, mu, xi = (float(x[index]) for x in (drawn or strip_draws()[name]))
     strip = core.Strip(
         ground=ground,
         length=length,
@@ -1036,7 +1135,7 @@ def run_strip_draw(name: str, index: int) -> Result:
         "xi": xi,
         "depth_m": strip.depth,
     }
-    for scheme, dx in SCHEMES:
+    for scheme, dx in schemes or SCHEMES:
         began = time.process_time()
         found = core.run_strip(strip, scheme, dx)
         out[f"{scheme} {dx:g}"] = {
@@ -1145,6 +1244,107 @@ def _left_one_out(run: F64, truth: F64) -> Result:
     }
 
 
+# -- world (b), added: a library of the registered size on the same strips -------------------------
+
+FULL: dict[str, tuple[int, int, tuple[tuple[str, float], ...]]] = {
+    "library": (LIBRARY, 7, (("solver", 60.0), ("solver", 30.0))),
+}
+"""Not in the plan: added because a run of the solver on a strip costs a second or two. 640 draws
+of their own, run by the solver at 60 and 30 m, give the bounds of the registered rule; the truths
+are the reference runs of the plan's 96 draws, which are other draws."""
+FULL_JUDGED = ("whole", "A", "B", "class 1", "class 4")
+
+
+def full_draws(name: str, which: str) -> tuple[F64, F64, F64]:
+    count, number, _ = FULL[which]
+    return draws(np.random.default_rng([SEED, number, sorted(STRIPS).index(name)]), count)
+
+
+def run_full_draw(name: str, which: str, index: int) -> Result:
+    found = run_strip_draw(name, index, full_draws(name, which), FULL[which][2])
+    out: Result = {"strip": name, "set": which, "index": index}
+    cost = 0.0
+    for scheme, dx in FULL[which][2]:
+        key = f"{scheme} {dx:g}"
+        out[key] = [None if t is None else round(t, 2) for t in found[key]["arrival_s"]]
+        cost += found[key]["cpu_s"]
+    out["cpu_s"] = round(cost, 1)
+    return out
+
+
+def full_summary(rows: list[Result], planned: list[Result]) -> Result:
+    """The registered rule on real runs: bounds from the library, misses counted over the truths,
+    which are the reference runs of the plan's draws."""
+    out: Result = {}
+    for name in STRIPS:
+        sets: dict[str, list[Result]] = {
+            which: sorted(
+                (r for r in rows if r["strip"] == name and r["set"] == which),
+                key=lambda r: r["index"],
+            )
+            for which in FULL
+        }
+        mine = sorted((r for r in planned if r["strip"] == name), key=lambda r: r["index"])
+        if [r["index"] for r in sets["library"]] != list(range(LIBRARY)) or not mine:
+            continue
+
+        def times(which: str, key: str, of: dict[str, list[Result]] = sets) -> F64:
+            return np.asarray([[math.inf if t is None else t for t in r[key]] for r in of[which]])
+
+        runs = {60: times("library", "solver 60"), 30: times("library", "solver 30")}
+        truth = np.asarray(
+            [[math.inf if t is None else t for t in r["reference 3.75"]["arrival_s"]] for r in mine]
+        )
+        volume, mu, _ = full_draws(name, "library")
+        true = tuple(np.asarray([r[k] for r in mine]) for k in ("volume_m3", "mu"))
+        library, fresh = populations(volume, mu), populations(true[0], true[1])
+        early, late = allowance(runs[60][:PAIRS], runs[30][:PAIRS])
+        stations = []
+        for j in range(truth.shape[1]):
+            here: Result = {
+                "allowance": [round(float(early[j]), 4), round(float(late[j]), 4)],
+                "truth_arrives": int(np.isfinite(truth[:, j]).sum()),
+            }
+            arrives = truth[np.isfinite(truth[:, j]), j]
+            here["truth_late_over_early"] = (
+                None
+                if arrives.size < 40
+                else round(float(np.quantile(arrives, 0.95) / np.quantile(arrives, 0.05)), 3)
+            )
+            for forecast in FORECASTS:
+                run = runs[30 if forecast.startswith("30") else 60][:, j]
+                widen = (float(early[j]), float(late[j])) if "with the" in forecast else (0.0, 0.0)
+                entry: Result = {}
+                for group in FULL_JUDGED:
+                    found = bounds(run[library[group]], *widen)
+                    real = truth[fresh[group], j]
+                    real = real[np.isfinite(real)]
+                    entry[group] = (
+                        None
+                        if found is None or real.size < MIN_ARRIVED_FOR_TAIL
+                        else {
+                            "truths": int(real.size),
+                            "before_the_early_bound": int((real < found[0]).sum()),
+                            "after_the_late_bound": int((real > found[2]).sum()),
+                        }
+                    )
+                share, low, high = share_limits(np.isfinite(run), library["A"])
+                entry["share"] = [
+                    round(share, 4),
+                    round(float(np.isfinite(truth[:, j]).mean()), 4),
+                    round(low, 4),
+                    round(high, 4),
+                ]
+                here[forecast] = entry
+            stations.append(here)
+        out[name] = {
+            "stations": stations,
+            "truths": len(mine),
+            "cpu_s": round(sum(r["cpu_s"] for which in FULL for r in sets[which]), 0),
+        }
+    return out
+
+
 # -- the record ------------------------------------------------------------------------------------
 
 
@@ -1158,6 +1358,11 @@ def make_record(work: Path) -> Result:
     rows = [
         json.loads(line)
         for path in sorted(work.glob("strip_*.jsonl"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    full = [
+        json.loads(line)
+        for path in sorted(work.glob("full_*.jsonl"))
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
     return {
@@ -1195,6 +1400,14 @@ def make_record(work: Path) -> Result:
             "schemes": [f"{s} {dx:g}" for s, dx in SCHEMES],
             "rows": rows,
             "summary": strips_summary(rows),
+            "full": {
+                "sets": {
+                    k: {"draws": v[0], "schemes": [f"{s} {dx:g}" for s, dx in v[2]]}
+                    for k, v in FULL.items()
+                },
+                "rows": full,
+                "summary": full_summary(full, rows),
+            },
         },
     }
 
@@ -1267,6 +1480,36 @@ def t_sweep(record: Result, side: str) -> str:
             "Selection",
             "Late over early bound of the truth",
             *(f"{100 * b:+.0f} %" for b in sweep["b"]),
+        ],
+        rows,
+    )
+
+
+def t_width(record: Result) -> str:
+    found = record["world_a"]["width"]
+    at = [found["b"].index(b) for b in (0.05, 0.1, 0.2, 0.5)]
+    rows = []
+    for w, ratio in zip(found["stretch"], found["truth_late_over_early"], strict=True):
+        early, late = found["miss"][f"{w}|early"], found["miss"][f"{w}|late"]
+        rows.append(
+            [
+                f"{ratio:.1f}",
+                *(pc(early[i], 1) for i in at),
+                pc(breaking(found["b"], early, KEPT[1], True), 1),
+                pc(breaking(found["b"], early, BROKEN, True), 1),
+                pc(breaking(found["b"], late, BROKEN, False), 1),
+            ]
+        )
+    return table(
+        [
+            "Late over early bound of the truth",
+            "Early bound missed at 5 % late",
+            "10 % late",
+            "20 % late",
+            "50 % late",
+            "Early bound strained from a lateness of",
+            "broken from",
+            "Late bound broken from an earliness of",
         ],
         rows,
     )
@@ -1561,6 +1804,14 @@ def t_conditioned(record: Result) -> str:
     )
 
 
+def t_conditioned_sweep(record: Result) -> str:
+    found = record["world_a"]["conditioned sweep"]
+    return table(
+        ["Bound", *(f"{100 * b:+.0f} %" for b in found["b"])],
+        [[side, *(pc(m, 1) for m in found[side])] for side in ("early", "late")],
+    )
+
+
 def t_branches(record: Result) -> str:
     found = record["world_a"]["branches"]
     rows = []
@@ -1686,12 +1937,44 @@ def t_strip_spread(record: Result) -> str:
     )
 
 
+def t_full(record: Result) -> str:
+    rows = []
+    for name, found in record["world_b"]["full"]["summary"].items():
+        for j, here in enumerate(found["stations"]):
+            for forecast in FORECASTS:
+                entry = here[forecast]
+                cells = []
+                for group in FULL_JUDGED:
+                    got = entry[group]
+                    cells.append(
+                        "none"
+                        if got is None
+                        else f"{got['before_the_early_bound']} and {got['after_the_late_bound']} "
+                        f"of {got['truths']}"
+                    )
+                share = entry["share"]
+                rows.append(
+                    [name, f"{j + 1}", forecast, *cells, f"{share[0]:.2f} against {share[1]:.2f}"]
+                )
+    return table(
+        [
+            "Strip",
+            "Station",
+            "Forecast",
+            *(f"{g}: before the early bound and after the late" for g in FULL_JUDGED),
+            "Share that arrive, forecast against truth",
+        ],
+        rows,
+    )
+
+
 def tables(record: Result) -> dict[str, str]:
     made = {
         "errors": t_errors(record),
         "sweep early": t_sweep(record, "early"),
         "sweep late": t_sweep(record, "late"),
         "breaks": t_breaks(record),
+        "width": t_width(record),
         "scatter": t_scatter(record),
         "closed": t_closed(record),
         "only 60": t_only_60(record),
@@ -1704,11 +1987,14 @@ def tables(record: Result) -> dict[str, str]:
         "rise": t_rise(record),
         "conditioned": t_conditioned(record),
         "branches": t_branches(record),
+        "conditioned sweep": t_conditioned_sweep(record),
         "widening": t_widening(record),
     }
     if record["world_b"]["summary"]:
         made["strips"] = t_strips(record)
         made["strip spread"] = t_strip_spread(record)
+    if record["world_b"]["full"]["summary"]:
+        made["full"] = t_full(record)
     return made
 
 
@@ -1740,6 +2026,12 @@ def main() -> None:
     strips.add_argument("--first", type=int, default=0)
     strips.add_argument("--last", type=int, default=STRIP_DRAWS)
     strips.add_argument("--work", type=Path, required=True)
+    whole = sub.add_parser("full")
+    whole.add_argument("--strip", required=True, choices=sorted(STRIPS))
+    whole.add_argument("--set", required=True, choices=sorted(FULL))
+    whole.add_argument("--first", type=int, default=0)
+    whole.add_argument("--last", type=int, required=True)
+    whole.add_argument("--work", type=Path, required=True)
     recording = sub.add_parser("record")
     recording.add_argument("--work", type=Path, required=True)
     sub.add_parser("page")
@@ -1768,6 +2060,19 @@ def main() -> None:
             cost = sum(row[f"{s} {dx:g}"]["cpu_s"] for s, dx in SCHEMES)
             sys.stdout.write(f"{options.strip} {index}: {cost:.0f} s of processor\n")
             sys.stdout.flush()
+        return
+    if options.command == "full":
+        path = options.work / f"full_{options.strip}_{options.set}.jsonl"
+        done = set()
+        if path.exists():
+            done = {json.loads(line)["index"] for line in path.read_text("utf-8").splitlines()}
+        for index in range(options.first, min(options.last, FULL[options.set][0])):
+            if index in done:
+                continue
+            row = run_full_draw(options.strip, options.set, index)
+            with path.open("a", encoding="utf-8") as file:
+                file.write(json.dumps(row, separators=(",", ":")) + "\n")
+        sys.stdout.write(f"{options.strip} {options.set} to {options.last}\n")
         return
     if options.command == "record":
         record = make_record(options.work)
