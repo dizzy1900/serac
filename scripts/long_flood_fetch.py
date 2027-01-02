@@ -3,14 +3,17 @@
     python scripts/long_flood_fetch.py reports   # four reports of the agencies
     python scripts/long_flood_fetch.py ground    # two USGS elevation tiles, 95 MB
     python scripts/long_flood_fetch.py bed       # the 60 m bed that the runs read, from the tiles
+    python scripts/long_flood_fetch.py sections  # where the surveyed cross-sections end
 
 Plan: `reports/runout/LONG_FLOOD_PLAN.md`. Needs the network and no account. The reports and tiles
 go to `data/raw/long_flood/`, which git ignores; a file that is already there is hashed and not
-fetched again. Two things are committed, in `data/fixtures/long_flood/`:
+fetched again. Three things are committed, in `data/fixtures/long_flood/`:
 
 * `teton_1976.json`: the measurements, copied out by hand from page images of the reports;
 * `bed_60m.tif`: the mean of the USGS 1 arc-second elevation over each 60 m cell of the corridor,
-  in centimetres above 1,300 m (NAVD 88, UTM zone 12 N). Nothing else was done to it.
+  in centimetres above 1,300 m (NAVD 88, UTM zone 12 N). Nothing else was done to it;
+* `survey_sections.json`: the edges of 42 sections of the Public Land Survey, by which the report
+  says where its cross-sections lie.
 
 All of it is the work of U.S. Government agencies and in the public domain. Written by an AI agent;
 no person has reviewed it.
@@ -18,7 +21,9 @@ no person has reviewed it.
 
 from __future__ import annotations
 
+import json
 import sys
+import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -195,8 +200,67 @@ def write_bed() -> None:
     )
 
 
+SURVEY = "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2"
+SECTIONS: dict[tuple[int, int], tuple[int, ...]] = {
+    (1, 37): (3, 10, 17), (2, 37): (24,), (2, 38): (24,), (3, 37): (13,),
+    (4, 37): (14, 16, 35, 36), (5, 37): (14, 36), (5, 38): (2, 13, 14, 23, 26),
+    (5, 39): (2, 8, 18), (6, 38): (25,), (6, 39): (20, 25, 33, 36), (6, 40): (11, 33),
+    (7, 39): (20,), (7, 40): (13, 20, 23, 24, 25, 29, 36), (7, 41): (8, 15, 24, 25, 28, 31),
+    (7, 42): (30,),
+}  # fmt: skip
+"""Township north and range east of the Boise meridian, and the sections wanted there."""
+
+
+def fetch_sections() -> None:
+    boxes: dict[str, list[float]] = {}
+    for (town, east), numbers in SECTIONS.items():
+        wanted = ",".join(f"'{n:02d}'" for n in numbers)
+        query = urllib.parse.urlencode(
+            {
+                "where": f"PLSSID='ID080{town:02d}0N0{east}0E0' AND FRSTDIVNO IN ({wanted})",
+                "outFields": "FRSTDIVNO",
+                "outSR": 4326,
+                "geometryPrecision": 5,
+                "maxAllowableOffset": 0.0005,
+                "f": "json",
+            }
+        )
+        request = urllib.request.Request(f"{SURVEY}/query?{query}", headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            answer = json.load(response)
+        for feature in answer["features"]:
+            corners = [p for ring in feature["geometry"]["rings"] for p in ring]
+            lon, lat = zip(*corners, strict=True)
+            key = f"{town},{east},{int(feature['attributes']['FRSTDIVNO'])}"
+            boxes[key] = [round(v, 5) for v in (min(lon), min(lat), max(lon), max(lat))]
+    if len(boxes) != sum(len(n) for n in SECTIONS.values()):
+        raise ValueError("the service did not return every section")
+    lines = ",\n  ".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(boxes.items()))
+    head = {
+        "what": "West, south, east and north edge (degrees, NAD 83) of sections of the Public Land"
+        " Survey, by township N, range E, section",
+        "source": f"Bureau of Land Management, BLM National PLSS CadNSDI, layer 2, {SURVEY}",
+        "licence": LICENCE,
+    }
+    text = json.dumps(head, indent=1)[:-2] + f',\n "boxes": {{\n  {lines}\n }}\n}}\n'
+    path = f"{FIXTURES}/survey_sections.json"
+    (REPO / path).write_text(text, encoding="utf-8")
+    ledger(
+        path,
+        SURVEY,
+        str(head["what"]),
+        source=DataSource.source_document,
+        params={"stored": "the bounding box of each section", "sections": len(boxes)},
+    )
+
+
 def main(argv: list[str]) -> int:
-    steps = {"reports": fetch_reports, "ground": fetch_ground, "bed": write_bed}
+    steps = {
+        "reports": fetch_reports,
+        "ground": fetch_ground,
+        "bed": write_bed,
+        "sections": fetch_sections,
+    }
     for name in argv or list(steps):
         steps[name]()
     return 0
