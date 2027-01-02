@@ -48,6 +48,7 @@ import measured_flows_run as mf  # noqa: E402
 import runout_arrival_effects as ae  # noqa: E402
 import runout_first_steps as first_steps  # noqa: E402
 import runout_l2_evidence as ev  # noqa: E402
+import runout_sill_core as core  # noqa: E402
 import runout_sill_mend as sm  # noqa: E402
 import runout_solver_mend as older  # noqa: E402
 import runout_valley_reference as vrs  # noqa: E402
@@ -68,16 +69,11 @@ V070 = "v0.7.0"
 SCHEMES: dict[str, tuple[str, ...]] = {
     V070: (),
     "start": ("velocity slopes", "slopes at rest", "wide slopes"),
-    "candidate": (
-        "velocity slopes",
-        "carried momentum",
-        "steady slopes",
-        "slopes at rest",
-        "wide slopes",
-    ),
+    "candidate": ("velocity slopes", "carried momentum"),
 }
-"""`start` is the setting that `reports/runout/SILL_MEND.md` refused. `candidate` is the frozen one
-(`reports/runout/CANDIDATE.md`, section 5)."""
+"""`start` is the setting that `reports/runout/SILL_MEND.md` refused. `candidate` is the one that
+was frozen after the screens: both velocities with a limited slope, and the momentum along a face
+carried by the water that crosses it (`reports/runout/CANDIDATE.md`)."""
 
 
 def switches_of(scheme: str) -> list[str]:
@@ -259,6 +255,24 @@ def run_noise(froude: float, dx: float, seed: int, switches: list[str]) -> Resul
     }  # fmt: skip
 
 
+def run_noise_reference(froude: float, dx: float, seed: int) -> Result:
+    """The first row of `run_noise`'s field by the independent scheme, which has slopes and two
+    stages a step: what a scheme of second order leaves of the same noise."""
+    celerity = math.sqrt(GRAVITY * channels.DEPTH)
+    speed = froude * celerity
+    h0 = channels.DEPTH + 0.1 * np.random.default_rng(seed).uniform(-1.0, 1.0, (8, 400))[0]
+    window = slice(180, 260)
+    start, shares = float(h0[window].std()), []
+
+    def see(t: float, h: Any, q: Any) -> bool:
+        shares.append(float(h[window].std()) / start)
+        return False
+
+    core.run_reference(np.zeros_like(h0), h0, h0 * speed, dx, 1e-9, 1e12, see, cfl=0.5,
+                       t_end=120 * dx / (speed + celerity))  # fmt: skip
+    return {"left": shares[-1], "greatest": max(shares)}
+
+
 def run_deposit(dx: float, switches: list[str]) -> Result:
     """`test_the_deposit_of_a_stopped_flow_does_not_creep`: what the deposit below the break of
     slope does in the second half hour."""
@@ -274,7 +288,7 @@ def run_deposit(dx: float, switches: list[str]) -> Result:
 
 JOBS: dict[str, Callable[..., Result]] = dict(sm.JOBS) | {
     "sides": run_sides, "canal": run_canal, "vref": run_vref, "flood": run_flood,
-    "noise": run_noise, "deposit": run_deposit,
+    "noise": run_noise, "deposit": run_deposit, "noise_reference": run_noise_reference,
 }  # fmt: skip
 job, key_of = sm.job, sm.key_of
 
@@ -493,6 +507,7 @@ def jobs_of(work: Path, part: str, group: str, s: list[str]) -> Iterator[Job]:
             yield job("harm", "deposit", dx=dx, switches=s)
         for froude in FROUDES:
             yield job("harm", "noise", froude=froude, dx=60.0, seed=TEST_NOISE_SEED, switches=s)
+            yield job("harm", "noise_reference", froude=froude, dx=60.0, seed=TEST_NOISE_SEED)
         yield from flight_jobs(s, BUILDING["flights"], sm.CELLS_M, PLACES)
         yield from trap_jobs(s, BUILDING["slabs"])
     if part == "cost":
@@ -513,14 +528,14 @@ def carry_out(this: Job) -> tuple[Job, Result, float]:
     return this, result, time.process_time() - started
 
 
-def run(work: Path, workers: int, part: str, group: str, scheme: str) -> int:
+def run(work: Path, workers: int, part: str, group: str, scheme: str, only: str = "") -> int:
     """Run what is not in the work folder yet. Twice over, because the jobs of a bed whose
     reference was just made can only be named afterwards."""
     work.mkdir(parents=True, exist_ok=True)
     done = 0
     for _ in range(3):
         wanted = dict.fromkeys(jobs_of(work, part, group, switches_of(scheme)))
-        waiting = [this for this in wanted if stored(work, this) is None]
+        waiting = [this for this in wanted if stored(work, this) is None and only in this[2]]
         if not waiting:
             break
         waiting.sort(key=sm.cost_of)
@@ -703,6 +718,11 @@ def rows_of(work: Path, part: str, group: str, scheme: str) -> list[Row]:
             text = f"{100 * found['left']:.1f} %, {100 * found['greatest']:.1f} %"
             rows.append((this[0], f"{label}: left at the end, greatest at any step",
                          100.0 * found["left"], text))  # fmt: skip
+        elif kind == "noise_reference":
+            label = f"noise, Froude {options['froude']:g}, {dx:g} m, one row, by the independent"
+            text = f"{100 * found['left']:.1f} %, {100 * found['greatest']:.1f} %"
+            rows.append((this[0], f"{label} scheme (the same for every scheme)",
+                         100.0 * found["left"], text))  # fmt: skip
         elif kind == "flight":
             judge = stored(work, job("harm", "flight", name=options["name"], dx=sm.REFERENCE_M,
                                      scheme="reference", switches=[], place=0.0))  # fmt: skip
@@ -762,22 +782,449 @@ def table(work: Path, part: str, group: str, scheme: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+# -- the record, the verdict and the page ----------------------------------------------------------
+
+RECORD = REPORTS / f"candidate_v{SOLVER_VERSION}.json"
+PAGE = REPORTS / "CANDIDATE.md"
+JUDGED = "candidate"
+FULL = (V070, JUDGED)
+SCREENED = (
+    V070,
+    "start",
+    "carried momentum",
+    "velocity slopes+carried momentum",
+    "steady slopes+carried momentum",
+    "steady slopes+carried momentum+slopes beside rest",
+    "steady slopes+carried momentum+slopes beside rest+wide slopes",
+    "velocity slopes+carried momentum+gravity before+two stages",
+)
+"""What was tried on the screen while building, in the order it was tried."""
+TABLES = tuple(
+    (group, part)
+    for group in ("building", "held")
+    for part in ("valleys", "rises", "flood", "harm", "cost")
+    if (group, part) != ("held", "cost")
+)
+CLASSES: dict[str, tuple[str, str]] = {
+    "test_noise_on_a_uniform_flow_decays": (
+        "b",
+        "the case has no friction and a level floor, where the equations keep noise for ever; "
+        "the test asks that nine tenths of it are gone, which only smearing does",
+    ),
+    "test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0": (
+        "a",
+        "the candidate is earlier than v0.7.0 on a bed where v0.7.0 is already early",
+    ),
+}
+"""The class of a lost test by section 4 of the plan, H1: (a) a fault of the scheme, (b) a limit
+that only a scheme that smears can meet. A lost test that is not named here counts as (a)."""
+
+
+def class_of(test: str) -> tuple[str, str]:
+    name = test.split("::")[-1].split("[")[0]
+    return CLASSES.get(name, ("a", "not looked into: it counts as a fault of the scheme"))
+
+
+def make_record(work: Path, frozen_by: str) -> Result:
+    """Everything the page shows, from the runs of the work folder."""
+    tables: Result = {}
+    for group, part in (("building", "screen"), *TABLES):
+        schemes = SCREENED if part == "screen" else FULL
+        found: dict[str, Result] = {}
+        for scheme in schemes:
+            for _, what, value, text in rows_of(work, part, group, scheme):
+                row = found.setdefault(what, {"what": what, "values": {}, "texts": {}})
+                row["values"][scheme], row["texts"][scheme] = value, text
+        tables[f"{group} {part}"] = {"schemes": list(schemes), "rows": list(found.values())}
+    tests = {
+        f"{scheme}, {which}": against
+        for scheme in (*SCREENED, JUDGED)
+        for which in ("lost", "all")
+        if (against := tests_against(work, scheme, which)) is not None and scheme != V070
+    }
+    runs = sm.every_run(work).values()
+    record = {
+        "provenance": "simulated",
+        "generated_by": "scripts/runout_scoreboard.py",
+        "plan": "reports/runout/CANDIDATE_PLAN.md",
+        "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",
+        "what_it_is": "Solver v0.7.0, and the same solver with switches of solver_mend.py, on "
+        "made-up beds and on the Malpasset flood of 1959. Nothing ran on the Langtang corridor or "
+        "on an event of the benchmark. Written by AI agents; no person has reviewed it. It is "
+        "NOT r.avaflow. No switch is a solver version.",
+        "seed": SEED,
+        "drawn": DRAWN,
+        "schemes": {name: switches_of(name) for name in dict.fromkeys(SCREENED + FULL)},
+        "candidate_frozen_by_commit": frozen_by,
+        "tables": tables,
+        "tests": tests,
+        "classes_of_lost_tests": {
+            test: list(class_of(test)) for found in tests.values() for test in found["lost"]
+        },
+        "runs": len(runs),
+        "runs_that_failed": sum("failed" in run["result"] for run in runs),
+        "processor_hours": round(sum(run["processor_s"] for run in runs) / 3600.0, 2),
+    }
+    record["verdict"] = verdict(record)
+    return record
+
+
+def _pairs(record: Result, group: str, part: str, starts: str = "", holds: str = "") -> list[Any]:
+    """`(what, v0.7.0's value and text, the candidate's value and text)` of matching rows that
+    both schemes have."""
+    out = []
+    for row in record["tables"].get(f"{group} {part}", {"rows": []})["rows"]:
+        named = row["what"].startswith(starts) and holds in row["what"]
+        if named and JUDGED in row["texts"] and V070 in row["texts"]:
+            out.append(
+                (
+                    row["what"],
+                    row["values"][V070],
+                    row["texts"][V070],
+                    row["values"][JUDGED],
+                    row["texts"][JUDGED],
+                )
+            )
+    return out
+
+
+def _sizes(pairs: list[Any], cells: str) -> list[Any]:
+    return [pair for pair in pairs if f", {cells} m" in pair[0]]
+
+
+def _bed(what: str) -> str:
+    return what.split(":")[0].split(",")[0]
+
+
+def judge(record: Result, group: str) -> dict[str, tuple[bool | None, str]]:
+    """Each limit of section 4 of the plan on one group of beds: whether it holds (`None`: not
+    measured) and the numbers that say so."""
+    out: dict[str, tuple[bool | None, str]] = {}
+
+    def put(name: str, ok: list[bool], words: list[str]) -> None:
+        out[name] = (all(ok) if ok else None, "; ".join(words) if words else "not measured")
+
+    ok, words = [], []
+    valleys = _pairs(record, group, "valleys", "valley ")
+    for cells in ("30", "15"):
+        rows = _sizes(valleys, cells)
+        both = [r for r in rows if r[1] is not None and r[3] is not None]
+        if not rows:
+            continue
+        before = float(np.mean([abs(r[1]) for r in both])) if both else 0.0
+        after = float(np.mean([abs(r[3]) for r in both])) if both else 0.0
+        worst = [max((r[k] for r in both), default=0.0) for k in (1, 3)]
+        never = [sum(r[k] == "never" for r in rows) for k in (2, 4)]
+        ok += [after <= before * 2.0 / 3.0, worst[1] <= worst[0], never[1] <= never[0]]
+        words.append(
+            f"{cells} m: mean size {before:.1f} to {after:.1f} %, worst late {worst[0]:+.1f} to "
+            f"{worst[1]:+.1f} %, never {never[0]} to {never[1]} of {len(rows)}"
+        )
+    put("B1 valleys", ok, words)
+
+    limits = _pairs(record, group, "rises", holds=": limit,")
+    sills = [r for r in limits if _bed(r[0]).lstrip("NH").startswith("S")]
+    ok, words = [], []
+    for cells, bound in (("60", 5.0), ("30", 3.0)):
+        rows = [r for r in _sizes(sills, cells) if r[3] is not None]
+        if rows:
+            worst_now = max(abs(r[3]) for r in rows)
+            worst_was = max((abs(r[1]) for r in rows if r[1] is not None), default=float("nan"))
+            ok.append(worst_now <= bound)
+            words.append(f"limit at {cells} m: worst {worst_was:.1f} to {worst_now:.1f} %")
+    at = [r for r in _pairs(record, group, "rises", holds="1.10 times") if _bed(r[0])[-2] == "S"]
+    if at:
+        late = [abs(r[3]) if r[3] is not None else float("inf") for r in at]
+        was = [abs(r[1]) if r[1] is not None else float("inf") for r in at]
+        ok.append(max(late) <= 15.0)
+        words.append(f"arrival at 1.10 times: worst {max(was):.1f} to {max(late):.1f} %")
+    put("B2 sills", ok, words)
+
+    pools = [r for r in limits if _bed(r[0]).lstrip("NH").startswith("W")]
+    ok, words = [], []
+    for cells in ("60", "30"):
+        rows = [r for r in _sizes(pools, cells) if r[1] is not None and r[3] is not None]
+        beds = sorted({_bed(r[0]) for r in rows})
+        halved = 0
+        for bed in beds:
+            mine = [r for r in rows if _bed(r[0]) == bed]
+            halved += np.mean([abs(r[3]) for r in mine]) <= 0.5 * np.mean([abs(r[1]) for r in mine])
+        if beds:
+            ok.append(3 * halved >= 2 * len(beds))
+            worst = max(abs(r[3]) for r in rows)
+            words.append(f"{cells} m: halved on {halved} of {len(beds)} beds, worst {worst:.1f} %")
+    put("B3 pools", ok, words)
+
+    passes = [r for r in limits if _bed(r[0]).lstrip("NH").startswith("P")]
+    rows = [r for r in passes if "first surge" not in r[0] and None not in (r[1], r[3])]
+    moved = [r[3] - r[1] for r in rows]
+    put(
+        "B4 passes",
+        [max(moved) <= 2.0 + 1e-9] if rows else [],
+        [
+            f"the limit for arriving at all moves by {min(moved):+.1f} to {max(moved):+.1f} "
+            f"hundredths of the head on {len(rows)} rows"
+        ]
+        if rows
+        else [],
+    )
+
+    harm = _pairs(record, group, "harm")
+    rest = [r for r in harm if r[0].startswith("rest,")]
+    deposit = [r for r in harm if r[0].startswith("a stopped deposit")]
+    bad = [r[0] for r in rest if r[3] > 1e-9 and r[1] <= 1e-9] + [r[0] for r in deposit if r[3] > 1]
+    put(
+        "H2 rest",
+        [not bad] if rest or deposit else [],
+        [
+            f"{len(rest)} cases at rest and {len(deposit)} deposits: "
+            + ("nothing moves" if not bad else "moves: " + ", ".join(bad))
+        ]
+        if rest or deposit
+        else [],
+    )
+
+    masses = [
+        r
+        for part in ("valleys", "rises", "flood", "harm")
+        for r in _pairs(record, group, part, "mass:")
+    ]
+    put(
+        "H3 mass",
+        [max(r[3] for r in masses) <= 1e-12] if masses else [],
+        [f"greatest relative change {max(r[3] for r in masses):.1e}"] if masses else [],
+    )
+
+    noise = [r for r in harm if r[0].startswith("noise,") and "independent" not in r[0]]
+    shares = [[float(x.strip(" %")) for x in r[4].split(",")] for r in noise]
+    put(
+        "H4 noise",
+        [all(left <= 50.0 and most <= 100.0 for left, most in shares)] if noise else [],
+        [
+            f"left at the end {min(s[0] for s in shares):.1f} to {max(s[0] for s in shares):.1f} % "
+            f"(v0.7.0: up to {max(float(r[2].split(',')[0].strip(' %')) for r in noise):.1f} %), "
+            f"greatest at any step {max(s[1] for s in shares):.1f} %"
+        ]
+        if noise
+        else [],
+    )
+
+    drops = [r for r in harm if r[0].startswith("drops,") and None not in (r[1], r[3])]
+    worse = []
+    for name in sorted({r[0].rsplit(", grid at", 1)[0] for r in drops}):
+        mine = [r for r in drops if r[0].startswith(name + ", grid at")]
+        change = abs(np.mean([r[3] for r in mine])) - abs(np.mean([r[1] for r in mine]))
+        worse.append((float(change), name))
+    put(
+        "H5 drops",
+        [max(worse)[0] <= 2.0] if worse else [],
+        [
+            f"the mean error of a flight changes by {min(worse)[0]:+.1f} to {max(worse)[0]:+.1f} "
+            f"points ({max(worse)[1]})"
+        ]
+        if worse
+        else [],
+    )
+
+    slabs = [r for r in harm if r[0].startswith("slab ")]
+    more = [r for r in slabs if r[3] > r[1] + 10.0 and r[3] > 1.25 * r[1]]
+    put(
+        "H6 slabs",
+        [not more] if slabs else [],
+        [
+            f"{len(more)} of {len(slabs)} rows send over a quarter and 10 m2 more"
+            + "".join(f"; {r[0].split(':')[0]}: {r[1]:.0f} to {r[3]:.0f} m2" for r in more)
+        ]
+        if slabs
+        else [],
+    )
+
+    arrivals = valleys + _pairs(record, group, "rises") + [r for r in harm if r[0][:5] == "drops"]
+    arrivals = [r for r in arrivals if not r[0].startswith("mass")]
+    early = [
+        r
+        for r in arrivals
+        if r[3] is not None
+        and r[3] < -5.0
+        and ((r[1] is not None and r[1] >= -5.0) or r[2] == "never")
+    ]
+    put(
+        "H7 the other side",
+        [not early] if arrivals else [],
+        [
+            f"{len(early)} of {len(arrivals)} rows become more than 5 % early"
+            + "".join(f"; {r[0]}: {r[2]} to {r[4]}" for r in early[:6])
+        ]
+        if arrivals
+        else [],
+    )
+
+    strips = [r for r in harm if r[0].startswith("strip without sides")]
+    put(
+        "H8 strips without sides",
+        [max(abs(r[3]) for r in strips) <= 1.0] if strips else [],
+        [f"an arrival moves by at most {max(abs(r[3]) for r in strips):.2f} %"] if strips else [],
+    )
+
+    flood = [r for r in _pairs(record, group, "flood", "Malpasset") if ": A to " in r[0]]
+    grows = [abs(r[3]) - abs(r[1]) for r in flood if None not in (r[1], r[3])]
+    put(
+        "H9 the flood",
+        [max(grows) <= 3.0] if grows else [],
+        [
+            f"the error of an interval grows by {min(grows):+.1f} to {max(grows):+.1f} points"
+            + "".join(f"; {r[0].split(', ', 1)[1]}: {r[2]} to {r[4]}" for r in flood)
+        ]
+        if grows
+        else [],
+    )
+
+    steps = _pairs(record, group, "cost", "a step on")
+    put(
+        "H10 cost",
+        [max(r[3] for r in steps) <= 2.2] if steps else [],
+        ["; ".join(f"{r[0]}: {r[4]}" for r in steps)] if steps else [],
+    )
+    return out
+
+
+def verdict(record: Result) -> Result:
+    limits = {group: judge(record, group) for group in ("building", "held")}
+    rows = []
+    for name in limits["building"]:
+        row = {"limit": name}
+        for group in ("building", "held"):
+            holds, words = limits[group][name]
+            says = {
+                True: "holds" if name[0] == "B" else "none",
+                False: "FAILS" if name[0] == "B" else "HARM",
+                None: "not measured",
+            }[holds]
+            row[group] = says if holds is None else f"{says}: {words}"
+        rows.append(row)
+    tests = record["tests"].get(f"{JUDGED}, all")
+    if tests is not None:
+        faults = [t for t in tests["lost"] if class_of(t)[0] == "a"]
+        rows.append(
+            {
+                "limit": "H1 tests",
+                "held": "the tests are not held back",
+                "building": ("HARM" if faults else "none") + f": {len(tests['lost'])} lost, "
+                f"{len(faults)} of them a fault of the scheme; {len(tests['gained'])} gained",
+            }
+        )
+    failed = [
+        f"{row['limit']} ({group})"
+        for row in rows
+        for group in ("building", "held")
+        if row[group].startswith(("FAILS", "HARM")) and not row["limit"].startswith(("B3", "B4"))
+    ]
+    return {"rows": rows, "stands_in_the_way": failed, "ready": not failed}
+
+
+def _table(head: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    return "\n".join(lines + ["| " + " | ".join(row) + " |" for row in rows]) + "\n"
+
+
+def page_tables(record: Result) -> dict[str, str]:
+    """Every table of the page, by the name between its marks."""
+    out = {}
+    for name, found in record["tables"].items():
+        schemes = found["schemes"]
+        head = ["What", *schemes]
+        if name == "building screen":
+            head = ["What", *(f"({n})" if n else V070 for n in range(len(schemes)))]
+        out[name] = _table(
+            head,
+            [
+                [row["what"], *(row["texts"].get(scheme, "") for scheme in schemes)]
+                for row in found["rows"]
+            ],
+        )
+    out["schemes"] = _table(
+        ["", "Scheme", "Switches"],
+        [
+            [
+                f"({n})" if n else "",
+                name,
+                ", ".join(f"`{s}`" for s in record["schemes"][name]) or "none",
+            ]
+            for n, name in enumerate(SCREENED)
+        ],
+    )
+    out["verdict"] = _table(
+        ["Limit", "Building beds", "Held-back beds"],
+        [[row["limit"], row["building"], row["held"]] for row in record["verdict"]["rows"]],
+    )
+    out["tests"] = _table(
+        ["Scheme, tests run", "Tests", "Missed", "Lost", "Gained"],
+        [
+            [name, str(t["tests"]), str(t["missed"]), str(len(t["lost"])), str(len(t["gained"]))]
+            for name, t in record["tests"].items()
+        ],
+    )
+    judged = record["tests"].get(f"{JUDGED}, all", {"lost": [], "gained": []})
+    out["lost"] = _table(
+        ["", "Test", "Class", "Why"],
+        [["lost", f"`{test}`", *record["classes_of_lost_tests"][test]] for test in judged["lost"]]
+        + [["gained", f"`{test}`", "", ""] for test in judged["gained"]],
+    )
+    out["cost of the work"] = _table(
+        ["", ""],
+        [
+            ["Runs in the record", str(record["runs"])],
+            ["Runs that failed", str(record["runs_that_failed"])],
+            ["Processor time of those runs, hours", f"{record['processor_hours']:.1f}"],
+        ],
+    )
+    return out
+
+
+def write_page(record: Result, text: str) -> str:
+    """`text` with every marked table replaced by the record's."""
+    for name, made in page_tables(record).items():
+        start, end = f"<!-- table {name} -->\n", "<!-- end -->"
+        if start in text:
+            head, rest = text.split(start, 1)
+            text = head + start + made + end + rest.split(end, 1)[1]
+    return text
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("run", "table", "tests", "drawn"):
+    for name in ("run", "table", "tests", "drawn", "record", "page", "check"):
         one = sub.add_parser(name)
-        one.add_argument("--work", type=Path, required=name != "drawn")
+        one.add_argument("--work", type=Path, required=name in ("run", "table", "tests", "record"))
+        one.add_argument("--frozen-by", default="", help="the commit that froze the candidate")
         one.add_argument("--scheme", default=V070)
         one.add_argument("--part", choices=(*PARTS, "tests"), default="screen")
         one.add_argument("--group", choices=("building", "held"), default="building")
         one.add_argument("--workers", type=int, default=3)
         one.add_argument("--which", choices=("lost", "all"), default="lost")
+        one.add_argument("--only", default="", help="run only jobs whose options hold this")
     options = parser.parse_args()
     if options.command == "drawn":
         sys.stdout.write(json.dumps(DRAWN, indent=1) + "\n")
+    elif options.command == "record":
+        record = make_record(options.work, options.frozen_by)
+        RECORD.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        sys.stdout.write(_table(["Limit", "Building", "Held back"], [
+            [row["limit"], row["building"], row["held"]] for row in record["verdict"]["rows"]
+        ]))  # fmt: skip
+    elif options.command in ("page", "check"):
+        record = json.loads(RECORD.read_text(encoding="utf-8"))
+        now = PAGE.read_text(encoding="utf-8")
+        made = write_page(record, now)
+        if options.command == "page":
+            PAGE.write_text(made, encoding="utf-8")
+        elif made != now or record["verdict"] != verdict(record):
+            raise SystemExit("the page or the verdict is not what the record gives")
     elif options.command == "run":
-        done = run(options.work, options.workers, options.part, options.group, options.scheme)
+        done = run(
+            options.work, options.workers, options.part, options.group, options.scheme, options.only
+        )
         sys.stdout.write(f"{done} runs made\n")
     elif options.command == "tests":
         run_tests(options.work, options.scheme, options.which, min(options.workers, 2))
