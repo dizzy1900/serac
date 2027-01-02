@@ -6,8 +6,10 @@ Plan: `reports/runout/CANDIDATE_PLAN.md`. The switches are experiments of
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -78,3 +80,68 @@ def test_carried_momentum_changes_nothing_where_both_sides_move_alike() -> None:
     with switched("carried momentum"):
         carried = solver._hll_flux(*state)
     assert np.allclose(plain[2], carried[2], rtol=1e-14)
+
+
+# -- the record and the page ----------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def board() -> Any:
+    import runout_scoreboard
+
+    return runout_scoreboard
+
+
+@pytest.fixture(scope="module")
+def record(board: Any) -> Any:
+    return json.loads(board.RECORD.read_text(encoding="utf-8"))
+
+
+def test_the_candidate_and_the_drawn_beds_are_those_of_the_record(board: Any, record: Any) -> None:
+    assert record["schemes"]["candidate"] == ["velocity slopes", "carried momentum"]
+    assert board.switches_of("candidate") == record["schemes"]["candidate"]
+    assert record["seed"] == board.SEED
+    assert record["drawn"] == json.loads(json.dumps(board.DRAWN))
+    assert sorted(record["drawn"]["building_valleys"] + record["drawn"]["held_back_valleys"]) == [
+        *"ABCDEFGH",
+        "HV1",
+        "HV2",
+        "HV3",
+    ]
+
+
+@pytest.mark.slow
+def test_the_runs_the_tables_the_verdict_and_the_page_agree(
+    board: Any, record: Any, tmp_path: Path
+) -> None:
+    page = board.PAGE.read_text(encoding="utf-8")
+    assert board.faults_of(record, page, tmp_path / "runs") == []
+
+
+def test_a_number_changed_in_a_table_of_the_page_is_found(board: Any, record: Any) -> None:
+    page = board.PAGE.read_text(encoding="utf-8")
+    tables = board.page_tables(record)
+    assert all(
+        f"<!-- table {name} -->\n{made}<!-- end -->" in page for name, made in tables.items()
+    )
+    row = record["tables"]["held flood"]["rows"][0]
+    text = row["texts"]["candidate"]
+    changed = page.replace(f"| {row['what']} | {row['texts']['v0.7.0']} | {text} |", "| x |")
+    assert changed != page
+    assert board.write_page(record, changed) == page
+
+
+def test_a_run_changed_in_the_record_is_found(board: Any, record: Any, tmp_path: Path) -> None:
+    other = json.loads(json.dumps(record))
+    for run in other["runs_made"]:
+        if run["kind"] == "flood" and run["options"]["switches"]:
+            run["result"]["A_to_B_s"] += 60.0
+    page = board.PAGE.read_text(encoding="utf-8")
+    faults = board.faults_of(other, page, tmp_path / "runs")
+    assert any("flood" in fault for fault in faults)
+
+
+def test_the_verdict_is_not_ready_and_says_what_stands_in_the_way(record: Any) -> None:
+    assert record["verdict"]["ready"] is False
+    assert "H9 the flood (building)" in record["verdict"]["stands_in_the_way"]
+    assert "H9 the flood (held)" in record["verdict"]["stands_in_the_way"]

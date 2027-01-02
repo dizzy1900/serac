@@ -28,6 +28,7 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterator
@@ -610,11 +611,27 @@ def tests_against(work: Path, scheme: str, which: str) -> Result | None:
     if not here.exists() or not base.exists():
         return None
     now, before = outcomes(here), outcomes(base)
+    lost = sorted(t for t, met in now.items() if not met and before.get(t, False))
     return {
         "tests": len(now), "missed": sum(not met for met in now.values()),
-        "lost": sorted(t for t, met in now.items() if not met and before.get(t, False)),
+        "lost": lost,
         "gained": sorted(t for t, met in now.items() if met and not before.get(t, True)),
+        "said": {t: said for t, said in sayings(here).items() if t in lost},
     }  # fmt: skip
+
+
+def sayings(path: Path) -> dict[str, str]:
+    """The first line of what each missed test of a junit file said."""
+    found = {}
+    for case in ET.parse(path).getroot().iter("testcase"):
+        failure = case.find("failure")
+        if failure is None:
+            failure = case.find("error")
+        if failure is not None:
+            name = f"{case.get('classname', '').split('.')[-1]}::{case.get('name')}"
+            said = (failure.get("message") or "").split("\n")[0].split("  +  ")[0]
+            found[name] = said.replace("np.float64(", "").replace(")", "").replace("|", "/")[:160]
+    return found
 
 
 # -- one table -------------------------------------------------------------------------------------
@@ -825,8 +842,42 @@ def class_of(test: str) -> tuple[str, str]:
     return CLASSES.get(name, ("a", "not looked into: it counts as a fault of the scheme"))
 
 
-def make_record(work: Path, frozen_by: str) -> Result:
-    """Everything the page shows, from the runs of the work folder."""
+def references(work: Path) -> list[Result]:
+    """The references of the drawn beds on their two meshes or cell sizes, and how far apart."""
+    out: list[Result] = []
+    for key in DRAWN["drawn_valleys"]:
+        runs = [stored(work, job("valleys", "vref", key=key, across_m=m)) for m in meshes_of(key)]
+        if None in runs:
+            continue
+        coarse, fine = (run["arrival_s"][-1] for run in runs if run is not None)
+        out.append({
+            "bed": key, "what": cases.VALLEYS[key].what,
+            "coarser": f"{coarse:.1f} s on {meshes_of(key)[0]:g} m",
+            "finer": f"{fine:.1f} s on {meshes_of(key)[1]:g} m",
+            "apart_per_cent": round(100.0 * abs(coarse / fine - 1.0), 2),
+        })  # fmt: skip
+    for bed in DRAWN["rises"]:
+        for surge in sm.surges(bed):
+            found = [
+                stored(work, job("ref", "limit", bed=bed, scheme="reference", dx=dx, surge=surge))
+                for dx in (7.5, sm.REFERENCE_M)
+            ]
+            if None in found or None in [f["limit"] for f in found if f is not None]:
+                continue
+            coarse, fine = (f["limit"] for f in found if f is not None)
+            is_pass = sm.bed_of(bed).kind == "pass"
+            apart = 100.0 * abs(coarse - fine) if is_pass else 100.0 * abs(coarse / fine - 1.0)
+            out.append({
+                "bed": bed + (", first surge" if surge == "first" else ""),
+                "what": ", ".join(f"{k} {v}" for k, v in DRAWN["rises"][bed].items()),
+                "coarser": f"{coarse:.4g} on 7.5 m", "finer": f"{fine:.4g} on 3.75 m",
+                "apart_per_cent": round(apart, 2),
+            })  # fmt: skip
+    return out
+
+
+def make_tables(work: Path) -> Result:
+    """Every table of runs, from the runs of the work folder."""
     tables: Result = {}
     for group, part in (("building", "screen"), *TABLES):
         schemes = SCREENED if part == "screen" else FULL
@@ -836,13 +887,19 @@ def make_record(work: Path, frozen_by: str) -> Result:
                 row = found.setdefault(what, {"what": what, "values": {}, "texts": {}})
                 row["values"][scheme], row["texts"][scheme] = value, text
         tables[f"{group} {part}"] = {"schemes": list(schemes), "rows": list(found.values())}
+    return tables
+
+
+def make_record(work: Path, frozen_by: str) -> Result:
+    """Everything the page shows, from the runs of the work folder."""
+    tables = make_tables(work)
     tests = {
         f"{scheme}, {which}": against
         for scheme in (*SCREENED, JUDGED)
         for which in ("lost", "all")
         if (against := tests_against(work, scheme, which)) is not None and scheme != V070
     }
-    runs = sm.every_run(work).values()
+    runs = sorted(sm.every_run(work).values(), key=lambda run: str(run["key"]))
     record = {
         "provenance": "simulated",
         "generated_by": "scripts/runout_scoreboard.py",
@@ -856,6 +913,7 @@ def make_record(work: Path, frozen_by: str) -> Result:
         "drawn": DRAWN,
         "schemes": {name: switches_of(name) for name in dict.fromkeys(SCREENED + FULL)},
         "candidate_frozen_by_commit": frozen_by,
+        "references_of_drawn_beds": references(work),
         "tables": tables,
         "tests": tests,
         "classes_of_lost_tests": {
@@ -866,7 +924,44 @@ def make_record(work: Path, frozen_by: str) -> Result:
         "processor_hours": round(sum(run["processor_s"] for run in runs) / 3600.0, 2),
     }
     record["verdict"] = verdict(record)
+    record["runs_made"] = runs
     return record
+
+
+def written(record: Result) -> str:
+    """The record as it is stored: one run to a line."""
+    body = json.dumps({**record, "runs_made": "@runs@"}, indent=1)
+    runs = ",\n".join("  " + json.dumps(run) for run in record["runs_made"])
+    return body.replace('"@runs@"', "[\n" + runs + "\n ]") + "\n"
+
+
+def unpack(record: Result, work: Path) -> None:
+    """The runs of a record as a work folder, so that its tables can be made again."""
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / sm.RUNS).open("w", encoding="utf-8") as out:
+        for run in record["runs_made"]:
+            out.write(json.dumps(run) + "\n")
+
+
+def faults_of(record: Result, page: str, work: Path) -> list[str]:
+    """What is wrong between the runs, the tables, the verdict and the page. `work` is an empty
+    folder to unpack the runs into."""
+    found = []
+    unpack(record, work)
+    again = json.loads(json.dumps(make_tables(work)))
+    for name, table in record["tables"].items():
+        if again.get(name) != table:
+            found.append(f"the table '{name}' is not what the record's runs give")
+    if record["references_of_drawn_beds"] != references(work):
+        found.append("the references of the drawn beds are not what the record's runs give")
+    if record["verdict"] != verdict(record):
+        found.append("the verdict is not what the record's tables give")
+    if record["drawn"] != json.loads(json.dumps(DRAWN)) or record["seed"] != SEED:
+        found.append("the drawn beds are not those the seed gives")
+    for name, made in page_tables(record).items():
+        if f"<!-- table {name} -->\n{made}<!-- end -->" not in page:
+            found.append(f"the page's table '{name}' is missing or is not the record's")
+    return found
 
 
 def _pairs(record: Result, group: str, part: str, starts: str = "", holds: str = "") -> list[Any]:
@@ -1153,6 +1248,14 @@ def page_tables(record: Result) -> dict[str, str]:
             for n, name in enumerate(SCREENED)
         ],
     )
+    out["references"] = _table(
+        ["Bed", "What it is", "Coarser", "Finer", "Apart, % (a pass: hundredths)", "Settled"],
+        [
+            [r["bed"], r["what"], r["coarser"], r["finer"], f"{r['apart_per_cent']:.2f}",
+             "yes" if r["apart_per_cent"] < 1.0 else "**no**"]
+            for r in record["references_of_drawn_beds"]
+        ],
+    )  # fmt: skip
     out["verdict"] = _table(
         ["Limit", "Building beds", "Held-back beds"],
         [[row["limit"], row["building"], row["held"]] for row in record["verdict"]["rows"]],
@@ -1164,11 +1267,19 @@ def page_tables(record: Result) -> dict[str, str]:
             for name, t in record["tests"].items()
         ],
     )
-    judged = record["tests"].get(f"{JUDGED}, all", {"lost": [], "gained": []})
+    judged = record["tests"].get(f"{JUDGED}, all", {"lost": [], "gained": [], "said": {}})
     out["lost"] = _table(
-        ["", "Test", "Class", "Why"],
-        [["lost", f"`{test}`", *record["classes_of_lost_tests"][test]] for test in judged["lost"]]
-        + [["gained", f"`{test}`", "", ""] for test in judged["gained"]],
+        ["", "Test", "What it said", "Class", "Why"],
+        [
+            [
+                "lost",
+                f"`{test}`",
+                judged["said"].get(test, ""),
+                *record["classes_of_lost_tests"][test],
+            ]
+            for test in judged["lost"]
+        ]
+        + [["gained", f"`{test}`", "", "", ""] for test in judged["gained"]],
     )
     out["cost of the work"] = _table(
         ["", ""],
@@ -1209,7 +1320,7 @@ def main() -> None:
         sys.stdout.write(json.dumps(DRAWN, indent=1) + "\n")
     elif options.command == "record":
         record = make_record(options.work, options.frozen_by)
-        RECORD.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        RECORD.write_text(written(record), encoding="utf-8")
         sys.stdout.write(_table(["Limit", "Building", "Held back"], [
             [row["limit"], row["building"], row["held"]] for row in record["verdict"]["rows"]
         ]))  # fmt: skip
@@ -1219,8 +1330,12 @@ def main() -> None:
         made = write_page(record, now)
         if options.command == "page":
             PAGE.write_text(made, encoding="utf-8")
-        elif made != now or record["verdict"] != verdict(record):
-            raise SystemExit("the page or the verdict is not what the record gives")
+        else:
+            with tempfile.TemporaryDirectory() as scratch:
+                faults = faults_of(record, now, Path(scratch))
+            if faults:
+                raise SystemExit("\n".join(faults))
+            sys.stdout.write("the runs, the tables, the verdict and the page agree\n")
     elif options.command == "run":
         done = run(
             options.work, options.workers, options.part, options.group, options.scheme, options.only
