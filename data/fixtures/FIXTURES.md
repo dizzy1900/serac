@@ -23,6 +23,8 @@ Licence `null` means the data-centre page linked in the ledger's `licence_source
 | `data/fixtures/osm/blatten-lotschental_overpass_2026-09-03.json` | https://overpass-api.de/api/interpreter (POST, query in ledger params) | 2026-09-03T10:08:48+00:00 | `572463e35ee4029410b4d7fdd5bddfa90503fb3608a271520b05fa44ea8ab798` | 85044 | ODbL-1.0 (© OpenStreetMap contributors) |
 | `data/fixtures/osm/chamoli-rishiganga_overpass_2026-09-03.json` | https://overpass-api.de/api/interpreter (POST, query in ledger params) | 2026-09-03T10:22:41+00:00 | `cbbd382ca9bdd5b6f8aaf0135270ccca918dcf43f26eac71729ff79128bf2e25` | 138783 | ODbL-1.0 (© OpenStreetMap contributors) |
 | `data/fixtures/osm/lhende-khola-trishuli_overpass_2026-09-03.json` | https://overpass-api.de/api/interpreter (POST, query in ledger params) | 2026-09-03T10:17:27+00:00 | `10962690511b1706db79bc9a9243b4216ff4d7066b14672204e254093c718c96` | 846118 | ODbL-1.0 (© OpenStreetMap contributors) |
+| `data/fixtures/osm/lhende-khola-trishuli_works_as_of_2026-08-25.json` | https://overpass-api.de/api/interpreter (GET, query in ledger params; reduced) | 2027-01-01T21:59:57.310586Z | `1aaf032a93a814b5d445caf3f7237f02a6cc963290fd5cf503d23061b9f8b141` | 18348 | ODbL-1.0 |
+| `data/fixtures/geoid/us_nga_egm08_25_window.tif` | https://cdn.proj.org/us_nga_egm08_25.tif (a window of it) | 2027-01-01T07:16:57.768669Z | `1541fdfb50b1cf3c38a2db2d41e89ec93f082a54905510e9c60543eeac751691` | 2894 | Public Domain, as us_nga_README.txt on cdn.proj.org states (read 2026-12-31) |
 ## ESEC (Exotic Seismic Events Catalog)
 
 | path | source URL | retrieved_at | sha256 | size | licence |
@@ -199,3 +201,21 @@ the bytes the service sent.
 
 An open channel epoch in these files is not evidence that data exist: EarthScope's
 availability service is retired and has-data filtering returned HTTP 410 on the day.
+
+## Measured flows for the runout solver (`data/fixtures/measured_flows/`)
+
+What `scripts/measured_flows_run.py` compares solver 0.7.0 with, fetched on 2027-01-01 by
+`scripts/measured_flows_fetch.py`. Plan: `reports/runout/MEASURED_FLOWS_PLAN.md`. Every file has a
+`status: fetched` row in `data/manifest.jsonl`; the row's `sha256` is of the committed file and
+`params.fetched_sha256` is of the bytes the server sent.
+
+| Path | Bytes | What | Provenance |
+|---|---|---|---|
+| `measured_flows/vosoughi_2021/levels_clear_water_dry_bed.csv` | 2 kB | Water level at 20 places and 15 times after a laboratory dam break on a dry bed: table 1 of Vosoughi, Nikoo, Rakhshandehroo and Gandomi, Mendeley Data, doi 10.17632/nc573y67tp.3, CC BY 4.0, copied out value for value | `real`, `source_document` |
+| `measured_flows/vosoughi_2021/front_speed_dry_bed.csv` | 0.3 kB | Front speed over four stretches of 1 m, clear water: one row of table 2 of the data paper, doi 10.1016/j.dib.2021.107082, CC BY 4.0 | `real`, `source_document` |
+| `measured_flows/usgs_flume_2016/<day>_thickness_100hz.csv` | 1.2 MB, 6 files | Six debris flows in the USGS flume, June 2016 (Iverson and Logan 2017, doi 10.5066/F7N58JKH, public domain): time, gate angle and flow thickness at five stations. **Reduced:** means of ten samples of the 1,000 Hz tables, from 2 s before the gate opens to 40 s after, and no other column. An empty field is a sensor that gave nothing | `real`, `source_document` |
+
+Not here: the published files of the laboratory case and the flume's metadata go to `data/raw`,
+because they carry people's email addresses. The six maps of the flume's deposits (PDF, 2.3 MB) go
+there too: they are read by eye and no test needs them. **Malpasset's ground is not committed at all**: no
+licence was found for it. Its ledger rows give the address and the sha256.

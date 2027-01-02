@@ -1,0 +1,1013 @@
+{
+ "what": "Mapped bridges, weirs and dams within 600 m of the river line, from OpenStreetMap as it stood before 26 August 2026. Derived: position along serac's river line and a few tags; not the raw answer.",
+ "as_of": "2026-08-25T00:00:00Z",
+ "credit": "© OpenStreetMap contributors, ODbL 1.0",
+ "query": "[out:json][timeout:60][date:\"2026-08-25T00:00:00Z\"];(way[\"bridge\"](27.78,84.95,28.35,85.49);way[\"man_made\"=\"bridge\"](27.78,84.95,28.35,85.49);nwr[\"waterway\"~\"^(dam|weir|lock_gate)$\"](27.78,84.95,28.35,85.49););out meta geom;",
+ "works": [
+  {
+   "osm": "way/1443180803",
+   "kind": "bridge",
+   "chainage_m": 16797,
+   "offset_m": -1,
+   "last_edit": "2025-10-19",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/248646102",
+   "kind": "bridge",
+   "chainage_m": 18270,
+   "offset_m": 75,
+   "last_edit": "2025-08-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/1422422619",
+   "kind": "bridge",
+   "chainage_m": 20048,
+   "offset_m": 2,
+   "last_edit": "2025-08-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/937405880",
+   "kind": "bridge",
+   "chainage_m": 20486,
+   "offset_m": -53,
+   "last_edit": "2025-08-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/1422414758",
+   "kind": "bridge",
+   "chainage_m": 22000,
+   "offset_m": -1,
+   "last_edit": "2025-08-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/1033190356",
+   "kind": "bridge",
+   "chainage_m": 22099,
+   "offset_m": 1,
+   "last_edit": "2022-02-19",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/248646100",
+   "kind": "bridge",
+   "chainage_m": 22762,
+   "offset_m": -2,
+   "last_edit": "2015-07-26",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/897866243",
+   "kind": "bridge",
+   "chainage_m": 23674,
+   "offset_m": 71,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/342039410",
+   "kind": "bridge",
+   "chainage_m": 25667,
+   "offset_m": 0,
+   "last_edit": "2020-03-25",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/784422172",
+   "kind": "bridge",
+   "chainage_m": 25834,
+   "offset_m": -2,
+   "last_edit": "2020-03-25",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/245248450",
+   "kind": "bridge",
+   "chainage_m": 26840,
+   "offset_m": 46,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/341557608",
+   "kind": "bridge",
+   "chainage_m": 29084,
+   "offset_m": -1,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/886704211",
+   "kind": "bridge",
+   "chainage_m": 29115,
+   "offset_m": 0,
+   "last_edit": "2020-12-20",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/341557606",
+   "kind": "bridge",
+   "chainage_m": 29220,
+   "offset_m": -56,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/83925870",
+   "kind": "bridge",
+   "chainage_m": 31008,
+   "offset_m": -2,
+   "last_edit": "2022-02-22",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/83925838",
+   "kind": "bridge",
+   "chainage_m": 31140,
+   "offset_m": 220,
+   "last_edit": "2022-01-03",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/1017959928",
+   "kind": "bridge",
+   "chainage_m": 31357,
+   "offset_m": -1,
+   "last_edit": "2023-09-12",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/84566285",
+   "kind": "bridge",
+   "chainage_m": 32534,
+   "offset_m": -2,
+   "last_edit": "2023-12-02",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/344134853",
+   "kind": "bridge",
+   "chainage_m": 34425,
+   "offset_m": 2,
+   "last_edit": "2020-12-21",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/341573395",
+   "kind": "bridge",
+   "chainage_m": 48435,
+   "offset_m": 0,
+   "last_edit": "2020-12-21",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/341573407",
+   "kind": "bridge",
+   "chainage_m": 49177,
+   "offset_m": -306,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "track"
+   }
+  },
+  {
+   "osm": "way/912360483",
+   "kind": "bridge",
+   "chainage_m": 50293,
+   "offset_m": -2,
+   "last_edit": "2025-06-30",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/340465628",
+   "kind": "bridge",
+   "chainage_m": 51757,
+   "offset_m": -59,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/340465627",
+   "kind": "bridge",
+   "chainage_m": 53640,
+   "offset_m": -67,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/341771090",
+   "kind": "bridge",
+   "chainage_m": 56340,
+   "offset_m": -339,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/340474167",
+   "kind": "bridge",
+   "chainage_m": 57827,
+   "offset_m": 0,
+   "last_edit": "2020-04-20",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/886471590",
+   "kind": "bridge",
+   "chainage_m": 58331,
+   "offset_m": 166,
+   "last_edit": "2020-12-19",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/298744773",
+   "kind": "bridge",
+   "chainage_m": 59443,
+   "offset_m": 1,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/340476882",
+   "kind": "bridge",
+   "chainage_m": 61176,
+   "offset_m": -463,
+   "last_edit": "2023-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/343303369",
+   "kind": "bridge",
+   "chainage_m": 61259,
+   "offset_m": -49,
+   "last_edit": "2015-05-11",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/341705735",
+   "kind": "bridge",
+   "chainage_m": 61568,
+   "offset_m": 2,
+   "last_edit": "2015-04-30",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/341461646",
+   "kind": "bridge",
+   "chainage_m": 62310,
+   "offset_m": 219,
+   "last_edit": "2023-11-06",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/341049679",
+   "kind": "bridge",
+   "chainage_m": 62355,
+   "offset_m": 0,
+   "last_edit": "2015-05-11",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/343296363",
+   "kind": "bridge",
+   "chainage_m": 62472,
+   "offset_m": 218,
+   "last_edit": "2015-05-06",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/345313942",
+   "kind": "bridge",
+   "chainage_m": 62536,
+   "offset_m": 94,
+   "last_edit": "2015-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/281810148",
+   "kind": "bridge",
+   "chainage_m": 63934,
+   "offset_m": 2,
+   "last_edit": "2015-04-29",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/341587493",
+   "kind": "weir",
+   "chainage_m": 64250,
+   "offset_m": 0,
+   "last_edit": "2022-03-08",
+   "tags": {
+    "waterway": "weir"
+   }
+  },
+  {
+   "osm": "way/341587490",
+   "kind": "bridge",
+   "chainage_m": 64251,
+   "offset_m": -42,
+   "last_edit": "2015-04-29",
+   "tags": {
+    "bridge": "yes",
+    "highway": "service"
+   }
+  },
+  {
+   "osm": "way/246173472",
+   "kind": "weir",
+   "chainage_m": 64258,
+   "offset_m": -34,
+   "last_edit": "2015-04-29",
+   "tags": {
+    "waterway": "weir"
+   }
+  },
+  {
+   "osm": "way/346567984",
+   "kind": "bridge",
+   "chainage_m": 64907,
+   "offset_m": -93,
+   "last_edit": "2015-07-14",
+   "tags": {
+    "bridge": "aqueduct",
+    "waterway": "stream"
+   }
+  },
+  {
+   "osm": "way/340503483",
+   "kind": "bridge",
+   "chainage_m": 65340,
+   "offset_m": 57,
+   "last_edit": "2015-04-30",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/246173464",
+   "kind": "bridge",
+   "chainage_m": 65361,
+   "offset_m": 0,
+   "last_edit": "2015-05-07",
+   "tags": {
+    "bridge": "aqueduct",
+    "waterway": "canal"
+   }
+  },
+  {
+   "osm": "way/341170660",
+   "kind": "bridge",
+   "chainage_m": 65369,
+   "offset_m": 2,
+   "last_edit": "2015-05-16",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/341174340",
+   "kind": "bridge",
+   "chainage_m": 65384,
+   "offset_m": -75,
+   "last_edit": "2023-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/419372427",
+   "kind": "bridge",
+   "chainage_m": 66115,
+   "offset_m": -403,
+   "last_edit": "2021-01-05",
+   "tags": {
+    "highway": "track",
+    "man_made": "bridge"
+   }
+  },
+  {
+   "osm": "way/341889629",
+   "kind": "bridge",
+   "chainage_m": 66291,
+   "offset_m": -125,
+   "last_edit": "2015-05-16",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/246173465",
+   "kind": "bridge",
+   "chainage_m": 66294,
+   "offset_m": 1,
+   "last_edit": "2025-03-24",
+   "tags": {
+    "bridge": "aqueduct",
+    "waterway": "canal"
+   }
+  },
+  {
+   "osm": "way/340503487",
+   "kind": "bridge",
+   "chainage_m": 66301,
+   "offset_m": 118,
+   "last_edit": "2021-01-05",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/343553908",
+   "kind": "bridge",
+   "chainage_m": 66901,
+   "offset_m": -186,
+   "last_edit": "2017-09-01",
+   "tags": {
+    "bridge": "yes",
+    "highway": "track"
+   }
+  },
+  {
+   "osm": "node/3503962450",
+   "kind": "weir",
+   "chainage_m": 66909,
+   "offset_m": -168,
+   "last_edit": "2015-05-07",
+   "tags": {
+    "waterway": "weir"
+   }
+  },
+  {
+   "osm": "way/343553910",
+   "kind": "bridge",
+   "chainage_m": 66909,
+   "offset_m": -161,
+   "last_edit": "2017-09-01",
+   "tags": {
+    "bridge": "yes",
+    "highway": "track"
+   }
+  },
+  {
+   "osm": "node/2532475226",
+   "kind": "weir",
+   "chainage_m": 66930,
+   "offset_m": -169,
+   "last_edit": "2015-05-07",
+   "tags": {
+    "waterway": "weir"
+   }
+  },
+  {
+   "osm": "way/237590778",
+   "kind": "bridge",
+   "chainage_m": 67116,
+   "offset_m": -280,
+   "last_edit": "2013-11-14",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "node/3503962448",
+   "kind": "weir",
+   "chainage_m": 67246,
+   "offset_m": -67,
+   "last_edit": "2015-05-07",
+   "tags": {
+    "waterway": "weir"
+   }
+  },
+  {
+   "osm": "way/342147151",
+   "kind": "bridge",
+   "chainage_m": 67445,
+   "offset_m": -2,
+   "last_edit": "2015-12-03",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/379104231",
+   "kind": "bridge",
+   "chainage_m": 68400,
+   "offset_m": 118,
+   "last_edit": "2023-09-13",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/755069236",
+   "kind": "dam",
+   "chainage_m": 69521,
+   "offset_m": -157,
+   "last_edit": "2025-07-09",
+   "tags": {
+    "waterway": "dam"
+   }
+  },
+  {
+   "osm": "way/995486403",
+   "kind": "bridge",
+   "chainage_m": 69643,
+   "offset_m": -7,
+   "last_edit": "2021-10-22",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/341654843",
+   "kind": "bridge",
+   "chainage_m": 69645,
+   "offset_m": 2,
+   "last_edit": "2021-10-22",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/237590767",
+   "kind": "bridge",
+   "chainage_m": 70432,
+   "offset_m": 1,
+   "last_edit": "2023-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "tertiary"
+   }
+  },
+  {
+   "osm": "way/1463147997",
+   "kind": "bridge",
+   "chainage_m": 70596,
+   "offset_m": -2,
+   "last_edit": "2026-07-26",
+   "tags": {
+    "bridge": "yes",
+    "highway": "tertiary"
+   }
+  },
+  {
+   "osm": "way/1219434228",
+   "kind": "bridge",
+   "chainage_m": 72989,
+   "offset_m": -2,
+   "last_edit": "2023-11-01",
+   "tags": {
+    "bridge": "yes",
+    "highway": "residential"
+   }
+  },
+  {
+   "osm": "way/340581850",
+   "kind": "bridge",
+   "chainage_m": 72994,
+   "offset_m": 0,
+   "last_edit": "2023-10-30",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/541435787",
+   "kind": "bridge",
+   "chainage_m": 74280,
+   "offset_m": -450,
+   "last_edit": "2023-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/303036276",
+   "kind": "bridge",
+   "chainage_m": 75198,
+   "offset_m": 1,
+   "last_edit": "2023-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "tertiary"
+   }
+  },
+  {
+   "osm": "way/342505749",
+   "kind": "dam",
+   "chainage_m": 75840,
+   "offset_m": -187,
+   "last_edit": "2015-05-03",
+   "tags": {
+    "waterway": "dam"
+   }
+  },
+  {
+   "osm": "way/342320932",
+   "kind": "bridge",
+   "chainage_m": 78711,
+   "offset_m": 28,
+   "last_edit": "2021-01-28",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/342320931",
+   "kind": "bridge",
+   "chainage_m": 78716,
+   "offset_m": 0,
+   "last_edit": "2016-06-08",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/342320930",
+   "kind": "bridge",
+   "chainage_m": 78731,
+   "offset_m": -56,
+   "last_edit": "2021-01-28",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/303036281",
+   "kind": "bridge",
+   "chainage_m": 80168,
+   "offset_m": -1,
+   "last_edit": "2023-05-15",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/168199206",
+   "kind": "bridge",
+   "chainage_m": 80346,
+   "offset_m": 217,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/303036282",
+   "kind": "bridge",
+   "chainage_m": 82708,
+   "offset_m": -1,
+   "last_edit": "2015-05-01",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/341768633",
+   "kind": "bridge",
+   "chainage_m": 83268,
+   "offset_m": 180,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/235982823",
+   "kind": "bridge",
+   "chainage_m": 84340,
+   "offset_m": 2,
+   "last_edit": "2015-04-26",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/400000901",
+   "kind": "bridge",
+   "chainage_m": 84679,
+   "offset_m": 284,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/303036286",
+   "kind": "bridge",
+   "chainage_m": 86024,
+   "offset_m": -2,
+   "last_edit": "2015-04-26",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/341766306",
+   "kind": "bridge",
+   "chainage_m": 86448,
+   "offset_m": 148,
+   "last_edit": "2019-08-01",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/302758285",
+   "kind": "bridge",
+   "chainage_m": 87929,
+   "offset_m": 1,
+   "last_edit": "2021-01-04",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/890892793",
+   "kind": "bridge",
+   "chainage_m": 89490,
+   "offset_m": -495,
+   "last_edit": "2021-01-01",
+   "tags": {
+    "bridge": "yes",
+    "highway": "track"
+   }
+  },
+  {
+   "osm": "way/209014516",
+   "kind": "bridge",
+   "chainage_m": 90020,
+   "offset_m": -1,
+   "last_edit": "2015-05-09",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/302755357",
+   "kind": "bridge",
+   "chainage_m": 92015,
+   "offset_m": 0,
+   "last_edit": "2015-06-23",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/1493017039",
+   "kind": "bridge",
+   "chainage_m": 92343,
+   "offset_m": 1,
+   "last_edit": "2026-03-26",
+   "tags": {
+    "bridge": "yes",
+    "highway": "path"
+   }
+  },
+  {
+   "osm": "way/302554531",
+   "kind": "bridge",
+   "chainage_m": 92482,
+   "offset_m": -1,
+   "last_edit": "2015-06-23",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/302710112",
+   "kind": "bridge",
+   "chainage_m": 95259,
+   "offset_m": -2,
+   "last_edit": "2014-12-14",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/209012420",
+   "kind": "bridge",
+   "chainage_m": 95404,
+   "offset_m": 224,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/209012932",
+   "kind": "bridge",
+   "chainage_m": 96990,
+   "offset_m": 208,
+   "last_edit": "2023-01-18",
+   "tags": {
+    "bridge": "yes",
+    "highway": "primary"
+   }
+  },
+  {
+   "osm": "way/302728292",
+   "kind": "bridge",
+   "chainage_m": 97001,
+   "offset_m": 1,
+   "last_edit": "2018-06-05",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/302711992",
+   "kind": "bridge",
+   "chainage_m": 98120,
+   "offset_m": 0,
+   "last_edit": "2014-12-14",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  },
+  {
+   "osm": "way/1266664498",
+   "kind": "bridge",
+   "chainage_m": 98176,
+   "offset_m": -1,
+   "last_edit": "2024-03-27",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/342372009",
+   "kind": "bridge",
+   "chainage_m": 99144,
+   "offset_m": 237,
+   "last_edit": "2023-07-12",
+   "tags": {
+    "bridge": "yes",
+    "highway": "trunk"
+   }
+  },
+  {
+   "osm": "way/341806759",
+   "kind": "bridge",
+   "chainage_m": 99734,
+   "offset_m": -173,
+   "last_edit": "2025-06-23",
+   "tags": {
+    "bridge": "yes",
+    "highway": "unclassified"
+   }
+  },
+  {
+   "osm": "way/1408714165",
+   "kind": "bridge",
+   "chainage_m": 99858,
+   "offset_m": 1,
+   "last_edit": "2025-06-23",
+   "tags": {
+    "bridge": "yes",
+    "highway": "footway"
+   }
+  }
+ ]
+}

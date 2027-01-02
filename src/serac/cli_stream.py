@@ -72,7 +72,7 @@ from serac.streaming.supervisor import (
 )
 
 if TYPE_CHECKING:
-    from serac.streaming.trial import Commands, TrialPlan
+    from serac.streaming.trial import Commands, Disturbance, TrialPlan
 
 BusName = Literal["in_memory", "redis"]
 
@@ -594,6 +594,7 @@ def _supervise(
     def wait(seconds: float) -> bool:
         ready = select.select([told, *parent], [], [], seconds)[0]
         if 0 in ready and not os.read(0, 1024):
+            say("the program that started this one is gone; this one stops")
             parent.clear()
             os.write(tell, b".")  # so that every later wait says it, too
             return True
@@ -1013,11 +1014,22 @@ TRIAL_NOT_PASSED = 3
 
 @app.command("trial")
 def trial(
-    stream: Annotated[
-        list[str], typer.Option("--stream", help="NET.STA.LOC.CHA to listen to (repeatable).")
-    ],
-    server: Annotated[str, typer.Option("--server", help="host:port, or several with commas.")],
     out: Annotated[Path, typer.Option("--out", help="A new or empty folder for what is recorded.")],
+    stream: Annotated[
+        list[str] | None,
+        typer.Option("--stream", help="NET.STA.LOC.CHA to listen to (repeatable)."),
+    ] = None,
+    server: Annotated[
+        str | None, typer.Option("--server", help="host:port, or several with commas.")
+    ] = None,
+    resume: Annotated[
+        bool,
+        typer.Option(
+            "--resume",
+            help="Go on with the trial in --out, whose program died. Streams, servers and times "
+            "are those of that trial. Such a trial is not passed.",
+        ),
+    ] = False,
     duration: Annotated[str, typer.Option("--duration", help="96h, 30m or 90s.")] = "96h",
     first_kill: Annotated[str, typer.Option("--first-kill")] = "72h",
     between: Annotated[str, typer.Option("--between", help="From one kill to the next.")] = "30m",
@@ -1030,19 +1042,30 @@ def trial(
 
     Exit code 0: passed. 3: not passed, see report.md. 5: refused, nothing was started.
     """
+    import json
+
     from serac.adapters.seismic.seedlink import SeedLinkFeed, SeedLinkFeedError
     from serac.streaming import trial as trials
 
     try:
+        if resume:
+            if stream or server:
+                raise ValueError("--resume takes streams and servers from the trial: give none")
+            if not (out / "plan.json").is_file():
+                raise ValueError(f"there is no trial in {out}")
+            written = json.loads((out / "plan.json").read_text(encoding="utf-8"))
+            stream, server = written["streams"], written["servers"]
+        if not stream or not server:
+            raise ValueError("give --stream and --server")
         servers = SeedLinkFeed(server).servers
         for key in stream:
             Sncl.from_key(key)
         plan = trials.TrialPlan(
             streams=tuple(stream),
-            duration_s=trials.parse_duration(duration),
-            first_kill_s=trials.parse_duration(first_kill),
-            between_s=trials.parse_duration(between),
-            ask_every_s=trials.parse_duration(ask_every),
+            duration_s=written["duration_s"] if resume else trials.parse_duration(duration),
+            first_kill_s=written["first_kill_s"] if resume else trials.parse_duration(first_kill),
+            between_s=written["between_s"] if resume else trials.parse_duration(between),
+            ask_every_s=written["ask_every_s"] if resume else trials.parse_duration(ask_every),
         )
         if trials.real_server_too_soon(servers, datetime.now(tz=UTC)):
             raise ValueError(
@@ -1054,7 +1077,7 @@ def trial(
             raise ValueError(f"{xsd} is not there; give --repo")
         if why := _bus_obstacle("redis"):
             raise ValueError(why)
-    except (SeedLinkFeedError, ValueError) as exc:
+    except (SeedLinkFeedError, ValueError, KeyError) as exc:
         _say(f"serac stream trial: REFUSED, nothing was started: {exc}")
         raise typer.Exit(REFUSED) from exc
 
@@ -1081,10 +1104,18 @@ def trial(
         ask=[*py, "chain-status", "--json", *each],
         feed_status=[*py, "feed-status", state],
     )
-    _run_trial(plan, out, commands, ",".join(servers))
+    _run_trial(plan, out, commands, ",".join(servers), resume=resume)
 
 
-def _run_trial(plan: TrialPlan, out: Path, commands: Commands, servers: str) -> None:
+def _run_trial(
+    plan: TrialPlan,
+    out: Path,
+    commands: Commands,
+    servers: str,
+    *,
+    resume: bool = False,
+    disturbances: Sequence[Disturbance] = (),
+) -> None:
     from serac.streaming import trial as trials
 
     def end(*_: object) -> None:
@@ -1097,8 +1128,17 @@ def _run_trial(plan: TrialPlan, out: Path, commands: Commands, servers: str) -> 
 
     bus = _bus("redis", BUS_ANSWER_S)
     try:
-        report = trials.run(plan, out, commands, bus, say, servers=servers)
-    except ValueError as exc:
+        report = trials.run(
+            plan,
+            out,
+            commands,
+            bus,
+            say,
+            servers=servers,
+            resume=resume,
+            disturbances=disturbances,
+        )
+    except trials.RefusedError as exc:
         _say(f"serac stream trial: REFUSED, nothing was started: {exc}")
         raise typer.Exit(REFUSED) from exc
     finally:

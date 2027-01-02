@@ -37,8 +37,40 @@ Each link is killed once with SIGKILL: the feed, the detector stage, the alert s
 7. Every alert on the bus is `status: Test` and has a detection. Every detection that is more than a minute old at the end has exactly one alert.
 8. No record is on the bus twice, except at most one for each time that the feed died.
 9. No supervisor gave up or ended before the trial did, and no link was started again that the trial had not killed.
+10. The trial's own program did not die, and the bus lost nothing before the trial had read it.
+11. Each disturbance of a trial with made-up servers (below) was seen in time, and an answer said "listening" again within 5 minutes of its end. At real servers there is none.
 
-One that fails is a fault to be mended, and the trial begins again. **Passed means that it came through this on one computer, and nothing more.**
+One that fails is a fault to be mended, and the trial begins again. **Passed means that it came through this on one computer, and nothing more.** In particular no rule says how much of the time an answer has to say "listening": the report gives the longest time without it, and a trial with a station missing until the first kill could pass.
+
+## If the trial's own program dies
+
+Its supervisors end with it, so nothing listens from then on, and `feed.log`, `detector.log` and `cap.log` say that it was gone. It can go on with the same trial:
+
+```bash
+.venv/bin/serac stream trial --out OUT_DIR --resume
+```
+
+Everything the judgement needs was added to files of the folder as it was read, each line with its number on the bus, so the new run reads on from there and neither loses nor doubles a record. A kill whose time passed meanwhile is not made up for. **Such a trial is not passed** (rule 10); the report says for how long nobody watched, and judges the rest as far as it was seen. A trial whose end has passed can be gone on with, too: then nothing is started, and only the report is written. A step of the program that took more than a minute is listed as unwatched, as well.
+
+## What is measured and not judged
+
+The report gives for each stream the delay from the end of a record to its arrival on the bus: median, 95th percentile and worst, by the clocks of the station and of the computer. Restarts and kills are in it. **No bound is set on any of them,** and they say nothing about 180 s.
+
+## The disturbances of the feed's trial
+
+The [feed's trial](UNATTENDED_FEED.md) has seven. What this program can do with them:
+
+| | Disturbance | In this trial |
+|---|---|---|
+| 1 | everything dies at once | not made. The death of the trial's program comes nearest: all of its programs end |
+| 2 | the feed alone is killed | judged: it is one of the four kills, at real servers too |
+| 3 | the feed hangs | with made-up servers: `feed-hangs` |
+| 4 | the bus is gone for a while | with made-up servers: `bus-gone`, a bus that does not answer. One that has lost its data was not tried |
+| 5 | a full disk | not made |
+| 6 | the line is lost | with made-up servers: `line-lost`, a server that sends nothing. A connection that breaks was not tried |
+| 7 | the clock jumps | not made |
+
+Made-up disturbances are asked for in `tests/unit/streaming/trial_program.py` (`MADE_UP_DISTURB`).
 
 ## What the program does not judge
 
@@ -46,7 +78,7 @@ These are rules of the feed's trial in [`UNATTENDED_FEED.md`](UNATTENDED_FEED.md
 
 - whether every record that is missing lies in a gap or a hole that `feed-status` counts (`records.csv`, `feed-status.txt`);
 - whether a server was asked more than 15 times in an hour (`feed.log`);
-- a bus that is gone, a full disk, a lost line, a clock that jumps.
+- a full disk and a clock that jumps; at real servers also a bus that is gone and a lost line.
 
 No signal is kept: only the stream, start, length and time of arrival of each record.
 
@@ -58,3 +90,5 @@ On 1 January 2027, after the first runs with the made-up server, a second AI age
 - rule 9: a link that was started again without being killed by the trial fails it;
 - rule 5: a record dated more than a minute ahead of its own arrival does not count as heard;
 - the bus has to be empty at the start, so that nothing of an earlier run is counted.
+
+Later on 1 January 2027, before any further run, for gap 302: rules 10 and 11 were added, both stricter, and the delays are reported without a rule. The four kills and their times are as they were.
