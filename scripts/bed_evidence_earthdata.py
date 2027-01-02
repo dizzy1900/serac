@@ -36,6 +36,7 @@ made-up answers (`tests/fixtures/synthetic/bed_evidence/`). The first real run m
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -44,11 +45,12 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 import numpy as np
@@ -79,6 +81,8 @@ TOKEN_HOSTS = frozenset({"harmony.earthdata.nasa.gov", "data.nsidc.earthdataclou
 
 BELT_LASER_M = 300.0
 """Photons and footprints are asked for within this distance of the river line."""
+RESULT_NAME = re.compile(r"(?:ATL03|GEDI02_A)_[0-9A-Za-z_.-]{10,150}")
+"""What the name of a laser result may look like; a name of any other form is refused."""
 BELT_MODEL_M = 1500.0
 """Elevation windows reach this far, so that open ground away from the river is inside."""
 PIECE_M = 5000.0
@@ -100,6 +104,7 @@ ATL03_VARIABLES = tuple(
         "heights/delta_time",
         "heights/signal_conf_ph",
         "heights/quality_ph",
+        "geophys_corr/delta_time",
         "geophys_corr/geoid",
         "geophys_corr/geoid_free2mean",
     )
@@ -125,7 +130,7 @@ GEDI_VARIABLES = tuple(
 """`digital_elevation_model` is TanDEM-X as GEDI carries it. It is kept to mark shots, never as
 a level: it is not independent of GLO-30."""
 
-LASER = {
+LASER: dict[str, dict[str, Any]] = {
     "atl03": {
         "short_name": "ATL03",
         "version": "007",
@@ -175,10 +180,22 @@ class LimitReachedError(RefusedError):
     """The next bytes would cross the size limit."""
 
 
+def forms_of(token: str | None) -> list[str]:
+    """The token as it stands, as an address would carry it, and in base64 with and without its
+    header. A server may echo any of them."""
+    if not token:
+        return []
+    forms = {token, quote(token, safe=""), json.dumps(token)[1:-1], token.replace("/", "\\/")}
+    for text in (token, f"Bearer {token}"):
+        raw = base64.b64encode(text.encode()).decode().rstrip("=")
+        forms |= {raw, raw.replace("+", "-").replace("/", "_")}
+    return sorted(forms, key=len, reverse=True)
+
+
 def redact(text: str, token: str | None) -> str:
     """`text` without the token and without the query part of any address (signed links)."""
-    if token:
-        text = text.replace(token, "[EARTHDATA_TOKEN]")
+    for form in forms_of(token):
+        text = re.sub(re.escape(form), "[EARTHDATA_TOKEN]", text, flags=re.IGNORECASE)
     return re.sub(r"(https?://[^\s?\"']+)\?[^\s\"']*", r"\1?[query removed]", text)
 
 
@@ -188,8 +205,12 @@ class BearerForNasaHosts(httpx.Auth):
     def __init__(self, token: str) -> None:
         self._token = token
 
-    def auth_flow(self, request: httpx.Request) -> Iterator[httpx.Request]:
-        if request.url.scheme == "https" and request.url.host in TOKEN_HOSTS:
+    def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
+        if (
+            request.url.scheme == "https"
+            and request.url.host in TOKEN_HOSTS
+            and request.url.port in (None, 443)
+        ):
             request.headers["Authorization"] = f"Bearer {self._token}"
         else:
             request.headers.pop("Authorization", None)
@@ -335,7 +356,7 @@ def hma_items(repo: Path, client: httpx.Client) -> list[Item]:
             if not before_the_event(day):
                 continue
             rows.append((day, name, entry))
-        rows.sort(key=lambda r: r[0], reverse=True)
+        rows.sort(key=lambda r: str(r[0]), reverse=True)
         for day, name, entry in rows:
             outline = footprint(entry)
             for part in parts:
@@ -446,10 +467,11 @@ class Loader:
         from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
 
         self.run = run
-        self._token = token
+        self._token = self.token = token
         self.limit = limit
         self.spent = 0
         self.dropped = 0
+        self.failed = 0
         self.client = httpx.Client(
             headers={"User-Agent": USER_AGENT},
             timeout=300,
@@ -525,6 +547,10 @@ class Loader:
         licence = LICENCE_HMA if item.kind == "hma8m" else str(LASER[item.kind]["licence"])
         if "notes" in fields:
             fields["notes"] = redact(str(fields["notes"]), self._token)[:500]
+        self.failed += str(fields.get("status")) == "failed"
+        written = f"{item.name} {item.url} {fields}"
+        if any(form.lower() in written.lower() for form in forms_of(self._token)):
+            raise RefusedError("a ledger row would have carried the token: stopped, not written")
         self.ledger.append(
             ManifestEntry(
                 source=DataSource.source_document,
@@ -562,13 +588,15 @@ def harmony_job(
     if response.status_code != 200:
         raise httpx.HTTPError(f"Harmony answered {response.status_code}")
     job = response.json()
-    job_id = job["jobID"]
+    job_id = str(job["jobID"])
+    if not re.fullmatch(r"[0-9a-f-]{8,64}", job_id):  # nothing else a server sends is repeated
+        raise httpx.HTTPError("Harmony gave a job number of an unknown form")
     for _ in range(POLL_LIMIT):
         status = job.get("status")
         if status in ("successful", "complete_with_errors"):
             break
         if status in ("failed", "canceled"):
-            raise httpx.HTTPError(f"Harmony job {job_id} ended as {status}: {job.get('message')}")
+            raise httpx.HTTPError(f"Harmony job {job_id} ended as {status}")
         load.run.sleep(POLL_SECONDS)
         job = load.request("GET", f"{HARMONY}/jobs/{job_id}").json()
     else:
@@ -600,6 +628,12 @@ def load_laser(load: Loader, kind: str, items: list[Item], allowed: int) -> None
         load.say(f"{kind} {year}: {len(links)} result files")
         for link in sorted(links, reverse=True):
             name = link.split("?")[0].rsplit("/", 1)[-1]
+            if redact(link.split("?")[0], load.token) != link.split("?")[0]:
+                load.say("  refused a result: its address carries the token")
+                continue
+            if not RESULT_NAME.fullmatch(name):
+                load.say("  refused a result: its name is not one of this product")
+                continue
             if not before_the_event(day_of(name)):
                 load.say(f"  refused {name}: its name carries no day before {BEFORE_DAY}")
                 continue
@@ -717,7 +751,13 @@ def _load_hma_files(load: Loader, by_file: dict[str, list[Item]], start: int, al
                 }
                 with rasterio.open(path, "w", **profile) as out:
                     out.write(data, 1)
-                    out.update_tags(source_granule=granule, source_url=item.url, day=item.day)
+                    out.update_tags(
+                        source_granule=granule,
+                        source_url=item.url,
+                        day=item.day,
+                        km_from=item.detail["km_from"],
+                        km_to=item.detail["km_to"],
+                    )
                 load.row(
                     item,
                     product_level=f"{item.detail['product']} version 1, a window",
@@ -764,6 +804,9 @@ def fetch(run: Run, token: str, kinds: tuple[str, ...], limit: int) -> int:
         f"Kept {load.spent / 1e6:.1f} MB of {limit / 1e6:.0f} MB allowed. Received and dropped "
         f"because a file would have crossed its share: {load.dropped / 1e6:.1f} MB."
     )
+    if load.failed:
+        load.say(f"{load.failed} requests gave no result; each has a `failed` row in the ledger.")
+        return 1
     return 0
 
 
