@@ -39,14 +39,15 @@ Then the open laser scan of the gorge was fetched and refused by its rule: 292 i
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
 Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
-Then the trial of the chain was rehearsed on a real Redis: 300, 317 and 337 are partly closed, 341 to 343 are new.
 Then the alert and the loss figure were attacked (`docs/ALERT_AUDIT.md`): 289 is closed, 251 and 287 are partly closed, 344 to 346 are new.
 Then the runout ensemble was rehearsed on a made-up valley: 258 is partly closed, 309 to 311 are new.
 Then it was asked what the solver's error does to the forecast's own promise, on made-up valleys (`reports/runout/FORECAST_WORTH.md`): 338 to 340 are new, and none is closed.
+Then a mesh that follows a winding valley was tried (`reports/runout/VALLEY_MESH.md`): 333 to 335 are new, and none is closed.
+Then the trial of the chain was rehearsed on a real Redis: 300, 317 and 337 are partly closed, 341 to 343 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 293 gaps, 40 are closed, 44 partly closed, 199 still true, and 10 cannot be checked from the repository.** Of the 253 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 89 later, and 27 by nobody.
+**Of 296 gaps, 40 are closed, 44 partly closed, 202 still true, and 10 cannot be checked from the repository.** Of the 256 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+36 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 91 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -359,6 +360,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
+| 333 | A mesh along the valley is right where the grid is late, if its line is drawn well | still true | life safety | agent, later |
+| 334 | The mesh prototype misses two limits of its plan and lacks much that a solver needs | still true | result | agent, later |
+| 335 | Bends are judged by programs of one author on smooth made-up ground only | still true | result | outside person |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | A feed stopped in its first moment can still read as alive; the main cause is mended | partly closed | running it | agent, later |
 | 338 | With today's solver a forecast's bounds are missed far too often on ground with sides or drops | still true | life safety | agent, later |
