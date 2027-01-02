@@ -1,7 +1,8 @@
 """Read laser points against the river beds: GEDI, the original ICESat-2 photons, a ground scan.
 
 The rules are in Amendment 3 of `reports/bed_evidence/PLAN.md`, written before any such file was
-held. **No real GEDI file, original ICESat-2 file or ground scan has been read with this.**
+held. **No real GEDI file and no original ICESat-2 file has been read with this.** A ground scan
+comes through `scripts/bed_evidence_scan.py`.
 
     uv run python scripts/bed_evidence_points.py --work <scratch>
 
@@ -19,6 +20,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -258,45 +260,85 @@ def one_witness_per_pass(
 # --- a scan from the ground -----------------------------------------------------------------------
 
 
-def scan_window(points: F64, name: str, geoid: Any, *, epsg: int) -> Any:
-    """A cloud of points (UTM east, north, height above the ellipsoid) as 8 m cells.
+def scan_cells(blocks: Iterable[F64], name: str) -> dict[str, Any]:
+    """Blocks of points (UTM east, north, height above the ellipsoid) as 8 m cells (A3.13).
 
     A cell takes the median of those points that have at least two others within 1.5 m of height
     in the same cell. A lone wrong point, however low, gives nothing. No point, no height: a scan
-    shadow or water stays a gap. It has no day, so it is one witness and decides nothing.
+    shadow or water stays a gap. The cells lie on whole multiples of 8 m, so it does not matter
+    in which blocks a file of 61 million points arrives.
     """
-    from pyproj import Transformer
-
-    p = points[np.isfinite(points).all(axis=1)]
-    p = p[(p[:, 2] > lib.LOWEST_M) & (p[:, 2] < lib.HIGHEST_M)]
-    if not len(p):
+    cols, rows, heights = [], [], []
+    for block in blocks:
+        p = np.asarray(block, dtype=np.float64)
+        p = p[np.isfinite(p).all(axis=1)]
+        p = p[(p[:, 2] > lib.LOWEST_M) & (p[:, 2] < lib.HIGHEST_M)]
+        cols.append(np.floor(p[:, 0] / SCAN_CELL_M).astype(np.int32))
+        rows.append(np.floor(-p[:, 1] / SCAN_CELL_M).astype(np.int32))
+        heights.append(p[:, 2])
+    h = np.concatenate(heights) if heights else np.zeros(0)
+    del heights
+    if not h.size:
         raise SystemExit(f"{name}: no point with a height")
-    west = np.floor(p[:, 0].min() / SCAN_CELL_M) * SCAN_CELL_M
-    north = np.ceil(p[:, 1].max() / SCAN_CELL_M) * SCAN_CELL_M
-    col = np.floor((p[:, 0] - west) / SCAN_CELL_M).astype(np.int64)
-    row = np.floor((north - p[:, 1]) / SCAN_CELL_M).astype(np.int64)
-    shape = (int(row.max()) + 1, int(col.max()) + 1)
+    col, row = np.concatenate(cols), np.concatenate(rows)
+    del cols, rows
+    west, north = int(col.min()), int(row.min())
+    shape = (int(row.max()) - north + 1, int(col.max()) - west + 1)
     if shape[0] * shape[1] > 20_000_000:
         raise SystemExit(f"{name}: the points spread over too large an area; is it UTM 45N?")
-    z = np.full(shape, np.nan)
-    cell = row * shape[1] + col
-    order = np.lexsort((p[:, 2], cell))
-    cuts = np.flatnonzero(np.diff(cell[order])) + 1
-    for part in np.split(order, cuts):
-        h = p[part, 2]
-        if h.size < SCAN_GROUP:
+    cell = (row - north) * shape[1] + (col - west)
+    del row, col
+    order = np.lexsort((h, cell))
+    h, cell = h[order], cell[order]
+    del order
+    starts = np.flatnonzero(np.r_[True, np.diff(cell) != 0])
+    z = np.full(shape[0] * shape[1], np.nan)
+    count = np.zeros(z.size, dtype=np.int32)
+    for a, b in zip(starts, np.r_[starts[1:], h.size], strict=True):
+        part = h[a:b]
+        count[cell[a]] = part.size
+        if part.size < SCAN_GROUP:
             continue
-        near = np.searchsorted(h, h + SCAN_GROUP_M, "right") - np.searchsorted(h, h - SCAN_GROUP_M)
-        good = h[near >= SCAN_GROUP]
+        near = np.searchsorted(part, part + SCAN_GROUP_M, "right") - np.searchsorted(
+            part, part - SCAN_GROUP_M
+        )
+        good = part[near >= SCAN_GROUP]
         if good.size:
-            z[row[part[0]], col[part[0]]] = float(np.median(good))
+            z[cell[a]] = float(np.median(good))
+    return {
+        "z": z.reshape(shape),
+        "count": count.reshape(shape),
+        "west": west * SCAN_CELL_M,
+        "north": -north * SCAN_CELL_M,
+        "points": int(h.size),
+    }
+
+
+def window_of_cells(cells: Mapping[str, Any], name: str, geoid: Any, *, epsg: int) -> Any:
+    """Scan cells above the ellipsoid as a window above EGM2008. It has no day: one witness."""
+    from pyproj import Transformer
+
+    z = np.asarray(cells["z"], dtype=np.float64)
     xx, yy = np.meshgrid(
-        west + (np.arange(shape[1]) + 0.5) * SCAN_CELL_M,
-        north - (np.arange(shape[0]) + 0.5) * SCAN_CELL_M,
+        float(cells["west"]) + (np.arange(z.shape[1]) + 0.5) * SCAN_CELL_M,
+        float(cells["north"]) - (np.arange(z.shape[0]) + 0.5) * SCAN_CELL_M,
     )
     lon, lat = Transformer.from_crs(epsg, 4326, always_xy=True).transform(xx, yy)
     z = lib.to_egm2008(z, "ellipsoid", geoid.height(lat, lon))
     return lib.Window(name, None, 0.0, 1.0e6, z, xx, yy, SCAN_CELL_M)
+
+
+def scan_window(points: F64, name: str, geoid: Any, *, epsg: int) -> Any:
+    """A whole cloud held in memory as a window of 8 m cells."""
+    return window_of_cells(scan_cells([points], name), name, geoid, epsg=epsg)
+
+
+def read_scan(path: Path, geoid: Any, *, epsg: int) -> Any:
+    """A scan as `scripts/bed_evidence_scan.py` left it (cells), or a small text file of points."""
+    if path.suffix == ".npz":
+        with np.load(path) as held:
+            return window_of_cells(held, path.name.removesuffix(".cells.npz"), geoid, epsg=epsg)
+    return scan_window(np.loadtxt(path, usecols=(0, 1, 2), ndmin=2), path.stem, geoid, epsg=epsg)
 
 
 # --- the real run ---------------------------------------------------------------------------------
