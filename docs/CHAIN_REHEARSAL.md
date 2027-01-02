@@ -120,7 +120,7 @@ A fresh agent (Claude Opus) was given the plan, the changes and the rules, and t
 
 ## What is left
 
-- **Free disk.** On this computer it fell below 5 GB several times on 2 January, mostly through other projects. The week's measurement of live reception, which runs here too, stopped itself for that reason at 14:42 UTC that day, and this rehearsal, which took up to some 60 MB itself, left it as it was. The trial's feed stops only below 200 MB, but a trial of four days on a disk that full is a risk nobody should take.
+- **Free disk.** On this computer it fell below 5 GB several times on 2 January, mostly through other projects. The week's measurement of live reception, which runs here too, stopped itself for that reason at 14:42 UTC that day, while this rehearsal ran, which took up to some 60 MB itself. Somebody else started it again; it has run since 15:03. The trial's feed stops only below 200 MB, but a trial of four days on a disk that full is a risk nobody should take.
 - Gap 341: a second alert after Redis lost its data. What an alert stage should remember outside Redis is a decision, and was left.
 - Gap 342: nothing checks the settings of Redis. The page asks a person to look.
 - Gap 343: what no rehearsal on this computer could show.
