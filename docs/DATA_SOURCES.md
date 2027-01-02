@@ -374,8 +374,8 @@ or fails; it never synthesises discharges.
 | Credentials | none |
 | Adapter | `src/serac/pipelines/aoi_build.py` (adapter name `aoi-build`; `serac aoi build`) |
 | Ledger source | `osm_overpass` |
-| Fixture | the raw Overpass responses for all three AOI bboxes under `data/fixtures/osm/` |
-| Ledger state | 3 rows, all `fetched` |
+| Fixture | the raw Overpass responses for all three AOI bboxes under `data/fixtures/osm/`; and `lhende-khola-trishuli_works_as_of_2026-08-25.json`: bridges, weirs and dams within 600 m of the river as the map stood on 25 August 2026, without mappers' names (`scripts/bed_evidence_works.py`) |
+| Ledger state | 4 rows, all `fetched` |
 | Known gaps | verified 2026-09-03: `waterway=river` ways exist for Lhende Khola / Bhote Koshi / Trishuli; if Overpass is unavailable the fallback is a hand-digitised line flagged `hand_digitised_approximate`. `aoi-build` also writes `source_document` rows for the agency and gazetteer pages it reads (below) |
 
 ## GDM52 surface-wave phase-velocity maps (Ekström 2011)
@@ -548,7 +548,7 @@ or fails; it never synthesises discharges.
 | Cadence | none: a finished product of 2002 to 2016 |
 | Latency | not relevant |
 | Credentials | none for the lists and the pictures. The elevation files need `EARTHDATA_TOKEN`; no account was made |
-| Adapter | `scripts/bed_evidence_fetch.py` (lists and pictures, no login); `scripts/bed_evidence_earthdata.py` (with a token; never run with one); `scripts/bed_evidence_report.py` |
+| Adapter | `scripts/bed_evidence_fetch.py` (lists and pictures, no login); `scripts/bed_evidence_earthdata.py` (with a token; never run with one); `scripts/bed_evidence_answer.py` reads what it loads (`scripts/bed_evidence_windows.py`, `bed_evidence_points.py`; tried on made-up ground only) |
 | Ledger source | `source_document` |
 | Ledger state | 63 rows on 2027-01-01: 3 lists and 30 pictures `fetched` (11 MB, kept under `data/raw/bed_evidence/`, which is not in git), and 30 `failed` rows of a first try at the pictures that did not follow their public redirect. One more row (adapter `bed_evidence_tests`, `provenance: synthetic`) records the made-up answers of the tests |
 | Known gaps | no height is held; a picture shows where a file has data, not whether a gorge floor was seen; every other candidate is listed in `reports/bed_evidence/SOURCES.md` and none was fetched (`docs/BED_EVIDENCE.md`, `RELEASE_STATUS.md` known gaps 290 to 293) |

@@ -1,0 +1,261 @@
+{
+ "provenance": "synthetic",
+ "what": "scripts/bed_evidence_rehearsal.py, run three times on 1 January 2027: made-up strips on the real river line, read by the whole answer command. It says nothing about the real river.",
+ "runs": [
+  {
+   "truth": "patch-breach",
+   "wall_km": null,
+   "upto_km": 45.0,
+   "strips": [
+    {
+     "tied": true,
+     "shift_m": 4.12,
+     "why": null,
+     "day": "2014-10-15"
+    },
+    {
+     "tied": true,
+     "shift_m": -2.88,
+     "why": null,
+     "day": "2015-11-03"
+    },
+    {
+     "tied": true,
+     "shift_m": 7.0,
+     "why": null,
+     "day": "2016-11-06"
+    }
+   ],
+   "verdicts": {
+    "patch-breach": {
+     "agrees": 78,
+     "None": 13
+    },
+    "lower-of-two": {
+     "agrees": 57,
+     "against: too deep": 17,
+     "None": 17
+    }
+   },
+   "wrong": [],
+   "barriers": [
+    {
+     "place": "barrier km 5.7",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 11.1",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 11.9",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 15.2",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 24.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 35.1",
+     "verdict": "unknown",
+     "reason": "a rise in one year only"
+    },
+    {
+     "place": "barrier km 36.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 38.8",
+     "verdict": "unknown",
+     "reason": "a rise between 5 and 15 m, or gaps at the river"
+    },
+    {
+     "place": "barrier km 42.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    }
+   ],
+   "leans": false
+  },
+  {
+   "truth": "lower-of-two",
+   "wall_km": null,
+   "upto_km": 45.0,
+   "strips": [
+    {
+     "tied": true,
+     "shift_m": 4.12,
+     "why": null,
+     "day": "2014-10-15"
+    },
+    {
+     "tied": true,
+     "shift_m": -2.88,
+     "why": null,
+     "day": "2015-11-03"
+    },
+    {
+     "tied": true,
+     "shift_m": 7.0,
+     "why": null,
+     "day": "2016-11-06"
+    }
+   ],
+   "verdicts": {
+    "patch-breach": {
+     "agrees": 48,
+     "None": 19,
+     "against: too high": 24
+    },
+    "lower-of-two": {
+     "agrees": 75,
+     "None": 16
+    }
+   },
+   "wrong": [],
+   "barriers": [
+    {
+     "place": "barrier km 5.7",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 11.1",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 11.9",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 15.2",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 24.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 35.1",
+     "verdict": "unknown",
+     "reason": "a rise in one year only"
+    },
+    {
+     "place": "barrier km 36.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 38.8",
+     "verdict": "unknown",
+     "reason": "a rise between 5 and 15 m, or gaps at the river"
+    },
+    {
+     "place": "barrier km 42.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    }
+   ],
+   "leans": false
+  },
+  {
+   "truth": "patch-breach",
+   "wall_km": 15.2,
+   "upto_km": 45.0,
+   "strips": [
+    {
+     "tied": true,
+     "shift_m": 4.12,
+     "why": null,
+     "day": "2014-10-15"
+    },
+    {
+     "tied": true,
+     "shift_m": -2.88,
+     "why": null,
+     "day": "2015-11-03"
+    },
+    {
+     "tied": false,
+     "shift_m": 7.78,
+     "why": "slopes and open ground give vertical shifts more than 5 m apart",
+     "day": "2016-11-06"
+    }
+   ],
+   "verdicts": {
+    "patch-breach": {
+     "agrees": 75,
+     "None": 16
+    },
+    "lower-of-two": {
+     "agrees": 55,
+     "against: too deep": 19,
+     "None": 17
+    }
+   },
+   "wrong": [],
+   "barriers": [
+    {
+     "place": "barrier km 5.7",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 11.1",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 11.9",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 15.2",
+     "verdict": "unknown",
+     "reason": "the rise starts from a hole in the model, not from the river's floor"
+    },
+    {
+     "place": "barrier km 24.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 35.1",
+     "verdict": "unknown",
+     "reason": "a rise between 5 and 15 m, or gaps at the river"
+    },
+    {
+     "place": "barrier km 36.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    },
+    {
+     "place": "barrier km 38.8",
+     "verdict": "unknown",
+     "reason": "a rise between 5 and 15 m, or gaps at the river"
+    },
+    {
+     "place": "barrier km 42.3",
+     "verdict": "unknown",
+     "reason": "level water: it may be a lake behind a real dam, which shows no rise"
+    }
+   ],
+   "leans": true
+  }
+ ]
+}
