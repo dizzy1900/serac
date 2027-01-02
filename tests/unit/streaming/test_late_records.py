@@ -10,6 +10,7 @@ from datetime import timedelta
 from typing import Any
 
 import numpy as np
+import pytest
 from made_up_signal import KEYS, RATE_HZ, envelopes, samples
 from test_stage_restart import T0, on, run
 
@@ -206,6 +207,72 @@ def test_the_sign_of_life_holds_through_a_copy_and_a_filled_hole() -> None:
         sign = bus.log(topics.LIFE)[-1].payload
         assert isinstance(sign, SignOfLife)
         assert sign.streams[0].unbroken_since_utc == T0
+
+
+# ---------------------------------------------------------------- what an independent agent found
+
+
+@pytest.mark.parametrize("by", [-1.0, -0.51, 0.51, 0.7, 1.0, 1.4, 2.0])
+@pytest.mark.parametrize("original_again", [False, True])
+def test_a_record_sent_again_with_a_corrected_time_cuts_no_run(
+    by: float, original_again: bool
+) -> None:
+    """A held stretch of one sample was passed over, and the run was cut around it."""
+    feed: list[Any] = []
+    for envelope in records(80):
+        feed += [envelope, shifted(copy(envelope, 1), by * ONE)]
+        if original_again:
+            feed.append(copy(envelope, 2))
+    detector = DetectorStub()
+    assert len(times(feed, detector)) == 2
+    assert detector.gap_resets == 0
+
+
+def test_a_record_of_one_sample_ahead_of_its_time_cuts_no_run() -> None:
+    sent = records(40)
+    assert times([*sent[:10], cut(1050, 1), *sent[10:]]) == [59.95]
+
+
+def test_one_new_sample_beyond_what_is_held_is_taken() -> None:
+    sent = records(20)
+    detector = DetectorStub()
+    times([*sent, cut(1950, 51)], detector)
+    assert (detector.repeated, detector.late) == (0, 0)
+
+
+@pytest.mark.parametrize("replayed", [False, True])
+def test_a_new_run_keeps_the_live_stretch_through_a_long_backfill(replayed: bool) -> None:
+    """Forty minutes of old records, or of a replay, came after 200 s of live ones."""
+    live = records(40, first=2000)
+    old = records(480)
+    if replayed:
+        old = [e.model_copy(update={"replay_run_id": "made-up"}) for e in old]
+    bus = InMemoryBus()
+    for envelope in [*live, *old]:
+        bus.publish(envelope)
+    run(bus, DetectorStub())
+    again = DetectorStub()
+    again.recall(bus, lambda: None)
+    (channel,) = [c for (r, _, _), c in again._channels.items() if r is None and c.pieces]
+    assert channel.held_since(live[-1].payload.end_time_utc) == live[0].payload.start_time_utc
+
+
+def test_the_sign_claims_nothing_over_a_flat_stretch_that_was_dated_ahead() -> None:
+    sent = records(56)
+    flat = cut(4000, 1000, name="flat", gain=0.0)
+    bus = InMemoryBus()
+    now = [T0 + timedelta(seconds=100)]
+    teller = Teller(bus, "detector", now=lambda: now[0])
+    runner = StageRunner(bus, DetectorStub(), teller=teller)
+    for envelope in [*sent[:20], flat, *sent[20:40], *sent[50:]]:
+        now[0] = max(now[0], envelope.payload.end_time_utc) if envelope is not flat else now[0]
+        bus.publish(envelope)
+        while runner.step():
+            pass
+    teller.tell()
+    sign = bus.log(topics.LIFE)[-1].payload
+    assert isinstance(sign, SignOfLife)
+    assert sign.streams[0].unbroken_since_utc == sent[50].payload.start_time_utc
 
 
 def test_the_made_up_signal_is_the_same_however_it_is_cut() -> None:

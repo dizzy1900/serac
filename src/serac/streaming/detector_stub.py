@@ -31,7 +31,6 @@ from __future__ import annotations
 import logging
 import math
 from bisect import bisect_left
-from collections import Counter, deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -124,14 +123,6 @@ class DetectorStubConfig(BaseModel):
         }
 
 
-_Identity = tuple[datetime, int, float, str, str | None]
-
-
-def _identity(chunk: SeismicTrace, run: str | None) -> _Identity:
-    """A replayed record is another one than the same record as it came live."""
-    return chunk.start_time_utc, chunk.npts, chunk.sampling_rate_hz, chunk.data_sha256, run
-
-
 def _order(message_id: str) -> tuple[int, ...]:
     """The bus numbers its messages `<number>-<number>`, going up."""
     return tuple(int(part) for part in message_id.split("-"))
@@ -160,10 +151,11 @@ class _SentDetections(Sent):
 
     def near(
         self, bus: MessageBus, envelope: Envelope[BaseModel], cooldown_seconds: float
-    ) -> str | None:
-        """The number of one of the same stream that fired within the cooldown of `envelope`."""
-        if (there := self.number(bus, envelope)) is not None:
-            return there
+    ) -> tuple[str, datetime] | None:
+        """The number and time of one of the same stream that fired within the cooldown of
+        `envelope`."""
+        if (there := self.number(bus, envelope)) is not None and (own := _said(envelope)):
+            return there, own[2]
         if (wanted := _said(envelope)) is None:
             return None
         run, stream, when = wanted
@@ -174,7 +166,7 @@ class _SentDetections(Sent):
                 and abs((key[2] - when).total_seconds()) < cooldown_seconds
                 and not bus.missing(self.topic, [number])
             ):
-                return number
+                return number, key[2]
         return None
 
 
@@ -210,6 +202,59 @@ class _Piece:
     """The records that the window ending here names."""
     held: int = 0
     """So many samples that window has."""
+
+
+@dataclass
+class _Stretch:
+    """A run of a channel as a new run of the stage works it out, from the headers only."""
+
+    start_utc: datetime
+    end_utc: datetime
+    touched: int
+    records: list[tuple[int, SeismicTrace, str | None]] = field(default_factory=list)
+    seen: dict[tuple[datetime, int], str] = field(default_factory=dict)
+    """By start and length, the digest of the record that came last."""
+
+
+def _what_is_held(
+    stretches: list[_Stretch],
+    order: int,
+    chunk: SeismicTrace,
+    run: str | None,
+    tolerance: float,
+) -> None:
+    """Take one header into the stretches of its channel, by the rules of `_Channel.trim`. What
+    no running stage would hold any more is not read back."""
+    sample = timedelta(seconds=1.0 / chunk.sampling_rate_hz)
+    start, end = chunk.start_time_utc, chunk.end_time_utc
+    slack = (1 + tolerance) * sample
+    near = [x for x in stretches if x.start_utc - slack <= end and start <= x.end_utc + slack]
+    key = (start, chunk.npts)
+    if any(x.seen.get(key) == chunk.data_sha256 for x in near):
+        return  # a copy changes nothing
+    into = near[0] if near else _Stretch(start, end, order)
+    if not near:
+        stretches.append(into)
+    for other in near[1:]:
+        into.start_utc = min(into.start_utc, other.start_utc)
+        into.end_utc = max(into.end_utc, other.end_utc)
+        into.records += other.records
+        into.seen |= other.seen
+        stretches.remove(other)
+    into.start_utc, into.end_utc = min(into.start_utc, start), max(into.end_utc, end)
+    into.touched = order
+    into.records.append((order, chunk, run))
+    into.seen[key] = chunk.data_sha256
+    oldest = into.end_utc - timedelta(seconds=HOLD_S)
+    if into.start_utc < oldest:
+        into.start_utc = oldest
+        into.records = [r for r in into.records if r[1].end_time_utc >= oldest]
+        into.seen = {(r[1].start_time_utc, r[1].npts): r[1].data_sha256 for r in into.records}
+    held_s = sum((x.end_utc - x.start_utc).total_seconds() for x in stretches)
+    while len(stretches) > 1 and (len(stretches) > MAX_RUNS or held_s > MAX_HELD_S):
+        gone = min((x for x in stretches if x is not into), key=lambda x: x.touched)
+        held_s -= (gone.end_utc - gone.start_utc).total_seconds()
+        stretches.remove(gone)
 
 
 @dataclass
@@ -276,12 +321,18 @@ class _Channel:
         n, rate = samples.size, self.sampling_rate_hz
         covered = np.zeros(n, dtype=bool)
         replaced = 0
+        margin = self.seconds(1.0)
         for held in list(self.pieces):
+            if held.end_utc < new.start_utc - margin or held.start_utc > new.end_utc + margin:
+                continue
             offset = round((held.start_utc - new.start_utc).total_seconds() * rate)
             first, stop = max(0, offset), min(n, offset + held.samples.size)
             shared = stop - first
             # As far as one sample a record that begins early only follows on, as it always did.
-            if shared <= 0 or (shared <= self.tolerance and shared < n):
+            # But a held stretch that lies wholly inside it, however short, is not passed over:
+            # the record would be added around it, and that cuts the run.
+            inside = shared == held.samples.size and (offset == 0 or (first > 0 and stop < n))
+            if shared <= 0 or (shared <= self.tolerance and shared < n and not inside):
                 continue
             here = held.samples[first - offset : stop - offset]
             if np.array_equal(samples[first:stop], here, equal_nan=True):
@@ -298,9 +349,9 @@ class _Channel:
         for first, stop in zip(edges[::2], edges[1::2], strict=True):
             # One sample left over beside held ones can be rounding, of a clock that drifts. It
             # would lie inside a held piece and cut its run. Without it there is no hole.
-            if stop - first <= self.tolerance and covered.any():
-                continue
             piece = new if (first, stop) == (0, n) else self._part(new, int(first), int(stop))
+            if stop - first <= self.tolerance and covered.any() and self._within(piece.start_utc):
+                continue
             self._add(piece)
             touched.append(piece)
         if covered[-1] and (ends_here := self._cut_at(new.end_utc)) is not None:
@@ -310,6 +361,11 @@ class _Channel:
             for piece in touched:
                 piece.arrived = number
         return touched, replaced
+
+    def _within(self, when: datetime) -> bool:
+        """Whether something held covers this time, to half a sample."""
+        half = self.seconds(0.5)
+        return any(p.start_utc - half <= when <= p.end_utc + half for p in self.pieces)
 
     def _cut_at(self, end_utc: datetime) -> _Piece | None:
         """A window ends with every record that came, also with one whose end lies inside a held
@@ -328,8 +384,10 @@ class _Channel:
 
     def chain(self, max_samples: int) -> None:
         """Work out anew, for each piece, since when its run holds and what its window names."""
-        before: _Piece | None = None
-        for piece in self.pieces:
+        # A piece that is new has no window yet. All before the first of them stays as it was.
+        changed = next((i for i, p in enumerate(self.pieces) if not p.held), len(self.pieces))
+        before: _Piece | None = self.pieces[changed - 1] if changed else None
+        for piece in self.pieces[changed:]:
             if before is not None and self.follows(before, piece):
                 piece.since_utc = before.since_utc
                 ids = before.ids
@@ -549,8 +607,9 @@ class DetectorStub(Stage):
         it published when each stream fired. Nothing is decided here: it only lets a new run
         decide about the record in hand as the old one would have.
 
-        All that the bus holds is read, and of each stream the newest records are kept that
-        together span all that a run of the stage may hold, so no stream can push another out."""
+        The headers of all that the bus holds are gone through by the rules by which a running
+        stage forgets, and only the records that it would still hold are read back. So neither
+        another stream, a replay nor a long backfill pushes a live stretch out."""
         delivered = bus.last_delivered(self.input_topic, self.group)
         if delivered is None:
             return
@@ -570,10 +629,8 @@ class DetectorStub(Stage):
         # A record that was given up may be one that kills whoever reads it.
         given_up = {d.message_id for d in bus.dead_letters(self.input_topic, count=GIVEN_UP_LOOK)}
         left_out = given_up | open_ids
-        keep_s = MAX_HELD_S + self.config.buffer_seconds
-        windows: dict[str, deque[tuple[SeismicTrace, str | None]]] = {}
-        spans: dict[str, float] = {}
-        copies: dict[str, Counter[_Identity]] = {}
+        tolerance = self.config.gap_tolerance_samples
+        channels: dict[tuple[str | None, str, float], list[_Stretch]] = {}
         for number, stored in enumerate(all_of(bus, self.input_topic)):
             if number % 100 == 0:
                 beat()
@@ -586,43 +643,41 @@ class DetectorStub(Stage):
                 chunk.is_synthetic and not self.config.allow_synthetic
             ):
                 continue
-            key = chunk.sncl.key
-            window = windows.setdefault(key, deque())
-            count = copies.setdefault(key, Counter())
             run = stored.envelope.replay_run_id
-            window.append((chunk, run))
-            # A record that came twice spans its time once, so a burst of copies pushes nothing out.
-            ident = _identity(chunk, run)
-            count[ident] += 1
-            if count[ident] == 1:
-                spans[key] = spans.get(key, 0.0) + chunk.npts / chunk.sampling_rate_hz
-            while len(window) > 1:
-                oldest, oldest_run = window[0]
-                ident = _identity(oldest, oldest_run)
-                alone = oldest.npts / oldest.sampling_rate_hz if count[ident] == 1 else 0.0
-                if spans[key] - alone < keep_s:
-                    break
-                window.popleft()
-                count[ident] -= 1
-                spans[key] -= alone
+            key = (run, chunk.sncl.key, chunk.sampling_rate_hz)
+            _what_is_held(channels.setdefault(key, []), number, chunk, run, tolerance)
+        held = sorted(
+            (r for stretches in channels.values() for x in stretches for r in x.records),
+            key=lambda r: r[0],
+        )
         # What was counted of these records was counted by the run that took them.
         counted = self.gap_resets, self.repeated, self.late, self.replaced, self.dropped_s
-        for window in windows.values():
-            for number, (chunk, run) in enumerate(window):
-                if number % 100 == 0:
-                    beat()
-                try:
-                    channel, touched = self._take(chunk, decode_samples(chunk), run)
-                    if touched:
-                        self._trim(channel, run, chunk.sncl.key)
-                except Exception:  # what one record does must not end every later run, too
-                    self._channels.pop((run, chunk.sncl.key, chunk.sampling_rate_hz), None)
+        for number, (_, chunk, run) in enumerate(held):
+            if number % 100 == 0:
+                beat()
+            try:
+                channel, touched = self._take(chunk, decode_samples(chunk), run)
+                if touched:
+                    self._trim(channel, run, chunk.sncl.key)
+            except Exception:  # what one record does must not end every later run, too
+                self._channels.pop((run, chunk.sncl.key, chunk.sampling_rate_hz), None)
         self.gap_resets, self.repeated, self.late, self.replaced, self.dropped_s = counted
 
     def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
         """Another copy of this stage may have said it: two that run at once do not know what the
         other has fired. The bus does. Two that publish at the same instant are not seen."""
-        return self._sent.near(bus, envelope, self.config.cooldown_seconds)
+        found = self._sent.near(bus, envelope, self.config.cooldown_seconds)
+        if found is None:
+            return None
+        number, when = found
+        if (own := _said(envelope)) is not None and own[2] != when:
+            # The quiet runs from what was said, not from what this copy would have said.
+            fired = self._fired.get(own[:2], [])
+            if own[2] in fired:
+                fired.remove(own[2])
+            if when not in fired:
+                self._remember_fired(own[0], own[1], when)
+        return number
 
     # --- stage ------------------------------------------------------------------------------
 

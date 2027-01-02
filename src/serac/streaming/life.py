@@ -13,7 +13,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -31,6 +31,8 @@ from serac.streaming.life_numbers import CLOCKS_APART_S, SIGN_EVERY_S
 logger = logging.getLogger(__name__)
 
 MAX_TROUBLE_CHARS = 300
+FLAT_KEPT = 64
+"""Of each stream, so many flat records are kept in mind."""
 
 
 GAP_SAMPLES = 1.5
@@ -50,8 +52,9 @@ class _Taken:
     since: datetime | None = None
     first: datetime | None = None
     """Start of the first record of this run of the link. It claims nothing older."""
-    spoilt: datetime | None = None
-    """End of the newest record that was flat. It claims nothing up to there."""
+    flat: list[tuple[datetime, datetime]] = field(default_factory=list)
+    """Start and end of the records that were flat, also of any dated ahead. Nothing is claimed
+    over them."""
 
 
 def _is_flat(chunk: SeismicTrace) -> bool:
@@ -116,9 +119,10 @@ class Teller:
         start, end = chunk.start_time_utc, chunk.end_time_utc
         sample = timedelta(seconds=1 / chunk.sampling_rate_hz)
         future = end > self._now() + timedelta(seconds=CLOCKS_APART_S)
-        if future or _is_flat(chunk):
-            if not future and (taken.spoilt is None or end > taken.spoilt):
-                taken.spoilt = end
+        flat = _is_flat(chunk)
+        if flat:
+            taken.flat = [*taken.flat[-(FLAT_KEPT - 1) :], (start, end)]
+        if future or flat:
             taken.end = taken.since = None
             return
         if held is None:
@@ -135,8 +139,9 @@ class Teller:
         since = held(newest)
         if since is not None:
             since = max(since, taken.first)
-            if taken.spoilt is not None:
-                since = max(since, taken.spoilt + sample)
+            for flat_start, flat_end in taken.flat:
+                if flat_start <= newest:
+                    since = max(since, flat_end + sample)
         taken.since = None if since is None or since > newest else since
 
     def heard(self, stream: str, newest: datetime | None) -> None:
