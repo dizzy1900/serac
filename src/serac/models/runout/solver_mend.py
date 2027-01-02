@@ -60,6 +60,9 @@ SWITCHES: dict[str, str] = {
     "two stages": "two stages a step and their mean; NOT second order, see `_two_stages`",
     "wide slopes": "slopes by the monotonized central limiter in place of minmod",
     "slopes at rest": "the depth has its slope also in and beside a wet cell that is not moving",
+    "carried momentum": "momentum along a face goes with the water that crosses, from its side",
+    "steady slopes": "`velocity slopes`, but only where the velocity rises or falls over 5 cells",
+    "slopes beside rest": "the depth has its slope in a moving cell also beside one that is not",
 }
 """Every switch and what it does. None is on unless `switched` names it."""
 
@@ -71,7 +74,9 @@ COSINES = ("surface cosine", "path cosine")
 _MINMOD = solver._limited_slope
 """The solver's own slope, kept for the velocity when a switch replaces the slope of the depth."""
 
-FIRST = ("wide slopes", "slopes at rest", "viscosity")
+DEPTH_SLOPES = ("wide slopes", "slopes at rest", "slopes beside rest")
+"""Switches that together make one replacement of the slope of the depth."""
+FIRST = (*DEPTH_SLOPES, "viscosity", "carried momentum")
 """Switches that replace a function which `velocity slopes` wraps, so they are set before it."""
 
 ONLY_THE_STEP = ("growth", "early")
@@ -176,15 +181,58 @@ def _no_bare_step(bed: F64, w: F64, slope: F64, me: Any, nb: Any) -> F64:
     return np.zeros_like(slope)
 
 
-def _velocity_slopes(stack: ExitStack) -> None:
+def _steady(a: F64, wet: BOOL, axis: int) -> F64:
+    """The minmod slope, but only where `a` rises or falls over five cells in a row.
+
+    A value that goes up and down from cell to cell carries nothing that a slope could keep, and
+    without a slope the flux smears it as the plain step does. A front or a surge rises or falls
+    over many cells and keeps its slope. Within two cells of a cell that is not `wet`, and of the
+    edge of the field, there is none. It holds no number.
+    """
+    left, right = solver._sides(a.ndim, axis)
+    difference = np.where(wet[left] & wet[right], a[right] - a[left], 0.0)
+    behind, ahead = np.zeros_like(a), np.zeros_like(a)
+    behind[right], ahead[left] = difference, difference
+    before, after = np.zeros_like(a), np.zeros_like(a)
+    before[right], after[left] = behind[left], ahead[right]
+    size = np.minimum(np.abs(behind), np.abs(ahead))
+    one_way = (behind * ahead > 0.0) & (before * behind > 0.0) & (ahead * after > 0.0)
+    found: F64 = np.where(one_way, np.copysign(size, ahead), 0.0)
+    return found
+
+
+def _carried_momentum() -> Callable[..., tuple[F64, F64, F64, F64]]:
+    """`solver._hll_flux`, with the momentum along the face taken from the side the water leaves.
+
+    HLL gives the momentum along a face as the mean of what the two sides would carry, weighed by
+    the wave speeds. Where the velocity along the face differs between the two cells, as it does
+    across a valley, that mean trades momentum between them even when little water crosses
+    (`reports/runout/VALLEY_REFERENCE.md`, section 6). Here it goes with the mass: `f_h` times the
+    velocity along the face on the side `f_h` comes from. Mass and the momentum across the face
+    are as they were.
+    """
+    real = solver._hll_flux
+
+    def flux(
+        hl: F64, unl: F64, utl: F64, cl: F64, hr: F64, unr: F64, utr: F64, cr: F64
+    ) -> tuple[F64, F64, F64, F64]:
+        f_h, f_n, _, lean = real(hl, unl, utl, cl, hr, unr, utr, cr)
+        return f_h, f_n, f_h * np.where(f_h >= 0.0, utl, utr), lean
+
+    return flux
+
+
+def _velocity_slopes(stack: ExitStack, steady: bool = False) -> None:
     """Face velocities carried on along a minmod slope, for the faces of the two axes only.
+
+    With `steady` the slope is `_steady`'s.
 
     `_stage` asks for the slope of the depth just before it asks for the flux of the same axis, so
     that call says which axis the next flux belongs to. Corner links keep cell velocities.
     """
     waiting: dict[str, Any] = {}
     slope_of, flux_of = solver._limited_slope, solver._hll_flux
-    own_slope = _MINMOD
+    own_slope = _steady if steady else _MINMOD
 
     def limited(a: F64, wet: BOOL, axis: int) -> F64:
         waiting["axis"], waiting["wet"] = axis, wet
@@ -399,17 +447,19 @@ def _viscosity(factor: float) -> Callable[..., tuple[F64, F64, F64, F64]]:
     return flux
 
 
-def _slopes(wide: bool, at_rest: bool) -> Callable[[F64, BOOL, int], F64]:
+def _slopes(wide: bool, at_rest: bool, beside: bool = False) -> Callable[[F64, BOOL, int], F64]:
     """`solver._limited_slope` with another limiter, or with another rule for where it is zero.
 
     `wide`: the monotonized central limiter, the least of twice each one-sided difference and
     their mean (van Leer 1977), which cuts less beside a crest or a hollow than minmod does.
     `at_rest`: the slope is zero only in or beside a cell without water, where the solver has it
-    zero in or beside any cell that does not move.
+    zero in or beside any cell that does not move. `beside`: as `at_rest`, but a cell that does not
+    move itself has no slope, so that what friction holds keeps the faces the solver gives it.
     """
 
     def slope(a: F64, wet: BOOL, axis: int) -> F64:
-        if at_rest:
+        moving = wet
+        if at_rest or beside:
             wet = a > 0.0
         left, right = solver._sides(a.ndim, axis)
         difference = np.where(wet[left] & wet[right], a[right] - a[left], 0.0)
@@ -419,6 +469,8 @@ def _slopes(wide: bool, at_rest: bool) -> Callable[[F64, BOOL, int], F64]:
         if wide:
             size = np.minimum(2.0 * size, 0.5 * np.abs(behind + ahead))
         found: F64 = np.where(behind * ahead > 0.0, np.copysign(size, ahead), 0.0)
+        if beside and not at_rest:
+            found = found * moving
         return found
 
     return slope
@@ -653,10 +705,15 @@ def switched(*names: str) -> Iterator[None]:
                 stack.enter_context(_replaced(solver, "_hll_flux", _viscosity(factor)))
             elif name == "no hold":
                 _no_hold(stack)
-            elif name in ("wide slopes", "slopes at rest"):
-                if name == "wide slopes" or "wide slopes" not in names:
-                    made = _slopes("wide slopes" in names, "slopes at rest" in names)
+            elif name in DEPTH_SLOPES:
+                if name == next(other for other in names if other in DEPTH_SLOPES):
+                    made = _slopes(*(other in names for other in DEPTH_SLOPES))
                     stack.enter_context(_replaced(solver, "_limited_slope", made))
+            elif name == "carried momentum":
+                stack.enter_context(_replaced(solver, "_hll_flux", _carried_momentum()))
+            elif name == "steady slopes":
+                if "velocity slopes" not in names:  # it is `velocity slopes` with another slope
+                    _velocity_slopes(stack, True)
             elif name == "two stages":
                 continue
             elif name in plain:
@@ -666,7 +723,7 @@ def switched(*names: str) -> Iterator[None]:
             elif name == "whole fall gain":
                 stack.enter_context(_replaced(solver, "_fall_gain", _whole_fall_gain()))
             elif name == "velocity slopes":
-                _velocity_slopes(stack)
+                _velocity_slopes(stack, "steady slopes" in names)
             elif name == "gravity before":
                 _gravity_before(stack)
             elif name in COSINES:

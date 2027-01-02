@@ -44,10 +44,11 @@ Then the runout ensemble was rehearsed on a made-up valley: 258 is partly closed
 Then it was asked what the solver's error does to the forecast's own promise, on made-up valleys (`reports/runout/FORECAST_WORTH.md`): 338 to 340 are new, and none is closed.
 Then a mesh that follows a winding valley was tried (`reports/runout/VALLEY_MESH.md`): 333 to 335 are new, and none is closed.
 Then the trial of the chain was rehearsed on a real Redis: 300, 317 and 337 are partly closed, 341 to 343 are new.
+Then one candidate for a next solver version was built and judged on one scoreboard (`reports/runout/CANDIDATE.md`): it is not ready, 330 to 332 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 296 gaps, 40 are closed, 44 partly closed, 202 still true, and 10 cannot be checked from the repository.** Of the 256 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-36 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 91 later, and 27 by nobody.
+**Of 299 gaps, 40 are closed, 44 partly closed, 205 still true, and 10 cannot be checked from the repository.** Of the 259 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+36 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 94 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -360,6 +361,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
+| 330 | A solver candidate is not ready: noise grows in fast flow, the measured flood is earlier | still true | life safety | agent, later |
+| 331 | What the one measured flood says about v0.7.0 is less sure than it read | still true | result | agent, later |
+| 332 | At 30 m cells a better momentum scheme gains next to nothing in a valley with sides | still true | life safety | agent, later |
 | 333 | A mesh along the valley is right where the grid is late, if its line is drawn well | still true | life safety | agent, later |
 | 334 | The mesh prototype misses two limits of its plan and lacks much that a solver needs | still true | result | agent, later |
 | 335 | Bends are judged by programs of one author on smooth made-up ground only | still true | result | outside person |
