@@ -733,7 +733,7 @@ def long_valley(volume_m3: float) -> Valley:
         ),
         (0, 500.0, 3500.0, depth),
         ((0, 20_000.0),),
-        left_m=400.0,
-        right_m=400.0,
+        left_m=600.0,
+        right_m=600.0,
         t_end=21_600.0,
     )

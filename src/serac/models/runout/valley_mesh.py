@@ -283,7 +283,27 @@ def strips(
     for k in range(count):  # the line itself
         lo, hi = (float(p[k, 0]), float(p[k, 1])), (float(p[k + 1, 0]), float(p[k + 1, 1]))
         out.edges.append(_Edge(lo, hi, first_row[-1.0][k], first_row[1.0][k], LEFT, RIGHT))
+    _covered_once(out.polygons)
     return out
+
+
+def _covered_once(polygons: Sequence[Sequence[tuple[float, float]]]) -> None:
+    """Refuse a mesh that covers ground twice, as one does where the valley loops back."""
+    import shapely
+
+    total, shapes = 0.0, []
+    for ring in polygons:
+        q = np.asarray(ring, dtype=np.float64)
+        q = q - q[0]
+        x, y = q[:, 0], q[:, 1]
+        total += 0.5 * float((x * np.roll(y, -1) - np.roll(x, -1) * y).sum())
+        shapes.append(shapely.Polygon(ring))
+    ground = float(shapely.union_all(shapely.make_valid(np.asarray(shapes, dtype=object))).area)
+    if abs(total - ground) > 1e-6 * ground:
+        raise ValueError(
+            f"the mesh has {total:.0f} m2 of cells on {ground:.0f} m2 of ground: the valley comes "
+            "back on itself, or a bend is too sharp for the width of the mesh"
+        )
 
 
 def join_side_valley(main: Pieces, side: Pieces) -> Pieces:

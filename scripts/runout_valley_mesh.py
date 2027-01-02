@@ -39,7 +39,8 @@ import runout_square_cells as squares
 
 from serac.models.runout import valley_mesh as vm
 from serac.models.runout import valley_mesh_cases as cases
-from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
+from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION, VoellmyParameters
+from serac.models.runout.solver import SolverSettings, VoellmySolver
 
 F64 = NDArray[np.float64]
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,7 +55,10 @@ SOLVER_RUNS = (
     *((15.0, a) for a in (0.0, 31.0)),
     (7.5, 31.0),
 )
-GROUPS = ("finest", "mesh", "extra", "wander", "solver", "calibrate", "square", "held back", "long")
+GROUPS = (
+    "finest", "mesh", "extra", "wander", "solver", "calibrate", "square", "held back", "clock",
+    "long",
+)  # fmt: skip
 EXTRAS: dict[str, dict[str, Any]] = {
     "line 7 m beside": {"shift": 7.0},
     "line 12 m beside": {"shift": 12.0},
@@ -181,6 +185,51 @@ def square_job(key: str, dx: float, angle: float, window: float) -> dict[str, An
     return {"valley": key, "cells_m": dx, "angle_deg": angle, **got}
 
 
+LOOK_LONGER = 8.0
+"""A solver run whose flow has not come by twice the window is made again to this many windows."""
+
+
+def bare(grid: Any, dx: float, end: float, mu: float) -> tuple[Any, float]:
+    """Solver 0.7.0 with nobody watching, which would cost it time: the result and the seconds."""
+    shape = grid.bed.T.shape
+    solver = VoellmySolver(
+        bed=grid.bed.T.copy(), domain_mask=grid.near.T.copy(),
+        outflow_mask=np.zeros(shape, dtype=bool), erodible_depth=np.zeros(shape),
+        parameters=VoellmyParameters(
+            release_volume_m3=1.0e7, ice_fraction=0.4, release_elevation_band_m=(4000.0, 4500.0),
+            entrainment_coefficient=0.0, mu=mu, xi_m_s2=cases.XI, critical_shear_pa=0.0,
+        ),
+        settings=SolverSettings(
+            resolution_m=dx, cfl=0.45, max_time_s=end, dry_depth_m=0.02, stop_when_dry=False,
+            stop_kinetic_fraction=0.0,
+        ),
+    )  # fmt: skip
+    release = grid.release.T.copy()
+    begun = time.process_time()
+    result = solver.run(release)
+    return result, time.process_time() - begun
+
+
+def clock_job(key: str, window: float) -> dict[str, Any]:
+    """Seconds to the window of the mesh and of v0.7.0 at 30 m, one after the other, best of 5."""
+    valley = cases.VALLEYS[key]
+    found: dict[str, float] = {}
+    grids = {a: squares.Squares(valley, 30.0, a) for a in (0.0, 31.0)}
+    meshes = {f"{a:g}x{c:g}": valley.mesh(a, c) for a, c in ((60, 20), (60, 10), (30, 10))}
+    for _ in range(5):
+        for a, grid in grids.items():
+            name = f"v0.7.0 30 m at {a:g}"
+            found[name] = min(found.get(name, math.inf), bare(grid, 30.0, window, cases.MU)[1])
+        for name, mesh in meshes.items():
+            release = mesh.mean(valley.released)
+            begun = time.process_time()
+            vm.run(mesh, release, t_end=window, mu=cases.MU, xi=cases.XI)
+            found[name] = min(found.get(name, math.inf), time.process_time() - begun)
+    return {"valley": key, "window_s": window,
+            "seconds": {k: round(v, 4) for k, v in found.items()},
+            "load": [round(v, 1) for v in os.getloadavg()]}  # fmt: skip
+
+
 def solver_job(
     key: str, dx: float, angle: float, window: float, means: bool = False
 ) -> dict[str, Any]:
@@ -212,10 +261,21 @@ def solver_job(
             kept["h"] = depth.copy()
             count["cpu"] = time.process_time() - begun
 
-    result, _, _, _ = march(
-        bed.T.copy(), release.T.copy(), dx=dx, mask=grid.near.T.copy(),
-        t_end=max(2.0 * window, 1.2 * window + 60.0), mu=cases.MU, xi=cases.XI, probe=probe,
-    )  # fmt: skip
+    def go(end: float, watch: Any) -> Any:
+        return march(
+            bed.T.copy(), release.T.copy(), dx=dx, mask=grid.near.T.copy(),
+            t_end=end, mu=cases.MU, xi=cases.XI, probe=watch,
+        )[0]  # fmt: skip
+
+    end = max(2.0 * window, 1.2 * window + 60.0)
+    result = go(end, probe)
+    if np.isnan(grid.arrivals(result.arrival_time_s.T)).any():  # late, or stopped? look longer
+        end, half[:] = LOOK_LONGER * window, np.nan
+
+        def later(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+            half[(MARKS[1] < h.T) & np.isnan(half)] = t
+
+        result = go(end, later)
     on = grid.near
     return common | {
         "arrival_s": {
@@ -223,6 +283,7 @@ def solver_job(
             str(MARKS[1]): _rounded(grid.arrivals(half)),
         },
         "window_s": window,
+        "followed_to_s": round(end, 1),
         "steps": int(count["steps"]),
         "cell_steps": count["cells"],
         "cpu_to_window_s": round(count["cpu"], 2),
@@ -266,38 +327,32 @@ def long_mesh_job(name: str, along: float, across: float, window: float | None) 
 
 
 def long_solver_job(name: str, dx: float, window: float | None) -> dict[str, Any]:
-    """The same with solver 0.7.0 as it ships."""
+    """The same with solver 0.7.0 as it ships. The clock runs with nobody watching; the wet cells
+    are counted in a second run."""
     from test_runout_solver_channels import march
 
     volume, mu = LONG[name]
-    grid = squares.Squares(cases.long_valley(volume), dx, half_m=450.0)
-    count = {"steps": 0, "cells": 0.0, "aside": 0.0}
+    grid = squares.Squares(cases.long_valley(volume), dx, half_m=650.0)
+    bare(grid, dx, 0.5, mu)  # compiled before the clock starts
+    result, cpu = bare(grid, dx, 21_600.0, mu)
+    load = [round(v, 1) for v in os.getloadavg()]
+    count = {"steps": 0, "cells": 0.0}
 
     def probe(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
         count["steps"] += 1
         if count["steps"] % 20 == 0:
-            begun = time.process_time()
             count["cells"] += 20.0 * np.count_nonzero(h > 0.02)
-            count["aside"] += time.process_time() - begun
 
-    def go(t_end: float) -> Any:
-        return march(
-            grid.bed.T.copy(), grid.release.T.copy(), dx=dx, mask=grid.near.T.copy(),
-            outflow=None, t_end=t_end, mu=mu, xi=cases.XI, probe=probe,
-        )[0]  # fmt: skip
-
-    go(0.5)
-    count.update(steps=0, cells=0.0, aside=0.0)
-    begun = time.process_time()
-    result = go(21_600.0)
-    cpu = time.process_time() - begun - count["aside"]
+    march(
+        grid.bed.T.copy(), grid.release.T.copy(), dx=dx, mask=grid.near.T.copy(),
+        outflow=None, t_end=21_600.0, mu=mu, xi=cases.XI, probe=probe,
+    )  # fmt: skip
     return {
         "case": name, "cells_m": dx, "cells": int(grid.bed.size),
         "cells_that_are_ground": int(grid.near.sum()), "steps": count["steps"],
         "cell_steps": count["cells"], "cpu_s": round(cpu, 1),
         "nanoseconds_a_cell_step": round(cpu / count["cells"] * 1e9),
-        "mass_error": float(result.flags.mass_error_relative),
-        "load": [round(v, 1) for v in os.getloadavg()],
+        "mass_error": float(result.flags.mass_error_relative), "load": load,
     }  # fmt: skip
 
 
@@ -340,16 +395,18 @@ def jobs(group: str) -> list[tuple[str, Job]]:
             found += [
                 (f"{key} {d:g} at {a:g}", partial(solver_job, key, d, a)) for d, a in SOLVER_RUNS
             ]
-            for a in (0.0, 31.0):
-                job = partial(solver_job, key, 30.0, a, means=True)
-                found.append((f"{key} 30 at {a:g}, means", job))
+            for d, a in ((30.0, 0.0), (30.0, 31.0), (60.0, 0.0), (60.0, 31.0)):
+                job = partial(solver_job, key, d, a, means=True)
+                found.append((f"{key} {d:g} at {a:g}, means", job))
+        if group == "clock":
+            found.append((key, partial(clock_job, key)))
         if group == "extra":
             for name, more in EXTRAS.items():
                 found.append((f"{key} {name}", partial(mesh_job, key, *WORKING, **more)))
     if group == "long":
         first = next(iter(LONG))
         for name in LONG:
-            for a, c in ((60.0, 20.0), (60.0, 10.0), (30.0, 10.0)):
+            for a, c in ((60.0, 20.0), (60.0, 10.0), *([WORKING] if name == first else [])):
                 found.append((f"{name}, {a:g}x{c:g}", partial(long_mesh_job, name, a, c)))
             found.append((f"{name}, solver 60", partial(long_solver_job, name, 60.0)))
         found.append((f"{first}, solver 30", partial(long_solver_job, first, 30.0)))
@@ -413,10 +470,11 @@ def checks() -> dict[str, Any]:
         for side in (0.3, 1.0)
         for a, c in ((60.0, 10.0), (30.0, 10.0), (30.0, 5.0), (15.0, 5.0), (10.0, 2.5))
     ]
-    put("C4", "flow in a V, the same all along, after 60 s",
-        "discharge within 1 % (judged on cells 5 m across or less)",
-        all(abs(r["discharge_over_exact"] - 1) < 0.01 for r in even if r["across_m"] <= 5),
-        even)  # fmt: skip
+    close = [(r["across_m"] <= 5, abs(r["discharge_over_exact"] - 1) < 0.01) for r in even]
+    put("C4", "flow in a V, the same all along, after 60 s, on every size tried",
+        "discharge within 1 %", all(ok for _, ok in close), even)  # fmt: skip
+    put("C4, fine", "the same, on cells 5 m across or less", "discharge within 1 %",
+        all(ok for fine, ok in close if fine), [])  # fmt: skip
     dams = [
         cases.dam_break(side, a, c)
         for side in (0.3, 1.0)

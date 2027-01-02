@@ -138,3 +138,17 @@ def test_nothing_in_serac_uses_it() -> None:
         and re.search(r"import.*\bvalley_mesh(_cases)?\b", path.read_text())
     ]
     assert uses == ["valley_mesh_cases.py"]
+
+
+def test_a_valley_that_comes_back_on_itself_is_refused() -> None:
+    """Two bends the same way, half a turn together, on a mesh wider than their distance."""
+    line = cases.Line(
+        ((500.0, 0.0), (75.0 * math.pi, 0.5 * math.pi), (200.0, 0.0),
+         (75.0 * math.pi, 0.5 * math.pi), (500.0, 0.0))
+    )  # fmt: skip
+    s = np.linspace(0.0, line.length, 60)
+    points = line.points(s)
+    assert vm.strips(points, [20.0, 40.0], [20.0, 40.0]).polygons
+    wide = [20.0, 40.0, 400.0]
+    with pytest.raises(ValueError, match="comes back on itself"):
+        vm.strips(points, wide, wide)
