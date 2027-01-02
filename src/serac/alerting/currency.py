@@ -65,7 +65,9 @@ def currency_of(message: CAPMessage, now: datetime) -> Currency:
         blocks=tuple(
             (
                 info,
-                lapse_of(
+                Lapse("NO EXPIRY", "it does not say how long it holds")
+                if info.expires is None
+                else lapse_of(
                     starts=info.effective or message.sent,
                     expires=info.expires,
                     urgency=info.urgency,

@@ -35,6 +35,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q28** | May ground heights be judged beside an underground tunnel? | Yes. Works on the surface still count | **before NASA's heights are fetched** | yes |
 | **Q29** | May the comparison with Langtang move off the front page? | Yes | any time | |
 | **Q30** | May agents bring serac's own rules up to date, for you to merge? | Yes | any time | |
+| **Q31** | What does an alert say of places it does not name, and of a dam nobody can date? | Say that they are unknown; leave the second as it is | any time | |
 
 **Words used.** *Ensemble*: 884 registered simulations of the Langtang corridor. A forecast is read from the 640 main ones, and the rest check them. None has been run.
 *Launch condition* (L1 to L11): a rule that must hold before the first one runs. There is no override. *Benchmark*: a test on six past
@@ -511,6 +512,25 @@ Two things are known to be wrong or missing and are yours, because they are your
 
 **Recommendation:** yes. A check that fails honestly is better than none.
 
+### Q31. What does an alert say of places that it does not name, and of a dam that nobody can date?
+
+*Blind:* no need.
+
+An agent attacked serac's alerts on 2 January 2027 ([the audit](ALERT_AUDIT.md)). Two things it found change what people would read, so they are yours. serac sends only test messages today.
+
+**(a) Places that are not named** (gap 344). An alert names every place that the forecast lists. It does not know which other places the valley has, and does not say so. The sentence proposed for every alert: *"Places that are not named here were not assessed or were not reached in the model. That does not mean that they are safe."* The loss table would get the same meaning.
+
+**(b) A surge without a date** (gap 345). When a dam may have formed and nobody can say when it would break, the alert announces the surge for six hours after the forecast was **issued**. A forecast made today about an old event therefore still raises it.
+
+| Answer | What follows | Cost | Risk |
+|---|---|---|---|
+| **(a) Yes** | Every alert and the loss table carry the sentence | an hour of an agent | alerts get longer |
+| **(a) No** | Nothing changes | none | somebody at a place that is not named takes the silence for safety |
+| **(b) Leave it** | Nothing changes | none | an alert about an event that is long over |
+| **(b) Count from the event** | The surge is announced only for a time after the event, which you would have to choose | an hour of an agent | a real dam is passed over in silence when the forecast comes late |
+
+**Recommendation:** yes to (a), and leave (b) as it is. A warning too many about a dam does less harm than one that is missing.
+
 ## Left out because they are settled
 
 - **Q25, three pages on measured flows may say "fitted".** You answered on 1 January 2027: allow it, and merge pull request [104](https://github.com/dizzy1900/serac/pull/104). A check stops every page on the runout model that says "fitted", "tuned" or "calibration", so that nobody fits the model to Langtang unseen. These pages need the words: nobody had measured the friction of the debris flows in a test channel, so it was fitted to one flow and tried on five others. Nothing was fitted to Langtang. The check lets these words through in these three pages and nowhere else. Only you may add a page or a word.
@@ -554,6 +574,8 @@ Q27  Warn where the floor rises:       yes / no
 Q28  Judge heights beside the tunnel:  yes / no
 Q29  Comparison off the front page:    yes / no
 Q30  Agents bring the rules up to date: yes / no
+Q31a Alerts say unnamed is not safe:   yes / no
+Q31b Undated surge, six hours:         leave as it is / count from the event
 ```
 
 **Not in the form, because they wait:** Q3 (waits for more evidence; the owner can take it up at any time, in words), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

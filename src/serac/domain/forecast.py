@@ -342,7 +342,10 @@ class CascadeForecast(BaseModel):
     def _in_utc(cls, value: datetime) -> datetime:
         """Arrivals are minutes added to origin. In a zone with daylight saving that is wall-clock
         arithmetic, and an arrival that crosses the change comes out an hour wrong."""
-        return value.astimezone(UTC)
+        try:
+            return value.astimezone(UTC)
+        except OverflowError as exc:  # else it is no refusal by the contract, but a crash
+            raise ValueError(f"{value.isoformat()} is too far away to be a date in UTC") from exc
 
     @model_validator(mode="after")
     def _consistency(self) -> Self:
