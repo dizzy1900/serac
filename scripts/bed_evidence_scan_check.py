@@ -17,9 +17,9 @@ import io
 import json
 import math
 import struct
-import urllib.request
 from pathlib import Path
 
+import httpx
 import numpy as np
 
 NAME = "trisuli_lidar_full_scene_UTM_45N"
@@ -92,8 +92,7 @@ def read_points(body: bytes) -> np.ndarray:
 def main() -> None:
     rows = [json.loads(v) for v in Path("data/manifest.jsonl").read_text().splitlines()]
     row = next(r for r in reversed(rows) if r["product_id"] == f"bed_evidence/scan/{NAME}")
-    with urllib.request.urlopen(row["url"], timeout=120) as answer:
-        body = answer.read()
+    body = httpx.get(row["url"], timeout=120).raise_for_status().content
     assert hashlib.sha256(body).hexdigest() == row["sha256"], "not the file in the ledger"
     cloud = read_points(body)
     del body

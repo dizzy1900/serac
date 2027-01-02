@@ -55,6 +55,8 @@ LICENCE = (
 )
 FREE_BYTES = 7_000_000_000
 NEAR_M = 150.0
+NEAR_MOST = 10_000_000
+"""More points than this beside the river are not kept: one scan gave a file of 200 MB."""
 BLOCK = 2_000_000
 
 
@@ -188,9 +190,9 @@ def stage_fetch(args: argparse.Namespace) -> None:
         del body
         near = np.concatenate(kept)
         np.savez_compressed(folder / f"{name}.cells.npz", **cells)
-        np.savez_compressed(
-            folder / f"{name}.near.npz", xyz_quarter_mm=np.round(near * 4000.0).astype(np.int64)
-        )
+        if len(near) <= NEAR_MOST:
+            whole = np.round(near * 4000.0).astype(np.int64)
+            np.savez_compressed(folder / f"{name}.near.npz", xyz_quarter_mm=whole)
         print(name, cells["points"], "points;", int(np.isfinite(cells["z"]).sum()), "cells;",
               len(near), "points within 150 m of the line", flush=True)  # fmt: skip
 
@@ -218,9 +220,11 @@ def shows(unit: Any, floors: dict[str, F64], works: Any, place: dict[str, Any]) 
     first, last = lib.bins_of(place)
     here = [r for r in unit.readings if first <= r["bin"] <= last]
     flagged = works.dam | works.bridge
+    clear = sum(not flagged[r["bin"]] for r in here)
     out: dict[str, Any] = {
         "pieces": last - first + 1,
         "pieces_near_mapped_works": int(flagged[first : last + 1].sum()),
+        "mapped_works": sorted({v for b in range(first, last + 1) for v in works.names.get(b, [])}),
         "pieces_read": len(here),
         "pieces_with_a_30_m_mean": sum(r["coarse"] is not None for r in here),
         "pieces_with_the_floor_seen": sum(r["seen"] for r in here),
@@ -230,7 +234,12 @@ def shows(unit: Any, floors: dict[str, F64], works: Any, place: dict[str, Any]) 
         said, values = [], {}
         for grid in rules.GRIDS:
             value = found[str(grid)]["witnesses"].get(unit.name)
-            said.append(word(value))
+            if value is None and len(here) >= rules.needed_bins(last - first + 1) > clear:
+                said.append(("silent", "read only beside mapped works, where nothing is judged"))
+            elif not here:
+                said.append(("silent", "nothing was read here"))
+            else:
+                said.append(word(value))
             values[str(grid)] = None if value is None else value
         same = said[0][0] == said[1][0] and (said[0][0] != "contradicts" or said[0] == said[1])
         out[bed] = {
@@ -258,6 +267,19 @@ def unchecked(window: Any, frame: Any, ground: Any, sources: dict[str, Any], fit
         return lib.read_unit([window], ground, frame, sources, epsg=rules.EPSG, scan=True)
 
 
+def beside(reading: dict[str, Any], floors: dict[str, F64], works: Any) -> dict[str, Any]:
+    """A reading with how far each bed's floor stands above it, for information."""
+    b = reading["bin"]
+    out = {**reading, "near_mapped_works": bool(works.dam[b] or works.bridge[b])}
+    for kind in ("fine", "coarse"):
+        for bed in rules.BEDS:
+            for grid in rules.GRIDS:
+                floor, low = float(floors[f"{bed}_{grid}"][b]), reading[kind]
+                known = low is not None and np.isfinite(floor)
+                out[f"{bed}_{grid}_minus_{kind}_m"] = round(floor - low, 1) if known else None
+    return out
+
+
 def describe(
     window: Any, frame: Any, ground: Any, sources: dict[str, Any], floors: dict[str, F64],
     works: Any, places: list[dict[str, Any]],
@@ -266,10 +288,14 @@ def describe(
     unit = lib.read_unit([window], ground, frame, sources, epsg=rules.EPSG, scan=True)
     by_plan = bool(unit.tie["tied"])
     shown = unit if by_plan else unchecked(window, frame, ground, sources, unit.tie["sideways"])
+    from scipy.spatial import cKDTree
+
+    s, n = lib.along_river(window, frame, cKDTree(np.asarray(frame.points)))
+    under = {int(b) for b in np.unique(s[np.abs(n) < rules.BELT_M] // rules.BIN_M)}
     rows = []
-    for place in places:
+    for place in places:  # also those under the outline where the scan saw nothing
         first, last = lib.bins_of(place)
-        if not any(first <= r["bin"] <= last for r in shown.readings):
+        if not any(first <= b <= last for b in under):
             continue
         rows.append(
             {k: place[k] for k in ("id", "kind", "km_from", "km_to")}
@@ -277,6 +303,9 @@ def describe(
         )
     return {
         "scan": window.unit,
+        "km_under_the_outline": [round(min(under) * 0.06, 2), round(max(under) * 0.06 + 0.06, 2)]
+        if under
+        else None,
         "cells_with_a_height": int(np.isfinite(window.z).sum()),
         "check": unit.tie,
         "refused": not by_plan,
@@ -286,7 +315,7 @@ def describe(
         "pieces_with_the_floor_seen": sum(r["seen"] for r in shown.readings),
         "km_read": [shown.readings[0]["km"], shown.readings[-1]["km"]] if shown.readings else None,
         "places": rows,
-        "readings": shown.readings,
+        "readings": [beside(r, floors, works) for r in shown.readings],
     }
 
 
@@ -342,6 +371,25 @@ def stage_table(args: argparse.Namespace) -> None:
             ]
             print(f"| {p['id']} | {p['pieces']} | {p['pieces_read']} "
                   f"| {p['pieces_with_the_floor_seen']} | {cells[0]} | {cells[1]} |")  # fmt: skip
+    for s in record["scans"]:
+        if not s["readings"]:
+            continue
+        print(f"\n{s['scan']}, readings{'' if s['by_the_plan'] else ', NOT BY THE PLAN'}\n")
+        heads = ["km", "Lowest (m)", "Off the line (m)", "Belt with data", "30 m mean (m)"]
+        heads += [f"`{bed}` minus lowest, 60 / 30 m" for bed in rules.BEDS]
+        print("| " + " | ".join(heads) + " |")
+        print("|---|---|---|---|---|---|---|")
+        for r in s["readings"]:
+            gaps = [
+                " / ".join(
+                    "none" if (v := r[f"{bed}_{grid}_minus_fine_m"]) is None else f"{v:+.1f}"
+                    for grid in rules.GRIDS
+                )
+                for bed in rules.BEDS
+            ]
+            mean = "none" if r["coarse"] is None else f"{r['coarse']:.1f}"
+            first = [f"{r['km']:.2f}", f"{r['fine']:.1f}", f"{r['offset_m']:+.0f}"]
+            print("| " + " | ".join([*first, f"{100 * r['belt_share']:.0f} %", mean, *gaps]) + " |")
 
 
 def main() -> None:

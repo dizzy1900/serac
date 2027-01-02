@@ -123,3 +123,48 @@ def test_fetch_keeps_cells_and_a_row_but_not_the_file(
 def test_the_three_words(scan: Any, high: bool, deep: bool, within: bool, said: str) -> None:
     assert scan.word({"too_high": high, "too_deep": deep, "within": within})[0] == said
     assert scan.word(None)[0] == "silent"
+
+
+@pytest.mark.parametrize(("up", "refused"), [(0.0, False), (47.0, True)])
+def test_a_refused_scan_is_shown_apart(
+    scan: Any, repo_root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
+    up: float, refused: bool,
+) -> None:  # fmt: skip
+    """The whole way from a made-up cloud to the record and its tables."""
+    trial = scan.load("bed_evidence_trial")
+    points, lib = scan.points, scan.lib
+    valley = trial.Valley(trial.cases()[0], 6)
+    ground, rasters = valley.reference()
+    geoid = lib.Geoid.of(repo_root)
+    rng = np.random.default_rng(11)
+    x = trial.WEST + rng.uniform(600.0, 2400.0, 900_000)
+    y = trial.NORTH - rng.uniform(500.0, 4500.0, 900_000)
+    s, n = valley.frame.inverse(x, y)
+    lon, lat = _lonlat(x, y)
+    h = valley.ground(x, y, s, n) + up + geoid.height(lat, lon)
+    window = points.scan_window(np.column_stack([x, y, h]), "made_up", geoid, epsg=EPSG)
+    far = {"id": "far", "kind": "bed", "km_from": 90.0, "km_to": 91.0}
+    places = [dict(trial.PLACE, kind="bed"), far]
+    dam = lib.flag_works([], lib.rules.BINS, lib.rules.BIN_M)
+    floors = {k: v + 60.0 for k, v in valley.floors().items()}
+    got = scan.describe(window, valley.frame, ground, rasters, floors, dam, places)
+    assert got["refused"] is refused and got["by_the_plan"] is not refused
+    assert [p["id"] for p in got["places"]] == [trial.PLACE["id"]]
+    if not refused:
+        assert got["places"][0]["patch-breach"]["word"] == "contradicts"
+        assert got["places"][0]["patch-breach"]["why"] == "the bed is too high"
+    everywhere = lib.Works(np.ones_like(dam.dam), dam.bridge, {})
+    beside = scan.describe(window, valley.frame, ground, rasters, floors, everywhere, places)
+    assert "mapped works" in beside["places"][0]["patch-breach"]["why"]
+    folder = tmp_path / "reports/bed_evidence"
+    folder.mkdir(parents=True)
+    (folder / "scan.json").write_text(json.dumps({"scans": [got]}))
+    scan.stage_table(argparse.Namespace(repo=tmp_path))
+    printed = capsys.readouterr().out
+    assert ("NOT BY THE PLAN" in printed) is refused
+
+
+def _lonlat(x: np.ndarray, y: np.ndarray) -> Any:
+    from pyproj import Transformer
+
+    return Transformer.from_crs(EPSG, 4326, always_xy=True).transform(x, y)
