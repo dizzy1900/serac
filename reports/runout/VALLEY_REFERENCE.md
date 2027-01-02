@@ -169,6 +169,28 @@ earlier than the second program. **Those runs were not made again by me, and the
 scratch folder,** as the rules of the run asked. It is the best evidence that the second program is not too early, and it
 cannot be inspected.
 
+### A third program that can be inspected, added in review
+
+Added on 1 January 2027 by the AI agent that reviewed this work, **after** it had read this page, because the program above is
+gone. `scripts/runout_valley_third.py` is a new one, with its record `valley_third_program.json` and a test. Speeds stand on
+the faces of its cells, the drive is the fall of the level from cell to cell, and there is no Riemann solver, no slope in a cell
+and no reconstruction of the bed. It imports nothing of the other two; it shares the equations, the valleys and the mark of
+0.02 m. It is of first order, so it nears its answer slowly. Arrival at the last station, form `ground`:
+
+| Valley | Third program on three meshes (s) | Carried on to an endless mesh (s) | Second program, finest (s) | Solver along the grid, 3.75 m (s) |
+|---|---|---|---|---|
+| A | 209.2, 212.6, 214.7 | 217.8 | 217.1 | 226.7 |
+| B | 199.9, 201.2, 202.1 | 203.6 | 203.3 | 210.7 |
+| C | 198.6, 200.7, 202.1 | 205.0 | 203.9 | 215.7 |
+| D | 200.3, 201.7, 202.5 | 203.5 | 203.4 | 214.7 |
+
+On its finest mesh it is 0.5 to 1.1 % earlier than the second program and still closing in; the third column is an estimate
+that takes each halving to shrink the change by the same share. At the first station it is 2 to 5 % earlier, and closing in
+too. **So three programs of different make put the solver on the late side in A to D.** The reviewer also made 60 of the 136
+solver runs and 24 of the 72 runs of the second program again, on another computer: all 672 arrivals are the record's to the last
+digit. It does not turn the second program into a reference by the plan's rule, and it did not run E to H, the other forms of
+the factor or any angle to the grid.
+
 ### Where it fails, and what was not tested
 
 - **No test has a front with friction in a valley with sides and a known answer.** None exists that I know of.
