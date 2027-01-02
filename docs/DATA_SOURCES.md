@@ -553,6 +553,20 @@ or fails; it never synthesises discharges.
 | Ledger state | 63 rows on 2027-01-01: 3 lists and 30 pictures `fetched` (11 MB, kept under `data/raw/bed_evidence/`, which is not in git), and 30 `failed` rows of a first try at the pictures that did not follow their public redirect. One more row (adapter `bed_evidence_tests`, `provenance: synthetic`) records the made-up answers of the tests |
 | Known gaps | no height is held; a picture shows where a file has data, not whether a gorge floor was seen; every other candidate is listed in `reports/bed_evidence/SOURCES.md` and none was fetched (`docs/BED_EVIDENCE.md`, `RELEASE_STATUS.md` known gaps 290 to 293) |
 
+## Laser scans from the ground after the 2015 earthquake: four files, all refused by their rule
+
+| | |
+|---|---|
+| URL | `https://portal.opentopography.org/dataspace/dataset?opentopoID=OTDS.072024.32645.1`, DOI 10.5069/G9JQ0Z7V (resolved and read at DataCite on 2027-01-01); files under `https://opentopography.s3.sdsc.edu/dataspace/OTDS.072024.32645.1/pointcloud/` |
+| Licence | "CC0 1.0" on the page and in the DataCite record; "Use License: Not Provided" in the survey report inside the dataset. No point is committed |
+| Cadence | none: July 2015 to May 2016, no day for a file |
+| Latency | not relevant |
+| Credentials | none |
+| Adapter | `scripts/bed_evidence_scan.py` (in memory; only 8 m cells and points near the river are kept); `scripts/bed_evidence_scan_check.py` is a second program |
+| Ledger source | `source_document` for the four files (retention: transient), `serac_artefact` for what was made from them |
+| Ledger state | 4 files of 986 MB `fetched` and not kept; 7 files made from them |
+| Known gaps | none of the four passes its check against the radar; heights are above the WGS84 ellipsoid (`reports/bed_evidence/RESULTS.md` section 14, `RELEASE_STATUS.md` known gaps 292, 321 to 323) |
+
 ## Printed levels of the river works
 
 | | |

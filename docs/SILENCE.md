@@ -90,7 +90,7 @@ Later on 1 January 2027 a fresh AI agent, which had not written the code, was gi
 | A record that had been given up killed every later start of the detector | mended: it is not read back, and no record can end the reading |
 | A bus that refused an alert but took signs of life had it given up after five starts | mended: the stage waits and says so |
 | 5,000 records over all streams were too few after a burst of late ones | ten times as many are read back; a limit stays (gap 301) |
-| A long record that was on the bus twice gave one alert twice | mended in the alert stage; the detector still makes two detections (gap 301) |
+| A long record that was on the bus twice gave one alert twice | mended in the alert stage; the detector stub makes one detection since ADR-0056 (proposed) |
 | One record dated in the future blinded rule 5 of the trial | mended |
 | The trial passed with deaths that it had not made, and with alerts that had no detection or could not be read | mended: rules 7 and 9 |
 | A used Redis falsified the trial's evidence | the trial refuses a bus that is not empty |
