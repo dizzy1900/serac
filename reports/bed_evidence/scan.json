@@ -1,0 +1,1073 @@
+{
+ "what": "What each ground scan shows (PLAN.md A3.13, A3.14, Amendment 4). One witness without a day: no verdict. Where `by_the_plan` is false the scan was refused, and its places and readings stand apart from the plan and are no evidence by it.",
+ "scans": [
+  {
+   "scan": "betrawahti_lidar_UTM_45N",
+   "km_under_the_outline": [
+    54.96,
+    55.98
+   ],
+   "cells_with_a_height": 5450,
+   "check": {
+    "tied_by": "its own survey",
+    "shift_m": 0.0,
+    "sideways": null,
+    "tied": false,
+    "why": "too few radar cells under the scan to check where it lies"
+   },
+   "check_by_halves_for_information": {
+    "west": null,
+    "east": null,
+    "south": null,
+    "north": null
+   },
+   "refused": true,
+   "by_the_plan": false,
+   "copy_test": [
+    {
+     "km_from": 0.0,
+     "aw3d30": 67,
+     "straight_share_away_from_the_river": 0.0
+    }
+   ],
+   "pieces_read": 13,
+   "pieces_with_the_floor_seen": 0,
+   "km_read": [
+    55.11,
+    55.89
+   ],
+   "places": [],
+   "readings": [
+    {
+     "bin": 918,
+     "km": 55.11,
+     "fine": 766.42,
+     "coarse": null,
+     "offset_m": 57.5,
+     "width_m": 12.8,
+     "inner_share": 0.0,
+     "belt_share": 0.06,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -18.4,
+     "patch-breach_30_minus_fine_m": -18.9,
+     "lower-of-two_60_minus_fine_m": -18.4,
+     "lower-of-two_30_minus_fine_m": -18.9,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 766.42,
+     "offset_before_the_copy_test_m": 57.5
+    },
+    {
+     "bin": 919,
+     "km": 55.17,
+     "fine": 748.73,
+     "coarse": 759.04,
+     "offset_m": 18.0,
+     "width_m": 28.8,
+     "inner_share": 0.25,
+     "belt_share": 0.55,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -2.3,
+     "patch-breach_30_minus_fine_m": -3.0,
+     "lower-of-two_60_minus_fine_m": -2.3,
+     "lower-of-two_30_minus_fine_m": -3.0,
+     "patch-breach_60_minus_coarse_m": -12.6,
+     "patch-breach_30_minus_coarse_m": -13.3,
+     "lower-of-two_60_minus_coarse_m": -12.6,
+     "lower-of-two_30_minus_coarse_m": -13.3,
+     "fine_before_the_copy_test_m": 748.73,
+     "offset_before_the_copy_test_m": 18.0
+    },
+    {
+     "bin": 920,
+     "km": 55.23,
+     "fine": 744.19,
+     "coarse": 772.5,
+     "offset_m": 30.9,
+     "width_m": 19.2,
+     "inner_share": 0.07,
+     "belt_share": 0.41,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -0.9,
+     "patch-breach_30_minus_fine_m": -0.9,
+     "lower-of-two_60_minus_fine_m": -0.9,
+     "lower-of-two_30_minus_fine_m": -0.9,
+     "patch-breach_60_minus_coarse_m": -29.2,
+     "patch-breach_30_minus_coarse_m": -29.2,
+     "lower-of-two_60_minus_coarse_m": -29.2,
+     "lower-of-two_30_minus_coarse_m": -29.2,
+     "fine_before_the_copy_test_m": 744.19,
+     "offset_before_the_copy_test_m": 30.9
+    },
+    {
+     "bin": 921,
+     "km": 55.29,
+     "fine": 739.1,
+     "coarse": null,
+     "offset_m": 19.3,
+     "width_m": 25.6,
+     "inner_share": 0.05,
+     "belt_share": 0.35,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 0.3,
+     "patch-breach_30_minus_fine_m": 0.3,
+     "lower-of-two_60_minus_fine_m": 0.3,
+     "lower-of-two_30_minus_fine_m": 0.3,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 739.1,
+     "offset_before_the_copy_test_m": 19.3
+    },
+    {
+     "bin": 922,
+     "km": 55.35,
+     "fine": 736.27,
+     "coarse": 740.51,
+     "offset_m": 28.8,
+     "width_m": 41.6,
+     "inner_share": 0.3,
+     "belt_share": 0.52,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 1.9,
+     "patch-breach_30_minus_fine_m": 1.9,
+     "lower-of-two_60_minus_fine_m": 1.9,
+     "lower-of-two_30_minus_fine_m": 1.9,
+     "patch-breach_60_minus_coarse_m": -2.4,
+     "patch-breach_30_minus_coarse_m": -2.4,
+     "lower-of-two_60_minus_coarse_m": -2.4,
+     "lower-of-two_30_minus_coarse_m": -2.4,
+     "fine_before_the_copy_test_m": 736.27,
+     "offset_before_the_copy_test_m": 28.8
+    },
+    {
+     "bin": 923,
+     "km": 55.41,
+     "fine": 735.06,
+     "coarse": 735.7,
+     "offset_m": 47.6,
+     "width_m": 41.6,
+     "inner_share": 0.02,
+     "belt_share": 0.48,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -0.1,
+     "patch-breach_30_minus_fine_m": 1.5,
+     "lower-of-two_60_minus_fine_m": -0.1,
+     "lower-of-two_30_minus_fine_m": 1.5,
+     "patch-breach_60_minus_coarse_m": -0.8,
+     "patch-breach_30_minus_coarse_m": 0.8,
+     "lower-of-two_60_minus_coarse_m": -0.8,
+     "lower-of-two_30_minus_coarse_m": 0.8,
+     "fine_before_the_copy_test_m": 735.06,
+     "offset_before_the_copy_test_m": 47.6
+    },
+    {
+     "bin": 924,
+     "km": 55.47,
+     "fine": 734.11,
+     "coarse": 737.1,
+     "offset_m": 60.4,
+     "width_m": 38.4,
+     "inner_share": 0.0,
+     "belt_share": 0.18,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -1.1,
+     "patch-breach_30_minus_fine_m": -0.2,
+     "lower-of-two_60_minus_fine_m": -1.1,
+     "lower-of-two_30_minus_fine_m": -0.2,
+     "patch-breach_60_minus_coarse_m": -4.1,
+     "patch-breach_30_minus_coarse_m": -3.2,
+     "lower-of-two_60_minus_coarse_m": -4.1,
+     "lower-of-two_30_minus_coarse_m": -3.2,
+     "fine_before_the_copy_test_m": 733.94,
+     "offset_before_the_copy_test_m": 59.3
+    },
+    {
+     "bin": 926,
+     "km": 55.59,
+     "fine": 730.16,
+     "coarse": null,
+     "offset_m": 38.1,
+     "width_m": 27.2,
+     "inner_share": 0.0,
+     "belt_share": 0.1,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -0.0,
+     "patch-breach_30_minus_fine_m": -1.5,
+     "lower-of-two_60_minus_fine_m": -0.0,
+     "lower-of-two_30_minus_fine_m": -1.5,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 730.16,
+     "offset_before_the_copy_test_m": 38.1
+    },
+    {
+     "bin": 927,
+     "km": 55.65,
+     "fine": 728.06,
+     "coarse": 735.4,
+     "offset_m": 14.9,
+     "width_m": 64.0,
+     "inner_share": 0.13,
+     "belt_share": 0.33,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 0.3,
+     "patch-breach_30_minus_fine_m": -0.5,
+     "lower-of-two_60_minus_fine_m": 0.3,
+     "lower-of-two_30_minus_fine_m": -0.5,
+     "patch-breach_60_minus_coarse_m": -7.1,
+     "patch-breach_30_minus_coarse_m": -7.8,
+     "lower-of-two_60_minus_coarse_m": -7.1,
+     "lower-of-two_30_minus_coarse_m": -7.8,
+     "fine_before_the_copy_test_m": 728.06,
+     "offset_before_the_copy_test_m": 14.9
+    },
+    {
+     "bin": 928,
+     "km": 55.71,
+     "fine": 725.99,
+     "coarse": 728.37,
+     "offset_m": 9.0,
+     "width_m": 86.4,
+     "inner_share": 0.38,
+     "belt_share": 0.48,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 1.4,
+     "patch-breach_30_minus_fine_m": 1.0,
+     "lower-of-two_60_minus_fine_m": 1.4,
+     "lower-of-two_30_minus_fine_m": 1.0,
+     "patch-breach_60_minus_coarse_m": -0.9,
+     "patch-breach_30_minus_coarse_m": -1.4,
+     "lower-of-two_60_minus_coarse_m": -0.9,
+     "lower-of-two_30_minus_coarse_m": -1.4,
+     "fine_before_the_copy_test_m": 725.99,
+     "offset_before_the_copy_test_m": 9.0
+    },
+    {
+     "bin": 929,
+     "km": 55.77,
+     "fine": 728.27,
+     "coarse": null,
+     "offset_m": 55.5,
+     "width_m": 12.8,
+     "inner_share": 0.0,
+     "belt_share": 0.14,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -2.5,
+     "patch-breach_30_minus_fine_m": -3.0,
+     "lower-of-two_60_minus_fine_m": -2.5,
+     "lower-of-two_30_minus_fine_m": -3.0,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 728.27,
+     "offset_before_the_copy_test_m": 55.5
+    },
+    {
+     "bin": 930,
+     "km": 55.83,
+     "fine": 736.03,
+     "coarse": null,
+     "offset_m": 58.1,
+     "width_m": 6.4,
+     "inner_share": 0.0,
+     "belt_share": 0.25,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -10.9,
+     "patch-breach_30_minus_fine_m": -11.6,
+     "lower-of-two_60_minus_fine_m": -10.9,
+     "lower-of-two_30_minus_fine_m": -11.6,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 736.03,
+     "offset_before_the_copy_test_m": 58.1
+    },
+    {
+     "bin": 931,
+     "km": 55.89,
+     "fine": 785.97,
+     "coarse": null,
+     "offset_m": 81.4,
+     "width_m": 9.6,
+     "inner_share": 0.0,
+     "belt_share": 0.13,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -61.9,
+     "patch-breach_30_minus_fine_m": -61.9,
+     "lower-of-two_60_minus_fine_m": -64.4,
+     "lower-of-two_30_minus_fine_m": -63.8,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 785.97,
+     "offset_before_the_copy_test_m": 81.4
+    }
+   ]
+  },
+  {
+   "scan": "syabru_landslide1_lidar_UTM_45N",
+   "km_under_the_outline": [
+    31.38,
+    31.44
+   ],
+   "cells_with_a_height": 1318,
+   "check": {
+    "tied_by": "its own survey",
+    "shift_m": 0.0,
+    "sideways": null,
+    "tied": false,
+    "why": "too few radar cells under the scan to check where it lies"
+   },
+   "check_by_halves_for_information": {
+    "west": null,
+    "east": null,
+    "south": null,
+    "north": null
+   },
+   "refused": true,
+   "by_the_plan": false,
+   "copy_test": [
+    {
+     "km_from": 0.0,
+     "straight_share_away_from_the_river": 0.0
+    }
+   ],
+   "pieces_read": 0,
+   "pieces_with_the_floor_seen": 0,
+   "km_read": null,
+   "places": [
+    {
+     "id": "cut of patch-breach km 31.38 to 32.16",
+     "kind": "cut of patch-breach",
+     "km_from": 31.38,
+     "km_to": 32.16,
+     "pieces": 13,
+     "pieces_near_mapped_works": 1,
+     "mapped_works": [
+      "bridge way/1017959928"
+     ],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    }
+   ],
+   "readings": []
+  },
+  {
+   "scan": "syabru_landslide2_lidar_UTM_45N",
+   "km_under_the_outline": null,
+   "cells_with_a_height": 1129,
+   "check": {
+    "tied_by": "its own survey",
+    "shift_m": 0.0,
+    "sideways": null,
+    "tied": false,
+    "why": "too few radar cells under the scan to check where it lies"
+   },
+   "check_by_halves_for_information": {
+    "west": null,
+    "east": null,
+    "south": null,
+    "north": null
+   },
+   "refused": true,
+   "by_the_plan": false,
+   "copy_test": [
+    {
+     "km_from": 0.0
+    }
+   ],
+   "pieces_read": 0,
+   "pieces_with_the_floor_seen": 0,
+   "km_read": null,
+   "places": [],
+   "readings": []
+  },
+  {
+   "scan": "trisuli_lidar_full_scene_UTM_45N",
+   "km_under_the_outline": [
+    45.6,
+    49.92
+   ],
+   "cells_with_a_height": 124106,
+   "check": {
+    "tied_by": "its own survey",
+    "shift_m": 0.0,
+    "sideways": {
+     "east_m": -14.5,
+     "north_m": -6.5,
+     "sideways_m": 15.9,
+     "up_m": -3.68,
+     "cells": 764
+    },
+    "tied": false,
+    "why": "the scan does not lie where the radar has the slopes"
+   },
+   "check_by_halves_for_information": {
+    "west": {
+     "east_m": -6.1,
+     "north_m": -20.1,
+     "sideways_m": 21.0,
+     "up_m": -5.12,
+     "cells": 219
+    },
+    "east": {
+     "east_m": -17.2,
+     "north_m": -3.0,
+     "sideways_m": 17.5,
+     "up_m": -3.09,
+     "cells": 538
+    },
+    "south": {
+     "east_m": -17.8,
+     "north_m": -15.7,
+     "sideways_m": 23.8,
+     "up_m": -2.12,
+     "cells": 263
+    },
+    "north": {
+     "east_m": -17.0,
+     "north_m": 0.7,
+     "sideways_m": 17.0,
+     "up_m": -0.42,
+     "cells": 488
+    }
+   },
+   "refused": true,
+   "by_the_plan": false,
+   "copy_test": [
+    {
+     "km_from": 0.0,
+     "aw3d30": 87,
+     "straight_share_away_from_the_river": 0.0,
+     "drawn_out_of_coarser_cells": 2
+    }
+   ],
+   "pieces_read": 13,
+   "pieces_with_the_floor_seen": 0,
+   "km_read": [
+    47.37,
+    48.09
+   ],
+   "places": [
+    {
+     "id": "beds differ km 48.18 to 48.36",
+     "kind": "beds differ",
+     "km_from": 48.18,
+     "km_to": 48.36,
+     "pieces": 3,
+     "pieces_near_mapped_works": 3,
+     "mapped_works": [
+      "Upper Trishuli-3 Hydropower Project"
+     ],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of patch-breach km 46.14 to 46.38",
+     "kind": "cut of patch-breach",
+     "km_from": 46.14,
+     "km_to": 46.38,
+     "pieces": 4,
+     "pieces_near_mapped_works": 0,
+     "mapped_works": [],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of patch-breach km 47.4 to 47.58",
+     "kind": "cut of patch-breach",
+     "km_from": 47.4,
+     "km_to": 47.58,
+     "pieces": 3,
+     "pieces_near_mapped_works": 3,
+     "mapped_works": [
+      "Upper Trishuli-3 Hydropower Project"
+     ],
+     "pieces_read": 3,
+     "pieces_with_a_30_m_mean": 3,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "read only beside mapped works, where nothing is judged",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "read only beside mapped works, where nothing is judged",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 45.84 to 46.44",
+     "kind": "cut of lower-of-two",
+     "km_from": 45.84,
+     "km_to": 46.44,
+     "pieces": 10,
+     "pieces_near_mapped_works": 0,
+     "mapped_works": [],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 47.16 to 47.34",
+     "kind": "cut of lower-of-two",
+     "km_from": 47.16,
+     "km_to": 47.34,
+     "pieces": 3,
+     "pieces_near_mapped_works": 0,
+     "mapped_works": [],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 47.4 to 47.58",
+     "kind": "cut of lower-of-two",
+     "km_from": 47.4,
+     "km_to": 47.58,
+     "pieces": 3,
+     "pieces_near_mapped_works": 3,
+     "mapped_works": [
+      "Upper Trishuli-3 Hydropower Project"
+     ],
+     "pieces_read": 3,
+     "pieces_with_a_30_m_mean": 3,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "read only beside mapped works, where nothing is judged",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "read only beside mapped works, where nothing is judged",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 48.18 to 48.42",
+     "kind": "cut of lower-of-two",
+     "km_from": 48.18,
+     "km_to": 48.42,
+     "pieces": 4,
+     "pieces_near_mapped_works": 4,
+     "mapped_works": [
+      "Upper Trishuli-3 Hydropower Project",
+      "bridge way/341573395"
+     ],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 48.54 to 48.72",
+     "kind": "cut of lower-of-two",
+     "km_from": 48.54,
+     "km_to": 48.72,
+     "pieces": 3,
+     "pieces_near_mapped_works": 3,
+     "mapped_works": [
+      "Upper Trishuli-3 Hydropower Project"
+     ],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 49.02 to 49.26",
+     "kind": "cut of lower-of-two",
+     "km_from": 49.02,
+     "km_to": 49.26,
+     "pieces": 4,
+     "pieces_near_mapped_works": 0,
+     "mapped_works": [],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    },
+    {
+     "id": "cut of lower-of-two km 49.5 to 49.98",
+     "kind": "cut of lower-of-two",
+     "km_from": 49.5,
+     "km_to": 49.98,
+     "pieces": 8,
+     "pieces_near_mapped_works": 0,
+     "mapped_works": [],
+     "pieces_read": 0,
+     "pieces_with_a_30_m_mean": 0,
+     "pieces_with_the_floor_seen": 0,
+     "patch-breach": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     },
+     "lower-of-two": {
+      "word": "silent",
+      "why": "nothing was read here",
+      "values": {
+       "60": null,
+       "30": null
+      }
+     }
+    }
+   ],
+   "readings": [
+    {
+     "bin": 789,
+     "km": 47.37,
+     "fine": 1061.25,
+     "coarse": null,
+     "offset_m": -55.3,
+     "width_m": 11.2,
+     "inner_share": 0.0,
+     "belt_share": 0.16,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -62.3,
+     "patch-breach_30_minus_fine_m": -62.3,
+     "lower-of-two_60_minus_fine_m": -66.6,
+     "lower-of-two_30_minus_fine_m": -66.6,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 1061.25,
+     "offset_before_the_copy_test_m": -55.3
+    },
+    {
+     "bin": 790,
+     "km": 47.43,
+     "fine": 1025.09,
+     "coarse": 1076.31,
+     "offset_m": -22.4,
+     "width_m": 9.6,
+     "inner_share": 0.05,
+     "belt_share": 0.39,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -26.2,
+     "patch-breach_30_minus_fine_m": -26.2,
+     "lower-of-two_60_minus_fine_m": -30.4,
+     "lower-of-two_30_minus_fine_m": -30.4,
+     "patch-breach_60_minus_coarse_m": -77.4,
+     "patch-breach_30_minus_coarse_m": -77.4,
+     "lower-of-two_60_minus_coarse_m": -81.7,
+     "lower-of-two_30_minus_coarse_m": -81.7,
+     "fine_before_the_copy_test_m": 1025.09,
+     "offset_before_the_copy_test_m": -22.4
+    },
+    {
+     "bin": 791,
+     "km": 47.49,
+     "fine": 993.39,
+     "coarse": 1021.58,
+     "offset_m": -36.2,
+     "width_m": 12.8,
+     "inner_share": 0.09,
+     "belt_share": 0.52,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -5.7,
+     "patch-breach_30_minus_fine_m": 0.3,
+     "lower-of-two_60_minus_fine_m": -10.3,
+     "lower-of-two_30_minus_fine_m": -5.7,
+     "patch-breach_60_minus_coarse_m": -33.9,
+     "patch-breach_30_minus_coarse_m": -27.9,
+     "lower-of-two_60_minus_coarse_m": -38.5,
+     "lower-of-two_30_minus_coarse_m": -33.9,
+     "fine_before_the_copy_test_m": 993.39,
+     "offset_before_the_copy_test_m": -36.2
+    },
+    {
+     "bin": 792,
+     "km": 47.55,
+     "fine": 987.92,
+     "coarse": 1011.73,
+     "offset_m": -28.1,
+     "width_m": 12.8,
+     "inner_share": 0.04,
+     "belt_share": 0.19,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -6.2,
+     "patch-breach_30_minus_fine_m": -3.0,
+     "lower-of-two_60_minus_fine_m": -6.3,
+     "lower-of-two_30_minus_fine_m": -4.8,
+     "patch-breach_60_minus_coarse_m": -30.0,
+     "patch-breach_30_minus_coarse_m": -26.8,
+     "lower-of-two_60_minus_coarse_m": -30.2,
+     "lower-of-two_30_minus_coarse_m": -28.6,
+     "fine_before_the_copy_test_m": 987.92,
+     "offset_before_the_copy_test_m": -28.1
+    },
+    {
+     "bin": 793,
+     "km": 47.61,
+     "fine": 977.88,
+     "coarse": 983.37,
+     "offset_m": -13.5,
+     "width_m": 25.6,
+     "inner_share": 0.45,
+     "belt_share": 0.42,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 0.9,
+     "patch-breach_30_minus_fine_m": 0.9,
+     "lower-of-two_60_minus_fine_m": -1.5,
+     "lower-of-two_30_minus_fine_m": 0.9,
+     "patch-breach_60_minus_coarse_m": -4.6,
+     "patch-breach_30_minus_coarse_m": -4.6,
+     "lower-of-two_60_minus_coarse_m": -7.0,
+     "lower-of-two_30_minus_coarse_m": -4.6,
+     "fine_before_the_copy_test_m": 977.88,
+     "offset_before_the_copy_test_m": -13.5
+    },
+    {
+     "bin": 794,
+     "km": 47.67,
+     "fine": 969.42,
+     "coarse": 973.69,
+     "offset_m": -7.1,
+     "width_m": 48.0,
+     "inner_share": 0.66,
+     "belt_share": 0.54,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 8.1,
+     "patch-breach_30_minus_fine_m": 6.4,
+     "lower-of-two_60_minus_fine_m": 4.9,
+     "lower-of-two_30_minus_fine_m": 5.3,
+     "patch-breach_60_minus_coarse_m": 3.9,
+     "patch-breach_30_minus_coarse_m": 2.1,
+     "lower-of-two_60_minus_coarse_m": 0.7,
+     "lower-of-two_30_minus_coarse_m": 1.1,
+     "fine_before_the_copy_test_m": 969.42,
+     "offset_before_the_copy_test_m": -7.1
+    },
+    {
+     "bin": 795,
+     "km": 47.73,
+     "fine": 966.03,
+     "coarse": 968.19,
+     "offset_m": -8.0,
+     "width_m": 44.8,
+     "inner_share": 0.54,
+     "belt_share": 0.5,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 6.3,
+     "patch-breach_30_minus_fine_m": 6.3,
+     "lower-of-two_60_minus_fine_m": 6.3,
+     "lower-of-two_30_minus_fine_m": 6.3,
+     "patch-breach_60_minus_coarse_m": 4.2,
+     "patch-breach_30_minus_coarse_m": 4.2,
+     "lower-of-two_60_minus_coarse_m": 4.2,
+     "lower-of-two_30_minus_coarse_m": 4.2,
+     "fine_before_the_copy_test_m": 966.03,
+     "offset_before_the_copy_test_m": -8.0
+    },
+    {
+     "bin": 796,
+     "km": 47.79,
+     "fine": 965.65,
+     "coarse": 970.98,
+     "offset_m": -1.0,
+     "width_m": 51.2,
+     "inner_share": 0.52,
+     "belt_share": 0.58,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 4.9,
+     "patch-breach_30_minus_fine_m": 4.9,
+     "lower-of-two_60_minus_fine_m": 4.0,
+     "lower-of-two_30_minus_fine_m": 4.0,
+     "patch-breach_60_minus_coarse_m": -0.4,
+     "patch-breach_30_minus_coarse_m": -0.4,
+     "lower-of-two_60_minus_coarse_m": -1.3,
+     "lower-of-two_30_minus_coarse_m": -1.3,
+     "fine_before_the_copy_test_m": 964.98,
+     "offset_before_the_copy_test_m": 5.3
+    },
+    {
+     "bin": 797,
+     "km": 47.85,
+     "fine": 966.56,
+     "coarse": 975.98,
+     "offset_m": -57.4,
+     "width_m": 35.2,
+     "inner_share": 0.03,
+     "belt_share": 0.35,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 2.5,
+     "patch-breach_30_minus_fine_m": 1.8,
+     "lower-of-two_60_minus_fine_m": 1.0,
+     "lower-of-two_30_minus_fine_m": 1.0,
+     "patch-breach_60_minus_coarse_m": -6.9,
+     "patch-breach_30_minus_coarse_m": -7.6,
+     "lower-of-two_60_minus_coarse_m": -8.5,
+     "lower-of-two_30_minus_coarse_m": -8.5,
+     "fine_before_the_copy_test_m": 963.51,
+     "offset_before_the_copy_test_m": 0.0
+    },
+    {
+     "bin": 798,
+     "km": 47.91,
+     "fine": 961.25,
+     "coarse": 973.26,
+     "offset_m": -20.8,
+     "width_m": 28.8,
+     "inner_share": 0.09,
+     "belt_share": 0.36,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 5.2,
+     "patch-breach_30_minus_fine_m": 5.2,
+     "lower-of-two_60_minus_fine_m": 4.6,
+     "lower-of-two_30_minus_fine_m": 4.6,
+     "patch-breach_60_minus_coarse_m": -6.8,
+     "patch-breach_30_minus_coarse_m": -6.8,
+     "lower-of-two_60_minus_coarse_m": -7.4,
+     "lower-of-two_30_minus_coarse_m": -7.4,
+     "fine_before_the_copy_test_m": 961.25,
+     "offset_before_the_copy_test_m": -20.8
+    },
+    {
+     "bin": 799,
+     "km": 47.97,
+     "fine": 961.71,
+     "coarse": 989.66,
+     "offset_m": -27.0,
+     "width_m": 19.2,
+     "inner_share": 0.05,
+     "belt_share": 0.28,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": 3.5,
+     "patch-breach_30_minus_fine_m": 2.9,
+     "lower-of-two_60_minus_fine_m": 1.6,
+     "lower-of-two_30_minus_fine_m": 1.6,
+     "patch-breach_60_minus_coarse_m": -24.4,
+     "patch-breach_30_minus_coarse_m": -25.0,
+     "lower-of-two_60_minus_coarse_m": -26.3,
+     "lower-of-two_30_minus_coarse_m": -26.3,
+     "fine_before_the_copy_test_m": 961.71,
+     "offset_before_the_copy_test_m": -27.0
+    },
+    {
+     "bin": 800,
+     "km": 48.03,
+     "fine": 979.53,
+     "coarse": null,
+     "offset_m": -59.0,
+     "width_m": 3.2,
+     "inner_share": 0.0,
+     "belt_share": 0.18,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -15.5,
+     "patch-breach_30_minus_fine_m": -16.0,
+     "lower-of-two_60_minus_fine_m": -17.6,
+     "lower-of-two_30_minus_fine_m": -19.2,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 979.53,
+     "offset_before_the_copy_test_m": -59.0
+    },
+    {
+     "bin": 801,
+     "km": 48.09,
+     "fine": 1016.48,
+     "coarse": null,
+     "offset_m": -85.8,
+     "width_m": 3.2,
+     "inner_share": 0.0,
+     "belt_share": 0.03,
+     "seen": false,
+     "near_mapped_works": true,
+     "patch-breach_60_minus_fine_m": -56.0,
+     "patch-breach_30_minus_fine_m": -56.0,
+     "lower-of-two_60_minus_fine_m": -60.9,
+     "lower-of-two_30_minus_fine_m": -60.9,
+     "patch-breach_60_minus_coarse_m": null,
+     "patch-breach_30_minus_coarse_m": null,
+     "lower-of-two_60_minus_coarse_m": null,
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 1016.48,
+     "offset_before_the_copy_test_m": -85.8
+    }
+   ]
+  }
+ ]
+}
