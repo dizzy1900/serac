@@ -82,6 +82,7 @@ def cap_message_for(
             f"Placeholder LP/SP energy-ratio candidate on {detection.sncl.key}: score "
             f"{detection.score:.4g} vs placeholder threshold {detection.threshold:.4g}. "
             "The detector is a stub with no discriminator and no location."
+            + (f" {detection.notes}" if "synthetic" in (detection.notes or "").casefold() else "")
         ),
         instruction="No action. This is a test message from a stub.",
         parameter=parameters,

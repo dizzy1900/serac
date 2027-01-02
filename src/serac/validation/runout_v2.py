@@ -487,6 +487,7 @@ def run_checks(
         _check_library_alone(suite, directory, manifest)
         return
 
+    _check_no_stray_table(suite, directory, manifest)
     missing = {b.name for b in BLOCKS if not b.only_after_failure} - set(tables)
     suite.check(
         "v2.every_block_present", not missing, _listed(sorted(missing), "all blocks present")
@@ -521,6 +522,18 @@ def _check_rendering(suite: Suite, directory: Path, report: dict[str, Any]) -> N
     except (OSError, KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
         same, found = False, f"{type(exc).__name__}: {exc}"
     suite.check("v2.report_is_rendered", same, found)
+
+
+def _check_no_stray_table(suite: Suite, directory: Path, manifest: LibraryManifest) -> None:
+    """A second verification block that failed must not be dropped from the manifest."""
+    known = {entry.file for entry in manifest.blocks.values()}
+    stray = [f"{b.name}.parquet" for b in BLOCKS if f"{b.name}.parquet" not in known]
+    stray = [name for name in stray if (directory / name).exists()]
+    suite.check(
+        "v2.no_table_outside_the_manifest",
+        not stray,
+        _listed([f"{name} is here and not listed" for name in stray], "every table is listed"),
+    )
 
 
 def _check_library_alone(suite: Suite, directory: Path, manifest: LibraryManifest) -> None:

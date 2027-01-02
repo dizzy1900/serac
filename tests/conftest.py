@@ -95,3 +95,12 @@ def _stable_terminal_width(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     monkeypatch.setenv("COLUMNS", "200")
     monkeypatch.setenv("TERMINAL_WIDTH", "200")
+
+
+@pytest.fixture
+def may_say_actual(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let the fictional forecaster reach `Actual`, which no model may (ADR-0061): the rules for
+    such a message have to hold on the day that a person puts a name on the list."""
+    monkeypatch.setattr(
+        "serac.alerting.generator.MAY_SAY_ACTUAL", frozenset({"serac-fictional-check"})
+    )

@@ -444,3 +444,21 @@ def test_m1_8_both_modes_wait_a_stride_between_windows(mode: st.Mode) -> None:
     for second in (610, 611, 612, 613, 614):
         detector.poll(T0 + timedelta(seconds=second))
     assert detector.windows_scored == 1
+
+
+# --- the word "synthetic" goes with the detection (ADR-0061) --------------------------------------
+
+
+@pytest.mark.parametrize("synthetic", [True, False])
+def test_a_detection_from_records_made_in_code_says_so(synthetic: bool) -> None:
+    detector = _detector(THREE)
+    _feed(detector, THREE)
+    if synthetic:
+        made = TraceProvenance(source="synthetic", notes="made in this test")
+        last = _chunk(THREE[0], 620.0, _counts(9, 5.0))
+        detector.ingest(last.model_copy(update={"provenance": made}))
+    found = detector.poll(T0 + timedelta(seconds=620.0))
+    assert found
+    assert ("SYNTHETIC INPUT" in (found[0].notes or "")) is synthetic
+    detector.reset()
+    assert not detector.synthetic_seen

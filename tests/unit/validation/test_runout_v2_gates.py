@@ -1050,3 +1050,11 @@ def test_the_bed_constant_is_checked_wherever_the_elevation_model_is(
     result = _judge(repo_root, tmp_path / "none")
     check = next(c for c in result.checks if c.name == "v2.bed_is_the_named_one")
     assert not check.ok and not check.failed and "was not checked" in check.details
+
+
+def test_a_second_block_cannot_be_dropped_while_the_first_is_there(
+    repo_root: Path, copy: Path
+) -> None:
+    """A library that failed twice was usable again once one member of the block was gone."""
+    shutil.copy(copy / "verification.parquet", copy / "verification2.parquet")
+    assert "v2.no_table_outside_the_manifest" in _broken(_judge(repo_root, copy))

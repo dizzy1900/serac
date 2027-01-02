@@ -21,7 +21,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from serac.alerting.signing import is_signed, signature_key_name
+from serac.alerting.signing import is_signed, says_what_it_carries, signature_key_name
 from serac.domain.cap import CAPMessage
 from serac.ports.alert_sink import AlertDelivery, AlertSink, AlertSinkError
 
@@ -73,6 +73,16 @@ class FileAlertSink(AlertSink):
                 target=None,
                 attempted_utc=attempted,
                 detail="message carries no rendered XML; render and validate it first",
+            )
+        if not says_what_it_carries(message):
+            return AlertDelivery(
+                sink=self.name,
+                identifier=message.identifier,
+                delivered=False,
+                target=None,
+                attempted_utc=attempted,
+                detail="not stored: its XML is not what its fields say, and the index is made from "
+                "the fields",
             )
         data = message.xml.encode("utf-8")
         path = self.directory / safe_filename(message.identifier)
