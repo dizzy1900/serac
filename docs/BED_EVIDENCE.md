@@ -104,9 +104,39 @@ fail and need a fix by an agent.
    left out, and 70 of the 168 laser passes. `--limit-mb 700` would load all; the computer had about
    8 GB free on 1 January. The command takes the token out of everything it says and writes, sends it
    only to two NASA hosts, and asks for nothing dated on or after 26 August 2026.
-5. **Then an agent has to finish the reading.** The part that lays the fetched windows on the river
-   is not written, because it could not be tried without real data. The rules it must follow are
-   fixed in the plan and are tested. You can delete the token on the profile page afterwards.
+5. **Then one more command gives the answer.** It needs no login. `../bed-work` may be any empty
+   folder outside the repository:
+
+   ```
+   uv run python scripts/bed_evidence_answer.py --dry-run
+   uv run python scripts/bed_evidence_answer.py --work ../bed-work
+   ```
+
+   The first line lists the steps. The second runs them: it loads the 30 m tiles that serac's ledger
+   already names (up to 380 MB, from public addresses), rebuilds the two beds to check that they are
+   the ones on record, ties each 8 m strip to open ground, and writes for every place and every
+   suspected barrier what the strips say, or `null` with the reason, into
+   `reports/bed_evidence/heights.json`. The laser data go into `laser.json`. It decides nothing for
+   you and can recommend no bed. **Settle the NextView question of step 2 before you commit those files.**
+6. You can delete the token on the profile page afterwards.
+
+**How far the reading part can be trusted.** It was written on 1 January 2027, before any real height
+was held, so that it could not be bent to a wished answer. It was tried on made-up valleys whose truth
+is known ([results, section 11](../reports/bed_evidence/RESULTS.md)). A second agent got several
+wrong verdicts out of it; they were mended, one kind is left: a deck or roof over more than 120 m of
+river that no map shows is called a real wall. So look at a picture of a place before you believe a
+"real". It often said "I cannot tell": at every gap, at every filled gap, under snow and at a lake.
+Made-up valleys are kinder than real ones. Expect many places to
+stay `null`.
+
+**The whole command was tried once more in a later review** ([results, section 13](../reports/bed_evidence/RESULTS.md)),
+with made-up strips on the real river line and one of the two beds as the truth. It gave no wrong
+verdict on a bed. Two things to know when you read its answers:
+
+- **"agrees" means the typical height of a place is within about 15 m.** Inside such a place a bed can
+  still lie tens of metres too deep or too high over 200 m of river;
+- **all nine suspected barriers stayed `unknown`** in every trial, also a real wall 45 m high. So
+  expect help with the question which bed is nearer, and little help with the barriers.
 
 The account costs nothing. A Sentinel-1 download in this project uses the same kind of account
 ([CREDENTIALS.md](CREDENTIALS.md)).

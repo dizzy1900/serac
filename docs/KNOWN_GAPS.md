@@ -30,11 +30,12 @@ That day signs of life came onto the bus: 277 is closed, 59 and 276 are partly c
 Then elevation data finer than 30 m were looked for, to test the river beds: none could be read without an account, 290 to 293 are new, and none is closed.
 Later the stages got a supervisor and the chain a trial: 285 is closed, 300 to 302 are new.
 Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
+Then the part that reads finer elevation data was written before any are held: 303 to 305 are new, and none is closed.
 Then the solver was compared with three measured flows for the first time (`reports/runout/MEASURED_FLOWS.md`): 312 to 314 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 259 gaps, 38 are closed, 33 partly closed, 178 still true, and 10 cannot be checked from the repository.** Of the 221 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-31 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 61 later, and 25 by nobody.
+**Of 262 gaps, 38 are closed, 33 partly closed, 181 still true, and 10 cannot be checked from the repository.** Of the 224 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+31 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 64 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -312,8 +313,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 288 | Eight contracts carry no version; an edited old entry passes the version test | still true | contract | agent, later |
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
 | 290 | No finer elevation model is held: the one independent family needs a NASA account, so no bed was compared | still true | result | owner Q3 |
-| 291 | The account command never ran with a token; the part that reads its windows is not written | still true | result | agent, later |
-| 292 | An open laser scan of the gorge was not fetched; the plan cannot read point clouds | still true | result | agent, later |
+| 291 | The account command never ran with a token; the part that reads its windows never read a real one | still true | result | agent, later |
+| 292 | An open laser scan of the gorge was not fetched; its rule and code are tried on made-up points | still true | result | agent, later |
 | 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner, no question yet |
 | 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner, no question yet |
 | 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
@@ -321,6 +322,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
 | 301 | A restarted stage reads back a limited window; a doubled record fires twice; trained one none | still true | life safety | agent, later |
 | 302 | The trial at real servers: server order, no restart of its own program, not all disturbances | still true | running it | agent, later |
+| 303 | The reading of finer elevation data is proven on invented valleys only; it will often say nothing | still true | result | agent, later |
+| 304 | A gap filled from a model serac does not hold, or smoothed again, could pass as measured ground | still true | result | agent, later |
+| 305 | Works are flagged from OpenStreetMap only; the laser point rules were tried on invented files | still true | result | agent, later |
 | 312 | The solver met three measured flows; none is like serac's flow, and none validates it | still true | result | agent, later |
 | 313 | On flattening ground a debris flow comes too early and runs too far; arrivals barely fix friction | still true | life safety | outside person |
 | 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |

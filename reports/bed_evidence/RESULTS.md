@@ -225,11 +225,8 @@ not:
 | Tests | 19, offline, on made-up answers (`tests/fixtures/synthetic/bed_evidence/`, `provenance: synthetic`) |
 | **Never run with a token** | so nothing here shows that NASA's services answer as the made-up answers do. The first real run may fail |
 
-**Not written:** the part of `scripts/bed_evidence_report.py` that lays fetched windows on the river
-(geoid, the choice of open ground for the tie, the refusal of a unit shifted sideways, the copy
-test, the flag for mapped works). It could not be tried without real windows; the
-`heights` stage stops and says so if it finds any. The rules it must call are written and tested.
-The plan also leaves the reading of GEDI to an amendment. Gap 291.
+**Written later the same day:** the part that lays fetched windows on the river (section 11). It was
+missing when this section was first written.
 
 What the owner has to do is in `docs/BED_EVIDENCE.md`.
 
@@ -300,3 +297,152 @@ deepest cuts row by row; whether strips in the gorge have enough open ground to 
 
 **Not checked by anybody after these corrections:** Amendment 2 and the mended code were tested by
 the agent that wrote them, on made-up ground. No second agent has tried to refute them.
+
+## 11. The reading part, tried on made-up valleys
+
+Written on 1 January 2027, after the sections above, by an AI agent; no person has reviewed it. **No
+height in this section is real** (`provenance: synthetic`); no finer height is held. The code is
+`scripts/bed_evidence_windows.py` and `bed_evidence_points.py`, its rules are Amendment 3 of
+[`PLAN.md`](PLAN.md), and the table comes from `scripts/bed_evidence_trial.py` ([`trial.json`](trial.json)).
+
+Each case is a winding gorge with walls of about 39 degrees, a river that falls 3 %, a made-up
+GLO-30, SRTM and AW3D30 that close part of the gorge, and three dated strips with noise, a vertical
+shift and, by case, a fault. Every case goes the whole way, from a file to a verdict, in 4 valleys.
+
+**Of 192 valleys 63 got the right verdict, 4 a wrong one, and 125 ended as `null` or `unknown`
+(65 %).** The share says little about the real river: the cases were chosen to be awkward.
+
+| Made up | Truth | Right | Wrong | Null or unknown | Strips refused | Reason most often given |
+|---|---|---|---|---|---|---|
+| true floor | right | 4 | 0 | 0 |  |  |
+| bed 30 m too high | too high | 4 | 0 | 0 |  |  |
+| bed 50 m too deep | too deep | 4 | 0 | 0 |  |  |
+| bed 30 m too deep | too deep | 4 | 0 | 0 |  |  |
+| bed 12 m too high (inside the limit) | right | 4 | 0 | 0 |  |  |
+| slot with walls of 63 degrees | right | 4 | 0 | 0 |  |  |
+| real wall 45 m high, seen | real | 4 | 0 | 0 |  |  |
+| real wall 30 m high, seen | real | 0 | 0 | 4 |  | a rise in one year only |
+| false wall, seen through | false | 3 | 0 | 1 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| gap 24 m wide at the floor | right | 0 | 0 | 4 |  | too few witnesses saw the floor |
+| gap 24 m wide, bed 60 m too high | too high | 4 | 0 | 0 |  |  |
+| a hole 40 m deep by a wrong match | right | 4 | 0 | 0 |  |  |
+| a hole 40 m deep by a wrong match, barrier | false | 0 | 0 | 4 |  | the rise starts from a hole in the model, not from the river's floor |
+| the same hole, 260 m long | right | 0 | 0 | 4 |  | no unit has a reading here |
+| the same hole, 260 m long, barrier | false | 0 | 0 | 4 |  | the floor rises where the valley narrows: smoothing may have raised it |
+| the same hole, 320 m long | right | 0 | 0 | 4 |  | no unit has a reading here |
+| the same hole, 320 m long, barrier | false | 0 | 0 | 4 |  | the rise starts from a hole in the model, not from the river's floor |
+| a narrow slot begins, strips smoothed | right | 4 | 0 | 0 |  |  |
+| a narrow slot begins, strips smoothed, barrier | false | 0 | 0 | 4 |  | the floor rises where the valley narrows: smoothing may have raised it |
+| strips that lean by 10 m | right | 4 | 0 | 0 |  |  |
+| gap 24 m wide at the floor, barrier | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, 24 m wide | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, cubic, 24 m wide | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, nearest, 24 m wide | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, moved up 3 m | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from SRTM, bilinear, 24 m wide | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, laid 4 m off | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, cubic, laid 4 m off | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, whole belt | false | 0 | 0 | 4 |  | no strip saw the floor here |
+| gap filled from GLO-30, bilinear, 24 m wide, bed | right | 0 | 0 | 4 |  | too few witnesses saw the floor |
+| gap filled from GLO-30, cubic, 24 m wide, bed | right | 0 | 0 | 4 |  | too few witnesses saw the floor |
+| gap filled from GLO-30, nearest, 24 m wide, bed | right | 0 | 0 | 4 |  | too few witnesses saw the floor |
+| shifted sideways 10 m | right | 4 | 0 | 0 |  |  |
+| shifted sideways 20 m | right | 0 | 0 | 4 | 12 | no unit has a reading here |
+| shifted sideways 30 m | right | 0 | 0 | 4 | 12 | no unit has a reading here |
+| shifted sideways 10 m, barrier | false | 1 | 0 | 3 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| shifted sideways 20 m, barrier | false | 0 | 0 | 4 | 12 | no strip saw the floor here |
+| shifted sideways 30 m, barrier | false | 0 | 0 | 4 | 12 | no strip saw the floor here |
+| avalanche snow, three winter days | false | 0 | 0 | 4 |  | a rise on days from December to May only: it may be snow or debris |
+| avalanche snow, winter days and May | false | 0 | 0 | 4 |  | a rise on days from December to May only: it may be snow or debris |
+| avalanche snow, winter days, bed | right | 4 | 0 | 0 |  |  |
+| lake behind a real dam | real | 0 | 0 | 4 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| lake, the dam 120 m above the listed place | real | 0 | 0 | 4 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| lake, the dam 180 m above the listed place | real | 0 | 0 | 4 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| lake behind a real dam, bed cut through it | too deep | 4 | 0 | 0 |  |  |
+| bridge 12 m wide | false | 3 | 0 | 1 |  | level water: it may be a lake behind a real dam, which shows no rise |
+| covered 124 m, mapped as a bridge | false | 0 | 0 | 4 |  | a rise between 5 and 15 m, or gaps at the river |
+| covered 124 m, not mapped | false | 0 | **4** | 0 |  |  |
+
+**The wrong verdicts that remain** are all of one kind: a deck or roof over 124 m of river that no
+map shows is called a real barrier. In the strips it is one: the ground rises by 40 m on every day.
+A rule that stopped it would leave every real dam shorter than about 300 m `unknown`, so the code says
+beside every "real" that a person should look at a picture of the place.
+
+**Wrong verdicts that were mended** (the table is the state after that): by the plan as it stood a
+hole made by a wrong match turned a false wall into a "real" one in all 4 valleys tried, no false wall
+could be called false, and the copy test missed most of a fill at the floor. Section 12 has the rest.
+
+**What the table does not show.** 4 valleys a case is few: a fault that strikes one valley in ten
+can be missed. The noise, the gaps and the fills are the writer's idea of them. The same agent wrote
+the valleys and the code, and mended the code after seeing where it failed on them.
+
+**One rehearsal on the real river line.** Made-up windows of a mosaic tile, in the mosaic's own
+projection, were cut from GLO-30 over km 0 to 15, moved up by 4 m and given noise. With the real masks,
+SRTM and AW3D30, read into memory, the code tied them (117 open cells, shift found 4.18 m), and gave
+no verdict, because a mosaic is one witness without a day. That shows that the projections, signs and
+file formats fit together. It was run before the mends of section 12, and no strip was in it.
+
+## 12. A second refutation, of the reading part
+
+One fresh AI agent (model `fable`) was given the plan, the code and the rules, and was asked to get a
+wrong verdict out of it. It changed nothing itself. It got three wrong "real", one wrong "false" and two
+wrong "too high", all on made-up ground.
+
+| # | Found | How it knew | What was done |
+|---|---|---|---|
+| 1 | **A real dam with a lake is called "false"** if its crest lies 120 m or more above the listed place, or if the river is steep and the lake short | ran it: 3 of 3 | the floor is looked at from 600 m above the place, short level stretches count on steep rivers, and "false" needs that part seen. Tested |
+| 2 | **A false wall is called "real" where a narrow slot begins** and the strips are smoothed | ran it: 3 of 3 | a climb counts only if the valley does not narrow there. Tested |
+| 3 | **A hole longer than 240 m** is called a real wall, and condemns a true bed as too high | ran it: 3 of 3, 2 of 2 | the edge of the hole is looked for over 600 m, and pieces in a hole say nothing about a bed. Longer holes are not recognised |
+| 4 | **A leaning strip condemns a true bed** where its far end has little open ground | ran it: 3 of 3 | each 5 km piece is checked on its slopes; one that cannot be checked gives no reading. Tested |
+| 5 | **Two rows of the first table proved nothing:** decks and snow were perfectly even, so the copy test removed them. With noise an unmapped deck of 124 m gives "real" | ran it: 2 of 2 | noise added. The deck stays wrong and is stated above. A snow cone that lasts all year would be called real too; stated |
+| 6 | **The token could still reach the ledger** in another form (base64, as in an address, in parts) through the words of a failed job or the name of a result; another port of NASA's host would have got it | ran it with a made-up token | none of the server's words are kept, job numbers and file names must have the expected form, every ledger row is checked before it is written, other ports get no token. Tested in six forms and three places. No real token ever existed |
+| 7 | **Fills by Lanczos or spline pass the copy test** | ran it; no wrong verdict followed | both added, and checked against GDAL's own resampling. Tested |
+| 8 | `laser.json` held a "recommendation" that skipped section 9 of the plan | read | renamed, and `recommended_bed: null` beside it |
+| 9 | Amendment 3 changes which photons enter R3a and did not say so | read | said (A3.12) |
+| 10 | A scan of the gorge alone is always refused | ran it | said (A3.14). It could decide nothing anyway |
+| 11 | Smaller points: open ground "in 3 km" could be 2 km and 14 cells; error messages named incomplete commands; no test with two differing grids; a wrong range for the geoid; the date of the older map extract missing; the account command ended with 0 when every job had failed; section 6 was out of date | ran or read | each corrected. Left as it is: the figure "not R3a" compares a finest-cell floor with a 30 m bed, so a perfect bed scores some 7 m in a narrow gorge |
+
+**What it tried to refute and could not:** the sign and frame of the geoid; the whole path with two
+overlapping windows, a mosaic alongside and a place across two pieces; names and keys between the
+scripts; the exact token in any output; a true bed under trees of 18 and 25 m; smoothed strips in slots
+of 63 and 72 degrees beside a true bed; limits moved without being named (none).
+
+**What it did not check:** the steps on real tiles, the live services, the way the token takes to the
+8 m files, its own attacks on GEDI and photons, the counts of open ground in A3.2, side valleys, and a
+river line drawn beside the channel. **Its findings were mended by the agent that wrote the code, and
+nobody had tried to refute the mends then. Section 13 tries some of them.**
+
+## 13. The whole command on the real river line, with made-up strips
+
+Done on 1 January 2027 by another AI agent (Claude Opus 5.6) that reviewed the code; no person has
+reviewed it. Until then `scripts/bed_evidence_answer.py` had never run from start to end. **No height
+of the strips is real** (`provenance: synthetic`); the river line, the two beds and the 30 m tiles are.
+
+`scripts/bed_evidence_rehearsal.py` takes the radar ground, cuts the floor of one of the two beds into
+it as the truth, and writes three strips with noise and shifts of +4, -3 and +7 m over km 0 to 45, in
+the form in which the account command writes them. Then every step runs, in a throwaway copy of the
+repository. The record is [`rehearsal.json`](rehearsal.json).
+
+| Trial | Bed that is the truth, 91 places | The other bed | Nine barriers |
+|---|---|---|---|
+| `patch-breach` is true | 75 agrees, 16 `null` | 55 agrees, 19 too deep, 17 `null` | all `unknown` |
+| `lower-of-two` is true | 75 agrees, 16 `null` | 48 agrees, 24 too high, 19 `null` | all `unknown` |
+| `patch-breach` is true, a real wall of 45 m at km 15.2, the third strip leans by 24 m | 78 agrees, 13 `null` | 57 agrees, 17 too deep, 17 `null` | all `unknown`; the leaning strip was refused |
+
+**No verdict on a bed was wrong**, the true bed was never spoken against, and the other one only in
+the right direction. The shifts were found to 0.2 m.
+
+**What it also shows:**
+
+- **No barrier was decided.** In most, the guard against a lake behind a real dam stopped "false". The
+  recorded beds have level steps where hollows were filled, so this truth is more level than a river
+  may be; a real floor could do better. The real wall at km 15.2 was not called real: the code took
+  its foot for the edge of a hole. All of that errs to `unknown`;
+- **"agrees" is a statement about the middle of a place.** A bed agrees where its median lies within
+  15 m, with the plan's margin for the tie. At km 0.48 to 0.96 `lower-of-two` lies up to 85 m too deep
+  over a few pieces and "agrees" at 30 m (the place became `null`, because 60 m said otherwise).
+
+**The mend of the token guard was tried too**, with a made-up token in 17 forms and eight addresses.
+The token went to NASA's hosts only. Seven altered forms are not recognised, such as hexadecimal,
+encoded twice, or half a token. They cannot reach the ledger by the ways known, because nothing that a
+server writes is kept. With a real token nothing was tried.
