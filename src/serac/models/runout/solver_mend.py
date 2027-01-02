@@ -632,7 +632,7 @@ def switched(*names: str) -> Iterator[None]:
         "no bare step": ("_bare_step", _no_bare_step),
     }
     with ExitStack() as stack:
-        for name in sorted(names, key=lambda name: name.split()[0] not in FIRST):
+        for name in sorted(names, key=lambda name: not name.startswith(FIRST)):
             if name == "plain":
                 continue
             if name.startswith("dry "):
