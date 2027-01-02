@@ -19,6 +19,7 @@ import os
 import random
 from dataclasses import dataclass, field
 from datetime import timedelta
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -252,7 +253,7 @@ def check(seed: int) -> tuple[int, int]:
     for stream in {r.stream for r in feed.records}:
         mine = sorted(told.get(stream, []))
         counts[1] += len(mine)
-        assert all(b - a >= COOLDOWN_S - 0.1 for a, b in zip(mine, mine[1:], strict=False)), (
+        assert all(b - a >= COOLDOWN_S - 0.1 for a, b in pairwise(mine)), (
             f"{say}: two detections of one event {mine}"
         )
         if not feed.same_samples:

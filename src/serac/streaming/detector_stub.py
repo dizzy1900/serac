@@ -571,6 +571,8 @@ class DetectorStub(Stage):
                 window.popleft()
                 count[ident] -= 1
                 spans[key] -= alone
+        # What was counted of these records was counted by the run that took them.
+        counted = self.gap_resets, self.repeated, self.late, self.replaced, self.dropped_s
         for window in windows.values():
             for number, (chunk, run) in enumerate(window):
                 if number % 100 == 0:
@@ -581,9 +583,7 @@ class DetectorStub(Stage):
                         self._trim(channel, run, chunk.sncl.key)
                 except Exception:  # what one record does must not end every later run, too
                     self._channels.pop((run, chunk.sncl.key, chunk.sampling_rate_hz), None)
-        # What was counted here was counted by the run that took the records.
-        self.gap_resets = self.repeated = self.late = self.replaced = 0
-        self.dropped_s = 0.0
+        self.gap_resets, self.repeated, self.late, self.replaced, self.dropped_s = counted
 
     def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
         """A copy of a record that is older than what is remembered may fire again where it did:
