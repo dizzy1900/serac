@@ -271,19 +271,17 @@ def measured_errors() -> Result:
         ("pools", ("W1", "W2", "W3"), "any"),
     ):
         for cells in CELLS:
-            found = [
-                e
-                for bed in beds
-                for e in sill.limit_errors(record, bed, surge, float(cells), "v0.7.0")
-            ]
-            if any(e is None for e in found):
-                raise ValueError(f"{kind} at {cells} m has a run without a limit")
-            # A pass is recorded in hundredths of the head it is crossed at: the solver crosses one
-            # that is higher by that much, so the head it needs is smaller by the same factor.
-            limits = [
-                round(1.0 / (1.0 - e / 100.0) - 1.0 if kind == "pass" else e / 100.0, 5)
-                for e in found
-            ]
+            limits = []
+            for bed in beds:
+                reference = record.limit(bed, "reference", sill.REFERENCE_M, surge)
+                for e in sill.limit_errors(record, bed, surge, float(cells), "v0.7.0"):
+                    if e is None or reference is None:
+                        raise ValueError(f"{kind} at {cells} m has a run without a limit")
+                    # A pass is recorded as the reference's limit less the solver's, in hundredths
+                    # of the head. The solver crosses a pass that is higher by that much, so the
+                    # head it needs is the reference's limit over its own, less one.
+                    moved = reference / (reference - e / 100.0) - 1.0 if kind == "pass" else e / 100
+                    limits.append(round(moved, 5))
             out[kind].setdefault(str(cells), {})["limit"] = limits
         out[kind]["limit_from"] = f"sill_mend_v0.7.0.json, beds {', '.join(beds)}, four places"
 
@@ -729,7 +727,7 @@ def sweep_part(count: int = SWEEP_VALLEYS) -> Result:
     }
 
 
-WIDTHS = (0.25, 0.5, 1.0, 1.5, 2.0, 3.0)
+WIDTHS = (0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
 WIDTH_VALLEYS = 400
 
 
@@ -1197,9 +1195,8 @@ def strips_summary(rows: list[Result]) -> Result:
                         "p05_p95": [
                             round(float(np.expm1(x)), 4) for x in np.quantile(error, [0.05, 0.95])
                         ],
-                        "common_share_of_mean_square": round(
-                            float(np.mean(error) ** 2 / np.mean(error**2)), 3
-                        ),
+                        "mean_of_the_logarithm": round(float(np.mean(error)), 4),
+                        "scatter_between_draws": round(float(np.std(error)), 4),
                     },
                     "left_one_out": _left_one_out(run[:, j], truth[:, j]),
                 }
@@ -1782,7 +1779,7 @@ def t_conditioned(record: Result) -> str:
                     pc(entry["early"][1], 1),
                     pc(entry["late"][1], 1),
                     f"{pc(entry['early'][2])} early, {pc(entry['late'][2])} late",
-                    pc(entry["valleys_with_one_side_above_0.3"] / entry["valleys_judged"]),
+                    f"{entry['valleys_with_one_side_above_0.3']} of {entry['valleys_judged']}",
                     f"{entry['late_over_early_bound'][1]:.2f}",
                     f"{entry['no_simulation_fits']}",
                     f"{entry['too_few_for_a_bound']}",
@@ -1795,7 +1792,7 @@ def t_conditioned(record: Result) -> str:
             "Early bound missed, median over valleys",
             "Late bound missed",
             "95th valley",
-            "Valleys with one side above 30 %",
+            "Valleys with one side above 30 %, of those judged",
             "Late over early bound, median",
             "Truths that no simulation fits",
             "Truths with too few for a bound",
@@ -1882,7 +1879,10 @@ def t_strips(record: Result) -> str:
                         "none"
                         if error is None
                         else f"{pc(error['p05_p95'][0], 1)} to {pc(error['p05_p95'][1], 1)}",
-                        "none" if error is None else f"{error['common_share_of_mean_square']:.2f}",
+                        "none"
+                        if error is None
+                        else pc(math.expm1(error["mean_of_the_logarithm"]), 1),
+                        "none" if error is None else f"{error['scatter_between_draws']:.3f}",
                         f"{out['before_the_early_bound']} and {out['after_the_late_bound']} of "
                         f"{out['counted']}",
                     ]
@@ -1898,7 +1898,8 @@ def t_strips(record: Result) -> str:
             "Only the solver",
             "Error, median",
             "5th to 95th draw",
-            "Share of the error common to all draws",
+            "Error, mean in the logarithm",
+            "Scatter between draws, in the logarithm",
             "Left out one by one: before the early bound and after the late",
         ],
         rows,

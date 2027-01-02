@@ -39,10 +39,11 @@ Then the open laser scan of the gorge was fetched and refused by its rule: 292 i
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
 Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
+Then it was asked what the solver's error does to the forecast's own promise, on made-up valleys (`reports/runout/FORECAST_WORTH.md`): 338 to 340 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 281 gaps, 39 are closed, 38 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 242 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 81 later, and 27 by nobody.
+**Of 284 gaps, 39 are closed, 38 partly closed, 197 still true, and 10 cannot be checked from the repository.** Of the 245 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 84 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -354,3 +355,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
+| 338 | With today's solver a forecast's bounds are missed far too often on ground with sides or drops | still true | life safety | agent, later |
+| 339 | A forecast restricted by an arrival seen upstream breaks at a 5 % solver error | still true | life safety | agent, later |
+| 340 | Made-up worlds leave open whether the error is common to all runs, and what pools do | still true | result | agent, later |
