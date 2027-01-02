@@ -269,7 +269,7 @@ def solver_job(
 
     end = max(2.0 * window, 1.2 * window + 60.0)
     result = go(end, probe)
-    if np.isnan(grid.arrivals(result.arrival_time_s.T)).any():  # late, or stopped? look longer
+    if None in _rounded(grid.arrivals(result.arrival_time_s.T)):  # late, or stopped? look longer
         end, half[:] = LOOK_LONGER * window, np.nan
 
         def later(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
@@ -332,7 +332,10 @@ def long_solver_job(name: str, dx: float, window: float | None) -> dict[str, Any
     from test_runout_solver_channels import march
 
     volume, mu = LONG[name]
-    grid = squares.Squares(cases.long_valley(volume), dx, half_m=650.0)
+    grid = squares.Squares(cases.long_valley(volume), dx, half_m=590.0)
+    given = np.isfinite(grid.bed)  # the formula gives no ground in corners over 600 m from a piece
+    grid.near &= given
+    grid.bed[~given], grid.release[~given] = 1e5, 0.0
     bare(grid, dx, 0.5, mu)  # compiled before the clock starts
     result, cpu = bare(grid, dx, 21_600.0, mu)
     load = [round(v, 1) for v in os.getloadavg()]

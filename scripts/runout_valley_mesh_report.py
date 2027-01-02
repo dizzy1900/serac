@@ -106,7 +106,7 @@ def off(value: float | None, truth: float) -> float | None:
 
 def signed(value: float | None, digits: int = 1) -> str:
     if value is None:
-        return "never"
+        return "none"
     text = f"{value:+.{digits}f}"
     return text if float(text) else f"{0.0:.{digits}f}"
 
@@ -115,9 +115,9 @@ def spread(values: list[float | None]) -> str:
     there = [v for v in values if v is not None]
     never = len(values) - len(there)
     if not there:
-        return "never"
+        return "none"
     text = f"{signed(min(there))} to {signed(max(there))}"
-    return text + (f", {never} never" if never else "")
+    return text + (f", {never} none" if never else "")
 
 
 def table(head: list[str], rows: list[list[str]]) -> str:
@@ -132,7 +132,7 @@ def size_of(values: list[float | None]) -> tuple[float, float]:
 
 
 def plain(value: float, digits: int = 1) -> str:
-    return "never" if math.isinf(value) else f"{value:.{digits}f}"
+    return "none" if math.isinf(value) else f"{value:.{digits}f}"
 
 
 def t_checks(r: Record) -> str:
@@ -256,6 +256,22 @@ def cost(r: Record, name: str) -> tuple[float, float]:
     return statistics.geometric_mean(cells), statistics.geometric_mean(steps)
 
 
+def seconds(r: Record, name: str) -> str:
+    """Processor seconds as a share of v0.7.0 at 30 m, both with nobody watching."""
+    kind, size = name.split()
+    shares = []
+    for run in r.runs["clock"].values():
+        took = run["seconds"]
+        base = statistics.mean(took[f"v0.7.0 30 m at {a}"] for a in (0, 31))
+        if kind == "v0.7.0":
+            shares += [1.0] if size == "30" else []
+        elif size in took:
+            shares.append(took[size] / base)
+    if not shares:
+        return "not timed"
+    return f"{statistics.geometric_mean(shares):.2f}"
+
+
 def t_summary(r: Record) -> str:
     rows = []
     by_mesh, by_squares = errors(r), errors(r, "squares")
@@ -265,11 +281,12 @@ def t_summary(r: Record) -> str:
         cells, steps = cost(r, name)
         rows.append(
             [name.replace("mesh", "Mesh") + " m", plain(mid), plain(most), plain(mid2),
-             plain(most2), plain(size_of(deep[name])[0]), f"{cells:.2f}", f"{steps:.2f}"]
+             plain(most2), plain(size_of(deep[name])[0]), f"{cells:.2f}", f"{steps:.2f}",
+             seconds(r, name)]
         )  # fmt: skip
     return table(
         ["Run", "Median error", "Largest", "Median against square cells", "Largest",
-         "Median, mark of 0.5 m", "Wet cells times steps", "Steps"],
+         "Median, mark of 0.5 m", "Wet cells times steps", "Steps", "Seconds"],
         rows,
     )  # fmt: skip
 
@@ -291,6 +308,45 @@ def t_equal_error(r: Record) -> str:
     return table(
         ["Error over the decided beds", "Mesh, and its cost", "v0.7.0, and its cost"], rows
     )
+
+
+def t_angles(r: Record) -> str:
+    """v0.7.0 by the angle of the map, and how its release differs when heights are read in the
+    middle of its cells."""
+    rows = []
+    for d, angles in ((60, ANGLES), (30, ANGLES), (15, (0, 31)), (7.5, (31,))):
+        for a in angles:
+            runs = [r.runs["solver"][f"{b} {d:g} at {a}"] for b in r.beds()]
+            errs = [off(v["arrival_s"]["0.02"][-1], r.truth(b))
+                    for b, v in zip(r.beds(), runs, strict=True)]  # fmt: skip
+            volume = [off(v["release_m3"], r.runs["finest"][b]["release_m3"])
+                      for b, v in zip(r.beds(), runs, strict=True)]  # fmt: skip
+            mid, most = size_of(errs)
+            means = "not run"
+            if f"A {d:g} at {a}, means" in r.runs["solver"]:
+                means = plain(size_of([
+                    off(r.runs["solver"][f"{b} {d:g} at {a}, means"]["arrival_s"]["0.02"][-1],
+                        r.truth(b)) for b in r.beds()
+                ])[0])  # fmt: skip
+            early = sum(e is not None and e < 0 for e in errs)
+            rows.append([f"{d:g} m, {a} degrees", plain(mid), plain(most), str(early),
+                         str(sum(e is None for e in errs)), spread(volume), means])  # fmt: skip
+    return table(
+        ["v0.7.0", "Median error", "Largest", "Beds on which it is early", "Beds with no arrival",
+         "Release against the finest mesh, %", "Median error with means over the cell"],
+        rows,
+    )  # fmt: skip
+
+
+def t_sides(r: Record) -> str:
+    """Runs of the mesh in which water reached the outer cells."""
+    rows = [
+        [group, name]
+        for group, runs in r.runs.items()
+        for name, v in runs.items()
+        if v.get("touched_a_side")
+    ]
+    return table(["Group", "Run"], rows)
 
 
 def t_extra(r: Record) -> str:
@@ -350,12 +406,14 @@ def t_long(r: Record) -> str:
         rows.append(
             [v["case"], size, f"{v['cells'] / 1000:,.0f}", f"{v['steps'] / 1000:,.0f}",
              f"{v['cell_steps'] / 1e9:.2f}", f"{v['nanoseconds_a_cell_step']:,}",
-             f"{v['cpu_s'] / 60:.1f}", f"{v['load'][0]:.0f}"]
+             f"{v['cpu_s'] / 60:.1f}", f"{v['load'][0]:.0f}",
+             "not watched" if "cells_m" in v else ("yes" if v["touched_a_side"] else "no")]
         )  # fmt: skip
         del name
     return table(
         ["Release and friction", "Run", "Cells, thousands", "Steps, thousands",
-         "Wet cells times steps, 10^9", "Nanoseconds for one", "Processor minutes", "Load"],
+         "Wet cells times steps, 10^9", "Nanoseconds for one", "Processor minutes", "Load",
+         "Reached a side"],
         rows,
     )  # fmt: skip
 
@@ -381,10 +439,13 @@ def verdict(r: Record) -> dict[str, tuple[bool, str]]:
     )
     mine_s, theirs_s = mine_run["cpu_s"], theirs_run["cpu_s"]
     checks = r.all["checks"]
-    alive = all(checks[c]["met"] for c in ("C1", "C2", "C3", "C4"))
+    missed = [c for c in ("C1", "C2", "C3", "C4") if not checks[c]["met"]]
     decided = sum(r.decided(b) for b in NEW)
     return {
-        "L1 it survives": (alive, "C1 to C4 met, every shape ran to its end" if alive else "see 3"),
+        "L1 it survives": (
+            not missed,
+            f"every shape ran to its end; missed: {', '.join(missed) or 'nothing'}",
+        ),
         "L2 it is right": (
             mid <= 5.0 and max(abs(v) if v is not None else math.inf
                                for v in by[f"mesh {WORKING}"]) <= 10.0,
@@ -498,7 +559,7 @@ TABLES: dict[str, Callable[[Record], str]] = {
     "verdict": t_verdict, "checks": t_checks, "v": t_v, "trust": t_trust, "decided": t_decided,
     "errors": t_errors, "summary": t_summary, "equal error": t_equal_error, "extra": t_extra,
     "shapes": t_shapes, "long": t_long, "held": t_held, "held verdict": t_held_verdict,
-    "wander": t_wander,
+    "wander": t_wander, "angles": t_angles, "sides": t_sides,
 }  # fmt: skip
 
 

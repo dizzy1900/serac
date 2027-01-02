@@ -40,10 +40,11 @@ Then the treatment of late and overlapping records was mended: 316 is partly clo
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
 Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
 Then the alert and the loss figure were attacked (`docs/ALERT_AUDIT.md`): 289 is closed, 251 and 287 are partly closed, 344 to 346 are new.
+Then a mesh that follows a winding valley was tried (`reports/runout/VALLEY_MESH.md`): 333 to 335 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 284 gaps, 40 are closed, 40 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 244 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 81 later, and 27 by nobody.
+**Of 287 gaps, 40 are closed, 40 partly closed, 197 still true, and 10 cannot be checked from the repository.** Of the 247 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+36 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 83 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -353,6 +354,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
+| 333 | A mesh along the valley is right where the grid is late, if its line is drawn within metres | still true | life safety | agent, later |
+| 334 | The mesh prototype misses its plan's cost and a check; it lacks much that a solver needs | still true | result | agent, later |
+| 335 | Bends are judged by programs of one author on smooth made-up ground only | still true | result | outside person |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
 | 344 | An alert does not say that the places it does not name are unknown | still true | life safety | owner Q31 |
