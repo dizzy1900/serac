@@ -580,3 +580,17 @@ or fails; it never synthesises discharges.
 | Ledger source | `source_document` |
 | Ledger state | 19 rows on 2027-01-01, all `fetched`. Committed under `data/fixtures/measured_flows/`: two laboratory tables copied out value for value and six flume tables reduced from 1,000 to 100 Hz (1.2 MB); their rows hash the committed file and give the hash of the bytes received in `params`. Kept under `data/raw/measured_flows/`, which is not in git: Malpasset's mesh and text, the published laboratory file and paper, the flume's metadata and six maps of deposits. The 1,000 Hz flume tables (107 MB) were reduced as they came and not kept |
 | Known gaps | none of the three is a rock-ice avalanche; Malpasset's surveyed flood marks and gauge times were not found in a readable source; the flume's two main papers were refused by their publishers; nobody has compared the reduced flume tables with the full ones (`reports/runout/MEASURED_FLOWS.md`, `RELEASE_STATUS.md` known gaps 312 to 314) |
+
+## The Teton Dam flood of 1976 (USGS, HEC, Bureau of Reclamation, USGS elevation data)
+
+| | |
+|---|---|
+| URL | USGS Open-File Report 77-765, `https://pubs.usgs.gov/of/1977/0765/report.pdf`; HEC Research Document 5, `https://www.hec.usace.army.mil/publications/ResearchDocuments/RD-5.pdf`; USGS WRI 80-44, `https://pubs.usgs.gov/wri/1980/0044/report.pdf`; the Bureau of Reclamation's panel "Flood travel time"; USGS 3D Elevation Program, 1 arc-second tiles n44w112 and n44w113 under `https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/`; the Bureau of Land Management's survey grid |
+| Licence | public domain (works of the U.S. Government) |
+| Cadence | none: a finished event. The elevation tiles are renewed from time to time under the same address, so a later fetch may differ; the ledger has the sha256 |
+| Latency | not relevant |
+| Credentials | none |
+| Adapter | `scripts/long_flood_fetch.py`; `scripts/long_flood_run.py` and `scripts/long_flood_tables.py` use what it fetched |
+| Ledger source | `source_document` |
+| Ledger state | 9 rows on 2027-01-01, all `fetched`. Committed under `data/fixtures/long_flood/`: the measurements copied out by hand, the 60 m ground and the survey grid (0.8 MB). Kept under `data/raw/long_flood/`, which is not in git: four reports and two tiles (115 MB) |
+| Known gaps | the ground is today's, with the surface of the river in place of its bed; the sources contradict each other on the outflow at the dam; the report names no time zone (`reports/runout/LONG_FLOOD.md`, `RELEASE_STATUS.md` known gaps 324 to 326) |

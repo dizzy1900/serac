@@ -219,3 +219,16 @@ Not here: the published files of the laboratory case and the flume's metadata go
 because they carry people's email addresses. The six maps of the flume's deposits (PDF, 2.3 MB) go
 there too: they are read by eye and no test needs them. **Malpasset's ground is not committed at all**: no
 licence was found for it. Its ledger rows give the address and the sha256.
+
+## The Teton Dam flood of 1976 (`data/fixtures/long_flood/`)
+
+What `scripts/long_flood_run.py` compares solver 0.7.0 with, fetched on 2027-01-01 by
+`scripts/long_flood_fetch.py`. Plan: `reports/runout/LONG_FLOOD_PLAN.md`. Every file has a
+`status: fetched` row in `data/manifest.jsonl`. All of it is the work of U.S. Government agencies and
+in the public domain.
+
+| Path | Bytes | What | Provenance |
+|---|---|---|---|
+| `long_flood/teton_1976.json` | 10 kB | Arrivals, peaks, two gauge records, reservoir stages and 20 cross-sections, **copied out by hand** by an AI agent from page images of USGS Open-File Report 77-765, and one curve **read by eye** from plate 6 of HEC Research Document 5 | `real`, `source_document` |
+| `long_flood/bed_60m.tif` | 0.8 MB | Ground of the corridor: the mean of the USGS 1 arc-second elevation over each 60 m cell, in cm above 1,300 m (NAVD 88, UTM zone 12 N). **Reduced**, and it is today's ground, not that of 1976 | `real`, `source_document` |
+| `long_flood/survey_sections.json` | 3 kB | The edges of 42 sections of the Public Land Survey (Bureau of Land Management), by which the report says where its cross-sections lie | `real`, `source_document` |
