@@ -61,6 +61,9 @@ REFERENCE_CELLS_M = (15.0, 7.5, 3.75, 1.875)
 SMOOTH = {"mu": 1e-9, "xi": 1e12}
 
 A, B, C, TWO = "velocity slopes", "slopes at rest", "wide slopes", "two stages"
+SOUND = "velocity, at rest, wide, gravity before, two stages"
+"""Added after the second agent found that `two stages` is a sound step only with `gravity
+before`. Run in the part `sound`, at one place."""
 SETTINGS: dict[str, tuple[str, ...]] = {
     "v0.7.0": (),
     "velocity": (A,),
@@ -69,6 +72,7 @@ SETTINGS: dict[str, tuple[str, ...]] = {
     "velocity, at rest": (A, B),
     "velocity, at rest, wide": (A, B, C),
     "velocity, at rest, wide, two stages": (A, B, C, TWO),
+    SOUND: (A, B, C, "gravity before", TWO),
 }
 """What is measured as a mend. `v0.7.0` is the solver as it ships, with its compiled step."""
 CANDIDATES = tuple(name for name in SETTINGS if name != "v0.7.0")
@@ -816,12 +820,27 @@ def limits(work: Path, names: tuple[str, ...], settings: tuple[str, ...],
                                   between=between)  # fmt: skip
 
 
-SCREENED = tuple(name for name in SETTINGS if name != "wide")
+SCREENED = tuple(name for name in SETTINGS if name not in ("wide", SOUND))
 
 
 def screen(work: Path) -> Iterator[Job]:
     """The limit of every setting but one at 60 and 30 m, with the grid at one place."""
     yield from limits(work, USED, SCREENED, PLACES[:1], "screen")
+
+
+def sound(work: Path) -> Iterator[Job]:
+    """After the review: two stages a step with gravity read before the fluxes, alone on S1 and
+    on top of the measured setting, with the grid at one place; 30 m cells on S1 and W2 only."""
+    for names in (["gravity before"], ["gravity before", TWO]):
+        wanted = [value for label, value in amounts(work, "S1") if label == "1.05"]
+        for amount in wanted:
+            for dx in CELLS_M:
+                yield job("sound", "at", bed="S1", amount=amount, scheme="solver", dx=dx,
+                          switches=names, to_the_end=True, give_up_s=1500.0)  # fmt: skip
+    for this in limits(work, USED, (SOUND,), PLACES[:1], "sound"):
+        options = json.loads(this[2])
+        if options["dx"] == 60.0 or options["bed"] in ("S1", "W2"):
+            yield this
 
 
 def mend(work: Path) -> Iterator[Job]:
@@ -851,7 +870,10 @@ def far(work: Path) -> Iterator[Job]:
         if bed_of(bed).kind == "pass":
             amount = 0.5
         else:
-            amount = next(value for label, value in amounts(work, bed) if label == "1.25")
+            wanted = [value for label, value in amounts(work, bed) if label == "1.25"]
+            if not wanted:  # no reference yet: the part `ref` comes first
+                continue
+            amount = wanted[0]
         yield job("far", "at", bed=bed, amount=amount, scheme="reference", dx=REFERENCE_M)
         for dx in CELLS_M:
             for place in PLACES:
@@ -909,13 +931,17 @@ HELD_PLACES = PLACES[::2]
 
 
 def held(work: Path) -> Iterator[Job]:
-    """The held-back beds: v0.7.0 and the last setting of `MEASURED`, the grid at two places."""
-    yield from limits(work, HELD_NAMES, (MEASURED[0], MEASURED[-1]), HELD_PLACES, "held")
+    """The held-back beds: v0.7.0 and the last setting of `MEASURED`, the grid at two places on
+    60 m cells and at one on 30 m cells."""
+    for this in limits(work, HELD_NAMES, (MEASURED[0], MEASURED[-1]), HELD_PLACES, "held"):
+        options = json.loads(this[2])
+        if options["dx"] == 60.0 or options["place"] == 0.0:
+            yield this
 
 
 PARTS: dict[str, Callable[[Path], Iterator[Job]]] = {
     "ref": ref, "exact": exact, "cause": cause, "handed": handed, "screen": screen, "mend": mend,
-    "at": at, "far": far, "tip": tip,
+    "at": at, "far": far, "tip": tip, "sound": sound,
     "steps": steps, "harm": harm, "held ref": held_ref, "held": held,
 }  # fmt: skip
 """`held ref` and `held` are run only when named with `--only`: the held-back beds come last."""

@@ -57,7 +57,7 @@ SWITCHES: dict[str, str] = {
     "early": "`early <seconds>`: a CFL number of 0.05 at most for so long, to find a cause",
     "viscosity": "`viscosity <f>`: the part of the flux that smears a difference, times `f`",
     "no hold": "cells at rest are not held: the flux between them is what the formula gives",
-    "two stages": "two stages a step and their mean (Heun); what the second stopped stays stopped",
+    "two stages": "two stages a step and their mean; NOT second order, see `_two_stages`",
     "wide slopes": "slopes by the monotonized central limiter in place of minmod",
     "slopes at rest": "the depth has its slope also in and beside a wet cell that is not moving",
 }
@@ -448,7 +448,12 @@ def _no_hold(stack: ExitStack) -> None:
 
 
 def _two_stages(stack: ExitStack) -> None:
-    """Heun's method: two steps of `_stage` from the same start, and the mean of start and end.
+    """Two steps of `_stage` from the same start, and the mean of start and end: Heun's form.
+
+    It is NOT a second-order step, and results with it say nothing about one. `_stage` takes
+    gravity from the depth after its fluxes, so the mean of two stages keeps an error of first
+    order; a reviewer measured that it is a worse step than the plain one, and that it is sound
+    only together with `gravity before` (`reports/runout/SILL_MEND.md`, section 10).
 
     `solver.py` says why it was not taken: the mean leaves speed where friction or a wall had
     stopped the flow. So a cell that the second stage left without speed is left without speed

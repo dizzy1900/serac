@@ -99,7 +99,8 @@ class Record:
         found = []
         part = options.pop("part", None)
         for run in self.runs:
-            if run["kind"] != kind or part not in (None, run["part"]):
+            parts = (part,) if isinstance(part, str) else part
+            if run["kind"] != kind or (parts is not None and run["part"] not in parts):
                 continue
             has = run["options"]
             if all(
@@ -121,6 +122,13 @@ class Record:
                 found: float | None = run["result"].get("limit")
                 return found
         return None
+
+    def searched(self, bed: str, dx: float, surge: str, place: float,
+                 switches: Iterable[str]) -> bool:  # fmt: skip
+        """Whether the solver's limit was looked for there, found or not."""
+        runs = self.find("limit", bed=bed, scheme="solver", dx=dx, surge=surge,
+                         switches=list(switches))  # fmt: skip
+        return any(run["options"].get("place", 0.0) == place for run in runs)
 
     def beds(self, held: bool = False) -> list[str]:
         """The beds with limits, without one whose flow reaches the station over no pass at all
@@ -361,12 +369,14 @@ def t_reference(record: Record) -> str:
 
 def limit_errors(record: Record, bed: str, surge: str, dx: float, setting: str,
                  places: tuple[float, ...] | None = None) -> list[float | None]:  # fmt: skip
-    """The errors of a setting's limits at the places of the grid where v0.7.0 has a limit."""
+    """The errors of a setting's limits at the places of the grid where every setting of
+    `MEASURED` was run. A run that found no limit counts, and shows as `None`."""
     switches = record.settings[setting]
     if places is None:
         places = tuple(
             place for place in PLACES
-            if record.limit(bed, "solver", dx, surge, place) is not None
+            if all(record.searched(bed, dx, surge, place, record.settings[each])
+                   for each in MEASURED)
         )  # fmt: skip
     return [
         error(record, bed, surge, record.limit(bed, "solver", dx, surge, place, switches))
@@ -389,16 +399,21 @@ def t_limits(record: Record, held: bool = False) -> str:
 
 
 def t_limits_one_place(record: Record) -> str:
-    others = [name for name in record.settings if name != "v0.7.0"]
+    """Every setting that was run with the grid at its first place; empty where it was not."""
+    ran = {tuple(run["options"].get("switches") or []) for run in record.find("limit")}
+    names = [name for name, switches in record.settings.items() if tuple(switches) in ran]
     rows = []
     for bed in record.beds():
         for surge in surges(bed):
             for dx in CELLS_M:
+                texts = []
+                for setting in names:
+                    done = record.searched(bed, dx, surge, 0.0, record.settings[setting])
+                    found = limit_errors(record, bed, surge, dx, setting, PLACES[:1])
+                    texts.append(spread(found) if done else "")
                 name = bed + (", first surge" if surge == "first" else "")
-                rows.append([name, f"{dx:g} m",
-                             *(spread(limit_errors(record, bed, surge, dx, setting, PLACES[:1]))
-                               for setting in ("v0.7.0", *others))])  # fmt: skip
-    return table(["Bed", "Cells", "v0.7.0", *others], rows)
+                rows.append([name, f"{dx:g} m", *texts])
+    return table(["Bed", "Cells", *names], rows)
 
 
 SILL_LIMIT = {60.0: 5.0, 30.0: 3.0}
@@ -541,8 +556,8 @@ def t_cause(record: Record, bed: str) -> str:
         texts = []
         for _, amount in named:
             for dx in cells:
-                found = record.find("at", part="cause", bed=bed, amount=amount, scheme=scheme,
-                                    dx=dx, **options)  # fmt: skip
+                found = record.find("at", part=("cause", "sound"), bed=bed, amount=amount,
+                                    scheme=scheme, dx=dx, **options)  # fmt: skip
                 found = [
                     run
                     for run in found
@@ -560,12 +575,12 @@ def t_cause(record: Record, bed: str) -> str:
     row("independent scheme, 3.75 m", "reference", fine)
     row("independent scheme, same cells", "reference", CELLS_M)
     row("v0.7.0", "solver", CELLS_M)
-    for cfl in (0.3, 0.2, 0.1, 0.05):
+    for cfl in (0.2, 0.1):
         row(f"CFL number {cfl:g}", "solver", CELLS_M, cfl=cfl)
     for rule in ("centre", "top"):
         row(f"ground of a cell by its {rule}", "solver", CELLS_M, rule=rule)
     seen: list[list[str]] = []
-    for run in record.find("at", part="cause", bed=bed, scheme="solver"):
+    for run in record.find("at", part=("cause", "sound"), bed=bed, scheme="solver"):
         names = run["options"].get("switches") or []
         if names and names not in seen:
             seen.append(names)
@@ -774,6 +789,14 @@ def t_mass(record: Record) -> str:
     return table(head, rows)
 
 
+def t_cost(record: Record) -> str:
+    hours = record.raw["processor_hours"]
+    rows = [["Runs in the record", str(len(record.runs))],
+            ["Runs that failed", str(record.raw["runs_that_failed"])],
+            ["Processor time of those runs, hours", f"{hours:.1f}"]]  # fmt: skip
+    return table(["", ""], rows)
+
+
 def t_time(record: Record) -> str:
     rows = []
     for cells in (60, 200):
@@ -852,6 +875,7 @@ def tables(record: Record) -> dict[str, str]:
         "traps": lambda: t_traps(record),
         "time": lambda: t_time(record),
         "mass": lambda: t_mass(record),
+        "cost": lambda: t_cost(record),
         "tests": lambda: t_tests(record),
         "lost": lambda: t_lost(record),
         "held limits": lambda: t_limits(record, held=True),
