@@ -5,7 +5,7 @@ The ground is invented and is no place. Nothing was run on the corridor or on an
 
 ## In short
 
-- **The chain works.** The real launcher took a repaired bed of the real size from an amendment to a library, a calibration report and a forecast. It ran 32 members in place of 884.
+- **The chain works.** The real launcher took a repaired bed of the real size from an amendment to a library, a calibration report and a forecast. It ran 32 members in place of 884, in 7.2 core-hours.
 - **It costs more than the plan allows.** All 884 registered runs would take about **136 core-hours at 60 m** (80 to 200). The plan stops at 40. With a main grid of 30 m and its check at 15 m they take about **1,100** (540 to 2,000).
 - **Faults of the plumbing** were found and mended, each with a test that failed first: five by reading and running, seven more by a second agent that tried to get a forecast out of a damaged library.
 - **The operator's page was not enough to follow.** A fresh agent with only the page did not reach the goal. The page is corrected; nobody has tried the new one.
@@ -83,7 +83,7 @@ By the second agent, which tried to get a forecast out of a damaged library:
 11. **Finished members of other code were deleted** and run again. They are refused and kept.
 12. **Deleting the lock file** let a second launcher in. There is no lock file any more.
 
-Numbers 6 to 12 were tried in tests, with one short real run among them. The members of the rehearsal were not run again with them.
+Numbers 6 to 12 were tried in tests. Numbers 10 and 11 were also tried on the rehearsal's own members: the old ones were refused and kept, a changed cost was refused, and a member run again with the mended code gave the same outcome, byte for byte. The library was not assembled again with real members.
 
 On the page: steps 14 to 18 were missing; nothing said that the library may have to grow after its first pass; nothing said what goes into the evidence or the L2 row; step 6 asked for something that holds only after step 11.
 
