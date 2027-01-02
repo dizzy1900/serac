@@ -10,7 +10,8 @@ Plan, committed before this file existed: `reports/runout/CANDIDATE_PLAN.md`. A 
 (valleys with sides against the second program, and a closed answer), `rises` (sills, pools and
 passes against the independent scheme), `flood` (Malpasset 1959 with the friction other modellers
 use), `harm` (rest, stopping, noise, drops, slabs, strips), `cost`, and `screen`, a cut of all of
-them that takes about a minute for v0.7.0 and 7 to 13 minutes under switches. `--group` is `building` (the default) or `held`, the beds that the
+them that takes about a minute for v0.7.0 and 7 to 13 minutes under switches. `--group` is
+`building` (the default) or `held`, the beds that the
 plan holds back. `tests` runs the solver's own tests under the scheme. Runs are kept in the work
 folder, one line each, so a part can be stopped and taken up again.
 
