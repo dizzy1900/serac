@@ -201,3 +201,21 @@ the bytes the service sent.
 
 An open channel epoch in these files is not evidence that data exist: EarthScope's
 availability service is retired and has-data filtering returned HTTP 410 on the day.
+
+## Measured flows for the runout solver (`data/fixtures/measured_flows/`)
+
+What `scripts/measured_flows_run.py` compares solver 0.7.0 with, fetched on 2027-01-01 by
+`scripts/measured_flows_fetch.py`. Plan: `reports/runout/MEASURED_FLOWS_PLAN.md`. Every file has a
+`status: fetched` row in `data/manifest.jsonl`; the row's `sha256` is of the committed file and
+`params.fetched_sha256` is of the bytes the server sent.
+
+| Path | Bytes | What | Provenance |
+|---|---|---|---|
+| `measured_flows/vosoughi_2021/levels_clear_water_dry_bed.csv` | 2 kB | Water level at 20 places and 15 times after a laboratory dam break on a dry bed: table 1 of Vosoughi, Nikoo, Rakhshandehroo and Gandomi, Mendeley Data, doi 10.17632/nc573y67tp.3, CC BY 4.0, copied out value for value | `real`, `source_document` |
+| `measured_flows/vosoughi_2021/front_speed_dry_bed.csv` | 0.3 kB | Front speed over four stretches of 1 m, clear water: one row of table 2 of the data paper, doi 10.1016/j.dib.2021.107082, CC BY 4.0 | `real`, `source_document` |
+| `measured_flows/usgs_flume_2016/<day>_thickness_100hz.csv` | 1.2 MB, 6 files | Six debris flows in the USGS flume, June 2016 (Iverson and Logan 2017, doi 10.5066/F7N58JKH, public domain): time, gate angle and flow thickness at five stations. **Reduced:** means of ten samples of the 1,000 Hz tables, from 2 s before the gate opens to 40 s after, and no other column. An empty field is a sensor that gave nothing | `real`, `source_document` |
+
+Not here: the published files of the laboratory case and the flume's metadata go to `data/raw`,
+because they carry people's email addresses. The six maps of the flume's deposits (PDF, 2.3 MB) go
+there too: they are read by eye and no test needs them. **Malpasset's ground is not committed at all**: no
+licence was found for it. Its ledger rows give the address and the sha256.

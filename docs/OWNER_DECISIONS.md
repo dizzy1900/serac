@@ -429,6 +429,7 @@ Two sources for one place differ by about five minutes. While they do, no model 
 
 ## Left out because they are settled
 
+- **Q25, three pages on measured flows may say "fitted".** You answered on 1 January 2027: allow it, and merge pull request [104](https://github.com/dizzy1900/serac/pull/104). A check stops every page on the runout model that says "fitted", "tuned" or "calibration", so that nobody fits the model to Langtang unseen. These pages need the words: nobody had measured the friction of the debris flows in a test channel, so it was fitted to one flow and tried on five others. Nothing was fitted to Langtang. The check lets these words through in these three pages and nowhere else. Only you may add a page or a word.
 - **Q20, a second copy of the large files.** You decided on 27 December to make none. The recordings and elevation files that git ignores are only in your checkout: `data/raw` (1.2 GB) and `data/interim` (503 MB), seen there on 30 December.
 - You decided: AW3D30 elevation data, the CI exceptions, solver v0.6.0, the Numba dependency, and closing the plan for rented computing.
 - In force, unless you object: a check case that no stored run explains counts as a miss. The unfinished plant Upper Trishuli-1 carries its finished budget, and Upper Trishuli 3A its weak low figure, each with a note.
