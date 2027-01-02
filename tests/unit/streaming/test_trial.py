@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -273,6 +275,22 @@ def test_the_script_of_the_trial_names_the_stations_and_servers_of_the_rules(
     assert all(f"`{key}`" in plan and Sncl.from_key(key) for key in loop)
     default = SeracSettings.model_fields["serac_seedlink_server"].default
     assert f'--server "${{SERAC_TRIAL_SERVERS:-{default}}}"' in script
+
+
+def test_the_page_for_the_start_can_be_pasted_into_the_shell_of_a_mac(repo_root: Path) -> None:
+    """Typed into zsh a `#` begins no comment, so its words went to the command as well, and a `*`
+    that fits no file ends the command. And no Redis may be meant that could be another's."""
+    page = (repo_root / "docs" / "CHAIN_TRIAL_START.md").read_text(encoding="utf-8")
+    blocks = [part.split("```")[0] for part in page.split("```bash\n")[1:]]
+    assert len(blocks) >= 5
+    for line in "".join(blocks).splitlines():
+        words = shlex.split(line)
+        assert not any(word.startswith("#") for word in words), line
+        bare = re.sub(r"'[^']*'|\"[^\"]*\"", "", line)
+        assert not re.search(r"[*?\[]", bare.replace("$?", "")), line
+        assert "6379" not in line and "localhost" not in line, line
+    for name in re.findall(r"(?:scripts|tests)/[\w/]+\.(?:sh|py)", "".join(blocks)):
+        assert (repo_root / name).is_file(), name
 
 
 def test_the_script_hands_everything_on_and_needs_the_name_of_a_redis(

@@ -1,11 +1,15 @@
 """Measure a trial of the chain while it runs, and work out what four days of it would take.
 
     python scripts/chain_rehearsal.py watch OUT_DIR TABLE.csv REDIS_PORT REDIS_DIR
-    python scripts/chain_rehearsal.py table TABLE.csv
+    python scripts/chain_rehearsal.py table TABLE.csv [MINUTES]
 
 `watch` adds a line of numbers each minute until the folder has a `report.md`: the memory of each
 program of the trial in OUT_DIR, of Redis, the length of each topic and the size of every file. It
-only looks. On a Mac memory is what `top` calls MEM: the resident size leaves out what the system
+only looks. `table` leaves out the first MINUTES (30), lays a straight line through the rest, and
+multiplies its growth up to the records of four days of the real trial. So what grows with time and
+not with records comes out too large if the run had fewer records an hour than the trial will have.
+
+On a Mac memory is what `top` calls MEM: the resident size leaves out what the system
 has compressed, and is far too small on a busy computer.
 
 Made for docs/CHAIN_REHEARSAL.md, and written by an AI agent. Run with a made-up server only.
@@ -22,6 +26,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 EVERY_S = 60.0
+RECORDS_A_SECOND = 29_327 / 13_800
+"""Of the twelve main streams in the four hours of reports/live_reception/summary.json."""
+FOUR_DAYS = 96 * 3600 * RECORDS_A_SECOND
+RECORDS = "serac.waveforms.length"
 TOPICS = ("serac.waveforms", "serac.detections", "serac.alerts", "serac.life")
 PROGRAMS = {
     "trial": "stream trial --out {out}",
@@ -112,8 +120,49 @@ def watch(out: Path, table: Path, port: str, redis_dir: Path) -> None:
         time.sleep(EVERY_S)
 
 
+def table(path: Path, skip_minutes: float = 30.0) -> str:
+    """As Markdown. Megabytes are millions of bytes."""
+    with path.open(encoding="utf-8", newline="") as file:
+        lines = list(csv.DictReader(file))
+    times = [datetime.fromisoformat(line["utc"]) for line in lines]
+    hours = [(t - times[0]).total_seconds() / 3600 for t in times]
+    kept = [i for i, h in enumerate(hours) if h * 60 >= skip_minutes]
+    if len(kept) < 3 or hours[kept[-1]] <= hours[kept[0]]:
+        raise SystemExit(f"{path}: not enough samples after the first {skip_minutes:g} minutes")
+
+    def growth(name: str) -> tuple[float, float, float]:
+        """First and last value and the slope for an hour, of the samples that have one."""
+        known = [(hours[i], float(lines[i][name])) for i in kept if lines[i][name]]
+        middle = sum(h for h, _ in known) / len(known)
+        slope = sum((h - middle) * v for h, v in known) / sum((h - middle) ** 2 for h, _ in known)
+        return known[0][1], known[-1][1], slope
+
+    first, last, rate = growth(RECORDS)
+    out = [
+        f"{len(kept)} samples over {hours[kept[-1]] - hours[kept[0]]:.2f} h, after the first "
+        f"{skip_minutes:g} minutes; {rate:.0f} records an hour. Four days of the trial: "
+        f"{FOUR_DAYS:.0f} records.",
+        "",
+        "| | First, MB | Last, MB | Growth, MB an hour | Bytes a record | Grown in four days, MB |",
+        "|---|---|---|---|---|---|",
+    ]
+    names = [*PROGRAMS, "redis", "redis_used_memory", *(f"{t}.bytes" for t in TOPICS)]
+    for name in [*names, "redis_files", *FILES]:
+        if sum(bool(lines[i].get(name)) for i in kept) < 3:
+            continue
+        first, last, slope = growth(name)
+        each = slope / rate
+        out.append(
+            f"| `{name}` | {first / 1e6:.2f} | {last / 1e6:.2f} | {slope / 1e6:.3f} | {each:.0f} | "
+            f"{max(0.0, each * FOUR_DAYS / 1e6):.0f} |"
+        )
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["watch"] and len(sys.argv) == 6:
         watch(Path(sys.argv[2]).resolve(), Path(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))
+    elif sys.argv[1:2] == ["table"] and len(sys.argv) in (3, 4):
+        sys.stdout.write(table(Path(sys.argv[2]), *map(float, sys.argv[3:])) + "\n")
     else:
         raise SystemExit(__doc__)
