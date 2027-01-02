@@ -24,6 +24,7 @@ CLOSED = (
     "ADR-0035",
     "VOLUME_OPTIONS",
     "volume_options",
+    "fixtures/osm",
 )
 """They say how the model did at Langtang, which way an answer moves that check, or how strongly the
 volume moves the model (to be read after Q6)."""

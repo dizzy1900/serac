@@ -48,7 +48,7 @@ model cuts the ground into squares, here 30 or 60 m wide. *Amendment*: a dated a
 *Blind* means: answer without looking at how far or how fast the model's flow went at Langtang, or when the real flow arrived. This page repeats none of it.
 Until you have answered the blind questions, **do not open**:
 
-- the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md` and `data/events/langtang-lhende-2026.json`;
+- the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md`, `data/events/langtang-lhende-2026.json` and the map files in `data/fixtures/osm/` (added on 2 January 2027);
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
 - the "Files changed" and "Commits" tabs of a pull request, which show parts of those files or speak of them. The descriptions of 40, 42 and 45 are safe;
 - the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang;
