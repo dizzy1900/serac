@@ -1,0 +1,790 @@
+"""One scoreboard for a scheme of the runout solver: v0.7.0, or v0.7.0 with a set of switches.
+
+    nice -n 19 python scripts/runout_scoreboard.py run --scheme v0.7.0 --part screen --work DIR
+    nice -n 19 python scripts/runout_scoreboard.py run --scheme start --part valleys --work DIR
+    nice -n 19 python scripts/runout_scoreboard.py tests --scheme start --which lost --work DIR
+    python scripts/runout_scoreboard.py table --scheme start --part screen --work DIR
+
+Plan, committed before this file existed: `reports/runout/CANDIDATE_PLAN.md`. A scheme is a name of
+`SCHEMES` or switches of `serac.models.runout.solver_mend` joined by `+`. The parts are `valleys`
+(valleys with sides against the second program, and a closed answer), `rises` (sills, pools and
+passes against the independent scheme), `flood` (Malpasset 1959 with the friction other modellers
+use), `harm` (rest, stopping, noise, drops, slabs, strips), `cost`, and `screen`, a cut of all of
+them that takes a few minutes. `--group` is `building` (the default) or `held`, the beds that the
+plan holds back. `tests` runs the solver's own tests under the scheme. Runs are kept in the work
+folder, one line each, so a part can be stopped and taken up again.
+
+Every bed is made up, but for the flood, whose ground `scripts/measured_flows_fetch.py malpasset`
+fetches. Nothing here runs on the Langtang corridor or on an event of the benchmark. v0.7.0 is run
+by its compiled step as it ships; a scheme with switches by the reference step, as every switch is.
+**It is NOT r.avaflow.** An AI agent wrote this; no person has reviewed it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from collections.abc import Callable, Iterator
+from contextlib import nullcontext
+from multiprocessing import Pool
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+for folder in (REPO, REPO / "tests" / "unit" / "models", REPO / "scripts", REPO / "src"):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+
+import measured_flows_run as mf  # noqa: E402
+import runout_arrival_effects as ae  # noqa: E402
+import runout_first_steps as first_steps  # noqa: E402
+import runout_l2_evidence as ev  # noqa: E402
+import runout_sill_mend as sm  # noqa: E402
+import runout_solver_mend as older  # noqa: E402
+import runout_valley_reference as vrs  # noqa: E402
+import test_runout_solver_acceptance as acceptance  # noqa: E402
+import test_runout_solver_channels as channels  # noqa: E402
+
+from serac.models.runout import valley_reference_cases as cases  # noqa: E402
+from serac.models.runout.params import GRAVITY, SOLVER_NAME, SOLVER_VERSION  # noqa: E402
+from serac.models.runout.solver_mend import switched  # noqa: E402
+
+Result = dict[str, Any]
+Job = tuple[str, str, str]
+REPORTS = REPO / "reports" / "runout"
+SEED = 2027010207
+"""Section 5 of the plan. `drawn` uses it in the plan's order."""
+
+V070 = "v0.7.0"
+SCHEMES: dict[str, tuple[str, ...]] = {
+    V070: (),
+    "start": ("velocity slopes", "slopes at rest", "wide slopes"),
+    "candidate": (
+        "velocity slopes",
+        "carried momentum",
+        "steady slopes",
+        "slopes at rest",
+        "wide slopes",
+    ),
+}
+"""`start` is the setting that `reports/runout/SILL_MEND.md` refused. `candidate` is the frozen one
+(`reports/runout/CANDIDATE.md`, section 5)."""
+
+
+def switches_of(scheme: str) -> list[str]:
+    return list(SCHEMES[scheme]) if scheme in SCHEMES else [s.strip() for s in scheme.split("+")]
+
+
+# -- what the seed draws ---------------------------------------------------------------------------
+
+SILL_BEDS = ("P1", "P2", "P3", "S1", "S2", "S3", "S4", "W1", "W2", "W3")
+FLIGHT_MU, FLIGHT_STATION_M = 0.004, 2850.0
+
+
+def drawn() -> Result:
+    """Everything the plan draws, in its order: valleys, rises, flights, slabs, the noise."""
+    rng = np.random.default_rng(SEED)
+    building = sorted(str(k) for k in rng.choice(sorted("ABCDEFGH"), 4, replace=False))
+    valleys = {}
+    for n in (1, 2, 3):
+        side, fall = float(rng.uniform(0.3, 1.0)), float(rng.uniform(0.04, 0.07))
+        valleys[f"HV{n}"] = {
+            "side": round(side, 2), "fall": round(fall, 3),
+            "release_m": round(float(rng.uniform(20.0, 36.0)), 0),
+            "bend_m": 60.0 if rng.random() < 0.5 else 0.0,
+        }  # fmt: skip
+    rises: Result = {}
+    for n in range(1, 5):
+        fall = float(rng.uniform(0.005, 0.03))
+        rises[f"NS{n}"] = {
+            "kind": "sill", "fall": round(fall, 4), "mu": round(fall * rng.uniform(1.5, 3.0), 4),
+            "xi": round(float(rng.uniform(800.0, 1500.0)), 0),
+            "rise": round(float(rng.uniform(5.0, 15.0)), 1),
+            "climb": round(float(rng.uniform(60.0, 300.0)), 0),
+            "crest": round(float(rng.uniform(30.0, 240.0)), 0),
+            "back": round(float(rng.uniform(1000.0, 2000.0)), 0),
+        }  # fmt: skip
+    for n in range(1, 4):
+        rises[f"NP{n}"] = {
+            "kind": "pass", "slope": round(float(rng.uniform(0.08, 0.25)), 3),
+            "depth": round(float(rng.uniform(4.0, 8.0)), 1),
+            "speed": round(float(rng.uniform(25.0, 45.0)), 0),
+        }  # fmt: skip
+    for n in range(1, 4):
+        fall = float(rng.uniform(0.03, 0.05))
+        height, wavelength = float(rng.uniform(2.0, 5.0)), float(rng.uniform(200.0, 600.0))
+        height = max(height, 1.05 * fall * wavelength / (2.0 * math.pi))  # so that it has hollows
+        rises[f"NW{n}"] = {
+            "kind": "pools", "fall": round(fall, 4), "mu": round(fall * rng.uniform(0.6, 0.9), 4),
+            "xi": round(float(rng.uniform(600.0, 1000.0)), 0), "height": round(height, 2),
+            "wavelength": round(wavelength, 0),
+        }  # fmt: skip
+    flights = {}
+    for _ in range(3):
+        drop, spacing = round(float(rng.uniform(5.0, 80.0)), 0), round(float(rng.uniform(300, 900)))
+        flights[f"drawn: {drop:g} m every {spacing:g} m"] = (drop, float(spacing), 60.0)
+    slabs = [
+        (round(float(rng.uniform(4.0, 20.0)), 0), round(float(rng.uniform(0.15, 0.3)), 2), 0.3,
+         round(float(rng.uniform(-30.0, 30.0)), 0), 1)
+        for _ in range(4)
+    ]  # fmt: skip
+    return {
+        "building_valleys": building,
+        "held_back_valleys": sorted(set("ABCDEFGH") - set(building)) + list(valleys),
+        "drawn_valleys": valleys, "rises": rises, "flights": flights, "slabs": slabs,
+        "noise_seed": int(rng.integers(2, 10_000)),
+    }  # fmt: skip
+
+
+DRAWN = drawn()
+for _key, _of in DRAWN["drawn_valleys"].items():
+    cases.VALLEYS[_key] = cases.Valley(
+        _key,
+        f"V, sides {_of['side']}, fall {100 * _of['fall']:.1f} %"
+        + (", bends of 60 m" if _of["bend_m"] else ""),
+        _of["fall"],
+        _of["release_m"],
+        (lambda side: lambda d: side * d)(_of["side"]),
+        _of["release_m"] / _of["side"],
+        _of["bend_m"],
+    )
+for _name, (_drop, _spacing, _ramp) in DRAWN["flights"].items():
+    acceptance.OTHER_FLIGHTS[_name] = (_drop, _spacing, _ramp, FLIGHT_STATION_M, FLIGHT_MU)
+    ae.OTHER_FLIGHTS[_name] = acceptance.OTHER_FLIGHTS[_name]
+_bed_of = sm.bed_of
+sm.bed_of = lambda name: (  # type: ignore[assignment]
+    sm.held_bed(DRAWN["rises"][name]) if name in DRAWN["rises"] else _bed_of(name)
+)
+
+BUILDING = {
+    "valleys": tuple(DRAWN["building_valleys"]),
+    "rises": SILL_BEDS,
+    "flights": tuple(older.FLIGHT_NAMES),
+    "slabs": tuple(ev.SLAB_TRAPS),
+}
+HELD = {
+    "valleys": tuple(DRAWN["held_back_valleys"]),
+    "rises": tuple(DRAWN["rises"]),
+    "earlier": tuple(sm.HELD_NAMES),
+    "flights": tuple(DRAWN["flights"]),
+    "slabs": tuple(tuple(each) for each in DRAWN["slabs"]),
+}
+
+# -- runs that the earlier programs do not have ----------------------------------------------------
+
+
+def _under(switches: list[str]) -> Any:
+    return switched(*switches) if switches else nullcontext()
+
+
+def run_sides(
+    key: str, angle: float, dx: float, moved: float, t_end: float, switches: list[str]
+) -> Result:
+    """A valley with sides at `angle` to the grid, the grid moved across by `moved` of a cell."""
+    with _under(switches), mock.patch.object(vrs, "HALF_M", vrs.HALF_M + moved * dx):
+        found = vrs.solver_job(key, angle, dx, t_end)
+    return {
+        "arrival_s": found["arrival_s"][str(vrs.MARKS[0])],
+        "steps": found.get("steps"), "mass_error": found.get("mass_error", 0.0),
+        "repaired_m3": found.get("repaired_m3", 0.0),
+    }  # fmt: skip
+
+
+def run_canal(side: float, dx: float, switches: list[str]) -> Result:
+    with _under(switches):
+        found = vrs.solver_canal(side, dx)
+    return {
+        "discharge_over_exact": found["discharge_over_exact"],
+        "deepest_over_exact": found["speed_of_the_deepest_cell_over_exact"],
+    }
+
+
+def run_vref(key: str, across_m: float) -> Result:
+    """The second program, form `ground`, on a mesh `across_m` wide: the reference of a valley."""
+    found = vrs.reference_job(key, "ground", across_m, 1.05)
+    return {"arrival_s": found["arrival_s"][str(vrs.MARKS[0])], "cells": found["cells"]}
+
+
+def run_flood(dx: float, strickler: float, degrees: float, switches: list[str]) -> Result:
+    """Malpasset 1959: the seconds from transformer A to B and to C, and the highest water."""
+    with _under(switches):
+        run = mf.malpasset_run(dx, strickler, 10.0, degrees)
+    points = run["points"]
+
+    def after_a(name: str, mark: str) -> float | None:
+        a, there = points["A"][mark], points[name][mark]
+        return None if a is None or there is None else round(there - a, 1)
+
+    return {
+        "A_to_B_s": after_a("B", "arrival_s"), "A_to_C_s": after_a("C", "arrival_s"),
+        "A_to_B_at_half_a_metre_s": after_a("B", "arrival_above_0.5m_s"),
+        "A_to_C_at_half_a_metre_s": after_a("C", "arrival_above_0.5m_s"),
+        "highest_m": {k: points[k]["highest_depth_m"] for k in mf.MEASURED_DEPTH_M},
+        "mass_error": run.get("mass_error_relative", 0.0), "steps": run.get("steps"),
+    }  # fmt: skip
+
+
+def run_noise(froude: float, dx: float, seed: int, switches: list[str]) -> Result:
+    """`test_noise_on_a_uniform_flow_decays` with its window: the share of the noise in the depth
+    that is left at the end, and the greatest share at any step."""
+    nx = 400
+    celerity = math.sqrt(GRAVITY * channels.DEPTH)
+    speed = froude * celerity
+    h0 = channels.DEPTH + 0.1 * np.random.default_rng(seed).uniform(-1.0, 1.0, (8, nx))
+    window = (slice(None), slice(180, 260))
+    start = float(h0[window].std())
+    shares: list[float] = []
+
+    def probe(t: float, dt: float, h: Any, u: Any, v: Any) -> None:
+        shares.append(float(h[window].std()) / start)
+
+    with _under(switches):
+        result, u, v, _ = channels.march(
+            np.zeros(h0.shape), h0, t_end=120 * dx / (speed + celerity), dx=dx, hu=h0 * speed,
+            cfl=0.5, probe=probe, **channels.FRICTIONLESS,
+        )  # fmt: skip
+    return {
+        "left": float(result.final_depth[window].std()) / start, "greatest": max(shares),
+        "u_std": float(u[window].std()), "v_std": float(v[window].std()),
+        "mass_error": float(result.flags.mass_error_relative),
+    }  # fmt: skip
+
+
+def run_deposit(dx: float, switches: list[str]) -> Result:
+    """`test_the_deposit_of_a_stopped_flow_does_not_creep`: what the deposit below the break of
+    slope does in the second half hour."""
+    with _under(switches):
+        x, earlier, final, u = channels.run_onto_a_gentler_slope(dx)
+    deposit = x > 3000.0
+    return {
+        "speed_m_s": float(np.abs(u[:, deposit]).max()),
+        "change_m": float(np.abs(earlier[deposit] - final[deposit]).max()),
+        "reach_m": float(x[final > 0.5].max()),
+    }
+
+
+JOBS: dict[str, Callable[..., Result]] = dict(sm.JOBS) | {
+    "sides": run_sides, "canal": run_canal, "vref": run_vref, "flood": run_flood,
+    "noise": run_noise, "deposit": run_deposit,
+}  # fmt: skip
+job, key_of = sm.job, sm.key_of
+
+# -- what is known already -------------------------------------------------------------------------
+
+_KEPT: dict[str, Any] = {}
+
+
+def _earlier_references() -> dict[str, Result]:
+    """Runs of the independent scheme that `sill_mend_v0.7.0.json` holds: they are not run again."""
+    if "sill" not in _KEPT:
+        record = json.loads((REPORTS / "sill_mend_v0.7.0.json").read_text(encoding="utf-8"))
+        _KEPT["sill"] = {
+            key_of((r["part"], r["kind"], json.dumps(r["options"], sort_keys=True))): r["result"]
+            for r in record["runs"]
+            if r["options"].get("scheme") == "reference"
+        }
+    found: dict[str, Result] = _KEPT["sill"]
+    return found
+
+
+def stored(work: Path, this: Job) -> Result | None:
+    found = sm.stored(work, this)
+    if found is None and json.loads(this[2]).get("scheme") == "reference":
+        found = _earlier_references().get(key_of(this))
+    return found
+
+
+VALLEY_MESHES = ((0.45, (4.0, 2.0)), (0.8, (3.0, 1.5)), (9.9, (2.0, 1.0)))
+"""For a drawn valley, by its sides: the two meshes of the second program, as the coarse and the
+middle one of `VALLEY_REFERENCE.md`."""
+
+
+def meshes_of(key: str) -> tuple[float, float]:
+    side = DRAWN["drawn_valleys"][key]["side"]
+    return next(meshes for below, meshes in VALLEY_MESHES if side < below)
+
+
+def valley_reference(work: Path, key: str) -> list[float | None] | None:
+    """Arrivals of the second program at the four stations: its finest stored mesh for A to H,
+    the finer of two meshes of the work folder for a drawn valley."""
+    if key in DRAWN["drawn_valleys"]:
+        found = stored(work, job("valleys", "vref", key=key, across_m=meshes_of(key)[1]))
+        return None if found is None else found["arrival_s"]
+    if "valley" not in _KEPT:
+        record = json.loads((REPORTS / "valley_reference_v0.7.0.json").read_text(encoding="utf-8"))
+        _KEPT["valley"] = {}
+        for run in record["reference_runs"]:
+            plain = not run["plain_hll"] and not run["velocities_constant_in_a_cell"]
+            if run["form"] == "ground" and plain:
+                best = _KEPT["valley"].get(run["valley"])
+                if best is None or run["across_m"] < best[0]:
+                    _KEPT["valley"][run["valley"]] = (run["across_m"], run["arrival_s"]["0.02"])
+    known: list[float | None] = _KEPT["valley"][key][1]
+    return known
+
+
+def reference_limit(work: Path, bed: str, surge: str = "any") -> float | None:
+    found = stored(
+        work, job("ref", "limit", bed=bed, scheme="reference", dx=sm.REFERENCE_M, surge=surge)
+    )
+    return None if found is None else found.get("limit")
+
+
+def usable(work: Path, bed: str) -> bool:
+    """A bed whose reference has a limit above nothing: P4 of the earlier study had none."""
+    limit = reference_limit(work, bed)
+    return limit is not None and limit > 0.0
+
+
+AMOUNTS = (1.05, 1.10, 1.25)
+PASS_STEPS = (-0.10, -0.05, 0.05)
+
+
+def amounts(work: Path, bed: str) -> list[tuple[str, float]]:
+    limit = reference_limit(work, bed)
+    if limit is None:
+        return []
+    if sm.bed_of(bed).kind == "pass":
+        return [(f"{step:+.2f} of the head", round(limit + step, 4)) for step in PASS_STEPS]
+    return [(f"{factor:.2f} times", round(limit * factor, 4)) for factor in AMOUNTS]
+
+
+def around(work: Path, bed: str, surge: str) -> list[float] | None:
+    limit = reference_limit(work, bed, surge)
+    if limit is None:
+        return None
+    if sm.bed_of(bed).kind == "pass":
+        return [round(limit - 0.15, 4), round(limit + 0.15, 4)]
+    return [round(0.85 * limit, 4), round(1.15 * limit, 4)]
+
+
+# -- the parts -------------------------------------------------------------------------------------
+
+ANGLES = ((0.0, 0.0), (0.0, 0.5), (14.0, 0.0), (31.0, 0.0), (45.0, 0.0))
+"""Degrees to the grid, and how far the grid is moved across the valley, in cells."""
+SCREEN_ANGLES = ((0.0, 0.0), (31.0, 0.0), (45.0, 0.0))
+VALLEY_CELLS_M = (30.0, 15.0)
+CANALS = tuple((side, dx) for side in (0.3, 0.6, 1.0) for dx in (15.0, 7.5))
+PLACES = (0.0, 0.5)
+RESTS = ("lake", "sheet at 0.5", "sheet at 0.99", "slab at 0.5")
+FROUDES = (0.0, 0.6, 1.2, 2.0, 4.0)
+HELD_FROUDES = (0.8, 1.6, 3.0)
+TEST_NOISE_SEED = 1
+SCREEN_RISES = ("S1", "S3", "W1", "W3", "P2")
+
+
+def valley_jobs(
+    work: Path, s: list[str], keys: tuple[str, ...], cells: tuple[float, ...], angles: Any
+) -> Iterator[Job]:
+    for key in keys:
+        if key in DRAWN["drawn_valleys"]:
+            for across in meshes_of(key):
+                yield job("valleys", "vref", key=key, across_m=across)
+        reference = valley_reference(work, key)
+        if reference is None or reference[-1] is None:
+            continue
+        t_end = round(min(vrs.WINDOW * reference[-1], vrs.HARD_END_S), 1)
+        for dx in cells:
+            for angle, moved in angles:
+                yield job("valleys", "sides", key=key, angle=angle, dx=dx, moved=moved,
+                          t_end=t_end, switches=s)  # fmt: skip
+
+
+def rise_jobs(
+    work: Path, s: list[str], beds: tuple[str, ...], places: tuple[float, ...],
+    limits: bool = True, at: bool = True, fine: tuple[float, ...] = (),
+) -> Iterator[Job]:  # fmt: skip
+    for bed in beds:
+        for surge in sm.surges(bed):
+            for dx in fine:
+                yield job("ref", "limit", bed=bed, scheme="reference", dx=dx, surge=surge)
+            between = around(work, bed, surge)
+            if between is None or not limits or not usable(work, bed):
+                continue
+            for dx in sm.CELLS_M:
+                for place in places:
+                    if place and dx == 30.0 and bed.startswith("H"):
+                        continue  # the earlier study's held-back beds: one place at 30 m
+                    yield job("rises", "limit", bed=bed, scheme="solver", dx=dx, place=place,
+                              switches=s, surge=surge, to=0.01, between=between)  # fmt: skip
+        if not at or not usable(work, bed):
+            continue
+        for _, amount in amounts(work, bed):
+            yield job("at", "at", bed=bed, amount=amount, scheme="reference", dx=sm.REFERENCE_M)
+            for dx in sm.CELLS_M:
+                for place in places:
+                    yield job("rises", "at", bed=bed, amount=amount, scheme="solver", dx=dx,
+                              place=place, switches=s)  # fmt: skip
+
+
+def flight_jobs(s: list[str], names: tuple[str, ...], cells: Any, places: Any) -> Iterator[Job]:
+    for name in names:
+        yield job("harm", "flight", name=name, dx=sm.REFERENCE_M, scheme="reference", switches=[],
+                  place=0.0)  # fmt: skip
+        for dx in cells:
+            for place in places:
+                yield job("harm", "flight", name=name, dx=dx, scheme="solver", switches=s,
+                          place=place)  # fmt: skip
+
+
+def trap_jobs(s: list[str], traps: Any) -> Iterator[Job]:
+    for height, slope, mu, offset, count in traps:
+        yield job("harm", "trap", height=height, slope=slope, mu=mu, offset=offset, slabs=count,
+                  switches=s)  # fmt: skip
+
+
+def jobs_of(work: Path, part: str, group: str, s: list[str]) -> Iterator[Job]:
+    held = group == "held"
+    if part == "screen":
+        yield from valley_jobs(work, s, BUILDING["valleys"][:2], (30.0,), SCREEN_ANGLES)
+        yield from rise_jobs(work, s, SCREEN_RISES, (0.0,), limits=False)
+        yield job("flood", "flood", dx=60.0, strickler=30.0, degrees=0.0, switches=s)
+        for what in RESTS[:2]:
+            yield job("harm", "rest", what=what, dx=60.0, switches=s)
+        yield job("harm", "deposit", dx=60.0, switches=s)
+        for froude in (0.6, 4.0):
+            yield job("harm", "noise", froude=froude, dx=60.0, seed=TEST_NOISE_SEED, switches=s)
+        yield from flight_jobs(s, BUILDING["flights"][:1], (60.0,), (0.0,))
+        yield from trap_jobs(s, BUILDING["slabs"][:2])
+        yield job("cost", "time", cells=60, switches=s or ["plain"])
+    if part == "valleys":
+        keys = HELD["valleys"] if held else BUILDING["valleys"]
+        yield from valley_jobs(work, s, keys, VALLEY_CELLS_M, ANGLES)
+        if not held:
+            for side, dx in CANALS:
+                yield job("valleys", "canal", side=side, dx=dx, switches=s)
+    if part == "rises":
+        if held:
+            yield from rise_jobs(work, s, HELD["rises"], PLACES, fine=(7.5, sm.REFERENCE_M))
+            yield from rise_jobs(work, s, HELD["earlier"], PLACES, at=False)
+        else:
+            yield from rise_jobs(work, s, BUILDING["rises"], PLACES)
+    if part == "flood":
+        if held:
+            yield job("flood", "flood", dx=30.0, strickler=30.0, degrees=0.0, switches=s)
+            yield job("flood", "flood", dx=60.0, strickler=30.0, degrees=30.0, switches=s)
+        else:
+            for strickler in (30.0, 40.0):
+                yield job("flood", "flood", dx=60.0, strickler=strickler, degrees=0.0, switches=s)
+    if part == "harm" and held:
+        for froude in HELD_FROUDES:
+            for dx in sm.CELLS_M:
+                yield job("harm", "noise", froude=froude, dx=dx, seed=DRAWN["noise_seed"],
+                          switches=s)  # fmt: skip
+        yield from flight_jobs(s, HELD["flights"], sm.CELLS_M, PLACES)
+        yield from trap_jobs(s, HELD["slabs"])
+    if part == "harm" and not held:
+        for dx in sm.CELLS_M:
+            for what in RESTS:
+                yield job("harm", "rest", what=what, dx=dx, switches=s)
+            yield job("harm", "stop", scheme="solver", dx=dx, switches=s)
+            for name in first_steps.VALLEY_NAMES:
+                yield job("harm", "valley", name=name, dx=dx, switches=s)
+        for dx in (90.0, 60.0, 30.0):
+            yield job("harm", "deposit", dx=dx, switches=s)
+        for froude in FROUDES:
+            yield job("harm", "noise", froude=froude, dx=60.0, seed=TEST_NOISE_SEED, switches=s)
+        yield from flight_jobs(s, BUILDING["flights"], sm.CELLS_M, PLACES)
+        yield from trap_jobs(s, BUILDING["slabs"])
+    if part == "cost":
+        for cells in (60, 200):
+            yield job("cost", "time", cells=cells, switches=s or ["plain"])
+            yield job("cost", "time", cells=cells, switches=["plain"])
+
+
+PARTS = ("screen", "valleys", "rises", "flood", "harm", "cost")
+
+
+def carry_out(this: Job) -> tuple[Job, Result, float]:
+    started = time.process_time()
+    try:
+        result = JOBS[this[1]](**json.loads(this[2]))
+    except Exception as error:  # a switch can break a run; that is a result, and it is kept
+        result = {"failed": f"{type(error).__name__}: {error}"}
+    return this, result, time.process_time() - started
+
+
+def run(work: Path, workers: int, part: str, group: str, scheme: str) -> int:
+    """Run what is not in the work folder yet. Twice over, because the jobs of a bed whose
+    reference was just made can only be named afterwards."""
+    work.mkdir(parents=True, exist_ok=True)
+    done = 0
+    for _ in range(3):
+        wanted = dict.fromkeys(jobs_of(work, part, group, switches_of(scheme)))
+        waiting = [this for this in wanted if stored(work, this) is None]
+        if not waiting:
+            break
+        waiting.sort(key=sm.cost_of)
+        with Pool(workers) as pool:
+            for this, result, seconds in pool.imap_unordered(carry_out, waiting):
+                record = {
+                    "key": key_of(this), "part": this[0], "kind": this[1],
+                    "options": json.loads(this[2]), "result": result,
+                    "processor_s": round(seconds, 1), "solver": f"{SOLVER_NAME} v{SOLVER_VERSION}",
+                }  # fmt: skip
+                while not sm.room_to_write(work):
+                    time.sleep(30.0)
+                with (work / sm.RUNS).open("a", encoding="utf-8") as lines:
+                    lines.write(json.dumps(record) + "\n")
+                done += 1
+                sys.stdout.write(f"{done} {this[1]} {this[2][:140]} {seconds:.0f} s\n")
+                sys.stdout.flush()
+    return done
+
+
+# -- the solver's own tests under a scheme ---------------------------------------------------------
+
+LOST_BY_THE_START = (
+    "test_corners_do_not_lower_a_dam or test_a_film_ahead_does_not_change_a_front_going_uphill "
+    "or test_noise_on_a_uniform_flow_decays or test_the_deposit_of_a_stopped_flow_does_not_creep "
+    "or test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0 "
+    "or test_water_crosses_pools_in_a_diagonal_channel_on_time"
+)
+TEST_FILES = sorted(
+    str(p.relative_to(REPO))
+    for p in (REPO / "tests" / "unit" / "models").glob("test_runout_solver*.py")
+    if p.name not in ("test_runout_solver_compiled.py", "test_runout_solver_mend.py")
+)
+"""The solver's tests. Not the two files that compare the compiled step with the reference step
+or test the switches themselves: under a switch they mean nothing."""
+
+
+def tests_file(work: Path, scheme: str, which: str) -> Path:
+    name = "".join(c if c.isalnum() else "_" for c in scheme)
+    return work / f"tests_{which}_{name}.xml"
+
+
+def run_tests(work: Path, scheme: str, which: str, workers: int) -> Path:
+    out = tests_file(work, scheme, which)
+    command = [
+        "nice", "-n", "19", sys.executable, "-m", "pytest", "-q", "--runxfail", "-p",
+        "no:cacheprovider", "-p", "runout_mend_pytest_plugin", f"--basetemp={work / 'pytest'}",
+        f"--junitxml={out}", "-o", "junit_family=xunit1", "-n", str(workers), *TEST_FILES,
+    ]  # fmt: skip
+    if which == "lost":
+        command += ["-k", LOST_BY_THE_START]
+    env = os.environ | {
+        "SERAC_MEND_SWITCHES": json.dumps(switches_of(scheme)),
+        "PYTHONPATH": str(REPO / "scripts"),
+    }
+    subprocess.run(command, cwd=REPO, env=env, check=False)
+    return out
+
+
+def outcomes(path: Path) -> dict[str, bool]:
+    """Each test of a junit file: met or not."""
+    found = {}
+    for case in ET.parse(path).getroot().iter("testcase"):
+        if case.find("skipped") is None:
+            name = f"{case.get('classname', '').split('.')[-1]}::{case.get('name')}"
+            found[name] = case.find("failure") is None and case.find("error") is None
+    return found
+
+
+def tests_against(work: Path, scheme: str, which: str) -> Result | None:
+    here, base = tests_file(work, scheme, which), tests_file(work, V070, which)
+    if not here.exists() or not base.exists():
+        return None
+    now, before = outcomes(here), outcomes(base)
+    return {
+        "tests": len(now), "missed": sum(not met for met in now.values()),
+        "lost": sorted(t for t, met in now.items() if not met and before.get(t, False)),
+        "gained": sorted(t for t, met in now.items() if met and not before.get(t, True)),
+    }  # fmt: skip
+
+
+# -- one table -------------------------------------------------------------------------------------
+
+Row = tuple[str, str, float | None, str]
+"""Part, what was measured, its value (`None` if it has none) and the value as it is printed."""
+
+
+def _last(arrival: list[float | None] | None) -> float | None:
+    return None if not arrival else arrival[-1]
+
+
+def _late(t: float | None, reference: float | None) -> tuple[float | None, str]:
+    if reference is None:
+        return (None, "the reference never arrives") if t is None else (None, "arrives, wrongly")
+    if t is None:
+        return None, "never"
+    value = 100.0 * (t / reference - 1.0)
+    return value, f"{value:+.1f} %"
+
+
+def rows_of(work: Path, part: str, group: str, scheme: str) -> list[Row]:
+    """Every run of `part` for `scheme` that the work folder holds, as rows. Plus is late."""
+    rows: list[Row] = []
+    s = switches_of(scheme)
+    masses: list[float] = []
+    for this in dict.fromkeys(jobs_of(work, part, group, s)):
+        found = stored(work, this)
+        kind, options = this[1], json.loads(this[2])
+        if found is None or options.get("scheme") == "reference" or kind == "vref":
+            continue
+        if "failed" in found:
+            rows.append((this[0], f"{kind} {this[2][:80]}", None, "failed: " + found["failed"]))
+            continue
+        masses += [abs(v) for k, v in found.items() if k == "mass_error" and v is not None]
+        dx = options.get("dx")
+        if kind == "sides":
+            reference = _last(valley_reference(work, options["key"]))
+            where = f"{options['angle']:g} degrees" + (", grid moved" if options["moved"] else "")
+            mark = " (two errors offset)" if options["key"] in ("B", "F") else ""
+            label = f"valley {options['key']}{mark}, {dx:g} m, {where}"
+            rows.append((this[0], label, *_late(_last(found["arrival_s"]), reference)))
+        elif kind == "canal":
+            value = found["discharge_over_exact"]
+            label = f"uniform flow in a V, sides {options['side']}, {dx:g} m: discharge over exact"
+            rows.append((this[0], label, value, f"{value:.3f}"))
+        elif kind == "limit":
+            bed, surge = options["bed"], options["surge"]
+            reference = reference_limit(work, bed, surge)
+            label = f"{bed}{', first surge' if surge == 'first' else ''}: limit, {dx:g} m, grid at"
+            label += f" {options['place']:g}"
+            if found.get("limit") is None or reference is None:
+                rows.append((this[0], label, None, "no limit found"))
+                continue
+            if sm.bed_of(bed).kind == "pass":
+                value = 100.0 * (reference - found["limit"])
+            else:
+                value = 100.0 * (found["limit"] / reference - 1.0)
+            rows.append((this[0], label, value, f"{value:+.1f}"))
+        elif kind == "at":
+            bed = options["bed"]
+            name = next(n for n, a in amounts(work, bed) if a == options["amount"])
+            judge = stored(work, job("at", "at", bed=bed, amount=options["amount"],
+                                     scheme="reference", dx=sm.REFERENCE_M))  # fmt: skip
+            if judge is None:
+                continue
+            station = found["decides"]
+            label = f"{bed}: arrival at {name}, {dx:g} m, grid at {options['place']:g}"
+            got, wanted = found["arrival_s"][station], judge["arrival_s"][station]
+            if wanted is None and got is None:
+                rows.append((this[0], label, 0.0, "does not arrive, rightly"))
+            else:
+                rows.append((this[0], label, *_late(got, wanted)))
+        elif kind == "flood":
+            where = f"Malpasset, K {options['strickler']:g}, {dx:g} m"
+            where += f", grid turned {options['degrees']:g} degrees" if options["degrees"] else ""
+            for name, key in (("A to B", "A_to_B_s"), ("A to C", "A_to_C_s")):
+                rows.append((this[0], f"{where}: {name}",
+                             *_late(found[key], mf.MEASURED_INTERVAL_S[name])))  # fmt: skip
+            errors = [abs(found["highest_m"][k] / m - 1.0) for k, m in mf.MEASURED_DEPTH_M.items()]
+            value = 100.0 * float(np.mean(errors))
+            rows.append((this[0], f"{where}: highest water at nine gauges, mean size of the error",
+                         value, f"{value:.1f} %"))  # fmt: skip
+        elif kind == "rest":
+            speed, change = found["fastest_m_s"], found["largest_change_m"]
+            label = f"rest, {options['what']}, {dx:g} m: greatest speed, change of depth"
+            rows.append((this[0], label, max(speed, change), f"{speed:.1e} m/s, {change:.1e} m"))
+        elif kind == "stop":
+            value = found["stops_s"]
+            text = "does not stop" if value is None else f"{value:.1f} s"
+            label = f"a sheet under Coulomb friction, {dx:g} m: stops after"
+            rows.append((this[0], f"{label} (exact {found['exact_stops_s']:.1f} s)", value, text))
+        elif kind == "deposit":
+            value = 1000.0 * found["change_m"]
+            text = f"{value:.3g} mm, {found['speed_m_s']:.2g} m/s"
+            label = f"a stopped deposit, {dx:g} m: greatest change in half an hour, speed"
+            rows.append((this[0], label, value, text))
+        elif kind == "noise":
+            label = f"noise, Froude {options['froude']:g}, {dx:g} m"
+            label += "" if options["seed"] == TEST_NOISE_SEED else ", other noise"
+            text = f"{100 * found['left']:.1f} %, {100 * found['greatest']:.1f} %"
+            rows.append((this[0], f"{label}: left at the end, greatest at any step",
+                         100.0 * found["left"], text))  # fmt: skip
+        elif kind == "flight":
+            judge = stored(work, job("harm", "flight", name=options["name"], dx=sm.REFERENCE_M,
+                                     scheme="reference", switches=[], place=0.0))  # fmt: skip
+            if judge is None:
+                continue
+            label = f"drops, {options['name']}, {dx:g} m, grid at {options['place']:g}"
+            rows.append((this[0], label, *_late(found["arrival_s"], judge["arrival_s"])))
+        elif kind == "trap":
+            what = f"slab {options['height']:g} m, slope {options['slope']:g}, drop moved"
+            what += f" {options['offset']:g} m, {options['slabs']} in a row"
+            for cells in ("60", "30"):
+                for n, (_, bed) in enumerate(sorted(found.items())):
+                    value = bed[cells]
+                    rows.append((this[0], f"{what}, placing {n + 1}, {cells} m: below the drop",
+                                 value, f"{value:.0f} m2"))  # fmt: skip
+        elif kind == "valley":
+            judge = stored(work, job("harm", "valley", name=options["name"], dx=dx, switches=[]))
+            if judge is None:
+                continue
+            moves = [100.0 * (a / b - 1.0) for a, b in zip(found["arrival_s"], judge["arrival_s"],
+                                                           strict=True)]  # fmt: skip
+            value = max(moves, key=abs)
+            label = f"strip without sides, {options['name']}, {dx:g} m: against v0.7.0"
+            rows.append((this[0], label, value, f"{value:+.2f} %"))
+        elif kind == "time" and options["switches"] == (s or ["plain"]):
+            plain = stored(work, job("cost", "time", cells=options["cells"], switches=["plain"]))
+            value = float(np.median(found["ms_per_step"]))
+            text = f"{value:.1f} ms"
+            if plain is not None and s:
+                ratio = value / float(np.median(plain["ms_per_step"]))
+                value, text = ratio, f"{text}, {ratio:.2f} times the plain step"
+            label = f"a step on {options['cells']} cells a side"
+            rows.append((this[0], label, value, text))
+    if masses:
+        rows.append((part, "mass: greatest relative change over these runs", max(masses),
+                     f"{max(masses):.1e}"))  # fmt: skip
+    return rows
+
+
+def table(work: Path, part: str, group: str, scheme: str) -> str:
+    """One table: the rows of `scheme` beside those of v0.7.0."""
+    base = {row[1]: row[3] for row in rows_of(work, part, group, V070)}
+    lines = [f"| Part | What | {V070} | {scheme} |", "|---|---|---|---|"]
+    lines += [
+        f"| {row[0]} | {row[1]} | {base.get(row[1], '')} | {row[3]} |"
+        for row in rows_of(work, part, group, scheme)
+    ]
+    for which in ("lost", "all"):
+        found = tests_against(work, scheme, which)
+        if found is not None and part in ("screen", "tests"):
+            lines.append(
+                f"| tests | the solver's tests ({which}): tests, missed, lost, gained | | "
+                f"{found['tests']}, {found['missed']}, {len(found['lost'])}, "
+                f"{len(found['gained'])} |"
+            )
+            lines += [f"| tests | lost: `{name}` | met | missed |" for name in found["lost"]]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("run", "table", "tests", "drawn"):
+        one = sub.add_parser(name)
+        one.add_argument("--work", type=Path, required=name != "drawn")
+        one.add_argument("--scheme", default=V070)
+        one.add_argument("--part", choices=(*PARTS, "tests"), default="screen")
+        one.add_argument("--group", choices=("building", "held"), default="building")
+        one.add_argument("--workers", type=int, default=3)
+        one.add_argument("--which", choices=("lost", "all"), default="lost")
+    options = parser.parse_args()
+    if options.command == "drawn":
+        sys.stdout.write(json.dumps(DRAWN, indent=1) + "\n")
+    elif options.command == "run":
+        done = run(options.work, options.workers, options.part, options.group, options.scheme)
+        sys.stdout.write(f"{done} runs made\n")
+    elif options.command == "tests":
+        run_tests(options.work, options.scheme, options.which, min(options.workers, 2))
+        sys.stdout.write(table(options.work, "tests", options.group, options.scheme))
+    else:
+        sys.stdout.write(table(options.work, options.part, options.group, options.scheme))
+
+
+if __name__ == "__main__":
+    main()
