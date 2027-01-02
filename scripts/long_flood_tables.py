@@ -246,6 +246,7 @@ def high_water(data: Record) -> None:
     marks = {
         x["no"]: (x["mile"], sum(x["marks"]) / 2 * FOOT + DATUM_SHIFT_M, x["ground"] * FOOT)
         for x in data["cross_sections"]["rows"]
+        if x["at"] is not None
     }
     first = next(iter(have.values()))
     today = {x["no"]: x["ground_m"] for x in first["cross_sections"]}
@@ -268,9 +269,11 @@ def high_water(data: Record) -> None:
 
 def near_marks(data: Record, r: Record) -> tuple[int, int]:
     marks = {
-        x["no"]: sum(x["marks"]) / 2 * FOOT + DATUM_SHIFT_M for x in data["cross_sections"]["rows"]
+        x["no"]: sum(x["marks"]) / 2 * FOOT + DATUM_SHIFT_M
+        for x in data["cross_sections"]["rows"]
+        if x["at"] is not None
     }
-    levels = [(x["level_m"], marks[x["no"]]) for x in r["cross_sections"]]
+    levels = [(x["level_m"], marks[x["no"]]) for x in r["cross_sections"] if x["no"] in marks]
     return sum(v is not None and abs(v - m) <= 1.0 for v, m in levels), len(levels)
 
 

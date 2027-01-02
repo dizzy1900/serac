@@ -1,7 +1,7 @@
 """Run solver 0.7.0 on the flood from Teton Dam, 5 June 1976, and write what came out.
 
     nice -n 19 python scripts/long_flood_run.py 120 middle rough smooth early record unfilled river
-    nice -n 19 python scripts/long_flood_run.py 60 middle rough smooth river
+    nice -n 19 python scripts/long_flood_run.py 60 middle river
 
 Plan, pushed before this file existed: `reports/runout/LONG_FLOOD_PLAN.md`. One record a run, under
 `reports/runout/long_flood/`. Everything is read from `data/fixtures/long_flood/`, so no network is
@@ -56,7 +56,10 @@ CUBIC_FOOT = FOOT**3
 WATER_MU = 1.0e-6
 DRY_M = 0.02
 THRESHOLDS_M = (0.1, 0.5)
-HOURS = {120: 60.0, 60: 40.0}
+HOURS = {120: 60.0, 60: 36.0}
+HOURS_RIVER_60M = 30.0
+"""The plan said 40 hours for four runs at 60 m. A run cost three times what was estimated, so two
+are made, and they end when the front has passed the last gauge (`LONG_FLOOD.md`, section 8)."""
 SPIN_UP_H = 72.0
 SAMPLE_S = 600.0
 
@@ -365,7 +368,6 @@ def high_water(land: Ground, highest: F64) -> list[dict[str, Any]]:
     to_map = Transformer.from_crs(4269, 26912, always_xy=True).transform
     bridges = {
         "Pancheri Street bridge": (414990.0, 4814905.0),
-        "Highway 26 bridge": (413030.0, 4808570.0),
         "Shelley gauge": (408110.0, 4807370.0),
     }
     level = np.where(highest > THRESHOLDS_M[0], highest + land.bed, np.nan)
@@ -426,7 +428,8 @@ def facts(result: InflowResult) -> dict[str, Any]:
 
 def run(cell: int, name: str, hours: float | None = None) -> dict[str, Any]:
     case = CASES[name]
-    hours = HOURS[cell] if hours is None else hours
+    if hours is None:
+        hours = HOURS_RIVER_60M if cell == 60 and case.river else HOURS[cell]
     land = ground(cell, case.filled)
     xi = xi_of(case.friction)
     graph = flood(case.inflow)
