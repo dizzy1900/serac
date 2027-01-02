@@ -53,4 +53,8 @@ A fault is mended if that is small, with a test that fails before. What needs a 
 
 ## Changed afterwards
 
-Nothing yet.
+On 2 January 2027, while the runs went on:
+
+- The harms were done in three trials and not in one, because mends came between them. The third harm, an emptied Redis, left the chain `partly_blind` for an hour, which would have hidden what came after it.
+- The harm "full" was done a second time, with the mended supervisor.
+- A double start within a second was added to harm 7.

@@ -39,10 +39,11 @@ Then the open laser scan of the gorge was fetched and refused by its rule: 292 i
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
 Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
+Then the trial of the chain was rehearsed on a real Redis: 300, 317 and 337 are partly closed, 341 to 343 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 281 gaps, 39 are closed, 38 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 242 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 81 later, and 27 by nobody.
+**Of 284 gaps, 39 are closed, 41 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 245 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 84 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -131,7 +132,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 56 | The trained detector can be chosen; the placeholder is still the default | partly closed | life safety | owner Q18 |
 | 57 | The placeholder detector detects nothing reliably | still true | life safety | owner Q18, Q21 |
 | 58 | The SeedLink client could not connect to any server; mended, live records received | closed | running it | done: `src/serac/adapters/seismic/seedlink.py` |
-| 59 | The Redis bus met a real server only in a few short tests on one Mac | partly closed | running it | agent, later |
+| 59 | The Redis bus met a real server on one Mac only, three hours at most | partly closed | running it | agent, later |
 | 60 | Docker Compose was never started | still true | running it | agent, later |
 | 61 | No job file has ever been run; costs are estimates | still true | running it | owner Q4 |
 | 62 | Two source records had rules of their own; they share one set now | closed | contract | done: `src/serac/domain/common.py` |
@@ -329,7 +330,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner Q24 |
 | 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
 | 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
-| 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
+| 300 | The chain's service files were never installed, and its trial ran three hours, not 96 | partly closed | running it | agent, later |
 | 301 | A new run lacks what the bus trimmed; trained detector reads nothing | partly closed | life safety | agent, later |
 | 302 | Real trial: server order unchecked; disk, clock, lost data not made | partly closed | running it | agent, later |
 | 303 | The reading of finer elevation data is proven on invented valleys only; it will often say nothing | still true | result | agent, later |
@@ -343,7 +344,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |
 | 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner Q26 |
 | 316 | A fast clock still leaves holes; the late-record mend is tried on made-up feeds only | partly closed | life safety | agent, later |
-| 317 | Chain mends tried on made-up parts only | still true | running it | agent, later |
+| 317 | Chain mends were tried with made-up servers only, and no power cut | partly closed | running it | agent, later |
 | 318 | Sill late, pools early: cause largely known; the one setting that helps loses 12 tests | still true | life safety | owner Q27 |
 | 319 | The early crossing of a pass is not a fault of coarse cells; no mend known | still true | life safety | agent, later |
 | 320 | Rises in the floor were studied on strips along the grid only, partly at one placing | still true | result | agent, later |
@@ -353,4 +354,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
-| 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |
+| 337 | A feed stopped in its first moment can still read as alive for three beats; the main cause is mended | partly closed | running it | agent, later |
+| 341 | After Redis lost its data, a detection can get a second alert | still true | life safety | agent, later |
+| 342 | No program checks the settings of Redis | still true | running it | agent, later |
+| 343 | The rehearsal could not show four days, real servers or Linux | still true | running it | agent, later |
