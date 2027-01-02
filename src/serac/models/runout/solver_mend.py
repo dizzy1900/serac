@@ -55,6 +55,11 @@ SWITCHES: dict[str, str] = {
     "centred drive": "half of drive and friction before the fluxes and half after them",
     "growth": "`growth <f>`: the largest wave speed grows by about `f` of itself a step",
     "early": "`early <seconds>`: a CFL number of 0.05 at most for so long, to find a cause",
+    "viscosity": "`viscosity <f>`: the part of the flux that smears a difference, times `f`",
+    "no hold": "cells at rest are not held: the flux between them is what the formula gives",
+    "two stages": "two stages a step and their mean (Heun); what the second stopped stays stopped",
+    "wide slopes": "slopes by the monotonized central limiter in place of minmod",
+    "slopes at rest": "the depth has its slope also in and beside a wet cell that is not moving",
 }
 """Every switch and what it does. None is on unless `switched` names it."""
 
@@ -62,6 +67,12 @@ COSINES = ("surface cosine", "path cosine")
 """Switches that take the factor on gravity from the flow and not from the ground alone
 (`reports/runout/SIDE_SLOPE_PLAN.md`, section 6). They hold no number."""
 
+
+_MINMOD = solver._limited_slope
+"""The solver's own slope, kept for the velocity when a switch replaces the slope of the depth."""
+
+FIRST = ("wide slopes", "slopes at rest", "viscosity")
+"""Switches that replace a function which `velocity slopes` wraps, so they are set before it."""
 
 ONLY_THE_STEP = ("growth", "early")
 """Switches that set the length of a step and nothing in it, so that it may stay compiled."""
@@ -173,6 +184,7 @@ def _velocity_slopes(stack: ExitStack) -> None:
     """
     waiting: dict[str, Any] = {}
     slope_of, flux_of = solver._limited_slope, solver._hll_flux
+    own_slope = _MINMOD
 
     def limited(a: F64, wet: BOOL, axis: int) -> F64:
         waiting["axis"], waiting["wet"] = axis, wet
@@ -188,7 +200,7 @@ def _velocity_slopes(stack: ExitStack) -> None:
 
             def at_faces(first: F64, second: F64) -> tuple[F64, F64]:
                 cells = np.concatenate([first, np.take(second, [-1], axis=axis)], axis=axis)
-                slope = slope_of(cells, wet, axis)
+                slope = own_slope(cells, wet, axis)
                 return (cells + 0.5 * slope)[low], (cells - 0.5 * slope)[high]
 
             unl, unr = at_faces(unl, unr)
@@ -359,6 +371,109 @@ def _flow_cosine(stack: ExitStack, which: str, side_friction: bool) -> None:
         stack.enter_context(_replaced(solver.VoellmySolver, name, function))
 
 
+# -- a rise in the floor: reports/runout/SILL_MEND_PLAN.md, section 3 ------------------------------
+
+
+def _viscosity(factor: float) -> Callable[..., tuple[F64, F64, F64, F64]]:
+    """`solver._hll_flux` with its smearing part, `slow fast (q_R - q_L) / (fast - slow)`, scaled.
+
+    That part is zero where nothing travels upstream, so this changes nothing in supercritical
+    flow. With 0 the flux is the weighted mean of the two sides' own fluxes and nothing else.
+    """
+    real = solver._hll_flux
+
+    def flux(
+        hl: F64, unl: F64, utl: F64, cl: F64, hr: F64, unr: F64, utr: F64, cr: F64
+    ) -> tuple[F64, F64, F64, F64]:
+        f_h, f_n, f_t, lean = real(hl, unl, utl, cl, hr, unr, utr, cr)
+        slow = np.minimum(np.minimum(unl - cl, unr - cr), 0.0)
+        fast = np.maximum(np.maximum(unl + cl, unr + cr), 0.0)
+        less = (1.0 - factor) * slow * fast / np.maximum(fast - slow, 1e-12)
+        return (
+            f_h - less * (hr - hl),
+            f_n - less * (hr * unr - hl * unl),
+            f_t - less * (hr * utr - hl * utl),
+            lean,
+        )
+
+    return flux
+
+
+def _slopes(wide: bool, at_rest: bool) -> Callable[[F64, BOOL, int], F64]:
+    """`solver._limited_slope` with another limiter, or with another rule for where it is zero.
+
+    `wide`: the monotonized central limiter, the least of twice each one-sided difference and
+    their mean (van Leer 1977), which cuts less beside a crest or a hollow than minmod does.
+    `at_rest`: the slope is zero only in or beside a cell without water, where the solver has it
+    zero in or beside any cell that does not move.
+    """
+
+    def slope(a: F64, wet: BOOL, axis: int) -> F64:
+        if at_rest:
+            wet = a > 0.0
+        left, right = solver._sides(a.ndim, axis)
+        difference = np.where(wet[left] & wet[right], a[right] - a[left], 0.0)
+        behind, ahead = np.zeros_like(a), np.zeros_like(a)
+        behind[right], ahead[left] = difference, difference
+        size = np.minimum(np.abs(behind), np.abs(ahead))
+        if wide:
+            size = np.minimum(2.0 * size, 0.5 * np.abs(behind + ahead))
+        found: F64 = np.where(behind * ahead > 0.0, np.copysign(size, ahead), 0.0)
+        return found
+
+    return slope
+
+
+def _no_hold(stack: ExitStack) -> None:
+    """No cell counts as at rest where the step decides what friction holds.
+
+    `_stage` hands the array that marks cells at rest to `_slope_part`, once for each axis, before
+    it uses it for the rule "what friction holds does not flow". Here that array is emptied after
+    the second call. The slope part itself is still taken with the cells at rest as they were.
+    """
+    part_of = solver._slope_part
+    kept: dict[str, BOOL] = {}
+
+    def slope_part(
+        planar: F64, w: F64, wet: BOOL, at_rest: BOOL, held_fall: float, axis: int
+    ) -> F64:
+        if axis == 0:
+            kept["at rest"] = at_rest.copy()
+        found = part_of(planar, w, wet, kept.get("at rest", at_rest), held_fall, axis)
+        if axis == 1:
+            at_rest[...] = False
+        return found
+
+    stack.enter_context(_replaced(solver, "_slope_part", slope_part))
+
+
+def _two_stages(stack: ExitStack) -> None:
+    """Heun's method: two steps of `_stage` from the same start, and the mean of start and end.
+
+    `solver.py` says why it was not taken: the mean leaves speed where friction or a wall had
+    stopped the flow. So a cell that the second stage left without speed is left without speed
+    here. What the two stages let out or entrained is halved with the rest. It costs two steps.
+    """
+    stage_of = solver.VoellmySolver._stage
+
+    def stage(
+        self: Any, made: Any, h: F64, hu: F64, hv: F64, erodible: F64, dt: float, flags: Any
+    ) -> Any:
+        start = h.copy(), hu.copy(), hv.copy(), erodible.copy()
+        first = stage_of(self, made, h, hu, hv, erodible, dt, flags)
+        second = stage_of(self, made, h, hu, hv, erodible, dt, flags)
+        stopped = (hu == 0.0) & (hv == 0.0)
+        for now, before in zip((h, hu, hv, erodible), start, strict=True):
+            now += before
+            now *= 0.5
+        hu[stopped] = 0.0
+        hv[stopped] = 0.0
+        u, v = solver._velocity(h, hu, hv, self.s.dry_depth_m)
+        return (*(0.5 * (a + b) for a, b in zip(first[:3], second[:3], strict=True)), u, v)
+
+    stack.enter_context(_replaced(solver.VoellmySolver, "_stage", stage))
+
+
 # -- the slow start: reports/runout/FIRST_STEPS_PLAN.md, section 4 ---------------------------------
 
 
@@ -500,6 +615,8 @@ def switched(*names: str) -> Iterator[None]:
     dry_depth_m: float | None = None
     growth: float | None = None
     early_s = 0.0
+    if "two stages" in names and {"exact friction", "centred drive"} & set(names):
+        raise ValueError("two stages cannot be switched together with drive or friction")
     own_source = {"exact friction", "centred drive"} & set(names)
     if own_source and any(name in COSINES for name in names):
         raise ValueError("no cosine can be switched together with drive or friction")
@@ -515,7 +632,7 @@ def switched(*names: str) -> Iterator[None]:
         "no bare step": ("_bare_step", _no_bare_step),
     }
     with ExitStack() as stack:
-        for name in names:
+        for name in sorted(names, key=lambda name: name.split()[0] not in FIRST):
             if name == "plain":
                 continue
             if name.startswith("dry "):
@@ -525,6 +642,17 @@ def switched(*names: str) -> Iterator[None]:
             elif name.startswith("early "):
                 early_s = float(name.split()[1])
             elif name in own_source:
+                continue
+            elif name.startswith("viscosity "):
+                factor = float(name.split()[1])
+                stack.enter_context(_replaced(solver, "_hll_flux", _viscosity(factor)))
+            elif name == "no hold":
+                _no_hold(stack)
+            elif name in ("wide slopes", "slopes at rest"):
+                if name == "wide slopes" or "wide slopes" not in names:
+                    made = _slopes("wide slopes" in names, "slopes at rest" in names)
+                    stack.enter_context(_replaced(solver, "_limited_slope", made))
+            elif name == "two stages":
                 continue
             elif name in plain:
                 stack.enter_context(_replaced(solver, *plain[name]))
@@ -551,6 +679,8 @@ def switched(*names: str) -> Iterator[None]:
             )
         if growth is not None or early_s > 0.0:
             _step_limits(stack, growth, early_s)
+        if "two stages" in names:  # last, so that it is outermost and holds every other switch
+            _two_stages(stack)
         if not names or any(name.split()[0] not in ONLY_THE_STEP for name in names):
             stack.enter_context(
                 _replaced(solver.VoellmySolver, "__init__", _plain_step(dry_depth_m))
