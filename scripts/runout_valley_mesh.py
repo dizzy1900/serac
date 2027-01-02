@@ -1,0 +1,308 @@
+"""The mesh that follows the valley against solver 0.7.0 and against fine square cells.
+
+Writes `reports/runout/valley_mesh_v<solver version>.json`. The plan is
+`reports/runout/VALLEY_MESH_PLAN.md`. **Every bed is made up. No Langtang arrival or reach is read
+or used, no event is run, and nothing here is r.avaflow.** The prototype is
+`serac.models.runout.valley_mesh`, research code that nothing else uses.
+
+Jobs are kept one line each in a scratch folder, so a run that is stopped goes on where it was:
+
+    python scripts/runout_valley_mesh.py checks  --scratch DIR
+    python scripts/runout_valley_mesh.py run     --scratch DIR --group finest --part 0/2
+    python scripts/runout_valley_mesh.py write   --scratch DIR
+
+Groups: finest (first, its times set the window of the others), mesh, square, calibrate, solver,
+extra, long.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from collections.abc import Callable
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "unit" / "models"))
+
+import runout_square_cells as squares
+
+from serac.models.runout import valley_mesh as vm
+from serac.models.runout import valley_mesh_cases as cases
+from serac.models.runout.params import SOLVER_VERSION
+
+F64 = NDArray[np.float64]
+ROOT = Path(__file__).resolve().parents[1]
+RECORD = ROOT / "reports" / "runout" / f"valley_mesh_v{SOLVER_VERSION}.json"
+MARKS = (0.02, 0.5)
+FINEST = (4.0, 1.25)
+WORKING = (30.0, 10.0)
+MESHES = ((60.0, 20.0), (60.0, 10.0), (30.0, 10.0), (30.0, 5.0), (15.0, 5.0), (8.0, 2.5))
+SOLVER_RUNS = (
+    *((60.0, a) for a in (0.0, 14.0, 31.0, 45.0)),
+    *((30.0, a) for a in (0.0, 14.0, 31.0, 45.0)),
+    *((15.0, a) for a in (0.0, 31.0)),
+    (7.5, 31.0),
+)
+EXTRAS: dict[str, dict[str, Any]] = {
+    "line 7 m beside": {"shift": 7.0},
+    "line 12 m beside": {"shift": 12.0},
+    "ground in the middle": {"centres": True},
+    "half step": {"cfl": 0.4},
+}
+DEEP_M = 0.1
+
+
+def say(*words: Any) -> None:
+    sys.stdout.write(" ".join(str(word) for word in words) + "\n")
+    sys.stdout.flush()
+
+
+def _rounded(values: list[float | None]) -> list[float | None]:
+    return [None if v is None else round(v, 3) for v in values]
+
+
+def snapshot(
+    valley: cases.Valley, h: F64, peak: F64, area: F64, place: F64, away: F64, which: Any
+) -> dict[str, Any]:
+    """What the flow looks like at the end of the window (the finest mesh's last arrival)."""
+    deep = h > DEEP_M
+    found: dict[str, Any] = {
+        "peak_depth_m": [
+            round(
+                float(
+                    np.max(
+                        peak[(which == r) & (np.abs(place - s) < 35.0) & (np.abs(away) < 40.0)],
+                        initial=0.0,
+                    )
+                ),
+                3,
+            )
+            for r, s in valley.stations[:3]
+        ]
+    }
+    if valley.key == "BANK":
+        bench = (away < -35.0) & (which == 0)
+        found["on_the_bench_m3"] = round(float((h * area)[bench].sum()), 1)
+        found["farthest_from_the_line_m"] = round(float(np.max(-away[deep], initial=0.0)), 1)
+    if valley.key == "SIDE":
+        main = deep & (which == 0) & (np.abs(away) < 30.0)
+        found["farthest_up_the_main_valley_m"] = round(
+            float(valley.join_at_m - np.min(place[main], initial=valley.join_at_m)), 1
+        )
+    return found
+
+
+def mesh_job(
+    key: str, along: float, across: float, window: float | None, *, shift: float = 0.0,
+    centres: bool = False, join: bool = True, cfl: float = 0.8,
+) -> dict[str, Any]:  # fmt: skip
+    """The prototype: one run for the arrivals, one to the end of the window for the cost."""
+    valley = cases.VALLEYS[key]
+    begun = time.process_time()
+    mesh = valley.mesh(along, across, shift_m=shift, join=join)
+    built = time.process_time() - begun
+    if centres:
+        import dataclasses
+
+        release = valley.released(mesh.x, mesh.y)
+        mesh = dataclasses.replace(mesh, bed=valley.ground(mesh.x, mesh.y))
+    else:
+        release = mesh.mean(valley.released)
+    place, away, which = valley.look(mesh.x, mesh.y)[1:]
+
+    def arrivals(out: vm.Outcome) -> dict[str, list[float | None]]:
+        return {
+            str(m): _rounded(cases.arrivals(valley, place, away, which, out.arrival_s[m], along))
+            for m in MARKS
+        }
+
+    def done(t: float, q: F64) -> bool:
+        reach, last = valley.stations[-1]
+        beyond = (which == reach) & (place > last + 1.5 * along) & (np.abs(away) < valley.near_m)
+        return bool((q[beyond, 0] > MARKS[-1]).any())
+
+    kinds: dict[str, Any] = {"mu": cases.MU, "xi": cases.XI, "marks": MARKS, "cfl": cfl}
+    begun = time.process_time()
+    out = vm.run(mesh, release, t_end=valley.t_end, every_s=5.0, watch=done, **kinds)
+    cpu = time.process_time() - begun
+    times = arrivals(out)
+    window = window or times[str(MARKS[0])][-1] or valley.t_end
+    begun = time.process_time()
+    cost = vm.run(mesh, release, t_end=window, **kinds)
+    return {
+        "valley": key,
+        "along_m": along,
+        "across_m": across,
+        "line_drawn_beside_by_m": shift,
+        "ground_read_in_the_middle_only": centres,
+        "rows_joined_where_wide": join,
+        "cells": mesh.cells,
+        "smallest_cell_m2": round(float(mesh.area.min()), 2),
+        "arrival_s": times,
+        "window_s": window,
+        "steps": cost.steps,
+        "cell_steps": cost.cell_steps,
+        "cpu_to_window_s": round(time.process_time() - begun, 2),
+        "cpu_all_s": round(cpu, 2),
+        "cpu_mesh_s": round(built, 2),
+        "release_m3": round(out.volume_start_m3, 1),
+        "mass_error": max(out.mass_error, cost.mass_error, key=abs),
+        "clipped_m3": out.volume_clipped_m3 + cost.volume_clipped_m3,
+        "touched_a_side": out.touched_a_side,
+        "at_the_window": snapshot(valley, cost.h, cost.peak_depth, mesh.area, place, away, which),
+    }
+
+
+def square_job(key: str, dx: float, angle: float, window: float) -> dict[str, Any]:
+    valley = cases.VALLEYS[key]
+    got = squares.run(valley, dx, angle, at_s=window)
+    grid, h, peak = got.pop("state")
+    on = grid.near
+    got["arrival_s"] = {m: _rounded(v) for m, v in got["arrival_s"].items()}
+    got["release_m3"], got["cpu_s"] = round(got["release_m3"], 1), round(got["cpu_s"], 1)
+    got["at_the_window"] = snapshot(
+        valley, h[on], peak[on], np.full(int(on.sum()), dx * dx), grid.place[on], grid.away[on],
+        grid.which[on],
+    )  # fmt: skip
+    return {"valley": key, "cells_m": dx, "angle_deg": angle, **got}
+
+
+def solver_job(
+    key: str, dx: float, angle: float, window: float, means: bool = False
+) -> dict[str, Any]:
+    """Solver 0.7.0 as it ships, the map turned against its grid."""
+    from test_runout_solver_channels import march
+
+    valley = cases.VALLEYS[key]
+    grid = squares.Squares(valley, dx, angle)
+    bed, release = grid.means() if means else (grid.bed, grid.release)
+    half = np.full(grid.x.shape, np.nan)
+    count = {"steps": 0.0, "cells": 0.0, "cpu": 0.0}
+    kept: dict[str, F64] = {}
+    peak = release.copy()
+    common = {
+        "valley": key, "cells_m": dx, "angle_deg": angle, "means_over_the_cell": means,
+        "release_m3": round(float(release.sum()) * dx * dx, 1),
+    }  # fmt: skip
+    begun = time.process_time()
+
+    def probe(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+        depth = h.T
+        half[(depth > MARKS[1]) & np.isnan(half)] = t
+        if "h" in kept:
+            return
+        np.maximum(peak, depth, out=peak)
+        count["steps"] += 1.0
+        count["cells"] += float(np.count_nonzero(depth > 0.02))
+        if t >= window:
+            kept["h"] = depth.copy()
+            count["cpu"] = time.process_time() - begun
+
+    result, _, _, _ = march(
+        bed.T.copy(), release.T.copy(), dx=dx, mask=grid.near.T.copy(),
+        t_end=max(2.0 * window, 1.2 * window + 60.0), mu=cases.MU, xi=cases.XI, probe=probe,
+    )  # fmt: skip
+    on = grid.near
+    return common | {
+        "arrival_s": {
+            str(MARKS[0]): _rounded(grid.arrivals(result.arrival_time_s.T)),
+            str(MARKS[1]): _rounded(grid.arrivals(half)),
+        },
+        "window_s": window,
+        "steps": int(count["steps"]),
+        "cell_steps": count["cells"],
+        "cpu_to_window_s": round(count["cpu"], 2),
+        "mass_error": float(result.flags.mass_error_relative),
+        "at_the_window": snapshot(
+            valley, kept["h"][on], peak[on], np.full(int(on.sum()), dx * dx), grid.place[on],
+            grid.away[on], grid.which[on],
+        ),
+    }  # fmt: skip
+
+
+# -- jobs ------------------------------------------------------------------------------------------
+
+
+Job = Callable[..., dict[str, Any]]
+
+
+def jobs(group: str) -> list[tuple[str, Job]]:
+    """Name and call of every job; the call gets `window`, the end of the valley's window."""
+    found: list[tuple[str, Job]] = []
+    for key in cases.VALLEYS:
+        if group == "finest":
+            found.append((key, partial(mesh_job, key, *FINEST)))
+        if group == "mesh":
+            found += [(f"{key} {a:g}x{c:g}", partial(mesh_job, key, a, c)) for a, c in MESHES]
+        if group == "square" and key in cases.NEW:
+            found += [(f"{key} {d:g}", partial(square_job, key, d, 0.0)) for d in (5.0, 2.5, 1.25)]
+        if group == "calibrate" and key in cases.STRAIGHT:
+            for d, a in ((5.0, 0.0), (2.5, 0.0), (5.0, 31.0), (2.5, 31.0), (1.25, 31.0)):
+                found.append((f"{key} {d:g} at {a:g}", partial(square_job, key, d, a)))
+        if group == "solver":
+            found += [
+                (f"{key} {d:g} at {a:g}", partial(solver_job, key, d, a)) for d, a in SOLVER_RUNS
+            ]
+            for a in (0.0, 31.0):
+                job = partial(solver_job, key, 30.0, a, means=True)
+                found.append((f"{key} 30 at {a:g}, means", job))
+        if group == "extra":
+            for name, more in EXTRAS.items():
+                found.append((f"{key} {name}", partial(mesh_job, key, *WORKING, **more)))
+    return found
+
+
+def kept(scratch: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    found = {}
+    for path in sorted(scratch.glob("*.jsonl")):
+        for line in path.read_text().splitlines():
+            entry = json.loads(line)
+            found[entry["group"], entry["name"]] = entry["result"]
+    return found
+
+
+def work(scratch: Path, group: str, part: str, only: str | None) -> None:
+    mine, of = (int(v) for v in part.split("/"))
+    done = kept(scratch)
+    for n, (name, call) in enumerate(jobs(group)):
+        if n % of != mine or (group, name) in done or (only and only not in name.split()):
+            continue
+        window = None
+        if group != "finest":
+            finest = done.get(("finest", name.split()[0]))
+            if finest is None:
+                raise SystemExit("run the group `finest` first: it sets the window of the others")
+            window = float(finest["window_s"])
+        begun = time.process_time()
+        result = call(window=window)
+        entry = {"group": group, "name": name, "result": result}
+        with (scratch / f"{group}-{mine}-{of}.jsonl").open("a") as out:
+            out.write(json.dumps(entry) + "\n")
+        say(group, name, result["arrival_s"]["0.02"], f"{time.process_time() - begun:.0f} s")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    parser.add_argument("what", choices=("checks", "run", "write"))
+    parser.add_argument("--scratch", type=Path, required=True)
+    parser.add_argument("--group", default="mesh")
+    parser.add_argument("--part", default="0/1")
+    parser.add_argument("--only", help="one valley")
+    args = parser.parse_args()
+    args.scratch.mkdir(parents=True, exist_ok=True)
+    if args.what == "run":
+        work(args.scratch, args.group, args.part, args.only)
+    else:
+        raise SystemExit("not written yet")
+
+
+if __name__ == "__main__":
+    main()
