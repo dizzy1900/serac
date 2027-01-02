@@ -52,8 +52,9 @@ def functions() -> dict[str, object]:
 
 def asked(name: str) -> tuple[str, ...]:
     """A switch as it can be asked for by itself: two of them need a word more."""
-    if name in ("dry", "growth", "early"):
-        return (f"{name} {({'dry': 0.001, 'growth': 0.1, 'early': 10})[name]}",)
+    if name in ("dry", "growth", "early", "viscosity"):
+        number = {"dry": 0.001, "growth": 0.1, "early": 10, "viscosity": 0.5}[name]
+        return (f"{name} {number}",)
     return ("surface cosine", name) if name == "side friction" else (name,)
 
 
@@ -328,3 +329,82 @@ def test_the_pages_of_the_slow_start_say_what_they_are() -> None:
         assert "No person has reviewed" in text, page.name
     assert "NOT r.avaflow" in _FIRST_STEPS_PAGES[0].read_text(encoding="utf-8")
     assert "Proposed" in _FIRST_STEPS_PAGES[2].read_text(encoding="utf-8")
+
+
+# -- a rise in the floor: reports/runout/SILL_MEND_PLAN.md ----------------------------------------
+
+AT_A_RISE = ("viscosity 0.5", "no hold", "two stages", "wide slopes", "slopes at rest")
+
+
+def _lake(names: tuple[str, ...]) -> tuple[float, float]:
+    """The greatest speed and change of depth of a lake over uneven ground in ten minutes."""
+    x = np.arange(60.0)
+    bed = 8.0 * np.cos(x / 3.0) + 5.0 * (x % 7 == 0) + 0.1 * x
+    h = np.maximum(3.0 - bed, 0.0) * np.ones((3, 1))
+    fastest: list[float] = []
+    with switched(*names):
+        result, _, _, _ = march(
+            bed * np.ones((3, 1)), h, t_end=600.0, dx=30.0, mu=0.02,
+            probe=lambda t, dt, depth, u, v: fastest.append(float(np.abs(u).max())),
+        )  # fmt: skip
+    return max(fastest), float(np.abs(result.final_depth - h).max())
+
+
+@pytest.mark.parametrize("name", [*AT_A_RISE, "velocity slopes"])
+def test_a_lake_stays_at_rest_with_each_switch_for_a_rise(name: str) -> None:
+    assert _lake((name,)) == (0.0, 0.0)
+
+
+def test_a_lake_stays_at_rest_with_the_slopes_together() -> None:
+    assert _lake(("velocity slopes", "slopes at rest", "wide slopes", "two stages")) == (0.0, 0.0)
+
+
+def test_the_whole_viscosity_is_the_plain_step() -> None:
+    with switched("plain"):
+        plain = run()
+    with switched("viscosity 1"):
+        whole = run()
+    assert np.array_equal(plain, whole)
+
+
+@pytest.mark.parametrize("name", AT_A_RISE)
+def test_each_switch_for_a_rise_keeps_the_volume(name: str) -> None:
+    with switched(name):
+        end = run()
+    assert end.sum() == pytest.approx(3.0 * 360.0 / 30.0 * 10.0, rel=1e-12)
+    assert (end >= 0.0).all()
+
+
+def test_the_order_in_which_the_slopes_are_asked_for_does_not_matter() -> None:
+    names = ("velocity slopes", "slopes at rest", "wide slopes")
+    with switched(*names):
+        one = run()
+    with switched(*reversed(names)):
+        other = run()
+    with switched("slopes at rest", "wide slopes"):
+        without = run()
+    assert np.array_equal(one, other)
+    assert not np.array_equal(one, without), "the velocity's slope was lost on the way"
+
+
+def test_the_wide_slope_is_van_leers_and_never_more_than_twice_a_difference() -> None:
+    a = np.array([[0.0, 1.0, 4.0, 9.0, 9.5, 9.0, 2.0]])
+    wet = np.ones_like(a, dtype=bool)
+    own = solver._limited_slope(a, wet, 1)
+    with switched("wide slopes"):
+        wide = solver._limited_slope(a, wet, 1)
+    assert own.tolist() == [[0.0, 1.0, 3.0, 0.5, 0.0, -0.5, 0.0]]
+    assert wide.tolist() == [[0.0, 2.0, 4.0, 1.0, 0.0, -1.0, 0.0]]
+
+
+def test_slopes_at_rest_are_zero_only_beside_a_cell_without_water() -> None:
+    a = np.array([[0.0, 1.0, 2.0, 3.0, 4.0]])
+    moving = np.array([[False, True, False, True, True]])
+    assert solver._limited_slope(a, moving, 1).tolist() == [[0.0, 0.0, 0.0, 0.0, 0.0]]
+    with switched("slopes at rest"):
+        assert solver._limited_slope(a, moving, 1).tolist() == [[0.0, 0.0, 1.0, 1.0, 0.0]]
+
+
+def test_two_stages_cannot_be_asked_for_beside_drive_or_friction() -> None:
+    with pytest.raises(ValueError, match="two stages"), switched("two stages", "centred drive"):
+        pass

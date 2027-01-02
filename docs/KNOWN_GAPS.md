@@ -37,10 +37,11 @@ Then it was tried to cure the slow start of 218, and measured what it does to an
 Then the solver was compared with three measured flows for the first time (`reports/runout/MEASURED_FLOWS.md`): 312 to 314 are new, and none is closed.
 Then the open laser scan of the gorge was fetched and refused by its rule: 292 is partly closed, 321 to 323 are new.
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
+Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 276 gaps, 38 are closed, 38 partly closed, 190 still true, and 10 cannot be checked from the repository.** Of the 238 not closed, 104 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-33 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 72 later, and 25 by nobody.
+**Of 279 gaps, 38 are closed, 38 partly closed, 193 still true, and 10 cannot be checked from the repository.** Of the 241 not closed, 105 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+33 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 74 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -342,6 +343,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner, no question yet |
 | 316 | A fast clock still leaves holes; the late-record mend is tried on made-up feeds only | partly closed | life safety | agent, later |
 | 317 | Chain mends tried on made-up parts only | still true | running it | agent, later |
+| 318 | Sill late, pools early: cause largely known; the one setting that helps loses 12 tests | still true | life safety | owner, no question yet |
+| 319 | The early crossing of a pass is not a fault of coarse cells; no mend known | still true | life safety | agent, later |
+| 320 | Rises in the floor were studied on strips along the grid only, partly at one placing | still true | result | agent, later |
 | 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner, no question yet |
 | 322 | The copy test takes real flat ground for a copy of a 30 m model | still true | result | agent, later |
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |

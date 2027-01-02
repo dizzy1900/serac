@@ -94,15 +94,19 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first started at 13:51 PST and the other two at 17:17.
+**At work on 2 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started on 1 January, the other three in the night to 2 January.
 
 - `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
-- `claude/sill-mend`: the cause of the worst known fault of the solver, flow over passes, sills and pools, and whether an opt-in switch can mend it (gaps 318 to 320, ADR-0054; gaps 252, 294 and 298);
 - `claude/long-flood`: the solver against a measured flood of about 100 km, the dam failure at Teton in 1976 or a better one (gaps 324 to 326, ADR-0055; gap 312);
+- `claude/solver-candidate`: one candidate for a next solver, which carries the speed between cells with a slope, judged on everything the solver was ever measured on at once (gaps 330 to 332, ADR-0057; gaps 306 and 318). Solver v0.7.0 stays in force; a new version is the owner's to accept;
+- `claude/valley-mesh`: whether a mesh that follows a winding valley gives the right arrival where the square grid is late, and at what cost (gaps 333 to 335, ADR-0058; gaps 306, 208 and 269);
+- `claude/owner-sheet`: the gaps that wait for the owner but have no question yet, made into few short questions (gaps 336 and 337, Q26 to Q30).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 1 January 2027:**
+
+- **why the solver errs where a flow meets a rise in the floor, and whether a switch mends it** ([109](https://github.com/dizzy1900/serac/pull/109), landed on 2 January; `reports/runout/SILL_MEND.md`, ADR-0054, proposed; gaps 318 to 320). **A sill is late because the surge is smeared on its way, pools are early partly because the flux's diffusion carries water over crests, and the early pass is not a fault of coarse cells.** Three switches of `solver_mend.py` together bring sills within 3 % and pools within 8 % at 30 m on made-up strips, and held-back beds agree, but the setting loses twelve of the solver's own tests and is no solver version. The recommendation is a warning at places behind a rise; a new version is the owner's to ask for. A second agent overturned one conclusion of the first draft. Next, if the owner wants it: the sound two-stage step with that setting through the solver's tests. The reviewing agent repeated 171 runs, all equal, and tried three new sills with a scheme of its own: the solver was late there too, and the setting helped less than on the sills of the plan;
 
 - **a second program for valleys with sides** ([99](https://github.com/dizzy1900/serac/pull/99), `reports/runout/VALLEY_REFERENCE.md`, ADR-0050, proposed; gaps 306 to 308). It is of different make from the solver and follows the valley with its mesh. **Against it the solver is late against its own equations in every valley tried:** 9 to 100 % at 30 m cells along the grid, 4.4 to 19 % at 7.5 m, more across the grid; only at 45 degrees and coarse cells is it early. The run "along the grid at 10 m" that the error table uses as reference is itself 5 to 7 % late. By the letter of its own plan the second program is not a reference, because three meshes that agree within 0.5 % give an order in one case of sixteen; a person has to say whether that is enough. In a steep valley the right arrival is not known within a quarter, since the friction on a side is open (gap 273). The reviewing agent wrote a third program (`scripts/runout_valley_third.py`), which agrees with the second within 0.5 to 1.1 % in four valleys. A second agent could not refute the result, and found a fault in how arrivals were read, after which every run was made again. Nothing in the solver was changed, and nothing uses the program;
 - **late, repeated and overlapping records in the detector stub** ([106](https://github.com/dizzy1900/serac/pull/106), ADR-0056, proposed; gap 316 partly closed, 327 and 328). No record makes a stream forget that it fired, and a late record is put where its time says. The reviewing agent ran 3,376 made-up feeds of its own, shuffled, with copies and with restarts: no detection came twice and none was lost. It is still a stub, no real station took part, and several of its numbers are guesses (328). The chain trial can start from it;
@@ -224,7 +228,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 330, ADR-0057 and Q26. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 309 to 311, 318 to 320 and 324 to 326 with ADR-0051, 0054 and 0055 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
+**Free numbers.** The next free ones are gap 338, ADR-0059 and Q31. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 309 to 311, 324 to 326 and 330 to 337 with ADR-0051, 0055, 0057 and 0058 and Q26 to Q30 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
