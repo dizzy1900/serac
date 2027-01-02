@@ -753,6 +753,27 @@ def t_traps(record: Record) -> str:
     return table(["Bed", *MEASURED], rows)
 
 
+def t_mass(record: Record) -> str:
+    """Over every run of the record that reports it: the greatest change of the volume as a share
+    of itself, and how often a depth below zero had to be mended."""
+    rows = []
+    for setting in MEASURED:
+        wanted = record.settings[setting]
+        runs = [
+            run["result"] for run in record.runs
+            if run["options"].get("scheme", "solver") == "solver"
+            and (run["options"].get("switches") or []) == wanted
+            and isinstance(run["result"], dict) and "mass_error" in run["result"]
+        ]  # fmt: skip
+        told = [each["repairs"] for each in runs if each.get("repairs") is not None]
+        rows.append([setting, str(len(runs)),
+                     f"{max((abs(each['mass_error']) for each in runs), default=0.0):.1e}",
+                     str(len(told)), str(sum(told))])  # fmt: skip
+    head = ["Setting", "Runs", "Greatest change of volume", "Runs that count mended depths",
+            "Depths mended"]  # fmt: skip
+    return table(head, rows)
+
+
 def t_time(record: Record) -> str:
     rows = []
     for cells in (60, 200):
@@ -830,6 +851,7 @@ def tables(record: Record) -> dict[str, str]:
         "flights": lambda: t_flights(record),
         "traps": lambda: t_traps(record),
         "time": lambda: t_time(record),
+        "mass": lambda: t_mass(record),
         "tests": lambda: t_tests(record),
         "lost": lambda: t_lost(record),
         "held limits": lambda: t_limits(record, held=True),
@@ -841,7 +863,9 @@ def tables(record: Record) -> dict[str, str]:
     return {name: make() for name, make in made.items()}
 
 
-BLOCK = re.compile(r"(<!-- table ([^>]+?) -->\n)(.*?)(\n<!-- end -->)", re.DOTALL)
+BLOCK = re.compile(r"(<!-- table ([^>]+?) -->\n)((?:(?!<!-- )[^\n]*\n)*)(<!-- end -->)")
+"""A table of the page: its opening line, its rows, its closing line. The rows are lines that
+open no comment, so an empty table cannot take the text up to the next one with it."""
 
 
 def with_tables(page: str, made: dict[str, str]) -> str:
@@ -849,7 +873,7 @@ def with_tables(page: str, made: dict[str, str]) -> str:
         name = match.group(2)
         if name not in made:
             raise KeyError(f"the page asks for a table the record cannot give: {name}")
-        return match.group(1) + made[name] + match.group(4)
+        return match.group(1) + made[name] + "\n" + match.group(4)
 
     return BLOCK.sub(put, page)
 
@@ -878,6 +902,8 @@ def main() -> None:
         return
     page = PAGE.read_text(encoding="utf-8")
     new = with_tables(page, made)
+    if page.count("<!-- table ") != len(BLOCK.findall(page)):
+        raise SystemExit("a table of the page is not closed by its own <!-- end -->")
     if options.command == "page":
         PAGE.write_text(new, encoding="utf-8")
         sys.stdout.write(f"{len(BLOCK.findall(new))} tables written\n")
