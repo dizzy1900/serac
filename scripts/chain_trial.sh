@@ -7,6 +7,8 @@
 # measurement is seen to have stopped. Redis has to run (SERAC_REDIS_URL) and write down each record.
 # The Redis has to be empty: the program refuses one with messages on it. At least 10 GB of disk free. NEVER RUN AT A REAL SERVER. Every alert is status=Test; nobody is told.
 #
+# If the program dies: serac stream trial --out OUT_DIR --resume (the trial is then not passed).
+#
 # The stations are the twelve main streams of reports/live_reception/PLAN_WEEK.md, the servers the
 # two defaults of serac in their order.
 set -eu

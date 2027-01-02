@@ -100,12 +100,12 @@ If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_ST
 - `claude/valley-reference`: an independent reference for flow in valleys with sides, where the solver was only ever compared with itself (gaps 306 to 308, ADR-0050; gap 208);
 - `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
 - `claude/measured-flows`: the first comparison of the runout solver with flows that somebody measured, such as the open flume experiments of the USGS and a historical dam break (gaps 312 to 314, ADR-0052);
-- `claude/chain-faults`: known faults of the listening and alert chain, before its first trial at real servers (gaps 315 to 317, ADR-0053; gaps 288, 301 and 302).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 1 January 2027:**
 
+- **known faults of the listening and alert chain, before its first real trial** ([102](https://github.com/dizzy1900/serac/pull/102), ADR-0053, proposed; gaps 288, 301 and 302 partly closed, 315 to 317). A detector that is started again now decides as one that never stopped: 3,600 made-up sequences with late, repeated and missing records gave the same detections. The trial of four days can be gone on with after its own program died, and is then not passed. **`docs/CHAIN_TRIAL_START.md` is the one page for whoever starts it.** Tried with made-up servers only;
 - **whether a forecast can carry the error of its own solver** ([94](https://github.com/dizzy1900/serac/pull/94), `reports/runout/NOT_BEFORE.md`, ADR-0048, proposed; gaps 297 to 299). **It cannot today: no "not before" time held on any ground that was tried**, and the earliest time of a run is usually later than that of the same equations on finer cells. The table of every measured arrival error of solver 0.7.0 is `reports/runout/SOLVER_ERRORS.md`, and a test ties it to the records. What a forecast should say about this is the owner's Q24;
 - **finer elevation data for the river beds were looked for** ([97](https://github.com/dizzy1900/serac/pull/97), `docs/BED_EVIDENCE.md`, gaps 290 to 293), because the owner asked for more evidence (Q3). NASA's 8 m models cover the corridor and need a free account that only the owner can make. No height was compared with a bed. One command fetches them with a token. A second one, `scripts/bed_evidence_answer.py`, lays them on the river and gives a finding for each place; it was written before any real height was held and tried with made-up strips only, on made-up valleys and on the real river line ([101](https://github.com/dizzy1900/serac/pull/101), gaps 303 to 305). Both commands wait for the owner's free NASA account;
 - **the services of the listening chain** ([96](https://github.com/dizzy1900/serac/pull/96), `docs/CHAIN_TRIAL.md`, ADR-0049, proposed; gap 285 closed, gaps 300 to 302). The detector stage (a stub) and the alert stage are started again when they die or hang, and `serac stream trial` tries the whole chain for four days with one command, from 7 January 2027 (`scripts/chain_trial.sh`). Tried with made-up servers only;
@@ -220,7 +220,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 318, ADR-0054 and Q25. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 294 to 296 and 306 to 317 with ADR-0047 and 0050 to 0053 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 318, ADR-0054 and Q25. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 294 to 296 and 306 to 314 with ADR-0047 and 0050 to 0052 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
