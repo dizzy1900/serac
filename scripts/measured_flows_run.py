@@ -118,7 +118,8 @@ def first_lasting(times: F64, values: F64, above: float, lasting: float) -> floa
             i += 1
             continue
         j = i
-        while j < n and over[j] and times[j] - times[i] < lasting:
+        # the slack is for rounding: 8.535 - 8.485 is a hair less than 0.05
+        while j < n and over[j] and times[j] - times[i] < lasting - 1e-9:
             j += 1
         if j < n and over[j]:
             return float(times[i])
