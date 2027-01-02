@@ -200,14 +200,14 @@ def test_a_new_detector_is_not_killed_by_a_record_that_was_given_up(
     bus.read(topics.WAVEFORMS, "detector", "c0", count=1)
     given_up = bus.pending_entries(topics.WAVEFORMS, "detector")[0].message_id
     bus.dead_letter(topics.WAVEFORMS, "detector", given_up, reason="made up")
-    plain = DetectorStub._append
+    plain = DetectorStub._take
 
-    def append(stage: DetectorStub, chunk: Any, samples: Any) -> Any:
+    def take(stage: DetectorStub, chunk: Any, samples: Any, run: Any) -> Any:
         if chunk.trace_id in (sent[40].payload.trace_id, sent[3].payload.trace_id):
             raise OverflowError("made up")
-        return plain(stage, chunk, samples)
+        return plain(stage, chunk, samples, run)
 
-    monkeypatch.setattr(DetectorStub, "_append", append)
+    monkeypatch.setattr(DetectorStub, "_take", take)
     run(bus, DetectorStub())
     assert bus.unfinished(topics.WAVEFORMS, "detector") == 0
 
