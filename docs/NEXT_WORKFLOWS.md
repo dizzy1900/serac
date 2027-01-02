@@ -169,7 +169,7 @@ There is no override, and there must not be one.
 2. The owner answers the four questions in `owner_decisions.json`, below, after the code builds the chosen bed.
 3. Fill in section 10, all but two rows: the timing pilot and the library's hash. The L2 row repeats the numbers of `launch_evidence.json`. The row "Corridor elevation model sha256"
    takes the hash of the 60 m **bed** (`BED_SHA256`), not of the elevation file. After this no file under `src/` may change.
-4. Run the pilot: `serac runout launch-v2 --pilot`, eight members. Copy what it measured into `launch_evidence.json` (L3, L5) and fill in the timing row.
+4. Run the pilot: `serac runout launch-v2 --pilot`, eight members. Then `serac runout record-pilot-v2` writes what it measured into `launch_evidence.json` (L3, L5) and prints the value for the timing row. On a bed of a candidate's size it will project more than the 40 core-hours that L5 allows (gap 309), so Q4 comes first.
 5. `serac runout launch-v2 --check` must now say that all twelve hold.
 
 **`owner_decisions.json` is written by the owner. No program or agent may write it.** Its form, with every answer left open:

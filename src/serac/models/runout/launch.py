@@ -20,14 +20,18 @@ machine for one member at a time, and a finished member is never run twice.
 from __future__ import annotations
 
 import ast
+import fcntl
 import functools
 import hashlib
 import importlib.machinery
 import json
 import math
+import os
 import re
 import shutil
-from collections.abc import Callable, Iterable
+import tempfile
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -83,6 +87,7 @@ from serac.models.runout.library import (
     solver_source_sha256,
     thin_transects,
 )
+from serac.models.runout.member_run import DIGEST, record_digest
 from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
@@ -501,14 +506,19 @@ def _l5(at: _Situation) -> Condition:
         math.isclose(float(a), b, rel_tol=0.01)
         for a, b in zip(written.groups(), (hours, size), strict=True)
     )
+    timed = [
+        i
+        for i, r in pilot.items()
+        if all(math.isfinite(_number(r.get(k))) for k in ("core_s", "size_bytes"))
+    ]
     return Condition(
         "L5",
         _measured_on_this_solver(at)
-        and len(pilot) == len(PILOT_MEMBERS)
+        and len(timed) == len(PILOT_MEMBERS)
         and hours <= MAX_CORE_HOURS
         and size <= MAX_BYTES
         and noted,
-        f"{len(pilot)} of {len(PILOT_MEMBERS)} pilot members timed; they project {hours:.1f} "
+        f"{len(timed)} of {len(PILOT_MEMBERS)} pilot members timed; they project {hours:.1f} "
         f"core-hours (at most {MAX_CORE_HOURS:g}) and {size / 1024**2:.0f} MB (at most "
         f"{MAX_BYTES / 1024**2:.0f}); the same in the launch record: {noted}",
     )
@@ -901,22 +911,36 @@ def _core_s(path: Path) -> float:
     """The core seconds a finished member took. The budget cannot be kept without them."""
     file = _json(path)
     spent = _number(file.content.get("core_s"))
-    if not math.isfinite(spent):
+    if not (math.isfinite(spent) and spent > 0.0):
         raise LaunchRefusedError(f"{path} does not say how long its member took: {file.fault}")
+    if file.content.get(DIGEST) != record_digest(file.content):
+        raise LaunchRefusedError(f"{path} was changed since it was stored, or holds no hash")
     return spent
 
 
 def _refuse_members_of_another_bed(store: Any, which: Block) -> None:
-    """Raise if members of this block were run on other ground than the store has.
+    """Raise if members of this block were run on another ground or by other code.
 
     `MemberStore` would delete them one by one and run them again. Members of another bed mean that
     outcomes existed before the plan named this one, and that is for a person to look at.
     """
-    strange = [
-        path.parent.name
-        for path in sorted((store.root / which.name).glob("*/run.json"))
-        if _json(path).content.get("terrain_hash") != store.terrain_hash
-    ]
+    strange, other_code = list[str](), list[str]()
+    for path in sorted((store.root / which.name).glob("*/run.json")):
+        file = _json(path)
+        if file.fault:
+            raise LaunchRefusedError(f"{path} cannot be read, so nothing is run: {file.fault}")
+        if file.content.get("terrain_hash") != store.terrain_hash:
+            strange.append(path.parent.name)
+        elif (
+            file.content.get("recording") != store.recording
+            or _mapping(file.content.get("solver")).get("source") != store.source
+        ):
+            other_code.append(path.parent.name)
+    if other_code:
+        raise LaunchRefusedError(
+            f"{len(other_code)} stored members of {which.name!r} were run by other code than the "
+            f"tree holds (first {other_code[0]}). They are not deleted and not mixed in"
+        )
     if strange:
         raise LaunchRefusedError(
             f"{len(strange)} stored members of {which.name!r} were run on another bed than "
@@ -924,7 +948,59 @@ def _refuse_members_of_another_bed(store: Any, which: Block) -> None:
         )
 
 
+@contextmanager
+def _only_launcher(root: Path) -> Iterator[None]:
+    """Hold the lock of the members' folder, or raise. The system frees it if the process dies.
+
+    Two launchers would take the same unfinished member, and the second deletes the folder that the
+    first is about to write into. The budget is one for all blocks, so the lock is too.
+    """
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        lock = os.open(root, os.O_RDONLY)  # the folder itself: there is no lock file to delete
+    except OSError as exc:
+        raise LaunchRefusedError(f"{root} may not be written to: {exc}") from exc
+    try:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise LaunchRefusedError(
+                f"another launcher is at work in {root}. Members run one after another"
+            ) from exc
+        yield
+    finally:
+        os.close(lock)
+
+
+def _refuse_what_cannot_be_kept(store: Any, which: Block) -> None:
+    """Raise before a member is run if its files, or their ledger rows, could not be written."""
+    folder, ledger = store.root / which.name, getattr(store, "ledger", None)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(dir=folder):
+            pass
+        if ledger is not None:
+            with ledger.path.open("a"):
+                pass
+    except OSError as exc:
+        shut = folder if ledger is None or exc.filename != str(ledger.path) else ledger.path
+        raise LaunchRefusedError(
+            f"a member could not be stored: {shut} may not be written to ({exc.strerror})"
+        ) from exc
+    free = shutil.disk_usage(store.root).free
+    if free < MIN_FREE_BYTES:
+        raise LaunchRefusedError(
+            f"{free / 1024**3:.1f} GB are free on the disk and {MIN_FREE_BYTES / 1024**3:g} are "
+            "needed. Finished members are kept: start again when there is room"
+        )
+
+
 def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = None) -> Progress:
+    with _only_launcher(store.root):
+        return _run_alone(store, which, wanted, limit)
+
+
+def _run_alone(store: Any, which: Block, wanted: list[int], limit: int | None) -> Progress:
     _refuse_members_of_another_bed(store, which)
     spent = math.fsum(_core_s(path) for path in store.root.glob("*/*/run.json"))
     done = started = size = 0
@@ -938,12 +1014,44 @@ def _run(store: Any, which: Block, wanted: list[int], *, limit: int | None = Non
                     f"{spent / 3600.0:.1f} core-hours spent and the budget is {MAX_CORE_HOURS:g}; "
                     "the rest goes to a job manifest (section 5.5)"
                 )
+            _refuse_what_cannot_be_kept(store, which)
             stored = store.run(which, index)
             started += 1
             spent += stored.core_s
         done += 1
         size += stored.size_bytes
     return Progress(which.name, done, len(wanted), spent / 3600.0, size)
+
+
+def record_pilot(repo: Path) -> tuple[float, float]:
+    """Write what the finished pilot measured into the evidence, and return what it projects.
+
+    Runs nothing and touches no other value of the file. L3 and L5 read these rows.
+    """
+    which = block(MAIN_BLOCK)
+    store = _store(repo, which)
+    members = {i: store.load(which, i) for i in PILOT_MEMBERS}
+    if missing := [i for i, m in members.items() if m is None]:
+        raise LaunchRefusedError(f"the pilot is not finished: no member {missing}")
+    rows = [
+        {
+            "index": i,
+            "core_s": m.core_s,
+            "size_bytes": m.size_bytes,
+            "release_entry_m": entry if math.isfinite(entry) else None,
+        }
+        for i, m in members.items()
+        for entry in (float(m.row.release_entry_m[0]),)
+    ]
+    path = repo / DESIGN_V2_DIR / EVIDENCE_FILENAME
+    file = _json(path)
+    if file.fault:
+        raise LaunchRefusedError(file.fault)
+    evidence = (file.content or launch_evidence_template()) | {"pilot": rows}
+    unfinished = path.with_name(path.name + ".unfinished")
+    unfinished.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    os.replace(unfinished, path)
+    return projection(rows)
 
 
 def assemble(repo: Path, directory: Path | None = None) -> Path:
@@ -964,12 +1072,26 @@ def assemble(repo: Path, directory: Path | None = None) -> Path:
             f"the library block of {size} members is not complete, so there is no library"
         )
     tables = {MAIN_BLOCK: members}
+    before = _mapping(_json(directory / LIBRARY_MANIFEST).content.get("blocks"))
     for which in BLOCKS:
         if which.name == MAIN_BLOCK:
             continue
-        table = _finished(_store(repo, which), which, block_indices(which))
-        if table is not None:
+        store, wanted = _store(repo, which), block_indices(which)
+        held = sum(store.load(which, index) is not None for index in wanted)
+        if 0 < held < len(wanted):
+            raise LaunchRefusedError(
+                f"the block {which.name!r} lacks {len(wanted) - held} of {len(wanted)} "
+                "members. Finish it first: without it the library would say nothing of it"
+            )
+        if held:
+            table = _finished(store, which, wanted)
+            assert table is not None
             tables[which.name] = table
+        elif which.name in before:
+            raise LaunchRefusedError(
+                f"the block {which.name!r} is in the library in {directory}, and its members are "
+                "gone. It is not taken out of the library"
+            )
     chainage = np.asarray(main_store.terrain.chainage_m)[main_store.terrain.river_mask]
     length = float(chainage.max())
     n_bins = tables[MAIN_BLOCK].max_depth_bins_m.shape[1]

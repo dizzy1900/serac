@@ -41,10 +41,12 @@ Then the cause of the solver's errors at a sill, behind pools and at a pass was 
 Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
 Then the trial of the chain was rehearsed on a real Redis: 300, 317 and 337 are partly closed, 341 to 343 are new.
 Then the alert and the loss figure were attacked (`docs/ALERT_AUDIT.md`): 289 is closed, 251 and 287 are partly closed, 344 to 346 are new.
+Then the runout ensemble was rehearsed on a made-up valley: 258 is partly closed, 309 to 311 are new.
+Then it was asked what the solver's error does to the forecast's own promise, on made-up valleys (`reports/runout/FORECAST_WORTH.md`): 338 to 340 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 287 gaps, 40 are closed, 43 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 247 not closed, 96 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 84 later, and 27 by nobody.
+**Of 293 gaps, 40 are closed, 44 partly closed, 199 still true, and 10 cannot be checked from the repository.** Of the 253 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 89 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -289,7 +291,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 255 | The gate on a river bed cannot tell who wrote the owner's answer | still true | result | nobody: git cannot show it |
 | 256 | The older v0 commands run on today's bed without any gate | closed | result | done: src/serac/models/runout/retired.py |
 | 257 | The hashes of the two candidate beds were only ever made on Macs | still true | running it | agent, later |
-| 258 | The whole chain was never tried on a conditioned bed with real members; its cost is an estimate | still true | result | owner Q3 |
+| 258 | The whole chain was tried on a made-up repaired bed with 32 real members, never on a real one | partly closed | result | owner Q3 |
 | 259 | Many named sources on past flows did not open | still true | documents | outside person |
 | 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
 | 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
@@ -340,6 +342,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 306 | In valleys with sides the solver is late against its equations: 4 to 32 % at 7.5 m | still true | life safety | agent, later |
 | 307 | In a steep valley the right arrival is not known within a quarter, nor which way | still true | life safety | outside person |
 | 308 | The second program for valleys is no reference by its plan's rule; no person checked it | still true | result | outside person |
+| 309 | The ensemble costs about 136 core-hours at 60 m on a candidate's size; the plan stops at 40 | still true | running it | owner Q4 |
+| 310 | L2, L4, a growing library and a second verification block were not rehearsed | still true | running it | agent, later |
+| 311 | `library.json` edited by hand gives a forecast that does not say so; only the check sees it | still true | result | agent, later |
 | 312 | The solver met three measured flows; none is like serac's flow, and none validates it | still true | result | agent, later |
 | 313 | On flattening ground a debris flow comes too early and runs too far; arrivals barely fix friction | still true | life safety | outside person |
 | 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |
@@ -356,6 +361,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | A feed stopped in its first moment can still read as alive; the main cause is mended | partly closed | running it | agent, later |
+| 338 | With today's solver a forecast's bounds are missed far too often on ground with sides or drops | still true | life safety | agent, later |
+| 339 | A forecast restricted by an arrival seen upstream breaks at a 5 % solver error | still true | life safety | agent, later |
+| 340 | Made-up worlds leave open whether the error is common to all runs, and what pools do | still true | result | agent, later |
 | 341 | After Redis lost its data, a detection can get a second alert | still true | life safety | agent, later |
 | 342 | No program checks the settings of Redis | still true | running it | agent, later |
 | 343 | The rehearsal could not show four days, real servers or Linux | still true | running it | agent, later |

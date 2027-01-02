@@ -11,7 +11,7 @@ Redis 8.10.3 on one busy Mac, started for this only, with a limit of 200 MB; two
 | | Run | What came of it |
 |---|---|---|
 | A | The page, word for word | nine faults in the page, all mended; the new page was @@A2@@ |
-| B | All twelve streams at half the rate, 3 h 10 min, four kills in the last hour | @@B@@ |
+| B | All twelve streams at half the rate, 3 h 10 min, four kills in the last hour | **passed** by all rules of the trial ([its own report](../reports/chain_rehearsal/half_rate_3_hours_report.md)). 189 answers, 186 of them `listening`, none of them false. 12,323 records, none lost or doubled; 113 detections and 113 alerts. After each kill it was listening again within 86 s. Each of the three killed links was back after 13 to 14 s, before any question could see it dead. No program was left running |
 | C | The full rate, 21 min | no record lost or doubled, 12 detections and 12 alerts; not judged, because it was stopped by hand |
 | D | Seven harms, in three trials, and one of them again after a mend | below |
 
@@ -19,7 +19,15 @@ Redis 8.10.3 on one busy Mac, started for this only, with a limit of 200 MB; two
 
 "The chain must never say that somebody listens when nobody does." **In none of the harms did it say so beyond the bounds of the plan.** For six of the seven every answer is kept in [`harms.csv`](../reports/chain_rehearsal/harms.csv); of the double start six answers were read, none of them `listening`, and not kept. Seconds after the harm began:
 
-@@HARMS@@
+| Harm | Ended after, s | Last `listening`, s | First answer that was not, s | First `listening` again, s |
+|---|---|---|---|---|
+| Redis stopped for a minute | 61 | none | 59 | 77 |
+| Redis killed, back from its file | 2 | none | 25 | 130 |
+| Redis killed, back empty | 2 | none | 35 | none |
+| Redis frozen for two minutes | 121 | none | 114 | 122 |
+| Redis full for ten minutes | 600 | none | 69 | 846 |
+| Both servers cut for seven minutes | 420 | 233 | 294 | 590 |
+| Redis full for ten minutes (mended) | 600 | none | 106 | 615 |
 
 What was lost or doubled is noted in [`other_numbers.json`](../reports/chain_rehearsal/other_numbers.json), with every other number of this page that is in no table; the files behind it were not kept.
 
@@ -35,13 +43,40 @@ What was lost or doubled is noted in [`other_numbers.json`](../reports/chain_reh
 
 **How long it may say `listening` when nothing arrives.** With the servers cut it still said so after 233 s. That is not a fault of this run: the chain allows a stream five minutes of silence, and [`SILENCE.md`](SILENCE.md) says so. Whoever reads `listening` has to know it.
 
-**When Redis does not answer, the answer comes late:** up to @@LATE@@ s lay between two. So an old answer is a bad answer, whatever it says.
+**When Redis does not answer, the answer comes late:** up to 121 s lay between two. So an old answer is a bad answer, whatever it says.
 
 ## Memory and disk
 
-Run B, from [`half_rate_3_hours.csv`](../reports/chain_rehearsal/half_rate_3_hours.csv), a sample each minute:
+Run B until its first kill, from [`half_rate_3_hours.csv`](../reports/chain_rehearsal/half_rate_3_hours.csv), a sample each minute. What came after is in the file and left out here, because a program that was started again takes more from then on (the feed 17 MB, the detector 12).
 
-@@TABLE@@
+103 samples over 1.73 h, after the first 30 minutes; 3893 records an hour. Four days of the trial: 734450 records.
+
+| | Samples | First, MB | Last, MB | Growth, MB an hour | Bytes a record | Grown in four days, MB |
+|---|---|---|---|---|---|---|
+| `trial` | 103 | 199.23 | 202.38 | 2.209 | 568 | 417 |
+| `feed` | 103 | 102.76 | 106.95 | 2.835 | 728 | 535 |
+| `detector` | 103 | 105.91 | 111.15 | 2.673 | 687 | 504 |
+| `cap` | 103 | 100.66 | 100.66 | 0.000 | 0 | 0 |
+| `supervise_feed` | 103 | 100.66 | 100.66 | 0.000 | 0 | 0 |
+| `supervise_detector` | 103 | 98.57 | 99.61 | 0.474 | 122 | 89 |
+| `supervise_cap` | 103 | 99.61 | 99.61 | 0.000 | 0 | 0 |
+| `redis` | 103 | 11.53 | 28.31 | 9.441 | 2426 | 1781 |
+| `redis_used_memory` | 103 | 7.16 | 23.05 | 8.930 | 2294 | 1685 |
+| `serac.waveforms.bytes` | 103 | 3.66 | 16.10 | 7.209 | 1852 | 1360 |
+| `serac.detections.bytes` | 103 | 0.04 | 0.17 | 0.073 | 19 | 14 |
+| `serac.alerts.bytes` | 103 | 0.13 | 0.59 | 0.260 | 67 | 49 |
+| `serac.life.bytes` | 103 | 0.98 | 1.83 | 0.319 | 82 | 60 |
+| `redis_files` | 103 | 8.46 | 27.77 | 11.178 | 2872 | 2109 |
+| `records.csv` | 103 | 0.26 | 1.14 | 0.511 | 131 | 96 |
+| `answers.jsonl` | 103 | 0.03 | 0.12 | 0.050 | 13 | 10 |
+| `alerts.jsonl` | 103 | 0.13 | 0.58 | 0.257 | 66 | 49 |
+| `alerts_seen.jsonl` | 103 | 0.00 | 0.01 | 0.005 | 1 | 1 |
+| `detections.jsonl` | 103 | 0.00 | 0.02 | 0.007 | 2 | 1 |
+| `feed.log` | 103 | 0.00 | 0.01 | 0.006 | 2 | 1 |
+| `detector.log` | 103 | 0.00 | 0.00 | 0.000 | 0 | 0 |
+| `cap.log` | 103 | 0.00 | 0.00 | 0.000 | 0 | 0 |
+| `feed.sqlite` | 103 | 0.29 | 1.19 | 0.517 | 133 | 98 |
+| `feed.sqlite-wal` | 103 | 4.14 | 4.16 | 0.003 | 1 | 0 |
 
 The last column multiplies the growth with each record by the 734,450 records that four days would bring at the real trial's rate: 29,327 records in 13,800 s, from `reports/live_reception/summary.json`. **For some lines that is too much, because they stop growing:**
 
@@ -49,11 +84,12 @@ The last column multiplies the growth with each record by the 734,450 records th
 |---|---|---|
 | Redis, memory | 210 | measured with a topic filled to its 100,000 records: 181 MB for it, 206 MB in all. At the real rate it is full after 13 hours |
 | Redis, memory while it writes its file anew | up to twice that | not measured |
-| Redis, files | up to some 600 | **not measured.** The file is written anew when it has doubled: twice some 200 MB, and the new one beside it |
-| The trial's own program | @@TRIAL@@ | it keeps every record. 734,450 made-up ones took 252 MB, and the judgement of them 2 s |
-| Feed, detector, alert stage and three supervisors | @@REST@@ | the detector kept a number for each record for ever, some 300 MB in four days; mended |
-| The files of the trial | @@FILES@@ | `records.csv`, `feed.sqlite`, alerts and logs |
-| **In all** | **memory @@SUMM@@, disk @@SUMD@@** | |
+| Redis, files, disk | up to some 600 | **not measured.** The file is written anew when it has doubled: twice some 200 MB, and the new one beside it |
+| The trial's own program | 620 | it keeps every record. The straight line, from 202 MB; 734,450 made-up records by themselves took 252 MB, which would make it 450. The judgement of them took 2 s |
+| Feed, detector, alert stage and three supervisors | 750 | some 610 at the start. The feed knows 10,000 records of each stream again, at most some 90 MB more by its measured growth; the detector was run apart over 30,000 records and grew no more after 10,000 to 11,000; a restart adds some 30 for both. Before the mend the detector kept a number for each record for ever, some 300 MB in four days |
+| The question for the chain, each minute | 100 | not measured; taken to be as large as the others |
+| The files of the trial, disk | 260 | `records.csv`, `feed.sqlite`, alerts and logs |
+| **In all** | **memory 1,700, and 1,900 while Redis writes its file anew; disk 900** | |
 
 What this assumes: twelve streams, records of the same size as the made-up ones, the rate of the four hours that were measured, a line that is straight, and few detections. How often the stub fires on real noise over days is not known. An alert took 7.3 kB in the trial's file, so a thousand of them take 7 MB.
 
