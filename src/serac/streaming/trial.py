@@ -984,18 +984,26 @@ def run(
     say: Callable[[str], None],
     *,
     servers: str = "",
+    bus_name: str = "",
     resume: bool = False,
     disturbances: Sequence[Disturbance] = (),
 ) -> Report:
     """Run the whole trial and write `report.md` into `out`. Every program it started is ended,
     also if it fails itself. `out` has to be a new or empty folder, or with `resume` the folder of
-    a trial whose program died: then `plan` is the one of `plan.json`."""
+    a trial whose program died: then `plan` is the one of `plan.json`. `bus_name` is written down,
+    and a trial is not gone on with on another bus, which may be somebody else's."""
     used = (topics.LIFE, topics.WAVEFORMS, topics.DETECTIONS, topics.ALERTS)
     if resume:
         if not (out / "plan.json").exists():
             raise RefusedError(f"there is no trial in {out}")
         if (out / "report.md").exists():
             raise RefusedError(f"the trial in {out} has ended; its report is there")
+        begun_on = json.loads((out / "plan.json").read_text(encoding="utf-8")).get("bus", "")
+        if begun_on != bus_name:
+            raise RefusedError(
+                f"the trial in {out} was begun on the bus {begun_on or '(not written down)'}, and "
+                f"this is {bus_name or '(without a name)'}: set SERAC_REDIS_URL as it was"
+            )
     else:
         out.mkdir(parents=True, exist_ok=True)
         if any(out.iterdir()):
@@ -1033,7 +1041,12 @@ def run(
         (out / "plan.json").write_text(
             json.dumps(
                 asdict(plan)
-                | {"servers": servers, "started": started.isoformat(), "kills": plan.kills()},
+                | {
+                    "servers": servers,
+                    "bus": bus_name,
+                    "started": started.isoformat(),
+                    "kills": plan.kills(),
+                },
                 indent=2,
             ),
             encoding="utf-8",

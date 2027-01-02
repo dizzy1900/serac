@@ -25,7 +25,7 @@ from serac.adapters.bus.in_memory import InMemoryBus
 from serac.domain import topics
 from serac.domain.seismic import Sncl
 from serac.ports.bus import BusError
-from serac.settings import SeracSettings
+from serac.settings import SeracSettings, get_settings
 from serac.streaming import trial as trials
 from serac.streaming.supervisor import read_note
 from serac.streaming.trial import (
@@ -271,7 +271,38 @@ def test_the_script_of_the_trial_names_the_stations_and_servers_of_the_rules(
     loop = script.split("for key in ")[1].split("; do")[0].replace("\\\n", " ").split()
     assert len(loop) == len(set(loop)) == 12
     assert all(f"`{key}`" in plan and Sncl.from_key(key) for key in loop)
-    assert f"--server {SeracSettings.model_fields['serac_seedlink_server'].default}" in script
+    default = SeracSettings.model_fields["serac_seedlink_server"].default
+    assert f'--server "${{SERAC_TRIAL_SERVERS:-{default}}}"' in script
+
+
+def test_the_script_hands_everything_on_and_needs_the_name_of_a_redis(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """In a folder of its own, where the program of the trial only says what it was given."""
+    (tmp_path / "scripts").mkdir()
+    script = tmp_path / "scripts" / "chain_trial.sh"
+    script.write_bytes((repo_root / "scripts" / "chain_trial.sh").read_bytes())
+    program = tmp_path / ".venv" / "bin" / "serac"
+    program.parent.mkdir(parents=True)
+    program.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n', encoding="utf-8")
+    program.chmod(0o755)
+
+    def said(*options: str, **env: str) -> list[str]:
+        done = subprocess.run(
+            ["sh", str(script), *options],
+            env={"PATH": os.environ["PATH"]} | env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return done.stdout.splitlines()
+
+    assert said("a folder") == [], "the default is port 6379, which may be somebody else's"
+    plain = said("a folder", SERAC_REDIS_URL="redis://h/0")
+    assert plain[:4] == ["stream", "trial", "--out", "a folder"] and plain.count("--stream") == 12
+    assert plain[5].startswith("geofon.gfz.de")
+    short = said("x", "--duration", "9m", SERAC_REDIS_URL="r", SERAC_TRIAL_SERVERS="127.0.0.1:1")
+    assert short[5] == "127.0.0.1:1" and short[6:8] == ["--duration", "9m"]
 
 
 def test_a_detection_that_is_on_the_bus_twice_needs_one_alert_and_may_not_have_two() -> None:
@@ -473,6 +504,41 @@ def test_only_a_trial_that_was_begun_and_not_ended_can_be_gone_on_with(tmp_path:
     (tmp_path / "report.md").write_text("done", encoding="utf-8")
     with pytest.raises(ValueError, match="has ended"):
         trials.run(PLAN, tmp_path, Commands({}, [], []), InMemoryBus(), print, resume=True)
+
+
+def test_a_trial_is_not_gone_on_with_on_another_bus(tmp_path: Path) -> None:
+    """In a new terminal SERAC_REDIS_URL is not set, and the default may be somebody else's."""
+    (tmp_path / "plan.json").write_text('{"bus": "127.0.0.1:6399/0"}', encoding="utf-8")
+    with pytest.raises(trials.RefusedError, match="begun on the bus 127"):
+        trials.run(
+            PLAN,
+            tmp_path,
+            Commands({}, [], []),
+            InMemoryBus(),
+            print,
+            bus_name="localhost:6379/0",
+            resume=True,
+        )
+    assert [p.name for p in tmp_path.iterdir()] == ["plan.json"]
+
+
+@pytest.mark.parametrize(
+    ("url", "name"),
+    [
+        ("redis://somebody:secret@127.0.0.1:6399/2", "127.0.0.1:6399/2"),
+        ("redis://localhost", "localhost:6379/0"),
+        ("unix:///tmp/bus?db=1", "/tmp/bus/1"),
+    ],
+)
+def test_the_bus_is_written_down_without_a_password(
+    monkeypatch: pytest.MonkeyPatch, url: str, name: str
+) -> None:
+    monkeypatch.setenv("SERAC_REDIS_URL", url)
+    get_settings.cache_clear()
+    try:
+        assert cli_stream._bus_name() == name
+    finally:
+        get_settings.cache_clear()
 
 
 def test_a_half_written_line_is_taken_away_before_the_trial_goes_on(tmp_path: Path) -> None:

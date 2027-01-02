@@ -1,0 +1,119 @@
+"""Measure a trial of the chain while it runs, and work out what four days of it would take.
+
+    python scripts/chain_rehearsal.py watch OUT_DIR TABLE.csv REDIS_PORT REDIS_DIR
+    python scripts/chain_rehearsal.py table TABLE.csv
+
+`watch` adds a line of numbers each minute until the folder has a `report.md`: the memory of each
+program of the trial in OUT_DIR, of Redis, the length of each topic and the size of every file. It
+only looks. On a Mac memory is what `top` calls MEM: the resident size leaves out what the system
+has compressed, and is far too small on a busy computer.
+
+Made for docs/CHAIN_REHEARSAL.md, and written by an AI agent. Run with a made-up server only.
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+EVERY_S = 60.0
+TOPICS = ("serac.waveforms", "serac.detections", "serac.alerts", "serac.life")
+PROGRAMS = {
+    "trial": "stream trial --out {out}",
+    "feed": "run seedlink .*--state {out}/feed.sqlite",
+    "detector": "run detector ",
+    "cap": "run cap ",
+    "supervise_feed": "cli_stream supervise .*--state {out}/feed.sqlite",
+    "supervise_detector": "supervise-stage detector --run-dir {out}",
+    "supervise_cap": "supervise-stage cap --run-dir {out}",
+}
+FILES = (
+    "records.csv",
+    "answers.jsonl",
+    "alerts.jsonl",
+    "alerts_seen.jsonl",
+    "detections.jsonl",
+    "feed.log",
+    "detector.log",
+    "cap.log",
+    "feed.sqlite",
+    "feed.sqlite-wal",
+)
+
+
+def _said(*command: str) -> str:
+    return subprocess.run(command, capture_output=True, text=True, check=False).stdout
+
+
+def _bytes(text: str) -> int:
+    found = re.match(r"(\d+)([BKMG]?)", text)
+    if not found:
+        return 0
+    return int(found[1]) * {"": 1, "B": 1, "K": 2**10, "M": 2**20, "G": 2**30}[found[2]]
+
+
+def _memory() -> dict[int, int]:
+    """Of every process, in bytes."""
+    if sys.platform == "darwin":
+        lines = _said("top", "-l", "1", "-stats", "pid,mem").splitlines()
+        found = (re.match(r"(\d+)\s+(\d+[BKMG])", line) for line in lines)
+        return {int(m[1]): _bytes(m[2]) for m in found if m}
+    lines = _said("ps", "-axo", "pid=,rss=").splitlines()
+    return {int(pid): int(kb) * 1024 for pid, kb in (line.split() for line in lines)}
+
+
+def _redis(port: str, *command: str) -> str:
+    return _said("redis-cli", "-p", port, *command).strip()
+
+
+def look(out: Path, port: str, redis_dir: Path) -> dict[str, object]:
+    line: dict[str, object] = {"utc": f"{datetime.now(tz=UTC):%Y-%m-%dT%H:%M:%SZ}"}
+    memory = _memory()
+    running = [
+        text.strip().split(None, 1) for text in _said("ps", "-axo", "pid=,command=").splitlines()
+    ]
+    for name, pattern in PROGRAMS.items():
+        wanted = re.compile(pattern.format(out=re.escape(str(out))))
+        mine = [
+            int(pid)
+            for pid, command in running
+            if "ython" in command.split()[0] and wanted.search(command)
+        ]
+        line[name] = sum(memory.get(pid, 0) for pid in mine) if len(mine) == 1 else ""
+    pid = _redis(port, "info", "server").partition("process_id:")[2].split("\r")[0].split("\n")[0]
+    line["redis"] = memory.get(int(pid), "") if pid.strip().isdigit() else ""
+    used = re.search(r"used_memory:(\d+)", _redis(port, "info", "memory"))
+    line["redis_used_memory"] = int(used[1]) if used else ""
+    for topic in TOPICS:
+        line[f"{topic}.length"] = _redis(port, "xlen", topic)
+        line[f"{topic}.bytes"] = _redis(port, "memory", "usage", topic)
+    line["redis_files"] = sum(p.stat().st_size for p in redis_dir.rglob("*") if p.is_file())
+    for name in FILES:
+        line[name] = (out / name).stat().st_size if (out / name).exists() else 0
+    return line
+
+
+def watch(out: Path, table: Path, port: str, redis_dir: Path) -> None:
+    while True:
+        line = look(out, port, redis_dir)
+        new = not table.exists()
+        with table.open("a", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, list(line), lineterminator="\n")
+            if new:
+                writer.writeheader()
+            writer.writerow(line)
+        if (out / "report.md").exists():
+            return
+        time.sleep(EVERY_S)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["watch"] and len(sys.argv) == 6:
+        watch(Path(sys.argv[2]).resolve(), Path(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))
+    else:
+        raise SystemExit(__doc__)

@@ -429,6 +429,19 @@ def _obstacle(state: Path, bus: str) -> str | None:
     return _bus_obstacle(bus)
 
 
+def _bus_name() -> str:
+    """Host, port and number of the Redis, or its socket: without a user or a password."""
+    import redis
+
+    try:  # this connects to nothing
+        client = redis.Redis.from_url(get_settings().serac_redis_url)
+    except ValueError as exc:
+        raise typer.BadParameter(f"SERAC_REDIS_URL: {exc}") from exc
+    found = client.connection_pool.connection_kwargs
+    where = found.get("path") or f"{found.get('host', 'localhost')}:{found.get('port', 6379)}"
+    return f"{where}/{found.get('db', 0)}"
+
+
 def _bus_obstacle(bus: str) -> str | None:
     if bus == "redis":
         import redis
@@ -1137,6 +1150,7 @@ def _run_trial(
             bus,
             say,
             servers=servers,
+            bus_name=_bus_name(),
             resume=resume,
             disturbances=disturbances,
         )

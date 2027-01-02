@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
+from made_up_signal import envelopes
 from pydantic import BaseModel
 
 from serac.adapters.bus.in_memory import InMemoryBus
@@ -154,3 +155,13 @@ def test_rejects_wrong_payload_type() -> None:
 def test_chunk_type_is_seismic_trace() -> None:
     chunk = next(synthetic_chunks(start_utc=T0, n_chunks=1))
     assert isinstance(chunk, SeismicTrace)
+
+
+def test_the_stub_does_not_keep_every_ratio_for_ever(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Twelve streams make some 180,000 a day, and a stage runs for months."""
+    monkeypatch.setattr(detector_stub, "HISTORY_KEPT", 3)
+    det = DetectorStub(DetectorStubConfig(min_fill_seconds=5.0))
+    for envelope in envelopes(datetime(2027, 1, 1, tzinfo=UTC), 10, keys=("NK.KKN..BHZ",)):
+        det.evaluate(envelope.payload)
+    assert det.chunks_seen == 10 and len(det.history) == 3
+    assert det.history[-1].window_end_utc == envelope.payload.end_time_utc
