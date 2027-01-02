@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -86,10 +87,13 @@ def test_carried_momentum_changes_nothing_where_both_sides_move_alike() -> None:
 
 
 @pytest.fixture(scope="module")
-def board() -> Any:
+def board() -> Iterator[Any]:
+    """The scoreboard adds its drawn beds to the lists of other modules: taken out again here."""
     import runout_scoreboard
 
-    return runout_scoreboard
+    runout_scoreboard.register()
+    yield runout_scoreboard
+    runout_scoreboard.unregister()
 
 
 @pytest.fixture(scope="module")

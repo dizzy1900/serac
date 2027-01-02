@@ -144,24 +144,41 @@ def drawn() -> Result:
 
 
 DRAWN = drawn()
-for _key, _of in DRAWN["drawn_valleys"].items():
-    cases.VALLEYS[_key] = cases.Valley(
-        _key,
-        f"V, sides {_of['side']}, fall {100 * _of['fall']:.1f} %"
-        + (", bends of 60 m" if _of["bend_m"] else ""),
-        _of["fall"],
-        _of["release_m"],
-        (lambda side: lambda d: side * d)(_of["side"]),
-        _of["release_m"] / _of["side"],
-        _of["bend_m"],
-    )
-for _name, (_drop, _spacing, _ramp) in DRAWN["flights"].items():
-    acceptance.OTHER_FLIGHTS[_name] = (_drop, _spacing, _ramp, FLIGHT_STATION_M, FLIGHT_MU)
-    ae.OTHER_FLIGHTS[_name] = acceptance.OTHER_FLIGHTS[_name]
 _bed_of = sm.bed_of
-sm.bed_of = lambda name: (  # type: ignore[assignment]
-    sm.held_bed(DRAWN["rises"][name]) if name in DRAWN["rises"] else _bed_of(name)
-)
+
+
+def register() -> None:
+    """Make the drawn beds known to the programs that run them. They are added to the lists of
+    other modules, so a test that imports this file must call `unregister` when it is done."""
+    for key, of in DRAWN["drawn_valleys"].items():
+        cases.VALLEYS[key] = cases.Valley(
+            key,
+            f"V, sides {of['side']}, fall {100 * of['fall']:.1f} %"
+            + (", bends of 60 m" if of["bend_m"] else ""),
+            of["fall"],
+            of["release_m"],
+            (lambda side: lambda d: side * d)(of["side"]),
+            of["release_m"] / of["side"],
+            of["bend_m"],
+        )
+    for name, (drop, spacing, ramp) in DRAWN["flights"].items():
+        acceptance.OTHER_FLIGHTS[name] = (drop, spacing, ramp, FLIGHT_STATION_M, FLIGHT_MU)
+        ae.OTHER_FLIGHTS[name] = acceptance.OTHER_FLIGHTS[name]
+    sm.bed_of = lambda name: (  # type: ignore[assignment]
+        sm.held_bed(DRAWN["rises"][name]) if name in DRAWN["rises"] else _bed_of(name)
+    )
+
+
+def unregister() -> None:
+    for key in DRAWN["drawn_valleys"]:
+        cases.VALLEYS.pop(key, None)
+    for name in DRAWN["flights"]:
+        acceptance.OTHER_FLIGHTS.pop(name, None)
+        ae.OTHER_FLIGHTS.pop(name, None)
+    sm.bed_of = _bed_of
+
+
+register()
 
 BUILDING = {
     "valleys": tuple(DRAWN["building_valleys"]),
