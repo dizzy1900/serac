@@ -283,6 +283,14 @@ def shows(unit: Any, floors: dict[str, F64], works: Any, place: dict[str, Any]) 
     return out
 
 
+def before_the_copy_test(window: Any, frame: Any) -> dict[int, dict[str, Any]]:
+    """The lowest supported cell of each piece before the copy test takes cells away."""
+    from scipy.spatial import cKDTree
+
+    s, n = lib.along_river(window, frame, cKDTree(np.asarray(frame.points)))
+    return {r["bin"]: r for r in rules.read_bins(window.z, s, n, window.cell_m)}
+
+
 def unchecked(window: Any, frame: Any, ground: Any, sources: dict[str, Any], fit: Any) -> Any:
     """The same readings with the check of A3.14 left out and no shift. **Not by the plan.**"""
     from unittest.mock import patch
@@ -338,6 +346,15 @@ def describe(
 
     s, n = lib.along_river(window, frame, cKDTree(np.asarray(frame.points)))
     under = {int(b) for b in np.unique(s[np.abs(n) < rules.BELT_M] // rules.BIN_M)}
+    raw = before_the_copy_test(window, frame)
+    readings = [
+        beside(r, floors, works)
+        | {
+            "fine_before_the_copy_test_m": raw[r["bin"]]["fine"],
+            "offset_before_the_copy_test_m": raw[r["bin"]]["offset_m"],
+        }
+        for r in shown.readings
+    ]
     rows = []
     for place in places:  # also those under the outline where the scan saw nothing
         first, last = lib.bins_of(place)
@@ -362,7 +379,7 @@ def describe(
         "pieces_with_the_floor_seen": sum(r["seen"] for r in shown.readings),
         "km_read": [shown.readings[0]["km"], shown.readings[-1]["km"]] if shown.readings else None,
         "places": rows,
-        "readings": [beside(r, floors, works) for r in shown.readings],
+        "readings": readings,
     }
 
 
@@ -422,7 +439,8 @@ def stage_table(args: argparse.Namespace) -> None:
         if not s["readings"]:
             continue
         print(f"\n{s['scan']}, readings{'' if s['by_the_plan'] else ', NOT BY THE PLAN'}\n")
-        heads = ["km", "Lowest (m)", "Off the line (m)", "Belt with data", "30 m mean (m)"]
+        heads = ["km", "Lowest (m)", "Off the line (m)", "Before the copy test: lowest, off (m)"]
+        heads += ["Belt with data", "30 m mean (m)"]
         heads += [f"`{bed}` minus lowest, 60 / 30 m" for bed in rules.BEDS]
         print("| " + " | ".join(heads) + " |")
         print("|---|---|---|---|---|---|---|")
@@ -436,6 +454,8 @@ def stage_table(args: argparse.Namespace) -> None:
             ]
             mean = "none" if r["coarse"] is None else f"{r['coarse']:.1f}"
             first = [f"{r['km']:.2f}", f"{r['fine']:.1f}", f"{r['offset_m']:+.0f}"]
+            raw = (r["fine_before_the_copy_test_m"], r["offset_before_the_copy_test_m"])
+            first.append(f"{raw[0]:.1f}, {raw[1]:+.0f}")
             print("| " + " | ".join([*first, f"{100 * r['belt_share']:.0f} %", mean, *gaps]) + " |")
 
 

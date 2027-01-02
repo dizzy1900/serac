@@ -56,7 +56,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 766.42,
+     "offset_before_the_copy_test_m": 57.5
     },
     {
      "bin": 919,
@@ -76,7 +78,9 @@
      "patch-breach_60_minus_coarse_m": -12.6,
      "patch-breach_30_minus_coarse_m": -13.3,
      "lower-of-two_60_minus_coarse_m": -12.6,
-     "lower-of-two_30_minus_coarse_m": -13.3
+     "lower-of-two_30_minus_coarse_m": -13.3,
+     "fine_before_the_copy_test_m": 748.73,
+     "offset_before_the_copy_test_m": 18.0
     },
     {
      "bin": 920,
@@ -96,7 +100,9 @@
      "patch-breach_60_minus_coarse_m": -29.2,
      "patch-breach_30_minus_coarse_m": -29.2,
      "lower-of-two_60_minus_coarse_m": -29.2,
-     "lower-of-two_30_minus_coarse_m": -29.2
+     "lower-of-two_30_minus_coarse_m": -29.2,
+     "fine_before_the_copy_test_m": 744.19,
+     "offset_before_the_copy_test_m": 30.9
     },
     {
      "bin": 921,
@@ -116,7 +122,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 739.1,
+     "offset_before_the_copy_test_m": 19.3
     },
     {
      "bin": 922,
@@ -136,7 +144,9 @@
      "patch-breach_60_minus_coarse_m": -2.4,
      "patch-breach_30_minus_coarse_m": -2.4,
      "lower-of-two_60_minus_coarse_m": -2.4,
-     "lower-of-two_30_minus_coarse_m": -2.4
+     "lower-of-two_30_minus_coarse_m": -2.4,
+     "fine_before_the_copy_test_m": 736.27,
+     "offset_before_the_copy_test_m": 28.8
     },
     {
      "bin": 923,
@@ -156,7 +166,9 @@
      "patch-breach_60_minus_coarse_m": -0.8,
      "patch-breach_30_minus_coarse_m": 0.8,
      "lower-of-two_60_minus_coarse_m": -0.8,
-     "lower-of-two_30_minus_coarse_m": 0.8
+     "lower-of-two_30_minus_coarse_m": 0.8,
+     "fine_before_the_copy_test_m": 735.06,
+     "offset_before_the_copy_test_m": 47.6
     },
     {
      "bin": 924,
@@ -176,7 +188,9 @@
      "patch-breach_60_minus_coarse_m": -4.1,
      "patch-breach_30_minus_coarse_m": -3.2,
      "lower-of-two_60_minus_coarse_m": -4.1,
-     "lower-of-two_30_minus_coarse_m": -3.2
+     "lower-of-two_30_minus_coarse_m": -3.2,
+     "fine_before_the_copy_test_m": 733.94,
+     "offset_before_the_copy_test_m": 59.3
     },
     {
      "bin": 926,
@@ -196,7 +210,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 730.16,
+     "offset_before_the_copy_test_m": 38.1
     },
     {
      "bin": 927,
@@ -216,7 +232,9 @@
      "patch-breach_60_minus_coarse_m": -7.1,
      "patch-breach_30_minus_coarse_m": -7.8,
      "lower-of-two_60_minus_coarse_m": -7.1,
-     "lower-of-two_30_minus_coarse_m": -7.8
+     "lower-of-two_30_minus_coarse_m": -7.8,
+     "fine_before_the_copy_test_m": 728.06,
+     "offset_before_the_copy_test_m": 14.9
     },
     {
      "bin": 928,
@@ -236,7 +254,9 @@
      "patch-breach_60_minus_coarse_m": -0.9,
      "patch-breach_30_minus_coarse_m": -1.4,
      "lower-of-two_60_minus_coarse_m": -0.9,
-     "lower-of-two_30_minus_coarse_m": -1.4
+     "lower-of-two_30_minus_coarse_m": -1.4,
+     "fine_before_the_copy_test_m": 725.99,
+     "offset_before_the_copy_test_m": 9.0
     },
     {
      "bin": 929,
@@ -256,7 +276,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 728.27,
+     "offset_before_the_copy_test_m": 55.5
     },
     {
      "bin": 930,
@@ -276,7 +298,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 736.03,
+     "offset_before_the_copy_test_m": 58.1
     },
     {
      "bin": 931,
@@ -296,7 +320,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 785.97,
+     "offset_before_the_copy_test_m": 81.4
     }
    ]
   },
@@ -773,7 +799,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 1061.25,
+     "offset_before_the_copy_test_m": -55.3
     },
     {
      "bin": 790,
@@ -793,7 +821,9 @@
      "patch-breach_60_minus_coarse_m": -77.4,
      "patch-breach_30_minus_coarse_m": -77.4,
      "lower-of-two_60_minus_coarse_m": -81.7,
-     "lower-of-two_30_minus_coarse_m": -81.7
+     "lower-of-two_30_minus_coarse_m": -81.7,
+     "fine_before_the_copy_test_m": 1025.09,
+     "offset_before_the_copy_test_m": -22.4
     },
     {
      "bin": 791,
@@ -813,7 +843,9 @@
      "patch-breach_60_minus_coarse_m": -33.9,
      "patch-breach_30_minus_coarse_m": -27.9,
      "lower-of-two_60_minus_coarse_m": -38.5,
-     "lower-of-two_30_minus_coarse_m": -33.9
+     "lower-of-two_30_minus_coarse_m": -33.9,
+     "fine_before_the_copy_test_m": 993.39,
+     "offset_before_the_copy_test_m": -36.2
     },
     {
      "bin": 792,
@@ -833,7 +865,9 @@
      "patch-breach_60_minus_coarse_m": -30.0,
      "patch-breach_30_minus_coarse_m": -26.8,
      "lower-of-two_60_minus_coarse_m": -30.2,
-     "lower-of-two_30_minus_coarse_m": -28.6
+     "lower-of-two_30_minus_coarse_m": -28.6,
+     "fine_before_the_copy_test_m": 987.92,
+     "offset_before_the_copy_test_m": -28.1
     },
     {
      "bin": 793,
@@ -853,7 +887,9 @@
      "patch-breach_60_minus_coarse_m": -4.6,
      "patch-breach_30_minus_coarse_m": -4.6,
      "lower-of-two_60_minus_coarse_m": -7.0,
-     "lower-of-two_30_minus_coarse_m": -4.6
+     "lower-of-two_30_minus_coarse_m": -4.6,
+     "fine_before_the_copy_test_m": 977.88,
+     "offset_before_the_copy_test_m": -13.5
     },
     {
      "bin": 794,
@@ -873,7 +909,9 @@
      "patch-breach_60_minus_coarse_m": 3.9,
      "patch-breach_30_minus_coarse_m": 2.1,
      "lower-of-two_60_minus_coarse_m": 0.7,
-     "lower-of-two_30_minus_coarse_m": 1.1
+     "lower-of-two_30_minus_coarse_m": 1.1,
+     "fine_before_the_copy_test_m": 969.42,
+     "offset_before_the_copy_test_m": -7.1
     },
     {
      "bin": 795,
@@ -893,7 +931,9 @@
      "patch-breach_60_minus_coarse_m": 4.2,
      "patch-breach_30_minus_coarse_m": 4.2,
      "lower-of-two_60_minus_coarse_m": 4.2,
-     "lower-of-two_30_minus_coarse_m": 4.2
+     "lower-of-two_30_minus_coarse_m": 4.2,
+     "fine_before_the_copy_test_m": 966.03,
+     "offset_before_the_copy_test_m": -8.0
     },
     {
      "bin": 796,
@@ -913,7 +953,9 @@
      "patch-breach_60_minus_coarse_m": -0.4,
      "patch-breach_30_minus_coarse_m": -0.4,
      "lower-of-two_60_minus_coarse_m": -1.3,
-     "lower-of-two_30_minus_coarse_m": -1.3
+     "lower-of-two_30_minus_coarse_m": -1.3,
+     "fine_before_the_copy_test_m": 964.98,
+     "offset_before_the_copy_test_m": 5.3
     },
     {
      "bin": 797,
@@ -933,7 +975,9 @@
      "patch-breach_60_minus_coarse_m": -6.9,
      "patch-breach_30_minus_coarse_m": -7.6,
      "lower-of-two_60_minus_coarse_m": -8.5,
-     "lower-of-two_30_minus_coarse_m": -8.5
+     "lower-of-two_30_minus_coarse_m": -8.5,
+     "fine_before_the_copy_test_m": 963.51,
+     "offset_before_the_copy_test_m": 0.0
     },
     {
      "bin": 798,
@@ -953,7 +997,9 @@
      "patch-breach_60_minus_coarse_m": -6.8,
      "patch-breach_30_minus_coarse_m": -6.8,
      "lower-of-two_60_minus_coarse_m": -7.4,
-     "lower-of-two_30_minus_coarse_m": -7.4
+     "lower-of-two_30_minus_coarse_m": -7.4,
+     "fine_before_the_copy_test_m": 961.25,
+     "offset_before_the_copy_test_m": -20.8
     },
     {
      "bin": 799,
@@ -973,7 +1019,9 @@
      "patch-breach_60_minus_coarse_m": -24.4,
      "patch-breach_30_minus_coarse_m": -25.0,
      "lower-of-two_60_minus_coarse_m": -26.3,
-     "lower-of-two_30_minus_coarse_m": -26.3
+     "lower-of-two_30_minus_coarse_m": -26.3,
+     "fine_before_the_copy_test_m": 961.71,
+     "offset_before_the_copy_test_m": -27.0
     },
     {
      "bin": 800,
@@ -993,7 +1041,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 979.53,
+     "offset_before_the_copy_test_m": -59.0
     },
     {
      "bin": 801,
@@ -1013,7 +1063,9 @@
      "patch-breach_60_minus_coarse_m": null,
      "patch-breach_30_minus_coarse_m": null,
      "lower-of-two_60_minus_coarse_m": null,
-     "lower-of-two_30_minus_coarse_m": null
+     "lower-of-two_30_minus_coarse_m": null,
+     "fine_before_the_copy_test_m": 1016.48,
+     "offset_before_the_copy_test_m": -85.8
     }
    ]
   }

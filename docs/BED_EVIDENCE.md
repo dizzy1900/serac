@@ -44,12 +44,13 @@ stood, and the next evidence that could move it still needs the free NASA accoun
 
 - One scan stands over the gorge below km 45. The rule for it was written before anybody saw a height:
   it must fit the radar's ground on the slopes, to 3 m in height and 16 m sideways. It stands 3.7 m too
-  low and 15.9 m to the side, so it is refused. Whether the scan or the radar is off is not known.
-- The other three have too little radar ground under them to be checked, so they are refused too. None
-  lies over a place that matters for the choice.
+  low, so it is refused. It also seems to lie 15.9 m to the side, just inside the limit. Why is not known.
+- The other three have too little radar ground under them to be checked, so they are refused too. They
+  have no height at the river at any of the judged places.
 - **Even an accepted scan would have said nothing.** It reaches the river only between about km 47.3 and
-  48.1. Of the ten judged places under its outline it has heights at one stretch, km 47.4 to 47.6, and that one
-  lies beside mapped hydropower works, where the rules allow no finding.
+  48.1. Of the ten judged places under its outline it has heights at one stretch, km 47.4 to 47.6, and there
+  the rules allow no finding, because the map shows a hydropower tunnel in the rock beside the river. The rule
+  was made for dams and counts every hydropower work.
 - Its heights, looked at apart from the rules: near km 47.7 both beds lie a few metres above the lowest
   surface seen, and there the two beds are nearly the same. So that does not help you to choose either.
 - The data page and the public registry say the data are free to use (CC0); the report inside the
