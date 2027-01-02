@@ -1126,7 +1126,9 @@ numerics and says nothing on either question. Two things follow for a reader:
     the building here, and not from what was known. E, F and the three drawn valleys were new.
 12. **After the freeze and after the review the scoreboard was changed**: the noise case over five lengths and the flood's
     intervals read at half a metre were added, B1 prints the candidate's worst run apart, and the verdict counts B3 with
-    B4, a limit that was not measured and missing tests as obstacles. The candidate was not changed.
+    B4, a limit that was not measured and missing tests as obstacles. The candidate was not changed. The noise over five lengths
+    was run with the test's noise only; the held-back noise was run for one length, so H4 reads "none" on the held-back
+    side and means little there.
 
 ## 11. What stands in the way, in order
 
