@@ -199,7 +199,7 @@ def test_the_breaking_error_is_read_between_the_tried_ones() -> None:
 
 
 def test_the_errors_are_those_of_the_stored_records(record: dict[str, Any]) -> None:
-    _same(record["world_a"]["errors"], json.loads(json.dumps(fw.measured_errors()))
+    _same(record["world_a"]["errors"], json.loads(json.dumps(fw.measured_errors())))
 
 
 def test_by_the_ground_every_simulation_has_the_ground_s_error() -> None:
@@ -233,7 +233,7 @@ def test_never_left_out_draws_among_the_runs_that_arrived() -> None:
 
 
 def test_the_part_that_is_made_again_is_what_the_record_holds(record: dict[str, Any]) -> None:
-    _same(record["world_a"]["check"], json.loads(json.dumps(fw.check_part()))
+    _same(record["world_a"]["check"], json.loads(json.dumps(fw.check_part())))
 
 
 def test_without_an_error_the_forecast_keeps_its_promise(record: dict[str, Any]) -> None:
@@ -252,8 +252,8 @@ def test_without_an_error_the_forecast_keeps_its_promise(record: dict[str, Any])
 
 @pytest.mark.slow
 def test_the_sweep_and_the_widths_are_made_again(record: dict[str, Any]) -> None:
-    _same(record["world_a"]["sweep"], json.loads(json.dumps(fw.sweep_part()))
-    _same(record["world_a"]["width"], json.loads(json.dumps(fw.width_part()))
+    _same(record["world_a"]["sweep"], json.loads(json.dumps(fw.sweep_part())))
+    _same(record["world_a"]["width"], json.loads(json.dumps(fw.width_part())))
 
 
 def test_cells_of_the_page_against_values_read_from_the_record(record: dict[str, Any]) -> None:
@@ -293,7 +293,7 @@ def test_the_strips_were_run_with_the_draws_of_the_plan(record: dict[str, Any]) 
         volume, mu, xi = (float(x[row["index"]]) for x in drawn[row["strip"]])
         # The last digit of a drawn value differs between machines, so not exactly equal.
         assert (row["volume_m3"], row["mu"], row["xi"]) == pytest.approx((volume, mu, xi), rel=1e-9)
-    _same(record["world_b"]["summary"], json.loads(json.dumps(fw.strips_summary(rows)))
+    _same(record["world_b"]["summary"], json.loads(json.dumps(fw.strips_summary(rows))))
 
 
 def test_the_library_on_the_strips_is_of_the_registered_size_and_its_summary_is_remade(
