@@ -19,6 +19,7 @@ A new run of the detector stage read the newest 50,000 records of all streams to
 - Reading a full topic of 100,000 records took 4.7 s on the bus in memory, on a loaded computer. With a real Redis it was not measured.
 - The sign of life of the detector claims no more than the detector's own buffer holds since its last hole. Before, a station whose clock drifted could be called unbroken while the buffer had just been emptied.
 - The first version of point 2 skipped a copy for ever. A second agent showed that this lost a detection that `main` would have made.
+- A later review ran 1,200 made-up sequences with late, repeated and missing records through a detector that was started again at random moments and through one that never was. Three differed: a copy can fire again without a new detection being sent, and a new run did not know that it had. After two mends 3,600 sequences gave the same detections. Each fault has a test.
 - A record that overlaps another without being the same one is still taken as a hole, as before.
 - A stream whose records the bus has trimmed starts with an empty buffer. The chain then calls it blind until a minute of it has come.
 - Resuming a trial starts the feed again, which asks its servers for what it missed.

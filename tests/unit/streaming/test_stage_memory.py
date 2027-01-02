@@ -102,6 +102,36 @@ def test_a_copy_that_comes_long_after_a_restart_gives_no_second_detection(
     assert len(detections(bus)) == before
 
 
+def test_a_new_run_knows_that_a_copy_fired_although_nothing_was_sent(bus: MessageBus) -> None:
+    """A late record empties the buffer, then a copy of the newest one fires again. Its detection
+    is on the bus already, so none is sent, but the five minutes of quiet begin anew."""
+    newest, following = envelopes(T0, 2, record_s=90.0, keys=(A,), first=10)
+    (late,) = envelopes(T0, 1, record_s=90.0, keys=(A,))
+    publish(bus, [newest, late, copy(newest, 1)])
+    run(bus, DetectorStub())
+    before = [d.detection_id for d in detections(bus)]
+    assert len(before) == 2  # the first record and the late one; the copy says nothing new
+    publish(bus, [following])
+    run(bus, DetectorStub())
+    assert [d.detection_id for d in detections(bus)] == before
+
+
+@pytest.mark.parametrize("restarted", [False, True])
+def test_a_copy_that_only_touches_the_buffer_is_taken_alike_by_an_old_and_a_new_run(
+    bus: MessageBus, restarted: bool
+) -> None:
+    """The buffer begins where the record of the copy ends, so it does not hold that record."""
+    older, newer = envelopes(T0, 2, record_s=90.0, keys=(A,), first=10)
+    (late,) = envelopes(T0, 1, record_s=90.0, keys=(A,))
+    detector = DetectorStub()
+    publish(bus, [older, newer, late, copy(newer, 1)])
+    run(bus, detector)
+    publish(bus, [copy(older, 2)])
+    last = DetectorStub() if restarted else detector
+    run(bus, last)
+    assert last.repeated == 0
+
+
 def test_the_same_message_handled_again_says_the_same(bus: MessageBus) -> None:
     """A try that fails after the detector has decided may not lose the detection at the next."""
     publish(bus, envelopes(T0, 12, keys=(A,)))

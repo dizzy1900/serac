@@ -112,6 +112,10 @@ def _order(message_id: str) -> tuple[int, ...]:
     return tuple(int(part) for part in message_id.split("-"))
 
 
+def _detection_id(stream: str, end_utc: datetime) -> str:
+    return f"{DETECTOR_NAME}/{stream}/{end_utc.isoformat()}"
+
+
 def _said(envelope: Envelope[BaseModel]) -> tuple[str | None, str] | None:
     payload = envelope.payload
     if isinstance(payload, DetectionCandidate):
@@ -227,7 +231,8 @@ class DetectorStub(Stage):
         if state is None or _identity(chunk, run) not in self._taken.get(chunk.sncl.key, {}):
             return False
         slack = timedelta(seconds=self.config.gap_tolerance_samples / state.sampling_rate_hz)
-        return state.start_utc - slack <= chunk.end_time_utc <= state.end_utc + slack
+        # One that ends where the buffer begins is not in it. A new run would not know it either.
+        return state.start_utc <= chunk.end_time_utc <= state.end_utc + slack
 
     def held_since(self, envelope: Envelope[BaseModel]) -> datetime | None:
         chunk = envelope.payload
@@ -284,11 +289,13 @@ class DetectorStub(Stage):
             for e in bus.pending_entries(self.input_topic, self.group, count=PENDING_AT_MOST)
         }
         fired: dict[str, DetectionCandidate] = {}
+        said: set[tuple[str | None, str]] = set()
         for stored in all_of(bus, topics.DETECTIONS):
             if stored.envelope is not None and stored.envelope.causation_id is not None:
                 payload = stored.envelope.payload
                 if isinstance(payload, DetectionCandidate) and payload.detector == DETECTOR_NAME:
                     fired[stored.envelope.causation_id] = payload
+                    said.add((stored.envelope.replay_run_id, payload.detection_id))
         # A record that was given up may be one that kills whoever reads it.
         given_up = {d.message_id for d in bus.dead_letters(self.input_topic, count=GIVEN_UP_LOOK)}
         keep_s = self.config.buffer_seconds + max(
@@ -347,6 +354,12 @@ class DetectorStub(Stage):
                     continue
                 if (detection := fired.get(cause)) is not None:
                     state.last_fired_utc = detection.detected_at_stream_utc
+                elif (run, _detection_id(chunk.sncl.key, state.end_utc)) in said:
+                    # Another copy of this record fired. This one may have done so too, unheard,
+                    # because its detection was on the bus: only the rule can tell.
+                    measured = self._measure(state)
+                    if measured is not None and measured[3]:
+                        state.last_fired_utc = state.end_utc
         for detection in in_hand:  # published, and not yet acknowledged
             if found := self._channels.get(detection.sncl.key):
                 found.last_fired_utc = detection.detected_at_stream_utc
@@ -357,6 +370,25 @@ class DetectorStub(Stage):
         return self._sent.number(bus, envelope)
 
     # --- stage ------------------------------------------------------------------------------
+
+    def _measure(self, state: _ChannelState) -> tuple[float, float, float, bool] | None:
+        """The two energies, their ratio and whether the placeholder fires on this buffer. None
+        while the buffer holds too little."""
+        if state.samples.size / state.sampling_rate_hz < self.config.min_fill_seconds:
+            return None
+        lp, sp, ratio = lp_sp_ratio(
+            state.samples,
+            state.sampling_rate_hz,
+            lp_band=self.config.lp_band_hz,
+            sp_band=self.config.sp_band_hz,
+        )
+        in_cooldown = (
+            state.last_fired_utc is not None
+            and (state.end_utc - state.last_fired_utc).total_seconds()
+            < self.config.cooldown_seconds
+        )
+        fires = bool(np.isfinite(ratio) and ratio > self.config.threshold and not in_cooldown)
+        return lp, sp, ratio, fires
 
     def evaluate(self, chunk: SeismicTrace, run: str | None = None) -> DetectionCandidate | None:
         """Ingest one chunk; return a candidate when the placeholder fires."""
@@ -371,21 +403,9 @@ class DetectorStub(Stage):
             return None
         state = self._append(chunk, decode_samples(chunk))
         self._remember(chunk, run)
-        filled_s = state.samples.size / state.sampling_rate_hz
-        if filled_s < self.config.min_fill_seconds:
+        if (measured := self._measure(state)) is None:
             return None
-        lp, sp, ratio = lp_sp_ratio(
-            state.samples,
-            state.sampling_rate_hz,
-            lp_band=self.config.lp_band_hz,
-            sp_band=self.config.sp_band_hz,
-        )
-        in_cooldown = (
-            state.last_fired_utc is not None
-            and (state.end_utc - state.last_fired_utc).total_seconds()
-            < self.config.cooldown_seconds
-        )
-        fired = bool(np.isfinite(ratio) and ratio > self.config.threshold and not in_cooldown)
+        lp, sp, ratio, fired = measured
         self.history.append(
             RatioSample(
                 sncl=chunk.sncl.key,
@@ -405,7 +425,7 @@ class DetectorStub(Stage):
         self.detections += 1
         nyquist = state.sampling_rate_hz / 2
         return DetectionCandidate(
-            detection_id=f"{DETECTOR_NAME}/{chunk.sncl.key}/{state.end_utc.isoformat()}",
+            detection_id=_detection_id(chunk.sncl.key, state.end_utc),
             sncl=Sncl.model_validate(chunk.sncl.model_dump()),
             detector=DETECTOR_NAME,
             detector_version=DETECTOR_VERSION,
