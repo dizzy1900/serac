@@ -33,6 +33,10 @@ bound is about four times its early bound, and a solver that is 20 % late everyw
 of the time where it says 5 %. What counts is not the size of the error against the width of the whole spread. It is
 how many truths lie just inside the bound, and there are many.
 
+**Real runs on two made-up strips say the same, a little more sharply.** Their spread was half as wide in the logarithm
+as the cheap world's. With a library of the registered size, at the one station where the 30 m runs are 10 % late in
+the mean, 9 of 71 truths came before the early bound where 3.5 are promised (section 10).
+
 1. **Where the promise breaks.** With one error everywhere, the early bound is strained (missed more than 8 % of the
    time) from a lateness of about 8 % and broken (more than 10 %) from about 13 %, for the whole range. For a volume
    class within a friction regime, the narrowest selection that is published, it is strained from about 6 % and broken
@@ -42,8 +46,8 @@ how many truths lie just inside the bound, and there are many.
    of a common lateness of 20 % leaves 9.3 %. Section 4.
 3. **The recorded errors are held by bed and by place of the grid, not by simulation.** On the two strips of world (b) the
    scatter of the error between draws is 0.02 to 0.11 in the logarithm, beside means of 3 % early to 17 % late
-   (section 10); that is what was measured, and it does not settle the matter for valleys. And even read as noise, their mean is not zero: in a valley with sides
-   along the grid the early bound at 30 m cells is missed 15 % of the time whichever way the error is laid on. Section 5.
+   (section 10); that is what was measured, and it does not settle the matter for valleys. And even read as noise,
+   their mean is not zero: in a valley with sides along the grid the early bound at 30 m cells is missed 15 % of the time whichever way the error is laid on. Section 5.
 4. **By kind of ground, with the errors as recorded** (whole range, last place of a valley of 6 to 12 reaches; section 5):
 
    | Ground | Registered forecast: 60 m with the grid allowance | 30 m cells, no allowance |
