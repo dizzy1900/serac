@@ -406,7 +406,9 @@ def predictions(data: Record) -> None:
         ("L6", "friction moves Blackfoot by 30 points or more", l6),
         ("L7", "inflow moves Teton by over 30 points, Shelley by under 10", l7),
     ):
-        row(name, text, judge(120), judge(60))
+        row(name, text, *(judge(c) if "middle" in sizes[c] else "no run" for c in (120, 60)))
+    if any("middle" not in sizes[c] for c in (120, 60)):
+        return
     row("L8", "120 m later than 60 m at Shelley by over 10 %", l8(), "")
     row("L9", "unfilled ground: Idaho Falls later by over 20 %", l9(120), l9(60))
     row("L10", "peak at Shelley too large by 10 to 60 %", l10(120), l10(60))
