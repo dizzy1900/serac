@@ -1,0 +1,236 @@
+{
+ "solver": "serac-swe-voellmy v0.7.0",
+ "not_ravaflow": true,
+ "written_by": "an AI agent; no person has reviewed it",
+ "plan": "reports/runout/MEASURED_FLOWS_PLAN.md",
+ "case": "W1, Malpasset 1959. Ground: TELEMAC's example mesh, not committed",
+ "measured": {
+  "interval_s": {
+   "A to B": 1140.0,
+   "A to C": 1320.0
+  },
+  "A_s": 100.0,
+  "highest_depth_m": {
+   "S6": 40.3,
+   "S7": 14.6,
+   "S8": 24.0,
+   "S9": 12.8,
+   "S10": 11.8,
+   "S11": 8.3,
+   "S12": 10.1,
+   "S13": 6.8,
+   "S14": 5.4
+  }
+ },
+ "run": {
+  "cell_m": 30.0,
+  "strickler": 40.0,
+  "at_depth_m": 10.0,
+  "xi": 3447.1,
+  "grid_turned_degrees": 0.0,
+  "cells": 57597,
+  "reservoir_volume_m3": 48993711,
+  "points": {
+   "A": {
+    "arrival_s": 93.8,
+    "arrival_above_0.5m_s": 124.6,
+    "earliest_and_latest_arrival_around_s": [
+     78.8,
+     184.2
+    ],
+    "highest_depth_m": 18.19,
+    "highest_depth_around_m": [
+     14.73,
+     19.97
+    ],
+    "time_of_highest_s": 930.0,
+    "cell_ground_m": 37.15,
+    "mesh_ground_m": 38.51
+   },
+   "B": {
+    "arrival_s": 1120.4,
+    "arrival_above_0.5m_s": 1509.9,
+    "earliest_and_latest_arrival_around_s": [
+     988.3,
+     1510.5
+    ],
+    "highest_depth_m": 0.64,
+    "highest_depth_around_m": [
+     0.17,
+     1.76
+    ],
+    "time_of_highest_s": 1857.1,
+    "cell_ground_m": 13.0,
+    "mesh_ground_m": 12.77
+   },
+   "C": {
+    "arrival_s": 1132.8,
+    "arrival_above_0.5m_s": 1148.2,
+    "earliest_and_latest_arrival_around_s": [
+     1111.0,
+     1219.2
+    ],
+    "highest_depth_m": 5.11,
+    "highest_depth_around_m": [
+     2.68,
+     6.13
+    ],
+    "time_of_highest_s": 1978.3,
+    "cell_ground_m": 7.08,
+    "mesh_ground_m": 7.17
+   },
+   "S6": {
+    "arrival_s": 10.1,
+    "arrival_above_0.5m_s": 10.9,
+    "earliest_and_latest_arrival_around_s": [
+     8.1,
+     12.0
+    ],
+    "highest_depth_m": 37.1,
+    "highest_depth_around_m": [
+     25.37,
+     39.51
+    ],
+    "time_of_highest_s": 226.5,
+    "cell_ground_m": 45.38,
+    "mesh_ground_m": 44.01
+   },
+   "S7": {
+    "arrival_s": 93.0,
+    "arrival_above_0.5m_s": 95.0,
+    "earliest_and_latest_arrival_around_s": [
+     89.4,
+     96.6
+    ],
+    "highest_depth_m": 21.89,
+    "highest_depth_around_m": [
+     19.29,
+     22.25
+    ],
+    "time_of_highest_s": 766.5,
+    "cell_ground_m": 34.32,
+    "mesh_ground_m": 34.16
+   },
+   "S8": {
+    "arrival_s": 177.8,
+    "arrival_above_0.5m_s": 180.8,
+    "earliest_and_latest_arrival_around_s": [
+     172.7,
+     182.9
+    ],
+    "highest_depth_m": 21.66,
+    "highest_depth_around_m": [
+     15.95,
+     21.66
+    ],
+    "time_of_highest_s": 727.1,
+    "cell_ground_m": 30.14,
+    "mesh_ground_m": 30.06
+   },
+   "S9": {
+    "arrival_s": 252.6,
+    "arrival_above_0.5m_s": 262.7,
+    "earliest_and_latest_arrival_around_s": [
+     249.2,
+     284.2
+    ],
+    "highest_depth_m": 19.1,
+    "highest_depth_around_m": [
+     13.96,
+     19.64
+    ],
+    "time_of_highest_s": 785.9,
+    "cell_ground_m": 28.98,
+    "mesh_ground_m": 28.95
+   },
+   "S10": {
+    "arrival_s": 417.1,
+    "arrival_above_0.5m_s": 423.5,
+    "earliest_and_latest_arrival_around_s": [
+     410.7,
+     424.8
+    ],
+    "highest_depth_m": 13.81,
+    "highest_depth_around_m": [
+     12.47,
+     16.17
+    ],
+    "time_of_highest_s": 1127.4,
+    "cell_ground_m": 22.76,
+    "mesh_ground_m": 21.64
+   },
+   "S11": {
+    "arrival_s": 561.5,
+    "arrival_above_0.5m_s": 565.9,
+    "earliest_and_latest_arrival_around_s": [
+     556.6,
+     568.1
+    ],
+    "highest_depth_m": 8.29,
+    "highest_depth_around_m": [
+     5.87,
+     8.29
+    ],
+    "time_of_highest_s": 1605.8,
+    "cell_ground_m": 16.92,
+    "mesh_ground_m": 18.14
+   },
+   "S12": {
+    "arrival_s": 767.0,
+    "arrival_above_0.5m_s": 771.6,
+    "earliest_and_latest_arrival_around_s": [
+     762.9,
+     776.2
+    ],
+    "highest_depth_m": 5.62,
+    "highest_depth_around_m": [
+     3.78,
+     5.79
+    ],
+    "time_of_highest_s": 1526.2,
+    "cell_ground_m": 11.76,
+    "mesh_ground_m": 11.59
+   },
+   "S13": {
+    "arrival_s": 898.1,
+    "arrival_above_0.5m_s": 903.8,
+    "earliest_and_latest_arrival_around_s": [
+     889.1,
+     927.6
+    ],
+    "highest_depth_m": 10.58,
+    "highest_depth_around_m": [
+     7.28,
+     13.66
+    ],
+    "time_of_highest_s": 1806.3,
+    "cell_ground_m": 6.1,
+    "mesh_ground_m": 3.08
+   },
+   "S14": {
+    "arrival_s": 1153.2,
+    "arrival_above_0.5m_s": 1193.1,
+    "earliest_and_latest_arrival_around_s": [
+     1139.3,
+     1161.2
+    ],
+    "highest_depth_m": 4.13,
+    "highest_depth_around_m": [
+     3.62,
+     4.71
+    ],
+    "time_of_highest_s": 1956.5,
+    "cell_ground_m": 8.17,
+    "mesh_ground_m": 8.08
+   }
+  },
+  "wall_with_setup_s": 256.1,
+  "steps": 4752,
+  "simulated_s": 2400.0,
+  "wall_s": 256.1,
+  "mass_error_relative": 3.0884383783117067e-16,
+  "flags": [
+   "stopped at max_time_s"
+  ]
+ }
+}

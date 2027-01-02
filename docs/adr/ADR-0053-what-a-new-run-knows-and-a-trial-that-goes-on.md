@@ -2,6 +2,7 @@
 
 - Status: **Proposed.** It is built, and nobody is bound to it. No person has reviewed it.
 - Date: 2027-01-01. Written by an AI agent. It changes point 2 and point 3 of ADR-0049.
+- Later [ADR-0056](ADR-0056-late-twice-sent-and-overlapping-records.md) changed how a record that does not fit on is treated (point 2), and how far a new run reads back.
 
 ## Context
 

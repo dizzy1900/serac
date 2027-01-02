@@ -31,6 +31,7 @@ GEOID_FILES = (
     "data/raw/river_levels/geoid/us_nga_egm08_25_window.tif",
     "data/fixtures/geoid/us_nga_egm08_25_window.tif",
 )
+BOX = (84.9, 27.73, 85.54, 28.4)
 WORKS_FILE = "data/fixtures/osm/lhende-khola-trishuli_works_as_of_2026-08-25.json"
 EVENT_DAY = "2026-08-26"
 CELL_M = (7.5, 8.5)
@@ -969,7 +970,7 @@ def run(
     geoid = Geoid.of(repo)
     frame = load_frame(repo / "data" / "aoi" / rules.AOI, rules.EPSG)
     ground = real_ground(repo, args.work, geoid)
-    sources = real_sources(repo, args.dem, (84.9, 27.73, 85.54, 28.4))
+    sources = real_sources(repo, args.dem, BOX)
     works = load_works(repo, frame)
     by_unit: dict[str, list[Path]] = defaultdict(list)
     for p in paths:
@@ -988,9 +989,7 @@ def run(
         sys.modules.setdefault("bed_evidence_windows", sys.modules[__name__])
         points = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(points)
-        window = points.scan_window(
-            np.loadtxt(p, usecols=(0, 1, 2)), p.stem, geoid, epsg=rules.EPSG
-        )
+        window = points.read_scan(p, geoid, epsg=rules.EPSG)
         units.append(read_unit([window], ground, frame, sources, epsg=rules.EPSG, scan=True))
     return {
         "windows_held": len(paths),

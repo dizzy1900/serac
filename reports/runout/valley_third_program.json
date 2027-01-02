@@ -1,0 +1,215 @@
+{
+ "provenance": "simulated",
+ "generator": "scripts/runout_valley_third.py",
+ "note": "Made-up valleys; no Langtang arrival or reach was read, no event was run, and nothing is r.avaflow. An AI agent wrote the program during a review; no person has reviewed it. 'on_an_endless_mesh_s' goes on from three meshes as if each halving shrank the change by the same share: an estimate and no result.",
+ "stations_m": [
+  1800.0,
+  2700.0,
+  3600.0,
+  4500.0
+ ],
+ "runs": [
+  {
+   "valley": "A",
+   "across_m": 4.0,
+   "along_m": 16.0,
+   "arrival_s": [
+    28.72,
+    87.41,
+    147.81,
+    209.24
+   ],
+   "steps": 2351,
+   "mass_error": -1.1102230246251565e-16
+  },
+  {
+   "valley": "A",
+   "across_m": 2.0,
+   "along_m": 8.0,
+   "arrival_s": [
+    30.57,
+    90.46,
+    151.07,
+    212.61
+   ],
+   "steps": 4885,
+   "mass_error": 0.0
+  },
+  {
+   "valley": "A",
+   "across_m": 1.0,
+   "along_m": 4.0,
+   "arrival_s": [
+    31.82,
+    92.32,
+    153.05,
+    214.66
+   ],
+   "steps": 9959,
+   "mass_error": 0.0
+  },
+  {
+   "valley": "B",
+   "across_m": 2.0,
+   "along_m": 8.0,
+   "arrival_s": [
+    27.57,
+    83.04,
+    141.51,
+    199.9
+   ],
+   "steps": 5256,
+   "mass_error": 2.220446049250313e-16
+  },
+  {
+   "valley": "B",
+   "across_m": 1.0,
+   "along_m": 4.0,
+   "arrival_s": [
+    28.33,
+    84.33,
+    142.94,
+    201.24
+   ],
+   "steps": 10739,
+   "mass_error": 0.0
+  },
+  {
+   "valley": "B",
+   "across_m": 0.5,
+   "along_m": 2.0,
+   "arrival_s": [
+    28.88,
+    85.17,
+    143.85,
+    202.1
+   ],
+   "steps": 21744,
+   "mass_error": 2.220446049250313e-16
+  },
+  {
+   "valley": "C",
+   "across_m": 3.0,
+   "along_m": 12.0,
+   "arrival_s": [
+    27.29,
+    82.74,
+    140.54,
+    198.62
+   ],
+   "steps": 3245,
+   "mass_error": 2.220446049250313e-16
+  },
+  {
+   "valley": "C",
+   "across_m": 1.5,
+   "along_m": 6.0,
+   "arrival_s": [
+    28.48,
+    84.75,
+    142.77,
+    200.72
+   ],
+   "steps": 6685,
+   "mass_error": -2.220446049250313e-16
+  },
+  {
+   "valley": "C",
+   "across_m": 0.75,
+   "along_m": 3.0,
+   "arrival_s": [
+    29.32,
+    86.04,
+    144.14,
+    202.13
+   ],
+   "steps": 13604,
+   "mass_error": -2.220446049250313e-16
+  },
+  {
+   "valley": "D",
+   "across_m": 2.0,
+   "along_m": 8.0,
+   "arrival_s": [
+    34.9,
+    91.93,
+    145.02,
+    200.3
+   ],
+   "steps": 4279,
+   "mass_error": 2.220446049250313e-16
+  },
+  {
+   "valley": "D",
+   "across_m": 1.0,
+   "along_m": 4.0,
+   "arrival_s": [
+    36.19,
+    93.37,
+    146.36,
+    201.74
+   ],
+   "steps": 8663,
+   "mass_error": 0.0
+  },
+  {
+   "valley": "D",
+   "across_m": 0.5,
+   "along_m": 2.0,
+   "arrival_s": [
+    36.91,
+    94.17,
+    147.06,
+    202.53
+   ],
+   "steps": 17654,
+   "mass_error": 0.0
+  }
+ ],
+ "at_4500_m": [
+  {
+   "valley": "A",
+   "third_program_s": [
+    209.24,
+    212.61,
+    214.66
+   ],
+   "second_program_finest_s": 217.144,
+   "finest_over_second_percent": -1.14,
+   "on_an_endless_mesh_s": 217.8
+  },
+  {
+   "valley": "B",
+   "third_program_s": [
+    199.9,
+    201.24,
+    202.1
+   ],
+   "second_program_finest_s": 203.26,
+   "finest_over_second_percent": -0.57,
+   "on_an_endless_mesh_s": 203.6
+  },
+  {
+   "valley": "C",
+   "third_program_s": [
+    198.62,
+    200.72,
+    202.13
+   ],
+   "second_program_finest_s": 203.857,
+   "finest_over_second_percent": -0.85,
+   "on_an_endless_mesh_s": 205.0
+  },
+  {
+   "valley": "D",
+   "third_program_s": [
+    200.3,
+    201.74,
+    202.53
+   ],
+   "second_program_finest_s": 203.445,
+   "finest_over_second_percent": -0.45,
+   "on_an_endless_mesh_s": 203.5
+  }
+ ]
+}

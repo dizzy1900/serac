@@ -13,7 +13,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -31,6 +31,8 @@ from serac.streaming.life_numbers import CLOCKS_APART_S, SIGN_EVERY_S
 logger = logging.getLogger(__name__)
 
 MAX_TROUBLE_CHARS = 300
+FLAT_KEPT = 64
+"""Of each stream, so many flat records are kept in mind."""
 
 
 GAP_SAMPLES = 1.5
@@ -48,6 +50,11 @@ class _Taken:
     end: datetime | None = None
     """Of the last record, which need not be the newest."""
     since: datetime | None = None
+    first: datetime | None = None
+    """Start of the first record of this run of the link. It claims nothing older."""
+    flat: list[tuple[datetime, datetime]] = field(default_factory=list)
+    """Start and end of the records that were flat, also of any dated ahead. Nothing is claimed
+    over them."""
 
 
 def _is_flat(chunk: SeismicTrace) -> bool:
@@ -89,33 +96,53 @@ class Teller:
         self._streams: dict[str, _Taken] = {}
         self._stuck: str | None = None
 
-    def took(self, envelope: Envelope[BaseModel], held_since: datetime | None = None) -> None:
-        """The link has finished this message. `held_since` is since when the stage itself holds
-        that stream without a hole; no more than that is claimed. Of a replay or of made-up
-        signal nothing is noted: nobody has heard a station by it."""
+    def took(
+        self,
+        envelope: Envelope[BaseModel],
+        held: Callable[[datetime], datetime | None] | None = None,
+    ) -> None:
+        """The link has finished this message. `held` is given by a stage that holds signal: since
+        when it holds the stream without a hole up to a time. Then that is what is claimed, so
+        that a copy or a late record that the stage put in its place breaks nothing. Of a replay
+        or of made-up signal nothing is noted: nobody has heard a station by it."""
         if envelope.replay_run_id is not None:
             return
         self._last_input = self._now()
         chunk = envelope.payload
         if isinstance(chunk, SeismicTrace) and chunk.provenance.source is TraceSource.seedlink:
-            self._took_signal(chunk)
-            taken = self._streams[chunk.sncl.key]
-            if held_since is not None and taken.since is not None:
-                taken.since = max(taken.since, held_since)
+            self._took_signal(chunk, held)
 
-    def _took_signal(self, chunk: SeismicTrace) -> None:
+    def _took_signal(
+        self, chunk: SeismicTrace, held: Callable[[datetime], datetime | None] | None
+    ) -> None:
         taken = self._streams.setdefault(chunk.sncl.key, _Taken(None, self._steady()))
         start, end = chunk.start_time_utc, chunk.end_time_utc
         sample = timedelta(seconds=1 / chunk.sampling_rate_hz)
-        if _is_flat(chunk) or end > self._now() + timedelta(seconds=CLOCKS_APART_S):
+        future = end > self._now() + timedelta(seconds=CLOCKS_APART_S)
+        flat = _is_flat(chunk)
+        if flat:
+            taken.flat = [*taken.flat[-(FLAT_KEPT - 1) :], (start, end)]
+        if future or flat:
             taken.end = taken.since = None
             return
-        if taken.end is None or abs(start - taken.end - sample) > GAP_SAMPLES * sample:
-            taken.since = None
-        taken.end = end
-        if taken.newest is None or end > taken.newest:
-            taken.since = taken.since or start
+        if held is None:
+            if taken.end is None or abs(start - taken.end - sample) > GAP_SAMPLES * sample:
+                taken.since = None
+            taken.end = end
+            if taken.newest is None or end > taken.newest:
+                taken.since = taken.since or start
+            self.heard(chunk.sncl.key, end)
+            return
+        taken.first = taken.first or start
         self.heard(chunk.sncl.key, end)
+        newest = taken.newest or end
+        since = held(newest)
+        if since is not None:
+            since = max(since, taken.first)
+            for flat_start, flat_end in taken.flat:
+                if flat_start <= newest:
+                    since = max(since, flat_end + sample)
+        taken.since = None if since is None or since > newest else since
 
     def heard(self, stream: str, newest: datetime | None) -> None:
         """`newest` is the end of the newest record taken, and None if there never was one."""

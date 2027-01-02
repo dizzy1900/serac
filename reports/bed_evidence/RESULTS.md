@@ -11,6 +11,9 @@ No arrival time and no reach was read, computed or written.
 
 ## 1. The result
 
+> **Later the same day the laser scans were fetched and refused by their rule; nothing in this section
+> changes by it. Sections 1 and 5 tell the state before that; section 14 tells what came.**
+
 **No height of a finer model could be compared with a river bed. Every place is `null`, every
 barrier is `unknown`, and no bed is recommended.**
 
@@ -446,3 +449,217 @@ the right direction. The shifts were found to 0.2 m.
 The token went to NASA's hosts only. Seven altered forms are not recognised, such as hexadecimal,
 encoded twice, or half a token. They cannot reach the ledger by the ways known, because nothing that a
 server writes is kept. With a real token nothing was tried.
+
+## 14. The laser scans from the ground
+
+Done on 1 January 2027 by an AI agent (Claude Opus 5.6); no person has reviewed it. What would be asked
+was pushed before a scan was fetched ([`PLAN.md`](PLAN.md), Amendment 4, commit `d4cc9ae`), and so was
+the code that reads and judges them (`8bec7b5`, `scripts/bed_evidence_scan.py`). The record is
+[`scan.json`](scan.json). No rule was changed after a height was seen.
+
+### The result by the plan
+
+**All four scans are refused by the rule that was written for them (A3.14). No place gets a finding: all
+115 stay `null`, all nine barriers `unknown`, and no bed is recommended.**
+
+| Scan | Radar cells | Up (m) | Sideways (m) | By the rule |
+|---|---|---|---|---|
+| betrawahti_lidar_UTM_45N | under 200 |  |  | refused: too few radar cells under the scan to check where it lies |
+| syabru_landslide1_lidar_UTM_45N | under 200 |  |  | refused: too few radar cells under the scan to check where it lies |
+| syabru_landslide2_lidar_UTM_45N | under 200 |  |  | refused: too few radar cells under the scan to check where it lies |
+| trisuli_lidar_full_scene_UTM_45N | 764 | -3.68 | 15.9 | refused: the scan does not lie where the radar has the slopes |
+
+"Radar cells" are the cells that could check a scan: at least 200 are needed, more than 300 m from the
+river. "Up" may be 3 m either way, "sideways" 16 m.
+
+- **Gorge scan.** It stands 3.7 m lower than the radar's ground: that refuses it. It also seems shifted to
+  the west-south-west by 15.9 m, a hair inside the limit. Which limit breaks depends on the cells taken: on the
+  western, eastern, southern and northern half of them, fitted for information, the sideways shift is 17 to
+  24 m and the height -5.1 to -0.4 m. At least one of the two limits breaks each time.
+- **The check uses less ground than the rule names.** The code knows the distance from the river only within
+  1.5 km of it, and takes no radar cell beyond; that was so before the scan came. With all cells the refuting
+  agent found -7.6 m and 16.1 m, a firmer refusal. It was left as it is.
+- **Who is off is not known.** The refuting agent found the scan 12 to 18 m west against GLO-30, and against
+  SRTM and AW3D30 as well, which speaks against the radar as the cause. What is left: the scan's own survey, or
+  the view of a scanner that sees trees and cliffs from one side. The height may also have changed: slopes came
+  down in the earthquake of 2015. The rule only says that the place of this scan could not be confirmed.
+
+### The height reference
+
+| Step | Source | Value |
+|---|---|---|
+| What the file's heights mean | data page: "Vertical: WGS 84 Ellipsoid"; survey report: "Vertical: WGS1984" | height above the ellipsoid |
+| Horizontal | data page, report and the file's own header | UTM zone 45N, EPSG 32645 |
+| EGM2008 geoid above the ellipsoid in the gorge (28.09 N, 85.20 E) | PROJ grid `us_nga_egm08_25.tif` | -39.03 m |
+| So | height above EGM2008 = height above the ellipsoid + 39.03 m | the scan's numbers go **up** |
+| Does it fit? | against the radar's slopes | -3.7 m. Without the step it would be about -43 m |
+
+So the documents are right about the ellipsoid. No mix-up of height references explains the 3.7 m.
+
+### Place by place
+
+The words are those of Amendment 4. Because the scan is refused, the table stands **apart from the
+plan**, and its words are in inverted commas. Here they say the same as the plan does: nothing.
+
+| Place | Pieces | Read | Floor seen | `patch-breach` | `lower-of-two` |
+|---|---|---|---|---|---|
+| beds differ km 48.18 to 48.36 | 3 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of patch-breach km 46.14 to 46.38 | 4 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of patch-breach km 47.4 to 47.58 | 3 | 3 | 0 | "silent": read only beside mapped works, where nothing is judged | "silent": read only beside mapped works, where nothing is judged |
+| cut of lower-of-two km 45.84 to 46.44 | 10 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of lower-of-two km 47.16 to 47.34 | 3 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of lower-of-two km 47.4 to 47.58 | 3 | 3 | 0 | "silent": read only beside mapped works, where nothing is judged | "silent": read only beside mapped works, where nothing is judged |
+| cut of lower-of-two km 48.18 to 48.42 | 4 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of lower-of-two km 48.54 to 48.72 | 3 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of lower-of-two km 49.02 to 49.26 | 4 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+| cut of lower-of-two km 49.5 to 49.98 | 8 | 0 | 0 | "silent": nothing was read here | "silent": nothing was read here |
+
+Of the Syabrubesi scans, the first has its outline over the first 60 m of the cut of `patch-breach` at
+km 31.38 to 32.16 and read nothing there; the second lies off the river. The Betrawati scan lies over
+km 55.0 to 56.0, where nothing is judged.
+
+**The scan agrees with neither bed, contradicts neither, and is silent at all ten places.** Two reasons
+are new, and both were missed when the places were listed:
+
+- **The outline was misleading.** By the data page it is a box of 5.9 by 5.2 km, held open by distant
+  slopes. Within 90 m of the river the scan has heights only at about km 47.3 to 48.1, and not on the
+  river itself in most of that. At eight of the ten places, `beds differ km 48.18 to 48.36` among them, it
+  read nothing at all.
+- **Mapped works close the stretch.** Km 47.34 to 48.78 lies near "Upper Trishuli-3 Hydropower Project" and
+  a mapped bridge, and the plan gives no finding beside works (A3.7). In the map these works are two stretches of an underground tunnel,
+  laid by the middle of their outline 275 and 456 m from the river; no dam or weir is mapped here. The rule
+  counts any hydropower way, so **no finer data of any kind can
+  get a finding at km 48.18 to 48.36**, the one place here where the beds differ by more than 15 m (gap 321).
+
+### Not by the plan: what the heights look like
+
+**This is no evidence by the plan and was not used for any finding.** The check of A3.14 is left out and
+nothing is shifted. The copy test still takes its cells away first, as the plan says; what stood there before
+is in a column of its own. The floor was seen in none of the 13 pieces of 60 m in either scan.
+
+**The gorge:**
+
+| km | Lowest (m) | Off the line (m) | Before the copy test: lowest, off (m) | Belt with data | 30 m mean (m) | `patch-breach` minus lowest, 60 / 30 m | `lower-of-two` minus lowest, 60 / 30 m |
+|---|---|---|---|---|---|---|
+| 47.37 | 1061.2 | -55 | 1061.2, -55 | 16 % | none | -62.3 / -62.3 | -66.6 / -66.6 |
+| 47.43 | 1025.1 | -22 | 1025.1, -22 | 39 % | 1076.3 | -26.2 / -26.2 | -30.4 / -30.4 |
+| 47.49 | 993.4 | -36 | 993.4, -36 | 52 % | 1021.6 | -5.7 / +0.3 | -10.3 / -5.7 |
+| 47.55 | 987.9 | -28 | 987.9, -28 | 19 % | 1011.7 | -6.2 / -3.0 | -6.3 / -4.8 |
+| 47.61 | 977.9 | -14 | 977.9, -14 | 42 % | 983.4 | +0.9 / +0.9 | -1.5 / +0.9 |
+| 47.67 | 969.4 | -7 | 969.4, -7 | 54 % | 973.7 | +8.1 / +6.4 | +4.9 / +5.3 |
+| 47.73 | 966.0 | -8 | 966.0, -8 | 50 % | 968.2 | +6.3 / +6.3 | +6.3 / +6.3 |
+| 47.79 | 965.6 | -1 | 965.0, +5 | 58 % | 971.0 | +4.9 / +4.9 | +4.0 / +4.0 |
+| 47.85 | 966.6 | -57 | 963.5, +0 | 35 % | 976.0 | +2.5 / +1.8 | +1.0 / +1.0 |
+| 47.91 | 961.2 | -21 | 961.2, -21 | 36 % | 973.3 | +5.2 / +5.2 | +4.6 / +4.6 |
+| 47.97 | 961.7 | -27 | 961.7, -27 | 28 % | 989.7 | +3.5 / +2.9 | +1.6 / +1.6 |
+| 48.03 | 979.5 | -59 | 979.5, -59 | 18 % | none | -15.5 / -16.0 | -17.6 / -19.2 |
+| 48.09 | 1016.5 | -86 | 1016.5, -86 | 3 % | none | -56.0 / -56.0 | -60.9 / -60.9 |
+
+- At km 47.6 to 48.0 the lowest surfaces lie within 27 m of the line (before the copy test). There the beds
+  lie between 1.5 m below and 8.1 m above them, and differ from each other by at most 3.2 m. If the scan does
+  stand 3.7 m too low, part of that goes away. It does not tell the beds apart.
+- At the other six pieces the lowest surface lies 22 to 86 m off the line: valley side, not river. A bed far
+  below it is what any bed would show there.
+- From km 47.7 to 47.9 the lowest heights fall from 966.0 to 961.2 m along the river. They may be the water,
+  a bar beside it or bushes. **No height here is called the bed of the river.**
+
+**Betrawati,** where no place is judged:
+
+| km | Lowest (m) | Off the line (m) | Before the copy test: lowest, off (m) | Belt with data | 30 m mean (m) | `patch-breach` minus lowest, 60 / 30 m | `lower-of-two` minus lowest, 60 / 30 m |
+|---|---|---|---|---|---|---|
+| 55.11 | 766.4 | +58 | 766.4, +58 | 6 % | none | -18.4 / -18.9 | -18.4 / -18.9 |
+| 55.17 | 748.7 | +18 | 748.7, +18 | 55 % | 759.0 | -2.3 / -3.0 | -2.3 / -3.0 |
+| 55.23 | 744.2 | +31 | 744.2, +31 | 41 % | 772.5 | -0.9 / -0.9 | -0.9 / -0.9 |
+| 55.29 | 739.1 | +19 | 739.1, +19 | 35 % | none | +0.3 / +0.3 | +0.3 / +0.3 |
+| 55.35 | 736.3 | +29 | 736.3, +29 | 52 % | 740.5 | +1.9 / +1.9 | +1.9 / +1.9 |
+| 55.41 | 735.1 | +48 | 735.1, +48 | 48 % | 735.7 | -0.1 / +1.5 | -0.1 / +1.5 |
+| 55.47 | 734.1 | +60 | 733.9, +59 | 18 % | 737.1 | -1.1 / -0.2 | -1.1 / -0.2 |
+| 55.59 | 730.2 | +38 | 730.2, +38 | 10 % | none | -0.0 / -1.5 | -0.0 / -1.5 |
+| 55.65 | 728.1 | +15 | 728.1, +15 | 33 % | 735.4 | +0.3 / -0.5 | +0.3 / -0.5 |
+| 55.71 | 726.0 | +9 | 726.0, +9 | 48 % | 728.4 | +1.4 / +1.0 | +1.4 / +1.0 |
+| 55.77 | 728.3 | +56 | 728.3, +56 | 14 % | none | -2.5 / -3.0 | -2.5 / -3.0 |
+| 55.83 | 736.0 | +58 | 736.0, +58 | 25 % | none | -10.9 / -11.6 | -10.9 / -11.6 |
+| 55.89 | 786.0 | +81 | 786.0, +81 | 13 % | none | -61.9 / -61.9 | -64.4 / -63.8 |
+
+- From km 55.2 to 55.8 the beds lie within 3 m of the lowest surface seen, 9 to 60 m off the line. The two
+  beds are the same there, so it tells nothing about the choice.
+
+### The second program
+
+`scripts/bed_evidence_scan_check.py` shares no code with the first. It read the gorge file again from its
+source, checked its sha256 against the ledger, and took one 60 m piece at each of the three places that
+Amendment 4 names:
+
+| Place | Piece | Second program | First program |
+|---|---|---|---|
+| km 48.18 to 48.36 | km 48.24 | nothing believable | nothing |
+| km 45.84 to 46.44 | km 46.14 | nothing believable | nothing |
+| km 47.40 to 47.58 | km 47.46 | 954.52 m above the ellipsoid, 993.39 m above EGM2008, 36 m off the line, 5 points in the cell | 993.39 m, 36.2 m off |
+
+**They agree, but only one of the three places has a height to compare.** The places were fixed before
+it was known where the scan has data. The file was the same by its sha256, and both decoders rest on the
+same library (`lazrs`).
+
+### What was expected, and what came
+
+| Expected in Amendment 4 | Came |
+|---|---|
+| 1. The gorge scan is refused, 60 to 40 | refused |
+| 2. The other three are refused for too few radar cells | refused, for that |
+| 3. The ellipsoid is right: within 5 m of the radar | yes, 3.7 m; with the cells beyond 1.5 km from the river it would be 7.6 m, and no |
+| 4. Silent at eight or more of ten places | silent at all ten |
+| 5. The floor seen in under a tenth of the pieces | in none |
+| 6. "Agrees" and "too deep" nowhere | nowhere, and "too high" nowhere either |
+| 7. Q3 stands where it stood | it does |
+
+**Not foreseen:** that the outline says so little about where the scan has data, and that mapped works
+close the one place that mattered.
+
+### What in the code broke on the real files
+
+None of these touches a number of a rule.
+
+| # | Mend | Checked by |
+|---|---|---|
+| 1 | The reader took text files; the scans are LAZ. They are decoded in memory (`laspy`, `lazrs`; not in the lock file, named in the command) | the header's projection must be EPSG 32645; the second program decodes the records by itself |
+| 2 | 61 million points: cells are now made from blocks of points | a made-up cloud gives the same cells, to the bit, as the code of Amendment 3, in one block and in seven |
+| 3 | The reason for a scan said "only the mosaic", and a note about the licence of the 8 m strips was put on a record that holds none | test |
+| 4 | The first version of the new table left out the places where nothing was read, and gave "too few pieces" as the reason beside mapped works | found on the real file by the agent that wrote it; mended after the heights were seen. It changes reasons and rows, no value |
+
+**A fault of a rule, left as it is:** the copy test took 87 cells of real laser ground in the gorge, at about
+km 47.8 to 48.0, and 67 at Betrawati for a copy of AW3D30. In the gorge the boxes of 80 m did it (Amendment 2): on
+a flat floor two honest measurements differ by an even amount. Without that test the floor would still have been seen
+in no piece, but at km 47.85 the lowest height is 3 m lower and on the line. For the 8 m
+strips it can cost readings on flat ground (gap 322).
+
+### Limits of this run
+
+- The four files were read in memory: 986 MB, and the gorge file once more for the second program.
+- **The limit of 700 MB was passed.** In all about 800 MB were written to disk (30 m tiles 390, layers of
+  the beds 162, files made from the scans 244), of which 200 MB were points beside the Betrawati scan that
+  nobody needed. Most was deleted again during the run.
+- The licence: CC0 by the data page and the DataCite record, "Not Provided" by the survey report. No point
+  was committed. `scan.json` holds the lowest heights of 26 pieces of river, their 30 m means and figures made from them.
+
+### A refutation by another agent
+
+One fresh AI agent (model `fable`) got the plan, the diff and the rules, and was asked to refute this. It
+changed nothing. **The result stood: four scans refused, 115 places `null`, nothing for either bed.** It rebuilt the
+cells, the fit, the flagged stretch and the gorge readings with its own code: ten of 13 came out the same, two differ (row 1)
+and it did not name the thirteenth.
+
+| # | Found | How it knew | What was done |
+|---|---|---|---|
+| 1 | **The table of the gorge was printed after the copy test had taken cells away, and did not say so.** A sentence here called the river level from km 47.7 to 47.9; before that test the heights fall by 5 m | rebuilt the cells | a column added, the sentence corrected |
+| 2 | **The "mapped works" are an underground tunnel,** not a structure on the river, and this page spoke of their pond | read the map extracts; checked again | said here, in `docs/BED_EVIDENCE.md` and gap 321. The rule stays |
+| 3 | "Nine of ten places" without a height; it is eight | the record | corrected here and in gap 323 |
+| 4 | "Not a matter of decimals" said too much, and the plain page read as if both limits were broken | fitted it in several ways | both corrected |
+| 5 | The check leaves out radar cells more than 1.5 km from the river; with them -7.6 m | ran it | said above; code left |
+| 6 | The scan is off against three 30 m models, not only the radar | ran its own search | said above and in gap 323 |
+| 7 | The Betrawati readings were in the record and not on this page; the record was said to hold 13 heights | read | table and sentence added |
+| 8 | Seven derived files lay 5 to 14 minutes without a ledger row, and their rows carry the time of the row | the ledger | the script now writes the row at once; the ledger is append-only, so those rows stay |
+| 9 | Small: "no place that matters" was too short for the first Syabrubesi scan; the box of 5.9 km is the page's, the held cells span 5.4 by 4.8 km | ran | worded anew |
+
+**What it did not check:** the licence pages, the file header and the source's hashes (it downloaded nothing), the
+patch tests, and whether a surface is water or ground. Rows 1 to 3 were checked again by the agent that corrected them;
+rows 5 and 6 rest on the refuting agent alone.

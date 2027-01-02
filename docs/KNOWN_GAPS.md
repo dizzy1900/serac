@@ -31,12 +31,16 @@ Then elevation data finer than 30 m were looked for, to test the river beds: non
 Later the stages got a supervisor and the chain a trial: 285 is closed, 300 to 302 are new.
 Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
 Then the part that reads finer elevation data was written before any are held: 303 to 305 are new, and none is closed.
+Then a second program was written for valleys with sides and the solver set against it: 306 to 308 are new, and none is closed.
 Then the known faults of the listening chain were mended before its first trial: 288, 301 and 302 are partly closed, 315 to 317 are new.
 Then it was tried to cure the slow start of 218, and measured what it does to an arrival: 294 to 296 are new, and none is closed.
+Then the solver was compared with three measured flows for the first time (`reports/runout/MEASURED_FLOWS.md`): 312 to 314 are new, and none is closed.
+Then the open laser scan of the gorge was fetched and refused by its rule: 292 is partly closed, 321 to 323 are new.
+Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 265 gaps, 38 are closed, 36 partly closed, 181 still true, and 10 cannot be checked from the repository.** Of the 227 not closed, 102 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 66 later, and 25 by nobody.
+**Of 276 gaps, 38 are closed, 38 partly closed, 190 still true, and 10 cannot be checked from the repository.** Of the 238 not closed, 104 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+33 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 72 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -315,7 +319,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 289 | A scenario lead time may exceed the arrival, and losses use it | still true | result | agent, later |
 | 290 | No finer elevation model is held: the one independent family needs a NASA account, so no bed was compared | still true | result | owner Q3 |
 | 291 | The account command never ran with a token; the part that reads its windows never read a real one | still true | result | agent, later |
-| 292 | An open laser scan of the gorge was not fetched; its rule and code are tried on made-up points | still true | result | agent, later |
+| 292 | The open laser scan of the gorge was refused by its rule: it says nothing about a bed | partly closed | result | agent, later |
 | 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner, no question yet |
 | 294 | On a bed with pools the time step moves an arrival by 14 to 85 % | still true | life safety | agent, later |
 | 295 | Stopping flow slides up to 28 m too far; each mend tried loses a test | still true | result | owner, no question yet |
@@ -329,6 +333,17 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 303 | The reading of finer elevation data is proven on invented valleys only; it will often say nothing | still true | result | agent, later |
 | 304 | A gap filled from a model serac does not hold, or smoothed again, could pass as measured ground | still true | result | agent, later |
 | 305 | Works are flagged from OpenStreetMap only; the laser point rules were tried on invented files | still true | result | agent, later |
+| 306 | In valleys with sides the solver is late against its equations: 4 to 32 % at 7.5 m | still true | life safety | agent, later |
+| 307 | In a steep valley the right arrival is not known within a quarter, nor which way | still true | life safety | outside person |
+| 308 | The second program for valleys is no reference by its plan's rule; no person checked it | still true | result | owner, no question yet |
+| 312 | The solver met three measured flows; none is like serac's flow, and none validates it | still true | result | agent, later |
+| 313 | On flattening ground a debris flow comes too early and runs too far; arrivals barely fix friction | still true | life safety | outside person |
+| 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |
 | 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner, no question yet |
-| 316 | The stub empties its buffer on a late record, forgets it fired | still true | life safety | agent, later |
+| 316 | A fast clock still leaves holes; the late-record mend is tried on made-up feeds only | partly closed | life safety | agent, later |
 | 317 | Chain mends tried on made-up parts only | still true | running it | agent, later |
+| 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner, no question yet |
+| 322 | The copy test takes real flat ground for a copy of a 30 m model | still true | result | agent, later |
+| 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
+| 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
+| 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
