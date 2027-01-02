@@ -39,6 +39,23 @@ def record() -> dict[str, Any]:
     return found
 
 
+def _same(held: Any, made: Any, path: str = "") -> None:
+    """Equal but for the last digits of a number, which differ between machines: a record made on
+    one and remade on another agrees to 2e-4, twice the rounding of what it holds."""
+    if isinstance(held, dict):
+        assert isinstance(made, dict) and held.keys() == made.keys(), path
+        for key in held:
+            _same(held[key], made[key], f"{path}/{key}")
+    elif isinstance(held, list):
+        assert isinstance(made, list) and len(held) == len(made), path
+        for i, (a, b) in enumerate(zip(held, made, strict=True)):
+            _same(a, b, f"{path}/{i}")
+    elif isinstance(held, float) or isinstance(made, float):
+        assert made == pytest.approx(held, rel=2e-4, abs=2e-4), path
+    else:
+        assert held == made, path
+
+
 def _valley(kinds: tuple[str, ...], fall: float = 0.05, height: float = math.nan) -> fw.Valley:
     n = len(kinds)
     return fw.Valley(np.full(n, 3000.0), np.full(n, fall), kinds, np.full(n, height))
@@ -182,7 +199,7 @@ def test_the_breaking_error_is_read_between_the_tried_ones() -> None:
 
 
 def test_the_errors_are_those_of_the_stored_records(record: dict[str, Any]) -> None:
-    assert record["world_a"]["errors"] == json.loads(json.dumps(fw.measured_errors()))
+    _same(record["world_a"]["errors"], json.loads(json.dumps(fw.measured_errors()))
 
 
 def test_by_the_ground_every_simulation_has_the_ground_s_error() -> None:
@@ -216,7 +233,7 @@ def test_never_left_out_draws_among_the_runs_that_arrived() -> None:
 
 
 def test_the_part_that_is_made_again_is_what_the_record_holds(record: dict[str, Any]) -> None:
-    assert record["world_a"]["check"] == json.loads(json.dumps(fw.check_part()))
+    _same(record["world_a"]["check"], json.loads(json.dumps(fw.check_part()))
 
 
 def test_without_an_error_the_forecast_keeps_its_promise(record: dict[str, Any]) -> None:
@@ -235,8 +252,8 @@ def test_without_an_error_the_forecast_keeps_its_promise(record: dict[str, Any])
 
 @pytest.mark.slow
 def test_the_sweep_and_the_widths_are_made_again(record: dict[str, Any]) -> None:
-    assert record["world_a"]["sweep"] == json.loads(json.dumps(fw.sweep_part()))
-    assert record["world_a"]["width"] == json.loads(json.dumps(fw.width_part()))
+    _same(record["world_a"]["sweep"], json.loads(json.dumps(fw.sweep_part()))
+    _same(record["world_a"]["width"], json.loads(json.dumps(fw.width_part()))
 
 
 def test_cells_of_the_page_against_values_read_from_the_record(record: dict[str, Any]) -> None:
@@ -276,7 +293,7 @@ def test_the_strips_were_run_with_the_draws_of_the_plan(record: dict[str, Any]) 
         volume, mu, xi = (float(x[row["index"]]) for x in drawn[row["strip"]])
         # The last digit of a drawn value differs between machines, so not exactly equal.
         assert (row["volume_m3"], row["mu"], row["xi"]) == pytest.approx((volume, mu, xi), rel=1e-9)
-    assert record["world_b"]["summary"] == json.loads(json.dumps(fw.strips_summary(rows)))
+    _same(record["world_b"]["summary"], json.loads(json.dumps(fw.strips_summary(rows)))
 
 
 def test_the_library_on_the_strips_is_of_the_registered_size_and_its_summary_is_remade(
@@ -288,7 +305,7 @@ def test_the_library_on_the_strips_is_of_the_registered_size_and_its_summary_is_
         assert [r["index"] for r in rows] == list(range(fw.LIBRARY))
         assert index == list(fw.STRIPS).index(name)
     remade = fw.full_summary(held["rows"], record["world_b"]["rows"])
-    assert held["summary"] == json.loads(json.dumps(remade))
+    _same(held["summary"], json.loads(json.dumps(remade)))
 
 
 def test_the_widths_at_no_stretch_are_the_sweep_s_closed_form(record: dict[str, Any]) -> None:
