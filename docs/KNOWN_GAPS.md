@@ -38,11 +38,11 @@ Then the solver was compared with three measured flows for the first time (`repo
 Then the open laser scan of the gorge was fetched and refused by its rule: 292 is partly closed, 321 to 323 are new.
 Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 Then the cause of the solver's errors at a sill, behind pools and at a pass was looked for: 318 to 320 are new, and none is closed.
-Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 is new.
+Then the gaps that waited for the owner with no question were gone through, and five questions and a short sheet were written: 279 is closed, 336 and 337 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 280 gaps, 39 are closed, 38 partly closed, 193 still true, and 10 cannot be checked from the repository.** Of the 241 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 77 later, and 27 by nobody.
+**Of 281 gaps, 39 are closed, 38 partly closed, 194 still true, and 10 cannot be checked from the repository.** Of the 242 not closed, 94 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+35 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 81 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -291,7 +291,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 259 | Many named sources on past flows did not open | still true | documents | outside person |
 | 260 | A second source that agrees can remove a case from the arrival bands | still true | result | outside person |
 | 261 | Tables that mix observed and computed travel times are left out whole | still true | result | outside person |
-| 262 | The solver has no thin tip; over a pass its error grows with finer cells | still true | result | owner Q27 |
+| 262 | The solver has no thin tip; over a pass its error grows with finer cells | still true | result | agent, later |
 | 263 | `cos(theta)` puts more flow over a steep pass than the reference; nobody knows which is right | still true | result | outside person |
 | 264 | Pools and drops are early on coarse cells; no rule of the step removes it | still true | life safety | owner Q4 |
 | 265 | No rule for a cell's ground at a brink; a slab beside a drop slumps | still true | life safety | owner Q3 |
@@ -301,7 +301,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 269 | A steep valley slanting across the grid stops or delays the flow even at 7.5 m | still true | life safety | agent, later |
 | 270 | Costs at 30 and 15 m rest on corrected pieces; no rented machine was timed | still true | running it | agent, later |
 | 271 | Between steep valley sides the solver's drive is up to 25 % too weak | still true | life safety | outside person |
-| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | owner Q27 |
+| 272 | On a steep open slope flow crosses the map 15 % too fast at 30 degrees | still true | result | agent, later |
 | 273 | Friction on a steep valley side is not settled; whether 271 makes flow late depends on it | still true | life safety | outside person |
 | 274 | The unattended feed was tried with made-up servers only; its services were never installed | still true | running it | agent, later |
 | 275 | Every number by which the feed waits or gives up is a guess | still true | running it | agent, later |
@@ -324,9 +324,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 292 | The open laser scan of the gorge was refused by its rule: it says nothing about a bed | partly closed | result | agent, later |
 | 293 | An open 8 m product and models in event records were left unread; two sites unsearched | still true | result | owner Q3 |
 | 294 | On a bed with pools the time step moves an arrival by 14 to 85 % | still true | life safety | agent, later |
-| 295 | Stopping flow slides up to 28 m too far; each mend tried loses a test | still true | result | owner Q27 |
+| 295 | Stopping flow slides up to 28 m too far; each mend tried loses a test | still true | result | agent, later |
 | 296 | The step error 2 km down is mostly the front's thin toe; not proved | still true | result | agent, later |
-| 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner Q24, Q27 |
+| 297 | No "not before" time holds on any ground tried; the early bound is often too late | still true | life safety | owner Q24 |
 | 298 | Where a flow just crosses a sill, the solver at 60 and 30 m crosses late or never | still true | life safety | agent, later |
 | 299 | The run's own cells do not show which kind of ground a path crosses | still true | result | agent, later |
 | 300 | Stage restarts, service files and the chain trial were tried on made-up servers and bus only | still true | running it | agent, later |
@@ -353,3 +353,4 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
+| 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |

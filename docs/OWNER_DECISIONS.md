@@ -31,7 +31,7 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
 | **Q14 to Q19, Q21, Q23, Q24** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 | **Q26** | Is serac, for now, research that nobody relies on for a warning? | Yes | before the trial of the chain, **7 January 2027** at the earliest | |
-| **Q27** | Where the valley floor rises, is a warning enough for now, without mending the program? | Yes | before Q4's timing test | yes |
+| **Q27** | Where the valley floor rises, shall the output warn? | Yes | before Q4's timing test | yes |
 | **Q28** | May ground heights be judged beside an underground tunnel? | Yes. Works on the surface still count | **before NASA's heights are fetched** | yes |
 | **Q29** | May the comparison with Langtang move off the front page? | Yes | any time | |
 | **Q30** | May agents bring serac's own rules up to date, for you to merge? | Yes | any time | |
@@ -233,7 +233,7 @@ errors stated in every forecast. Avoid the mix, and approve no paid computing be
 
 ### Q5. What evidence is enough for solver faults without a measured effect?
 
-**Added on 2 January 2027:** later work found more faults of the solver than are listed here, among them where the valley floor rises. Q27 asks what to do about those; a new solver version would change this question's list.
+**Added on 2 January 2027:** later work found more faults of the solver than are listed here, among them where the valley floor rises. Q27 asks whether the output should warn about those; a new solver version would change this question's list.
 
 Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, 24 of 38 have a number at 60 m cells and 22 at 30 m (v0.6.0: 28 and 27 of 41).
 Of the 14 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault. In three the fault does not touch an arrival, so no number can exist. In the last, a pool in a diagonal channel, the flow of the reference stays too thin to count as arrived. More runs will not help.
@@ -456,19 +456,18 @@ serac can now tell whoever runs it that it is not listening. It tells nobody els
 
 **Recommendation:** yes. The detector is a placeholder that cannot recognise a landslide reliably, and no way to people is built. **Unknown:** whether people act better when told that an alarm is out of order; no study was found.
 
-### Q27. Where the valley floor rises, is a warning enough for now, without trying to mend the program that computes the flow?
+### Q27. Where the valley floor rises, shall the output warn that an arrival may be wrong?
 
-*Blind:* yes. **Before the timing test of Q4**, which a new version would make start again.
+*Blind:* yes. An agent is trying for a better version of the program on the branch `claude/solver-candidate` since 2 January 2027. Whether you accept one is a question of its own, as Q2 was, and is asked only if there is something to accept. It is better settled before the timing test of Q4, which a new version would make start again.
 
 On made-up valleys the program can show the flow late, or not at all, where it only just gets over a low step in the floor, and too early behind pools and over a ridge across the valley (gaps 298, 252, 318). The cause of the first two is partly known ([ADR-0054](adr/ADR-0054-what-to-do-about-a-rise-in-the-valley-floor.md), proposed). The mend found for them makes twelve of the program's own tests fail, and none is known for the third.
 
 | Answer | What follows | Cost | Risk |
 |---|---|---|---|
-| **A. Neither** | The faults stay written down. Gap 318 and the smaller ones (262, 272, 295) stop waiting and become facts to live with | none | somebody reads an arrival time, or none, as safe |
-| **B. Warn** | An agent writes and tests a rule that finds places behind a rise, and the output says that an arrival there may be late or missing, or early. Nothing stored changes. Putting it into the published forecast format changes that format, which you would be asked about. Gaps 318, 262, 272 and 295 stay as known faults | agents' work | the rule has never been written and may miss places. Every river bed has rises, so the warning may stand almost everywhere and be ignored |
-| **C. Warn, and work on a new version** | The same, and agents try to remove the harm of the mend. You would accept a version later, as in Q2. The smaller faults of gaps 262, 272 and 295 can be taken up in it | agents' work; the program's records measured again, which took about four hours of processor time last time, and every stored timing made again | it may fail, and it changes every arrival a little |
+| **No** | The faults stay written down, and nothing beside an arrival says so | none | somebody reads an arrival time, or none, as safe |
+| **Yes: warn** | An agent writes and tests a rule that finds places behind a rise, and the output says that an arrival there may be late or missing, or early. Nothing stored changes. Putting it into the published forecast format changes that format, which you would be asked about. Gaps 318, 262, 272 and 295 stay as known faults; a better version may take them up | agents' work | the rule has never been written and may miss places. Every river bed has rises, so the warning may stand almost everywhere and be ignored |
 
-**Recommendation:** yes, which is B. The mend was invented after the causes were seen, was tried on made-up strips only, and loses twelve tests, so it is not ready to be asked for. **Unknown:** how often a real flow meets such a case, and whether a rule for "behind a rise" works on real ground. With B, no further work goes into an earliest-time statement (gap 297); what a forecast says about itself is Q24.
+**Recommendation:** yes. The mend found so far loses twelve tests and was tried on made-up strips only, so it is not ready to be asked for, and a warning is needed until something is. **Unknown:** how often a real flow meets such a case, and whether a rule for "behind a rise" works on real ground. An earlier rule that read such places from the model's own squares did not work (gap 299). What a forecast says about itself is Q24.
 
 ### Q28. May ground heights be judged beside an underground hydropower tunnel, which now counts as waterworks?
 
@@ -481,7 +480,7 @@ When the two river beds are compared with finer heights, river near a dam or oth
 | **Yes: a tunnel does not count;** what stands on the surface still does | A dated change of the rule, before any NASA height. Two mapped things on the river that the code does not count today must then be counted: the weir of the same project, which only the tunnel covers now, and the site of another project (gap 336). Stretches open up, one of them at a suspected false wall | a small change of code | a structure that is on no map is read as ground. And it loosens a rule after it was seen what the rule closes |
 | **No: it counts** | Nothing changes. Those stretches say "cannot tell" from finer heights for good | none | the evidence you are waiting for says nothing there |
 
-**Recommendation:** yes. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. With both things of gap 336 counted, 4 of the 14 stay wholly closed and 10 open at least in part (the code's own flagging was run on the map). **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
+**Recommendation:** yes. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. With both things of gap 336 counted, 4 of the 14 stay wholly closed and 10 open at least in part (the code's own flagging was run on the map). **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. The place near km 17 that decides most between the beds lies beside a real dam, so neither answer opens it. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
 
 ### Q29. May an agent move the comparison with what happened at Langtang off the front page?
 
@@ -522,7 +521,7 @@ Two things are known to be wrong or missing and are yours, because they are your
 
 ## Form to copy
 
-**A "yes" given from the [short sheet](OWNER_SHEET.md) means the sheet's recommendation.** An agent records it in the words of this form: Q11a state the limit; Q11b yes, with a note; Q12b keep 120; Q14a mend the mass first; Q14b no; Q14c not blind; Q16c drop; Q17 not yet; Q18 only if it decides within 180 s, after asking for live data.
+**A "yes" given from the [short sheet](OWNER_SHEET.md) means the sheet's recommendation.** An agent records it in the words of this form: Q11a state the limit; Q11b yes, with a note; Q14a mend the mass first; Q14b no; Q14c not blind; Q16c drop; Q17 not yet; Q18 only if it decides within 180 s, after asking for live data.
 
 One line for each question that can be answered now. Leave out what you do not want to decide.
 **This form is an answer in words. It is not `owner_decisions.json`, starts nothing, and does not replace that file. Only you may write the file, and not yet.**
@@ -551,7 +550,7 @@ Q21  Correct CLAUDE.md, item 2:        yes / no
 Q23  Wider rim for r.avaflow:          yes, after one full-size trial / no / another program
 Q24  A forecast about its own error:   one sentence / sentence and a field / nothing
 Q26  Research that nobody relies on:   yes / no, for this kind of body:
-Q27  Rises: is a warning enough:       yes / no, also mend it / no, not even a warning
+Q27  Warn where the floor rises:       yes / no
 Q28  Judge heights beside the tunnel:  yes / no
 Q29  Comparison off the front page:    yes / no
 Q30  Agents bring the rules up to date: yes / no
