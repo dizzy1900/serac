@@ -300,3 +300,7 @@ tables again with its own programs. **The recommendation stood. Several of the r
 It tried to refute, and could not: the derivation, the code of the switches (one mistake looked for in each), the one-column numbers, the tables of section 4, the lists
 of lost and gained tests, the costs. It did not check the reading by hand of every missed test, the new unit tests, or the switches in two dimensions.
 It also noted that the plan has a footer that was added after the runs. It says so itself, and nothing above it was changed.
+
+**Before the merge** another agent (Claude Opus 5.6) repeated eleven runs of the record: the pools at three places of the grid with CFL
+numbers of 0.45 and 0.2, once with the centred drive, and the 20 % and 3 % valleys at 2 km with 0.45 and 0.025. All gave the recorded
+numbers. The formula of exact friction agreed with a fine step-by-step solution to 4e-12 m/s in 4,000 random cases.
