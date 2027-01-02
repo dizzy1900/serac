@@ -1,4 +1,4 @@
-# Handover, 1 January 2027
+# Handover, 2 January 2027
 
 This page is for whoever picks the project up next: its owner after a break, or another AI agent. `main` is clean and its checks pass.
 One draft pull request waits for the owner: see "What is still open".
@@ -94,14 +94,13 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 2 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started on 1 January, the others in the night to 2 January.
-
-- `claude/long-flood`: the solver against a measured flood of about 100 km, the dam failure at Teton in 1976 or a better one (gaps 324 to 326, ADR-0055; gap 312);
+**At work on 2 January 2027: no agent.** Everything that was begun in the night is on `main`. Only the week of listening to live stations goes on by itself until 7 January (see below), and nothing may disturb it.
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 2 January 2027:**
 
+- **the runout solver against a measured flood as long as the corridor** ([108](https://github.com/dizzy1900/serac/pull/108), `reports/runout/LONG_FLOOD.md`, gaps 324 to 326). **It does not validate the solver.** Water from Teton Dam, 1976, over a plain and down a river for 180 km by river miles: with friction from the survey's own estimates the front was a little late after 14 km, early after 50 and 7.0 h late (32 %) at the end. A check over 20 km would have foretold neither. A river that already flows, friction and the size of the cells each move the last arrival by hours, and the peak came 14 to 24 h too early and nearly twice too large. Water can now be let into a run by a hydrograph (`src/serac/models/runout/inflow.py`, off by default).
 - **one candidate for a next solver version, judged on one scoreboard** ([114](https://github.com/dizzy1900/serac/pull/114), [`reports/runout/CANDIDATE.md`](../reports/runout/CANDIDATE.md), ADR-0057, proposed; gaps 330 to 332). Made-up beds and one measured flood. **Not ready, by limits fixed before it was built:** it mends sills and takes a tenth to a fifth of the lateness in valleys with sides, but its noise grows in fast flow (a second agent found that; the solver's own test is too short to show it), the measured flood comes 8 to 19 points earlier, passes move late, pools are not mended and seven of the solver's tests are lost. At 30 m cells along the grid no scheme for momentum helps a valley with sides. `scripts/runout_scoreboard.py` stays: it judges any set of switches on everything at once. The reviewing agent found the gain at sills again on three sills of its own, and that a second stage in time takes the growth of waves away, at 2.5 times the cost of a step; the other faults stay. Whoever goes on starts there.
 - **the four-day trial of the listening chain, rehearsed on a real Redis** ([115](https://github.com/dizzy1900/serac/pull/115), [`docs/CHAIN_REHEARSAL.md`](CHAIN_REHEARSAL.md); gaps 300, 317 and 337 partly closed, 341 to 343 new). Made-up servers and signal, a stub for a detector. **The chain is ready to be started after 7 January by [`docs/CHAIN_TRIAL_START.md`](CHAIN_TRIAL_START.md), on a computer with 10 GB of free disk.** Three hours with four kills lost and doubled nothing, and no harm made it say `listening` beyond the plan's bounds. A stopped feed that read as alive is mended: the reviewing agent stopped the old program at 6,553 random moments and it failed to write its end 1,040 times, the new one at 6,557 and it failed never. Left: after a Redis lost its data, a detection can get a second alert.
 - **a mesh that follows the valley, tried as another way to compute the runout** ([116](https://github.com/dizzy1900/serac/pull/116), [`reports/runout/VALLEY_MESH.md`](../reports/runout/VALLEY_MESH.md), ADR-0058, proposed; gaps 333 to 335). Made-up valleys only, and nothing uses the program. **Keep it as a judge of other solvers, not as the solver.** Sharp bends are no obstacle, and on 13 valleys it is within 5 % where v0.7.0 on 30 m cells is 10 % off in the middle case and far more in the worst. It costs more than its plan allowed, and it is only as good as the line drawn down the valley: a line that wanders by 10 m brings most of the error back. The reviewing agent found that turning the map moves its arrivals by up to 0.9 points, which changes no conclusion. Whether a program can draw that line from 30 m heights is the next question, if the owner wants it asked.
@@ -183,7 +182,10 @@ For an agent, without waiting for anybody:
 
 1. **Bring the open pull requests to an end**: keep 43 free of conflicts until the owner decides.
 2. **From the ranked list** of `docs/STATE_OF_THE_ART.md`, rows 1 to 3 now need a person. The comparison with r.avaflow (row 5) was run in pull request 64 and gave no verdict; another try needs the owner (gap 216). `docs/NEXT_WORKFLOWS.md` shows what the others wait for. The list is an AI agent's advice, and the owner has not chosen from it.
-3. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
+3. **After 7 January 2027, 19:12 UTC**: read out the week of listening, then start the four-day trial of the chain by `docs/CHAIN_TRIAL_START.md`. It needs a Redis of its own and 10 GB of free disk.
+4. **The runout solver, if anything of it is worth more work.** Four studies of 2 January say the same: v0.7.0 is late by more than a forecast can bear where a valley has sides or a sill (gap 338), and better momentum alone does not cure that at 30 m cells (gap 332).
+   Two things are open that need no owner: the candidate with a second stage in time, run on the whole scoreboard (`reports/runout/CANDIDATE.md`, section 12b), and a program that draws the line of a valley from 30 m heights, which the valley mesh stands or falls with (gap 333). Either ends in a page, not in a new version: accepting one is the owner's.
+5. **Nothing else is worth starting blind.** The timing test (2) starts over after a change of solver or bed, so it waits for Q3. M2 rests until the owner answers Q14.
 
 After the owner's answers: settle the river bed (3), time the grid (2), meet the launch conditions and run the ensemble (4), and freeze the benchmark once the outlines are drawn (5).
 The slope watch (7) needs about 11.7 GB for Langtang: ask first.
@@ -234,7 +236,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 347, ADR-0062 and Q32. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 324 to 326 with ADR-0055 are held by the branch under "At work". ADR-0039, ADR-0046, ADR-0051 and ADR-0060 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
+**Free numbers.** The next free ones are gap 347, ADR-0062 and Q32. Held by open work: 43 has gaps 125 to 127 and ADR-0032. ADR-0039, ADR-0046, ADR-0051, ADR-0055 and ADR-0060 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 

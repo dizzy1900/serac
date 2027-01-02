@@ -45,10 +45,11 @@ Then it was asked what the solver's error does to the forecast's own promise, on
 Then a mesh that follows a winding valley was tried (`reports/runout/VALLEY_MESH.md`): 333 to 335 are new, and none is closed.
 Then the trial of the chain was rehearsed on a real Redis: 300, 317 and 337 are partly closed, 341 to 343 are new.
 Then one candidate for a next solver version was built and judged on one scoreboard (`reports/runout/CANDIDATE.md`): it is not ready, 330 to 332 are new, and none is closed.
+Then it was compared with a measured flood as long as the corridor (`reports/runout/LONG_FLOOD.md`): 324 to 326 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 299 gaps, 40 are closed, 44 partly closed, 205 still true, and 10 cannot be checked from the repository.** Of the 259 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
-36 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 94 later, and 27 by nobody.
+**Of 302 gaps, 40 are closed, 44 partly closed, 208 still true, and 10 cannot be checked from the repository.** Of the 262 not closed, 97 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 14 for Q18 (whether to plan another detector).
+36 wait for somebody outside, 2 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 97 later, and 27 by nobody.
 
 ## The ten that matter most
 
@@ -359,6 +360,9 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner Q28 |
 | 322 | The copy test takes real flat ground for a copy of a 30 m model | still true | result | agent, later |
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
+| 324 | One measured flood of 180 km: the error changed sign and grew; nothing is validated | still true | result | agent, later |
+| 325 | A river bed that starts dry and too high makes a long flood late by hours | still true | result | agent, later |
+| 326 | The peak of a long flood came far too early and too large; discharge from cell centres misses water | still true | result | agent, later |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 330 | A solver candidate is not ready: noise grows in fast flow, the measured flood is earlier | still true | life safety | agent, later |
