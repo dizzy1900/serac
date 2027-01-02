@@ -69,7 +69,8 @@ the mean, 9 of 71 truths came before the early bound where 3.5 are promised (sec
    of an error that the 30 m runs do not share. What is left is the error of the 30 m runs themselves. So the registered
    60 m forecast is about as truthful as a 30 m forecast where its runs arrive, and it fails first by not arriving.
 6. **A forecast that is conditioned on an upper place is far more fragile.** Its bounds are about 1.5 apart and not 4.
-   An error of 5 % on the way below the place takes a bound from 2 to 3 % up to about 10 %, and 10 % takes it to 26 to
+   Seen at the first place of the valley, the worst case, an
+   error of 5 % on the way below it takes a bound from 2 to 3 % up to about 10 %, and 10 % takes it to 26 to
    39 %, for a window of 5 % either side. With the recorded errors and 30 m cells, one side is missed more than 30 % of
    the time in 27 % of the valleys where one reach in four has sides and in half of those of mixed ground, counted among
    the valleys that could be judged. The registered forecast does much better there, 4 %, because its allowance is wide;
@@ -511,6 +512,13 @@ Without any error both bounds are missed 2 to 3 % of the time: about 30 simulati
 first or the last of them. The bounds are 1.55 apart in the median. **An error of 5 % below the place is enough for
 about 10 %, and 10 % for 26 to 39 %.** What a forecast gains by seeing the flow upstream, it can only keep if the
 solver's error is the same above and below.
+
+**That is the worst place to be seen at: the first of the valley, with the whole path still below it.** The reviewing
+agent repeated this sweep in a world of its own (section 15b) with the place seen further down. With an error of 5 %
+below it the early bound is missed 13 % of the time when the place is the first, 7 % a quarter of the way down, 4 % half
+way and 2 % at three quarters. With 10 % it is 44, 38, 23 and 4 %. What counts is the error in minutes below the place
+against the width of the window in minutes, so a place seen close above the one asked about is safe with an error that
+breaks the forecast from a place seen far above it.
 
 With the recorded errors, by the ground:
 
@@ -985,6 +993,27 @@ From reading the program, the record and the page:
 It repeated the sweep and the widths and got the record's numbers, and found the reading of the three error records,
 the ranks, the class edges and the allowance right apart from the points above. It did not run the families, the share,
 the branches, the conditioned parts or any strip again.
+
+## 15b. What the reviewing agent repeated
+
+The agent that reviewed the pull request wrote a third world of its own from the plan's words, which imports nothing of
+serac but reads the recorded errors from the record (300 valleys, 3,000 truths each, its own seed; the program is not in the
+repository and these figures are in no record). No test had recomputed the families or the restricted forecast.
+
+| | Its world | This record |
+|---|---|---|
+| 20 % late everywhere: early, late | 13.5 %, 1.8 % | 13.5 %, 1.9 % |
+| Sides along, 30 m: early bound missed; broken in | 14.8 %; 86 % of valleys | 15 %; 87 % |
+| Sides across, 30 m: no bound in; else missed | 268 of 300; 32 % | nine of ten; 31 % |
+| Sides at 45 degrees, 30 m: early; broken in | 7.4 %; 6 % | 7.2 %; 6 % |
+| Drops, 30 m: late; broken in | 10.1 %; 51 % | 10.0 %; 50 % |
+| Pools, 30 m: early; broken in | 7.8 %; 13 % | 7.6 %; 10 % |
+| Seen at the first place, 5 and 10 % late below it: early | 13 %, 44 % | 11.6 %, 39.0 % |
+
+It also counted the truths outside the bounds on the two strips again from the stored runs, without the allowance: all
+sixteen pairs of counts are the same. It found one thing that the page did not say: the restricted forecast was judged only
+from the first place of the valley, which is the worst case (section 7). It did not run any strip again, nor the share, the
+branches or the widening.
 
 ## 16. Not verified
 
