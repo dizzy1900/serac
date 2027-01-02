@@ -31,8 +31,8 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
 | **Q14 to Q19, Q21, Q23, Q24** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
 | **Q26** | Is serac, for now, research that nobody relies on for a warning? | Yes | before the trial of the chain, **7 January 2027** at the earliest | |
-| **Q27** | Shall the program that computes the flow be warned about, or also mended, where the valley floor rises? | Warn, do not mend yet | before Q4's timing test | yes |
-| **Q28** | Does an underground tunnel count as waterworks, beside which no ground height is judged? | No. Works on the surface still count | **before NASA's heights are fetched** | yes |
+| **Q27** | Where the valley floor rises, is a warning enough for now, without mending the program? | Yes | before Q4's timing test | yes |
+| **Q28** | May ground heights be judged beside an underground tunnel? | Yes. Works on the surface still count | **before NASA's heights are fetched** | yes |
 | **Q29** | May the comparison with Langtang move off the front page? | Yes | any time | |
 | **Q30** | May agents bring serac's own rules up to date, for you to merge? | Yes | any time | |
 
@@ -454,7 +454,7 @@ serac can now tell whoever runs it that it is not listening. It tells nobody els
 
 **Recommendation:** yes. The detector is a placeholder that cannot recognise a landslide reliably, and no way to people is built. **Unknown:** whether people act better when told that an alarm is out of order; no study was found.
 
-### Q27. Where the valley floor rises, shall agents only warn, or also try to mend the program that computes the flow?
+### Q27. Where the valley floor rises, is a warning enough for now, without trying to mend the program that computes the flow?
 
 *Blind:* yes. **Before the timing test of Q4**, which a new version would make start again.
 
@@ -466,9 +466,9 @@ On made-up valleys the program can show the flow late, or not at all, where it o
 | **B. Warn** | An agent writes and tests a rule that finds places behind a rise, and the output says that an arrival there may be late or missing, or early. Nothing stored changes. Putting it into the published forecast format changes that format, which you would be asked about | agents' work | the rule has never been written and may miss places. Every river bed has rises, so the warning may stand almost everywhere and be ignored |
 | **C. Warn, and work on a new version** | The same, and agents try to remove the harm of the mend. You would accept a version later, as in Q2. The smaller faults of gaps 262, 272 and 295 can be taken up in it | agents' work; the program's records measured again, which took about four hours of processor time last time, and every stored timing made again | it may fail, and it changes every arrival a little |
 
-**Recommendation:** B. The mend was invented after the causes were seen, was tried on made-up strips only, and loses twelve tests, so it is not ready to be asked for. **Unknown:** how often a real flow meets such a case, and whether a rule for "behind a rise" works on real ground. With B, no further work goes into an earliest-time statement (gap 297); what a forecast says about itself is Q24.
+**Recommendation:** yes, which is B. The mend was invented after the causes were seen, was tried on made-up strips only, and loses twelve tests, so it is not ready to be asked for. **Unknown:** how often a real flow meets such a case, and whether a rule for "behind a rise" works on real ground. With B, no further work goes into an earliest-time statement (gap 297); what a forecast says about itself is Q24.
 
-### Q28. Does an underground hydropower tunnel count as waterworks beside which no ground height is judged?
+### Q28. May ground heights be judged beside an underground hydropower tunnel, which now counts as waterworks?
 
 *Blind:* yes. **Before NASA's heights are fetched** (the account of Q3).
 
@@ -476,10 +476,10 @@ When the two river beds are compared with finer heights, river near a dam or oth
 
 | Answer | What follows | Cost | Risk |
 |---|---|---|---|
-| **No, a tunnel does not count;** what stands on the surface still does | A dated change of the rule, before any NASA height. Two mapped things on the river that the code does not count today must then be counted: the weir of the same project, which only the tunnel covers now, and the site of another project (gap 336). Stretches open up, one of them at a suspected false wall | a small change of code | a structure that is on no map is read as ground. And it loosens a rule after it was seen what the rule closes |
-| **Yes, it counts** | Nothing changes. Those stretches say "cannot tell" from finer heights for good | none | the evidence you are waiting for says nothing there |
+| **Yes: a tunnel does not count;** what stands on the surface still does | A dated change of the rule, before any NASA height. Two mapped things on the river that the code does not count today must then be counted: the weir of the same project, which only the tunnel covers now, and the site of another project (gap 336). Stretches open up, one of them at a suspected false wall | a small change of code | a structure that is on no map is read as ground. And it loosens a rule after it was seen what the rule closes |
+| **No: it counts** | Nothing changes. Those stretches say "cannot tell" from finer heights for good | none | the evidence you are waiting for says nothing there |
 
-**Recommendation:** no. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
+**Recommendation:** yes. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
 
 ### Q29. May an agent move the comparison with what happened at Langtang off the front page?
 
@@ -547,8 +547,8 @@ Q21  Correct CLAUDE.md, item 2:        yes / no
 Q23  Wider rim for r.avaflow:          yes, after one full-size trial / no / another program
 Q24  A forecast about its own error:   one sentence / sentence and a field / nothing
 Q26  Research that nobody relies on:   yes / no, for this kind of body:
-Q27  Rises in the valley floor:        neither / warn / warn and work on a new version
-Q28  Does a tunnel count as works:     no / yes
+Q27  Rises: is a warning enough:       yes / no, also mend it / no, not even a warning
+Q28  Judge heights beside the tunnel:  yes / no
 Q29  Comparison off the front page:    yes / no
 Q30  Agents bring the rules up to date: yes / no
 ```
