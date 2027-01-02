@@ -98,9 +98,10 @@ class Record:
                 run["valley"],
                 run["across_m"],
                 run["along_m"] == run["across_m"],
+                run["plain_hll"],
                 run["velocities_constant_in_a_cell"],
             ): run
-            for run in self.data["second_program_with_plain_hll"]
+            for run in self.data["second_program_with_switches"]
         }
         self.true_volume: dict[str, float] = self.data["setup"]["release_volume_m3"]
         self.cells = sorted({key[2] for key in self.solver}, reverse=True)
@@ -124,8 +125,9 @@ def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
         'means that the change was below 0.05 % (then "left" is that change) or that the three '
         'did not close in on a value (then "left" is "no order"). "All three within" is the '
         "largest distance between any two of the three meshes at the three stations from 2,700 m "
-        "on. The last column is condition 2 of the plan's section 5 by its letter: moves below "
-        "1 %, and an order that leaves less than 2 %, at every station.",
+        "on. The last column is condition 2 of the plan's section 5 by its letter: the arrival "
+        "moves by less than 1 % at every station, and the three meshes give an order at every "
+        "station that leaves less than 2 %. It is judged as written and not relaxed.",
         "",
         "| Valley | Form | Cells across, m | Coarse | Middle | Fine | Moves, % | Order | Left, % "
         "| All three within, % | Mass error | Clipped, m3 | Touched a side | Condition 2 |",
@@ -143,7 +145,8 @@ def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
             p, left = order_of(c, m, f)
             orders.append(p)
             lefts.append(left)
-        met = max(moves) < 0.01 and all(not math.isnan(v) and abs(v) < 0.02 for v in lefts)
+        ordered = all(p is not None for p in orders) and all(abs(v) < 0.02 for v in lefts)
+        met = max(moves) < 0.01 and ordered
         verdicts[valley, form] = met
         left_text = "no order" if math.isnan(lefts[LAST]) else f"{100.0 * lefts[LAST]:+.2f}"
         within = max(
@@ -159,12 +162,18 @@ def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
             f"{max(abs(run['mass_error']) for run in runs):.0e} | "
             f"{max(run['clipped_m3'] for run in runs):g} | "
             f"{'yes' if any(run['touched_a_side'] for run in runs) else 'no'} | "
-            f"{'met' if met else '**not met**'} |"
+            + ("met" if met else "**no order**: moves met" if max(moves) < 0.01 else "**not met**")
+            + " |"
         )
     return lines, verdicts
 
 
 BY_AREA = "surface, side friction"
+SWITCHES = (
+    (True, False, "plain HLL"),
+    (False, True, "constant velocities only"),
+    (True, True, "plain HLL and constant velocities"),
+)
 
 
 def factor(r: Record) -> list[str]:
@@ -201,6 +210,33 @@ def factor(r: Record) -> list[str]:
             f"{against(r.reference[valley, 'surface'][-1], ground)} | "
             f"{against(control, middle)} | {against(by_area, middle)} |"
         )
+    lines += [
+        "",
+        "**The solver along the grid against each of the three, at the last station.** Per cent; "
+        "the three entries are against `ground` (fine mesh), `surface` (fine mesh) and `surface, "
+        "side friction` (middle mesh). Where the first is plus and the last is minus, whether "
+        "the solver is late or early depends on the friction on a side, which is open.",
+        "",
+        "| Valley | " + " | ".join(f"{dx:g} m" for dx in r.cells) + " |",
+        "|---|" + "---|" * len(r.cells),
+    ]
+    for valley in r.valleys:
+        if (valley, BY_AREA) not in r.reference or (valley, "ground") not in r.reference:
+            continue
+        marks = (
+            r.finest(valley, "ground")[LAST],
+            r.finest(valley, "surface")[LAST],
+            r.reference[valley, BY_AREA][-1]["arrival_s"][MARK][LAST],
+        )
+        row = []
+        for dx in r.cells:
+            run = r.solver.get((valley, 0.0, dx))
+            row.append(
+                ""
+                if run is None
+                else ", ".join(pct(run["arrival_s"][MARK][LAST], mark) for mark in marks)
+            )
+        lines.append(f"| {valley} | " + " | ".join(row) + " |")
     return lines
 
 
@@ -239,13 +275,10 @@ def cells(r: Record) -> list[str]:
                 else ", ".join(pct(a, b) for a, b in zip(run["arrival_s"][MARK], ref, strict=True))
             )
         lines.append(f"| {valley} | second program, square cells | " + " | ".join(row) + " |")
-        for flat, name in (
-            (False, "the same with plain HLL"),
-            (True, "the same with plain HLL and velocities constant in a cell"),
-        ):
+        for plain, flat, name in SWITCHES:
             row = []
             for dx in r.cells:
-                run = r.mixing.get((valley, dx, True, flat))
+                run = r.mixing.get((valley, dx, True, plain, flat))
                 row.append(
                     ""
                     if run is None
@@ -254,7 +287,7 @@ def cells(r: Record) -> list[str]:
                     )
                 )
             if any(row):
-                lines.append(f"| {valley} | {name} | " + " | ".join(row) + " |")
+                lines.append(f"| {valley} | the same with {name} | " + " | ".join(row) + " |")
         row = []
         for dx in r.cells:
             run = r.solver.get((valley, 0.0, dx))
@@ -268,46 +301,17 @@ def cells(r: Record) -> list[str]:
             + " | ".join(row)
             + " |"
         )
-    finest_cells = r.cells[-3:]
     lines += [
         "",
-        "**Where the solver's own three finest runs along the grid point.** Arrival at the last "
-        f"station at {', '.join(f'{dx:g}' for dx in finest_cells)} m, the order that the three "
-        "give, and the arrival on endlessly fine cells that this order points to, against the "
-        "reference (`ground`, fine mesh). If the solver and the second program solve the same "
-        "equations, the last column is near zero.",
+        "**The second program on its own meshes, with the momentum treated in other ways.** "
+        "Arrival at the last station against the second program as it is on its fine mesh, per "
+        "cent. Plain HLL averages the momentum along a face, where the program as it is carries "
+        "it with the mass that crosses; constant velocities are velocities without slopes in a "
+        "cell. `solver.py` has both. Diagnostics, added after the first runs; the column "
+        '"constant velocities only" was asked for by the second agent.',
         "",
-        "| Valley | " + " | ".join(f"{dx:g} m, s" for dx in finest_cells) + " | Order "
-        "| Endless cells, s | Reference, s | Endless cells against the reference, % |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    for valley in r.valleys:
-        runs = [r.solver.get((valley, 0.0, dx)) for dx in finest_cells]
-        if (valley, "ground") not in r.reference or any(run is None for run in runs):
-            continue
-        ref = r.finest(valley, "ground")[LAST]
-        times = [run["arrival_s"][MARK][LAST] for run in runs if run is not None]
-        if ref is None or any(t is None for t in times):
-            continue
-        p, left = order_of(times[0], times[1], times[2])
-        if p is None or math.isnan(left):
-            end = "| no order | | " + f"{ref:.1f} | |"
-        else:
-            limit = times[2] * (1.0 + left)
-            end = f"| {p:.1f} | {limit:.1f} | {ref:.1f} | {pct(limit, ref)} |"
-        lines.append(f"| {valley} | " + " | ".join(f"{t:.1f}" for t in times) + " " + end)
-    lines += [
-        "",
-        "**The second program on its own meshes, with the momentum treated as the solver treats "
-        "it.** Arrival at the last station against the reference (`ground`, fine mesh), per cent: "
-        "as it is; with plain HLL, which lets columns drag each other where no water crosses; "
-        "and with the velocities constant in a cell as well, which is how `solver.py` takes "
-        "them. A diagnostic, added after the first runs; none of these runs is called a "
-        "reference. If the last column closes in on zero as the cells shrink, a scheme of the "
-        "solver's kind reaches the reference's answer from the late side.",
-        "",
-        "| Valley | Cells across, m | As it is | Plain HLL | Plain HLL, velocities constant |",
-        "|---|---|---|---|---|",
+        "| Valley | Cells across, m | As it is | " + " | ".join(n for _, _, n in SWITCHES) + " |",
+        "|---|---|---|" + "---|" * len(SWITCHES),
     ]
     for valley in r.valleys:
         if (valley, "ground") not in r.reference:
@@ -315,17 +319,39 @@ def cells(r: Record) -> list[str]:
         ref = r.finest(valley, "ground")[LAST]
         for run in r.reference[valley, "ground"]:
             across = run["across_m"]
-            plain = r.mixing.get((valley, across, False, False))
-            flat = r.mixing.get((valley, across, False, True))
-            if plain is None and flat is None:
+            others = [
+                r.mixing.get((valley, across, False, plain, flat)) for plain, flat, _ in SWITCHES
+            ]
+            if not any(others):
                 continue
             lines.append(
                 f"| {valley} | {across:g} | {pct(run['arrival_s'][MARK][LAST], ref)} | "
-                + ("" if plain is None else pct(plain["arrival_s"][MARK][LAST], ref))
-                + " | "
-                + ("" if flat is None else pct(flat["arrival_s"][MARK][LAST], ref))
+                + " | ".join(
+                    "" if other is None else pct(other["arrival_s"][MARK][LAST], ref)
+                    for other in others
+                )
                 + " |"
             )
+    record = json.loads((REPORTS / "valley_reference_checks.json").read_text(encoding="utf-8"))
+    canal = record["checks"].get("the solver on T6, added after the plan")
+    if canal:
+        lines += [
+            "",
+            "**The solver against a closed answer, with no second program.** The plan's case T6: "
+            "flow 20 m deep in a V that falls by 5 %, the same all along, 60 s from half its "
+            "steady speed, where each column has an exact solution. Added after the second agent "
+            "ran it. The second program is within 0.2 % on this case.",
+            "",
+            "| Sides | Cells, m | Wet cells across | Section on these cells / true "
+            "| Discharge / exact | Speed of the deepest cell / exact for its depth |",
+            "|---|---|---|---|---|---|",
+        ]
+        lines += [
+            f"| {row['sides']:g} | {row['cells_m']:g} | {row['wet_cells_across']} | "
+            f"{row['section_on_these_cells_over_true']:.3f} | {row['discharge_over_exact']:.3f} | "
+            f"{row['speed_of_the_deepest_cell_over_exact']:.3f} |"
+            for row in canal["found"]
+        ]
     return lines
 
 
@@ -479,10 +505,14 @@ def checks() -> list[str]:
         "",
         "From `valley_reference_checks.json`. The pass marks are those of the plan's section 4.",
         "",
+        *[f"- {line}" for line in record.get("designed_again_after_a_miss", [])],
+        "",
         "| | Case | Pass mark | Met |",
         "|---|---|---|---|",
     ]
     for name, check in record["checks"].items():
+        if name.startswith("the solver"):
+            continue
         met = check.get("met")
         lines.append(
             f"| {name} | {check['case']} | {check['pass_mark']} | "
@@ -490,7 +520,12 @@ def checks() -> list[str]:
         )
     strip = record["checks"].get("T13, added after the plan")
     if strip:
-        lines += ["", "T13, seconds to the station: "]
+        lines += [
+            "",
+            f"T13 has `xi` = {strip['found']['xi_m_s2']:g}, a mark of "
+            f"{strip['found']['mark_m']:g} m and a factor of 1, so it is not the set-up of the "
+            "comparison. Seconds to the station:",
+        ]
         lines += [
             f"- {name}: {value:.1f}"
             for name, value in strip["found"].items()
@@ -509,7 +544,8 @@ def render() -> str:
         [
             *first,
             "",
-            f"Condition 2 met: {', '.join(held) or 'none'}. Not met: {', '.join(fell) or 'none'}.",
+            f"Condition 2 met by its letter: {', '.join(held) or 'none'}. "
+            f"Not met: {', '.join(fell) or 'none'}.",
         ],
         factor(r),
         cells(r),

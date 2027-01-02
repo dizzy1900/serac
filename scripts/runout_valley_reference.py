@@ -25,7 +25,7 @@ import time
 from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -40,6 +40,8 @@ from serac.models.runout.params import SOLVER_NAME, SOLVER_VERSION
 F64 = NDArray[np.float64]
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports" / "runout"
+CHECKS = REPORTS / "valley_reference_checks.json"
+G = cases.G
 
 
 def say(*words: Any) -> None:
@@ -48,6 +50,23 @@ def say(*words: Any) -> None:
 
 
 MARKS = (0.02, 0.5)
+DESIGNED_AGAIN = [
+    "No pass mark was moved and the program was not changed to meet a test. Three cases were "
+    "designed again after they first missed; the misses are kept under 'found' and do not count "
+    "in 'met'.",
+    "T6: the plan asked for uniform flow. After 160 s the flow was still 1 to 2 % below the "
+    "steady value, so the case compares with the exact solution in time for each column after "
+    "60 s, from half the steady speed. That is a transient, not the plan's steady flow.",
+    "T8: a hump 300 m long is 1.3 % slow in the gentle V, because the formula is for a wave long "
+    "against the width; 'met' is judged on a hump of 900 m. With sides of 1.0 it misses on cells "
+    "of 2 m (1.2 %) and is met on 1 m.",
+    "T9: with sides of 0.3 after 30 s the depth at the dam is 5 % high and the upstream wave 5 % "
+    "short, which misses the mark of 2 %; 'met' is judged after 120 s. With sides of 1.0 the "
+    "result does not come nearer on finer meshes: the formula is an approximation for long waves, "
+    "so this case checks an approximation and not convergence.",
+    "No case has a closed answer with both a difference of speed between columns and water "
+    "crossing between them, which is the state at a front in a V.",
+]
 FORMS = ("ground", "surface")
 ACROSS_M: dict[str, tuple[float, ...]] = {
     "A": (4.0, 2.0, 1.0),
@@ -190,6 +209,64 @@ def reference_job(
         "mass_error": out.mass_error,
         "clipped_m3": out.volume_clipped_m3,
         "touched_a_side": out.touched_a_side,
+        "cpu_s": round(time.process_time() - begun, 1),
+    }
+
+
+def solver_canal(side: float, dx: float) -> dict[str, Any]:
+    """The grid solver as it ships on the plan's T6: flow in a V, the same all along, after 60 s.
+
+    Added after a second agent ran this: it sets the solver against a closed answer and needs no
+    second program. Each column follows `dV/dt = a - B V^2` (see `cases.uniform_v`); the solver
+    starts, as the second program does there, at half the steady speed of each cell. The valley
+    line is on cell edges, as in the comparison along the grid.
+    """
+    from test_runout_solver_channels import march
+
+    fall, depth, length, t_end = 0.05, 20.0, 7000.0, 60.0
+    half = math.ceil(1.25 * depth / side / dx) * dx
+    x, y = np.meshgrid(
+        (np.arange(int(length / dx)) + 0.5) * dx, (np.arange(int(2 * half / dx)) + 0.5) * dx - half
+    )
+    h0 = np.maximum(depth - side * np.abs(y), 0.0)
+    cos = 1.0 / math.sqrt(1.0 + fall * fall + side * side)
+    gain = G * (cos * fall - cases.MU * cos)
+    mid = x.shape[1] // 2
+    kept: dict[str, Any] = {}
+
+    def probe(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+        kept["h"], kept["u"] = h[:, mid].copy(), u[:, mid].copy()
+
+    begun = time.process_time()
+    march(
+        fall * (length - x) + side * np.abs(y),
+        h0,
+        dx=dx,
+        t_end=t_end,
+        hu=0.5 * h0 * np.sqrt(cases.XI * gain / G * h0),
+        hv=np.zeros_like(h0),
+        mu=cases.MU,
+        xi=cases.XI,
+        probe=probe,
+    )
+
+    def exact_speed(h: F64) -> F64:
+        drag = G / (cases.XI * np.maximum(h, 1e-9))
+        return cast(
+            F64, np.sqrt(gain / drag) * np.tanh(np.sqrt(gain * drag) * t_end + math.atanh(0.5))
+        )
+
+    strips = depth * (np.arange(20000) + 0.5) / 20000.0
+    exact = 2.0 * float((strips * exact_speed(strips)).sum()) * (depth / 20000.0) / side
+    deepest = int(np.argmax(h0[:, mid]))
+    return {
+        "sides": side,
+        "cells_m": dx,
+        "wet_cells_across": int((h0[:, mid] > 0.0).sum()),
+        "section_on_these_cells_over_true": float(h0[:, mid].sum()) * dx / (depth * depth / side),
+        "discharge_over_exact": float((kept["h"] * kept["u"]).sum()) * dx / exact,
+        "speed_of_the_deepest_cell_over_exact": float(kept["u"][deepest])
+        / float(exact_speed(kept["h"][deepest : deepest + 1])[0]),
         "cpu_s": round(time.process_time() - begun, 1),
     }
 
@@ -571,6 +648,21 @@ def _reference_jobs() -> list[tuple[str, tuple[Any, ...]]]:
                 )
                 for across in ACROSS_M[key]
             ]
+            # asked for by the second agent: constant velocities with the momentum along a face
+            # still carried by the mass, to see which of the two switches does the harm
+            jobs += [
+                (
+                    f"mixing {key} ground square {cell} flat speeds only",
+                    (key, "ground", cell, 1.0, True, True, False),
+                )
+                for cell in SQUARE_M
+            ] + [
+                (
+                    f"mixing {key} ground {across} flat speeds only",
+                    (key, "ground", across, 1.0, False, True, False),
+                )
+                for across in (coarse, middle)
+            ]
     cost = {name: cases.VALLEYS[args[0]].reach_m / args[2] ** 3 for name, args in jobs}
     return sorted(jobs, key=lambda job: cost[job[0]])
 
@@ -613,11 +705,6 @@ def _work(kind: str, scratch: Path, part: str, only: str | None) -> None:
 
 def _write(scratch: Path) -> None:
     done = _done(scratch)
-    for name, result in done.items():
-        if name.startswith(("reference ", "square ", "mixing ")):
-            # runs made before these two switches existed were made without them
-            result.setdefault("plain_hll", name.startswith("mixing "))
-            result.setdefault("velocities_constant_in_a_cell", False)
     record = {
         "provenance": "simulated",
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -650,7 +737,7 @@ def _write(scratch: Path) -> None:
         },
         "stored_references": [done[name] for name in sorted(done) if name.startswith("stored ")],
         "reference_runs": [done[name] for name in sorted(done) if name.startswith("reference ")],
-        "second_program_with_plain_hll": [
+        "second_program_with_switches": [
             done[name] for name in sorted(done) if name.startswith("mixing ")
         ],
         "reference_on_square_cells": [
@@ -667,7 +754,8 @@ def _write(scratch: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument(
-        "stage", choices=("checks", "t8", "strip", "reference", "solver", "stored", "write")
+        "stage",
+        choices=("checks", "t8", "strip", "canal", "reference", "solver", "stored", "write"),
     )
     parser.add_argument("--scratch", type=Path, default=ROOT / "build" / "valley_reference")
     parser.add_argument("--part", default="0/1")
@@ -681,6 +769,7 @@ def main() -> None:
             "note": (
                 "The second program against cases with known answers. Made-up beds; not r.avaflow."
             ),
+            "designed_again_after_a_miss": DESIGNED_AGAIN,
             "checks": checks(),
         }
         path = REPORTS / "valley_reference_checks.json"
@@ -692,6 +781,17 @@ def main() -> None:
         record["checks"][name] = {"case": what, "pass_mark": mark, "met": met, "found": values}
         path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
         say(name, "met" if met else "MISSED")
+    elif options.stage == "canal":
+        record = json.loads(CHECKS.read_text(encoding="utf-8"))
+        record["checks"]["the solver on T6, added after the plan"] = {
+            "case": "the grid solver v0.7.0 on flow in a V, the same all along, after 60 s",
+            "pass_mark": "none: this is the solver, not the second program",
+            "met": None,
+            "found": [
+                solver_canal(side, dx) for side in (0.3, 0.6, 1.0) for dx in (15.0, 7.5, 3.75)
+            ],
+        }
+        CHECKS.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     elif options.stage == "strip":
         path = REPORTS / "valley_reference_checks.json"
         record = json.loads(path.read_text(encoding="utf-8"))

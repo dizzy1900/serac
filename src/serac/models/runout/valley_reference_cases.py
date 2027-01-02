@@ -34,19 +34,26 @@ def _strip(length: float, cell: float, bed: Callable[[F64, F64], F64]) -> vr.Mes
 def arrival_at(along: F64, times: F64, stations: Sequence[float]) -> list[float | None]:
     """When the front passed each station, read between cell centres along the line.
 
-    `times` holds, by cell, the first time the depth passed a mark (NaN: never). The front is at or
-    beyond a place once any cell at or beyond it has been reached.
+    `times` holds, by cell, the first time the depth passed a mark (NaN: never). Cells at the same
+    place along the line (a column across the valley) count as one place, reached when the first
+    of them is. The front is at or beyond a place once any place at or beyond it has been reached.
+
+    Until a second agent found it, cells of one column were not taken together, and a station
+    between two columns could be read from a bank cell of the column before: late by up to the
+    travel over one cell.
     """
-    order = np.argsort(along.ravel())
-    a = along.ravel()[order]
-    t = np.where(np.isnan(times.ravel()[order]), np.inf, times.ravel()[order])
+    order = np.argsort(along.ravel(), kind="stable")
+    sorted_along = np.round(along.ravel()[order], 6)
+    sorted_times = np.where(np.isnan(times.ravel()[order]), np.inf, times.ravel()[order])
+    a, first = np.unique(sorted_along, return_index=True)
+    t = np.minimum.reduceat(sorted_times, first)
     beyond = np.minimum.accumulate(t[::-1])[::-1]
     found: list[float | None] = []
     for station in stations:
         at = int(np.searchsorted(a, station))
         if at == 0 or at >= len(a) or not math.isfinite(beyond[at]):
             found.append(None)
-        elif not math.isfinite(beyond[at - 1]) or a[at] == a[at - 1]:
+        elif not math.isfinite(beyond[at - 1]):
             found.append(float(beyond[at]))
         else:
             share = (station - a[at - 1]) / (a[at] - a[at - 1])
