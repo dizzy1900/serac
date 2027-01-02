@@ -470,7 +470,9 @@ NOT_AN_ARRIVAL = [
 ]
 
 NEVER_TESTED = [
-    "any real ground: every row is a made-up bed, and no row is compared with a measured flow",
+    "any real ground, in this table: every row is a made-up bed, and no row is compared with a "
+    "measured flow. Three measured flows were compared with the solver on 1 January 2027, one "
+    "of them on a real valley (`MEASURED_FLOWS.md`); their points are not rows of this table",
     "a bend of the valley line (ADR-0042: no cosine supplies the centripetal part)",
     "a valley whose direction to the grid changes along the path",
     "a V-shaped or narrow reach together with drops, pools or a pass in one valley",

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -28,14 +29,17 @@ from serac.settings import SeracSettings
 from serac.streaming import trial as trials
 from serac.streaming.supervisor import read_note
 from serac.streaming.trial import (
+    STOOD,
     AlertSeen,
     Answered,
     Commands,
     Detected,
+    Disturbed,
     Evidence,
     KillDone,
     Record,
     TrialPlan,
+    Unwatched,
     judge,
     parse_duration,
     real_server_too_soon,
@@ -360,3 +364,221 @@ def test_a_supervisor_of_the_trial_ends_when_the_trial_is_gone(tmp_path: Path) -
             if program.poll() is None:
                 program.kill()
                 program.wait()
+
+
+# ---------------------------------------------------------------- gap 302
+
+
+def test_the_report_gives_the_delay_of_each_stream_and_no_verdict() -> None:
+    evidence = good()
+    slow = Record(STREAMS[0], at(1000), 100, at(1005), at(1105))
+    report = judge(PLAN, replace(evidence, records=[*evidence.records, slow]))
+    first, second = report.delays
+    assert (first.stream, first.median_s, first.p95_s, first.worst_s) == (STREAMS[0], 1, 1, 100)
+    assert second.worst_s == 1 and second.records == first.records - 1
+    text = report_text(PLAN, report)
+    assert f"| {STREAMS[0]} |" in text and "no delay is judged" in text
+    assert report.passed, "a delay is a number, not a fault"
+
+
+def test_a_stream_without_a_record_has_no_delay() -> None:
+    evidence = good()
+    records = [r for r in evidence.records if r.stream == STREAMS[0]]
+    assert judge(PLAN, replace(evidence, records=records)).delays[1].median_s is None
+
+
+def test_a_trial_whose_own_program_died_is_not_passed_and_says_how_long() -> None:
+    evidence = replace(good(), unwatched=[Unwatched(at(1300), at(1420), "the program died")])
+    report = judge(PLAN, evidence)
+    assert {r.number for r in report.rules if not r.held} == {10}
+    assert report.unwatched_s == 120
+    assert "Nobody watched for 120 s" in report_text(PLAN, report)
+    stood = replace(good(), unwatched=[Unwatched(at(1300), at(1370), STOOD)])
+    assert judge(PLAN, stood).passed, "a program that stood for a minute did not die"
+    assert failed(replace(good(), lost=["serac.waveforms"])) == {10}
+
+
+def test_a_disturbance_has_to_be_seen_and_got_over() -> None:
+    seen = Disturbed("feed-hangs", at(1500), at(1650), seen_within_s=120)
+    answers = [
+        answer((a.at - T0).total_seconds(), "nobody_is_listening", "feed")
+        if 1560 <= (a.at - T0).total_seconds() < 1680
+        else a
+        for a in good().answers
+    ]
+    assert not failed(replace(good(), disturbances=[seen], answers=answers))
+    assert failed(replace(good(), disturbances=[seen])) == {11}, "nobody saw it"
+    late = [
+        answer((a.at - T0).total_seconds(), "partly_blind")
+        if 1650 <= (a.at - T0).total_seconds() < 2000
+        else a
+        for a in answers
+    ]
+    assert 11 in failed(replace(good(), disturbances=[seen], answers=late))
+
+
+def dies_and_goes_on(tmp_path: Path, repo_root: Path, env: dict[str, str]) -> tuple[Path, str]:
+    """Run the program, kill it while it works, and let a second run go on with the trial."""
+    out = tmp_path / "trial"
+    program = Path(__file__).with_name("trial_program.py")
+    words = [sys.executable, str(program), "trial", str(out), str(repo_root)]
+    words += ["150", "90", "10", "5"]
+    first = subprocess.Popen(words, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        end = time.monotonic() + 120
+        records = out / "records.csv"
+        while not (records.exists() and records.stat().st_size > 2000):
+            assert time.monotonic() < end and first.poll() is None
+            time.sleep(0.5)
+    finally:
+        first.kill()
+        first.wait()
+    assert not (out / "report.md").exists()
+    done = subprocess.run(
+        [*words[:2], "resume", str(out)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    return out, done.stdout[-3000:] + done.stderr[-3000:]
+
+
+def test_the_program_dies_and_goes_on_with_the_same_trial(tmp_path: Path, repo_root: Path) -> None:
+    with tempfile.TemporaryDirectory(dir="/tmp") as short, serving(f"{short}/bus") as url:
+        env = os.environ | {"SERAC_REDIS_URL": url, "MADE_UP_BEFORE_S": "120"}
+        out, said = dies_and_goes_on(tmp_path, repo_root, env)
+        from serac.adapters.bus.redis_streams import RedisStreamsBus
+
+        bus = RedisStreamsBus.from_url(url)
+        on_bus = [s.message_id for s in bus.read_after(topics.WAVEFORMS, None, count=100_000)]
+        bus.close()
+    report = json.loads((out / "report.json").read_text())
+    rules = {rule["number"]: rule["held"] for rule in report["rules"]}
+    assert not rules[10] and not report["passed"], said
+    assert rules[7] and rules[8] and rules[9], (out / "report.md").read_text()
+    assert report["unwatched_s"] > 0 and "Nobody watched" in (out / "report.md").read_text()
+    read = [line.split(",")[5] for line in (out / "records.csv").read_text().splitlines()]
+    assert read == on_bus, "every record of the bus once, none made up"
+    assert [kill["link"] for kill in report["kills"]] == list(LINKS), said
+    assert "the program that started this one is gone" in (out / "feed.log").read_text()
+
+
+def test_only_a_trial_that_was_begun_and_not_ended_can_be_gone_on_with(tmp_path: Path) -> None:
+    for out in (tmp_path / "none", tmp_path):
+        with pytest.raises(ValueError, match="no trial"):
+            trials.run(PLAN, out, Commands({}, [], []), InMemoryBus(), print, resume=True)
+    (tmp_path / "plan.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "report.md").write_text("done", encoding="utf-8")
+    with pytest.raises(ValueError, match="has ended"):
+        trials.run(PLAN, tmp_path, Commands({}, [], []), InMemoryBus(), print, resume=True)
+
+
+def test_a_half_written_line_is_taken_away_before_the_trial_goes_on(tmp_path: Path) -> None:
+    path = tmp_path / "records.csv"
+    path.write_text("a,b\nc,d\ne,", encoding="utf-8")
+    assert trials.whole_lines(path) == ["a,b", "c,d"]
+    assert path.read_text(encoding="utf-8") == "a,b\nc,d\n"
+
+
+def test_the_program_does_its_disturbances_and_writes_them_down(
+    tmp_path: Path, repo_root: Path
+) -> None:
+    """Too short for the chain to see any of them; that is what the judgement's tests are for."""
+    out = tmp_path / "trial"
+    program = Path(__file__).with_name("trial_program.py")
+    with tempfile.TemporaryDirectory(dir="/tmp") as short:
+        bus = subprocess.Popen(
+            [sys.executable, str(program.with_name("made_up_bus.py")), f"{short}/bus"]
+        )
+        try:
+            end = time.monotonic() + 60
+            while not Path(f"{short}/bus").exists():
+                assert time.monotonic() < end and bus.poll() is None
+                time.sleep(0.1)
+            env = os.environ | {
+                "SERAC_REDIS_URL": f"unix://{short}/bus",
+                "MADE_UP_BEFORE_S": "120",
+                "MADE_UP_BUS_PID": str(bus.pid),
+                "MADE_UP_LINE": f"{short}/line-lost",
+                "MADE_UP_DISTURB": "feed-hangs:60:15,line-lost:80:10,bus-gone:95:8",
+            }
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    str(program),
+                    "trial",
+                    str(out),
+                    str(repo_root),
+                    "125",
+                    "20",
+                    "10",
+                    "5",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=600,
+                check=False,
+            )
+        finally:
+            bus.send_signal(signal.SIGCONT)
+            bus.kill()
+            bus.wait()
+    said = done.stdout[-3000:] + done.stderr[-3000:]
+    assert done.returncode in (0, 3), said
+    noted = [json.loads(x) for x in (out / "disturbances.jsonl").read_text().splitlines()]
+    assert [one["name"] for one in noted] == ["feed-hangs", "line-lost", "bus-gone"], said
+    report = json.loads((out / "report.json").read_text())
+    held = {rule["number"] for rule in report["rules"] if rule["held"]}
+    assert {7, 8, 9, 10} <= held, (out / "report.md").read_text()
+
+
+def test_a_start_that_nobody_explains_is_seen_though_the_run_gave_no_sign(tmp_path: Path) -> None:
+    """A run that dies while it reads the bus back never says that it lives. Its supervisor
+    counted it."""
+    running = trials.Running(PLAN, tmp_path, Commands({}, [], []), InMemoryBus(), lambda _: None)
+    running.sessions = [T0]
+    running.kills = [KillDone("detector", at(600), None)]
+    running.starts = {(T0, "detector"): 3, (T0, "cap"): 1}
+    assert running.started_again() == {"detector": 1, "cap": 0}
+
+
+def test_what_the_bus_loses_while_the_trial_runs_is_noticed(tmp_path: Path) -> None:
+    class Loses(InMemoryBus):
+        def empty(self, topic: str) -> None:
+            self._logs[topic] = []
+
+    bus = Loses()
+    for envelope in envelopes(T0, 3):
+        bus.publish(envelope)
+    running = trials.Running(PLAN, tmp_path, Commands({}, [], []), bus, lambda _: None)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(trials, "_when", lambda _id: T0)
+        assert running.read_bus() and not running.lost
+        bus.empty(topics.WAVEFORMS)
+        assert running.read_bus() and running.lost == [topics.WAVEFORMS]
+    running.close()
+
+
+def test_a_trial_gone_on_with_after_its_end_counts_no_time_after_it(tmp_path: Path) -> None:
+    started = datetime.now(tz=UTC) - timedelta(days=7)
+    (tmp_path / "plan.json").write_text(json.dumps({"started": started.isoformat()}))
+    (tmp_path / "watched").write_text((started + timedelta(seconds=2000)).isoformat())
+    report = run_trial(PLAN, tmp_path, Commands({}, [], []), InMemoryBus(), print, resume=True)
+    assert report.unwatched_s == pytest.approx(PLAN.duration_s - 2000)
+    silent = next(rule for rule in report.rules if rule.number == 6)
+    assert "the longest 2400 s" in silent.detail
+
+
+def test_the_report_says_how_long_the_chain_did_not_listen() -> None:
+    answers = [
+        answer((a.at - T0).total_seconds(), "partly_blind")
+        if (a.at - T0).total_seconds() < 300
+        else a
+        for a in good().answers
+    ]
+    report = judge(PLAN, replace(good(), answers=answers))
+    assert report.longest_not_listening_s == 330
+    assert "Longest without an answer that said listening: 330 s" in report_text(PLAN, report)

@@ -128,7 +128,7 @@ def test_two_days_are_needed_and_one_day_of_strips_is_one_witness(report: Module
     assert report.verdict_bed(two_days)[0] == "against: too high"
     assert report.verdict_bed(report.one_per_day({"m": high}, days)) == (
         None,
-        "only the mosaic, which has no date and is one witness",
+        "only a mosaic or a scan, which has no day and is one witness",
     )
     assert report.verdict_bed({}) == (None, "no unit has a reading here")
 

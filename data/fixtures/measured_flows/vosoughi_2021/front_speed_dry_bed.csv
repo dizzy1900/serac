@@ -1,0 +1,4 @@
+# Vosoughi, Nikoo, Rakhshandehroo and Gandomi (2021), table 2, row of clear water, m/s. CC BY 4.0.
+# https://doi.org/10.1016/j.dib.2021.107082 ; copied out of data_paper_PMC8134713.xml without change of any value.
+reservoir_sediment_m \ stretch_m,1.52 - 2.52,2.52 - 3.52,3.52 - 4.52,4.52 - 5.52
+0,2.36,2.48,2.28,2.17

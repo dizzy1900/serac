@@ -60,7 +60,7 @@ from serac.errors import SeracError
 from serac.ports.bus import MessageBus, Received
 from serac.ports.clock import Clock, WallClock
 from serac.streaming.cap_stub import CapStub, trouble_with
-from serac.streaming.stage import Stage, UnusableMessageError
+from serac.streaming.stage import Sent, Stage, UnusableMessageError
 from serac.validation.cap import CapValidator
 
 CapKind = Literal["xsd", "stub"]
@@ -249,6 +249,13 @@ def cap_message_for_detection(
     )
 
 
+def _detection_identifier(envelope: Envelope[BaseModel]) -> str | None:
+    message = envelope.payload
+    if isinstance(message, CAPMessage) and message.identifier.startswith("serac-detection-"):
+        return message.identifier
+    return None
+
+
 class CapStage(Stage):
     """`serac.detections` -> `serac.alerts` via the real CAP 1.2 renderer."""
 
@@ -274,6 +281,7 @@ class CapStage(Stage):
         self.private_key = private_key
         self.rendered = 0
         self.signed = 0
+        self._sent = Sent(topics.ALERTS, _detection_identifier)
 
     def build_detection(
         self,
@@ -354,21 +362,7 @@ class CapStage(Stage):
     def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
         """A detection that is on the bus twice, as when a record came twice, has one alert. Its
         identifier names the detection."""
-        message = envelope.payload
-        if not isinstance(message, CAPMessage) or not message.identifier.startswith(
-            "serac-detection-"
-        ):
-            return None
-        return next(
-            (
-                stored.message_id
-                for stored in bus.read_tail(topics.ALERTS, count=1000)
-                if stored.envelope is not None
-                and isinstance(stored.envelope.payload, CAPMessage)
-                and stored.envelope.payload.identifier == message.identifier
-            ),
-            None,
-        )
+        return self._sent.number(bus, envelope)
 
     def process(self, received: Received) -> list[Envelope[BaseModel]]:
         payload = received.envelope.payload

@@ -2,6 +2,7 @@
 
 - Status: **Proposed.** It is built, and nobody is bound to it. No person has reviewed it.
 - Date: 2027-01-01. Written by an AI agent. It adds to ADR-0007 (the bus) and ADR-0043 (the supervisor).
+- Later that day [ADR-0053](ADR-0053-what-a-new-run-knows-and-a-trial-that-goes-on.md) changed what a new run reads back (point 2) and where published outputs are looked for (point 3).
 
 ## Context
 

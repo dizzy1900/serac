@@ -10,7 +10,8 @@ Recovery has two sources. Deliveries pending for this runner's own consumer name
 at once: the runner is single-threaded, so anything still pending between steps is something it,
 or the process it replaced, failed to finish. That makes a consumer name the identity of **one**
 live process per group. A message that is delivered again may have been processed and its outputs
-published, so those that are already on the bus are not published a second time. What a stage held
+published, so those that are already on the bus are not published a second time: they are looked for
+in all that the topic still holds. What a stage held
 in memory it takes back with `recall`. Deliveries held by other consumers are taken over only after
 `claim_idle_ms`, when their owner has presumably died.
 
@@ -28,7 +29,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Hashable, Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import partial
@@ -38,7 +39,14 @@ from pydantic import BaseModel, ValidationError
 from serac.domain.codec import CodecError
 from serac.domain.envelope import Envelope
 from serac.errors import SeracError
-from serac.ports.bus import BusError, EntryTrimmedError, MalformedEntryError, MessageBus, Received
+from serac.ports.bus import (
+    BusError,
+    EntryTrimmedError,
+    MalformedEntryError,
+    MessageBus,
+    Received,
+    Stored,
+)
 from serac.ports.clock import Clock, WallClock
 from serac.streaming.life import Teller
 
@@ -50,9 +58,8 @@ DEFAULT_CONSUMER = "c0"
 WRITE_PAUSE_S = 1.0
 """Between two tries to write an output that the bus refuses."""
 MAX_REASON_CHARS = 500
-WRITTEN_LOOK = 1000
-"""Of the newest messages of a topic, those among which an output of a redelivery is looked for.
-Detections and alerts are rare: a thousand of them are days of a detector that cries wolf."""
+PAGE = 1000
+"""So many messages are read at once when a whole topic is looked through."""
 
 
 class UnusableMessageError(SeracError):
@@ -61,6 +68,45 @@ class UnusableMessageError(SeracError):
 
 HOPELESS = (CodecError, MalformedEntryError, ValidationError, UnusableMessageError)
 """Failures that belong to the message itself. Everything else may be transient and is retried."""
+
+
+def all_of(bus: MessageBus, topic: str) -> Iterator[Stored]:
+    """All that a topic holds, oldest first, without taking it from any group. What the bus has
+    trimmed is gone, for this as for every reader: that is the only limit."""
+    last = None
+    while page := bus.read_after(topic, last, count=PAGE):
+        yield from page
+        last = page[-1].message_id
+
+
+class Sent:
+    """What is on a topic already, by a key of each message. Read once as a whole, then only what
+    is new."""
+
+    def __init__(self, topic: str, key: Callable[[Envelope[BaseModel]], Hashable | None]) -> None:
+        self.topic = topic
+        self._key = key
+        self._numbers: dict[Hashable, str] = {}
+        self._last: str | None = None
+
+    def number(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
+        """The number of the message on the bus that has the key of `envelope`, or None."""
+        wanted = self._key(envelope)
+        if wanted is None:
+            return None
+        if self._last is not None and bus.missing(self.topic, [self._last]):
+            self._numbers, self._last = {}, None  # the bus was emptied or lost its end
+        while page := bus.read_after(self.topic, self._last, count=PAGE):
+            for stored in page:
+                key = None if stored.envelope is None else self._key(stored.envelope)
+                if key is not None:
+                    self._numbers[key] = stored.message_id
+            self._last = page[-1].message_id
+        found = self._numbers.get(wanted)
+        if found is not None and bus.missing(self.topic, [found]):
+            del self._numbers[wanted]
+            return None
+        return found
 
 
 @dataclass(frozen=True)
@@ -89,6 +135,17 @@ class Stage(ABC):
     def trouble(self) -> str | None:
         """Why this stage could not do its work if something came now, or None. It is asked with
         every sign of life, because nothing else tells for a stage that waits for days."""
+        return None
+
+    keeps_signal: bool = False
+    """Whether the stage holds signal and can say since when. The sign of life then claims what
+    it says, and no more."""
+
+    def held_since(
+        self, envelope: Envelope[BaseModel], newest: datetime | None = None
+    ) -> datetime | None:
+        """Since when this stage holds, without a hole up to `newest`, the stream of the message
+        that it has just taken, or None if it does not hold that."""
         return None
 
     def sent_before(self, bus: MessageBus, envelope: Envelope[BaseModel]) -> str | None:
@@ -153,7 +210,7 @@ class StageRunner:
             if envelope.topic not in written:
                 found = [
                     s.message_id
-                    for s in self.bus.read_tail(envelope.topic, count=WRITTEN_LOOK)
+                    for s in all_of(self.bus, envelope.topic)
                     if s.envelope is not None and s.envelope.causation_id == cause
                 ]
                 written[envelope.topic] = len(found)
@@ -180,7 +237,10 @@ class StageRunner:
         self.bus.ack(self.stage.input_topic, self.stage.group, [received.message_id])
         self.processed += 1
         if self._teller is not None:
-            self._teller.took(received.envelope)
+            held = None
+            if self.stage.keeps_signal:
+                held = partial(self.stage.held_since, received.envelope)
+            self._teller.took(received.envelope, held)
         return True
 
     def _write(self, envelope: Envelope[BaseModel]) -> str:

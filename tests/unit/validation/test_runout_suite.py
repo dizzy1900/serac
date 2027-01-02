@@ -12,8 +12,8 @@ import pytest
 from serac.models.runout.ensemble import EnsembleDesign, design_from_payload, write_frozen
 from serac.models.runout.langtang import render
 from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
-from serac.validation.result import EXIT_CRITERION_UNMET, EXIT_ERROR
-from serac.validation.runout import run_suite
+from serac.validation.result import EXIT_CRITERION_UNMET, EXIT_ERROR, SuiteResult
+from serac.validation.runout import ALLOWED_VOCABULARY, run_suite
 
 
 def _design() -> EnsembleDesign:
@@ -427,6 +427,49 @@ def test_a_model_card_naming_a_stale_solver_version_fails_the_gate(repo: Path) -
     result = run_suite(repo, reports_dir=repo / "reports" / "runout")
 
     assert _check(result, "model_card_names_the_current_solver_version").failed
+
+
+def _page_says(repo: Path, name: str, sentence: str) -> SuiteResult:
+    reports = repo / "reports" / "runout"
+    (reports / name).write_text(f"NOT r.avaflow\n\n{sentence}\n", encoding="utf-8")
+    return run_suite(repo, reports_dir=reports)
+
+
+def test_the_owner_allowed_the_words_in_three_pages_and_no_more() -> None:
+    """Q25, answered on 1 January 2027. Another page or word needs the owner again."""
+    words = {"calibrat", "calibration", "tuned", "fitted"}
+    assert {name: set(allowed) for name, allowed in ALLOWED_VOCABULARY.items()} == {
+        "MEASURED_FLOWS.md": words,
+        "MEASURED_FLOWS_PLAN.md": words,
+        "MEASURED_FLOWS_TABLES.md": words,
+    }
+
+
+@pytest.mark.parametrize("name", sorted(ALLOWED_VOCABULARY))
+def test_a_page_the_owner_allowed_may_say_fitted_and_the_suite_says_so(
+    repo: Path, name: str
+) -> None:
+    check = _check(
+        _page_says(repo, name, "Friction was fitted, not tuned; no calibration."),
+        "no_calibration_language",
+    )
+    assert not check.failed
+    assert f"{name}: 'fitted'" in check.details
+    assert "allowed by the owner (Q25)" in check.details
+
+
+@pytest.mark.parametrize(
+    ("name", "sentence"),
+    [
+        ("MEASURED_FLOWS_2.md", "Friction was fitted."),
+        ("MEASURED_FLOWS.md", "This is the best fit."),
+        ("MEASURED_FLOWS.md", "It was matched to the arrivals."),
+    ],
+)
+def test_the_allowance_reaches_no_other_page_and_no_other_word(
+    repo: Path, name: str, sentence: str
+) -> None:
+    assert _check(_page_says(repo, name, sentence), "no_calibration_language").failed
 
 
 def test_calibration_language_in_the_model_card_fails_the_gate(repo: Path) -> None:
