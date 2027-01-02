@@ -274,7 +274,8 @@ def test_the_strips_were_run_with_the_draws_of_the_plan(record: dict[str, Any]) 
     assert rows
     for row in rows:
         volume, mu, xi = (float(x[row["index"]]) for x in drawn[row["strip"]])
-        assert (row["volume_m3"], row["mu"], row["xi"]) == (volume, mu, xi)
+        # The last digit of a drawn value differs between machines, so not exactly equal.
+        assert (row["volume_m3"], row["mu"], row["xi"]) == pytest.approx((volume, mu, xi), rel=1e-9)
     assert record["world_b"]["summary"] == json.loads(json.dumps(fw.strips_summary(rows)))
 
 
