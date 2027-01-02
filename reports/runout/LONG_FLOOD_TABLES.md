@@ -1,6 +1,6 @@
 # Solver 0.7.0 against the Teton flood of 1976: every table
 
-Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do not edit it by hand. What the tables mean is in `LONG_FLOOD.md`. An arrival in italics is outside the error that the plan allows its measurement, early or late. Written by an AI agent; no person has reviewed it. **Nothing here shows that the solver is validated.** The solver is `serac-swe-voellmy` v0.7.0; it is **NOT r.avaflow**. The stored ensemble is from solver v0.2.0 and plays no part here.
+Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do not edit it by hand. What the tables mean is in `LONG_FLOOD.md`. An arrival in italics is outside the error that the plan allows its measurement, early or late. † marks an arrival that comes before the one at the place upstream: that is not the flood (`LONG_FLOOD.md`, section 5). Written by an AI agent; no person has reviewed it. **Nothing here shows that the solver is validated.** The solver is `serac-swe-voellmy` v0.7.0; it is **NOT r.avaflow**. The stored ensemble is from solver v0.2.0 and plays no part here.
 
 ## The runs
 
@@ -14,6 +14,7 @@ Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do 
 | unfilled, 120 m | 1177 | 65,129 | 60 | 43,816 | 79 | 296.0 | 141.5 | -1e-15 | 609.5 | 0.14 |
 | river, 120 m | 1177 | 65,129 | 60 | 39,842 | 114 | 367.6 | 301.9 | 1e-15 | 647.8 | 0.39 |
 | middle, 60 m | 1177 | 65,129 | 34 | 53,367 | 288 | 296.0 | 26.3 | 0e+00 | 626.1 | 0.14 |
+| river, 60 m | 1177 | 65,129 | 28 | 45,479 | 292 | 329.4 | 32.9 | 4e-16 | 636.6 | 0.13 |
 
 ## Arrivals, cells of 120 m, a rise of 0.1 m
 
@@ -48,43 +49,43 @@ Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do 
 
 ## Arrivals, cells of 60 m, a rise of 0.1 m
 
-| Place | Miles | Measured, h | Error allowed | middle |
-|---|---|---|---|---|
-| Teton Canyon | 2.5 | 0.13 | 0.1 h | +0.09 h, +67 % |
-| Town of Teton | 8.8 | 0.55 | 0.25 h | *+0.43 h, +78 %* |
-| Sugar City | 12.3 | 1.05 | 0.5 h | *+0.68 h, +65 %* |
-| Rexburg | 15.3 | 1.72 | 0.85 h | +0.71 h, +41 % |
-| Henrys Fork near Rexburg | 22.6 | 3.55 | 0.5 h | +0.12 h, +3 % |
-| Menan Bridge | 30.6 | 6.05 | 0.5 h | -0.41 h, -7 % |
-| Roberts | 43.1 | 9.05 | 1 h | +0.17 h, +2 % |
-| Idaho Falls | 63 | 13.05 | 0.5 h | *+1.88 h, +14 %* |
-| near Shelley | 71.2 | 14.05 | 0.5 h | *+3.58 h, +26 %* |
-| near Blackfoot | 112.1 | 22.05 | 0.5 h | *+7.00 h, +32 %* |
-| **Within the error allowed** |  |  |  | 5 of 10 |
+| Place | Miles | Measured, h | Error allowed | middle | river |
+|---|---|---|---|---|---|
+| Teton Canyon | 2.5 | 0.13 | 0.1 h | +0.09 h, +67 % | +0.09 h, +66 % |
+| Town of Teton | 8.8 | 0.55 | 0.25 h | *+0.43 h, +78 %* | *+0.43 h, +78 %* |
+| Sugar City | 12.3 | 1.05 | 0.5 h | *+0.68 h, +65 %* | *+0.68 h, +65 %* |
+| Rexburg | 15.3 | 1.72 | 0.85 h | +0.71 h, +41 % | +0.71 h, +41 % |
+| Henrys Fork near Rexburg | 22.6 | 3.55 | 0.5 h | +0.12 h, +3 % | +0.04 h, +1 % |
+| Menan Bridge | 30.6 | 6.05 | 0.5 h | -0.41 h, -7 % | *-0.74 h, -12 %* |
+| Roberts | 43.1 | 9.05 | 1 h | +0.17 h, +2 % | -0.80 h, -9 % |
+| Idaho Falls | 63 | 13.05 | 0.5 h | *+1.88 h, +14 %* | *-0.89 h, -7 %* |
+| near Shelley | 71.2 | 14.05 | 0.5 h | *+3.58 h, +26 %* | +0.43 h, +3 % |
+| near Blackfoot | 112.1 | 22.05 | 0.5 h | *+7.00 h, +32 %* | *-8.24 h, -37 %* † |
+| **Within the error allowed** |  |  |  | 5 of 10 | 5 of 10 |
 
 ## The same runs by other rules of arrival, cells of 60 m
 
-| Place | Measured, h | middle: 0.1 m, first cell | middle: 0.1 m, median | middle: 0.5 m, first cell |
-|---|---|---|---|---|
-| Teton Canyon | 0.13 | 0.22 | 0.23 | 0.23 |
-| Town of Teton | 0.55 | 0.98 | 1.02 | 0.99 |
-| Sugar City | 1.05 | 1.73 | 1.83 | 1.75 |
-| Rexburg | 1.72 | 2.42 | 2.59 | 2.44 |
-| Henrys Fork near Rexburg | 3.55 | 3.67 | 3.74 | 3.69 |
-| Menan Bridge | 6.05 | 5.64 | 5.70 | 5.66 |
-| Roberts | 9.05 | 9.22 | 9.75 | 9.24 |
-| Idaho Falls | 13.05 | 14.93 | 16.19 | 14.94 |
-| near Shelley | 14.05 | 17.63 | 17.72 | 17.70 |
-| near Blackfoot | 22.05 | 29.05 | 29.12 | 29.07 |
+| Place | Measured, h | middle: 0.1 m, first cell | middle: 0.1 m, median | middle: 0.5 m, first cell | river: 0.1 m, first cell | river: 0.1 m, median | river: 0.5 m, first cell |
+|---|---|---|---|---|---|---|---|
+| Teton Canyon | 0.13 | 0.22 | 0.23 | 0.23 | 0.22 | 0.23 | 0.23 |
+| Town of Teton | 0.55 | 0.98 | 1.02 | 0.99 | 0.98 | 1.02 | 0.99 |
+| Sugar City | 1.05 | 1.73 | 1.83 | 1.75 | 1.73 | 1.83 | 1.74 |
+| Rexburg | 1.72 | 2.42 | 2.59 | 2.44 | 2.42 | 2.59 | 2.44 |
+| Henrys Fork near Rexburg | 3.55 | 3.67 | 3.74 | 3.69 | 3.59 | 3.66 | 3.65 |
+| Menan Bridge | 6.05 | 5.64 | 5.70 | 5.66 | 5.31 | 5.35 | 5.51 |
+| Roberts | 9.05 | 9.22 | 9.75 | 9.24 | 8.25 | 8.86 | 8.47 |
+| Idaho Falls | 13.05 | 14.93 | 16.19 | 14.94 | 12.16 | 14.79 | 12.89 |
+| near Shelley | 14.05 | 17.63 | 17.72 | 17.70 | 14.48 | 15.60 | 15.33 |
+| near Blackfoot | 22.05 | 29.05 | 29.12 | 29.07 | 13.81 | 20.51 | 26.02 |
 
 ## The two gauges: hours until the river had risen by so much
 
-| Gauge | Rise | Measured, h | middle, 120 m | river, 120 m | middle, 60 m |
-|---|---|---|---|---|---|
-| near Shelley | 0.1 m | 13.86 | *+3.03 h, +22 %* | +0.41 h, +3 % | *+3.77 h, +27 %* |
-| near Shelley | 0.5 m | 15.87 | *+1.13 h, +7 %* | *-0.80 h, -5 %* | *+1.84 h, +12 %* |
-| near Blackfoot | 0.1 m | 22.50 | *+4.89 h, +22 %* | *+1.63 h, +7 %* | *+6.56 h, +29 %* |
-| near Blackfoot | 0.5 m | 25.18 | *+2.23 h, +9 %* | -0.38 h, -1 % | *+3.89 h, +15 %* |
+| Gauge | Rise | Measured, h | middle, 120 m | river, 120 m | middle, 60 m | river, 60 m |
+|---|---|---|---|---|---|---|
+| near Shelley | 0.1 m | 13.86 | *+3.03 h, +22 %* | +0.41 h, +3 % | *+3.77 h, +27 %* | *+0.62 h, +4 %* |
+| near Shelley | 0.5 m | 15.87 | *+1.13 h, +7 %* | *-0.80 h, -5 %* | *+1.84 h, +12 %* | *-0.53 h, -3 %* |
+| near Blackfoot | 0.1 m | 22.50 | *+4.89 h, +22 %* | *+1.63 h, +7 %* | *+6.56 h, +29 %* | *-8.69 h, -39 %* † |
+| near Blackfoot | 0.5 m | 25.18 | *+2.23 h, +9 %* | -0.38 h, -1 % | *+3.89 h, +15 %* | *+0.84 h, +3 %* |
 
 ## If the two gauges ran on standard time: one hour later, rise of 0.1 m
 
@@ -98,6 +99,7 @@ Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do 
 | unfilled, 120 m | *+4.26 h, +30 %* | *+3.26 h, +22 %* | *+8.08 h, +37 %* | *+7.08 h, +31 %* |
 | river, 120 m | +0.22 h, +2 % | *-0.78 h, -5 %* | *+2.07 h, +9 %* | *+1.07 h, +5 %* |
 | middle, 60 m | *+3.58 h, +26 %* | *+2.58 h, +17 %* | *+7.00 h, +32 %* | *+6.00 h, +26 %* |
+| river, 60 m | +0.43 h, +3 % | *-0.57 h, -4 %* | *-8.24 h, -37 %* † | *-9.24 h, -40 %* † |
 
 ## Water out of the reservoir, thousands of acre-feet
 
@@ -109,26 +111,27 @@ Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do 
 | 17:00 | 239 | 239 | 238 | 234 |
 | 20:00 | 241 | 240 | 240 | 240 |
 
-## The river before the flood: m³/s across each line in the first 6 hours
+## The river before the flood: m³/s across each line, hours after 11:57
 
-| Run | Let in | Above Idaho Falls | near Shelley | near Blackfoot |
-|---|---|---|---|---|
-| river, 120 m | 331 | 327 | 326 | 312 |
+| Run | Let in | Above Idaho Falls, 0 to 1 h | Above Idaho Falls, 8 to 9 h | near Shelley, 0 to 1 h | near Shelley, 8 to 9 h | near Blackfoot, 0 to 1 h | near Blackfoot, 8 to 9 h |
+|---|---|---|---|---|---|---|---|
+| river, 120 m | 331 | 327 | 328 | 326 | 328 | 306 | 322 |
+| river, 60 m | 331 | 324 | 328 | 319 | 326 | 284 | 309 |
 
 ## Time of the front from place to place: model over measurement
 
-| Reach | Measured, h | middle, 120 m | record, 120 m | river, 120 m | middle, 60 m |
-|---|---|---|---|---|---|
-| the dam to Teton Canyon | 0.13 | 1.61 | 1.94 | 1.61 | 1.67 |
-| Teton Canyon to Town of Teton | 0.42 | 1.78 | 2.25 | 1.78 | 1.82 |
-| Town of Teton to Sugar City | 0.50 | 1.51 | 2.32 | 1.51 | 1.51 |
-| Sugar City to Rexburg | 0.67 | 0.95 | 1.12 | 0.95 | 1.03 |
-| Rexburg to Henrys Fork near Rexburg | 1.83 | 0.67 | 0.71 | 0.64 | 0.68 |
-| Henrys Fork near Rexburg to Menan Bridge | 2.50 | 0.74 | 0.78 | 0.65 | 0.79 |
-| Menan Bridge to Roberts | 3.00 | 1.09 | 1.12 | 0.89 | 1.19 |
-| Roberts to Idaho Falls | 4.00 | 1.41 | 1.42 | 1.08 | 1.43 |
-| Idaho Falls to near Shelley | 1.00 | 2.56 | 2.58 | 2.11 | 2.71 |
-| near Shelley to near Blackfoot | 8.00 | 1.31 | 1.32 | 1.23 | 1.43 |
+| Reach | Measured, h | middle, 120 m | record, 120 m | river, 120 m | middle, 60 m | river, 60 m |
+|---|---|---|---|---|---|---|
+| the dam to Teton Canyon | 0.13 | 1.61 | 1.94 | 1.61 | 1.67 | 1.67 |
+| Teton Canyon to Town of Teton | 0.42 | 1.78 | 2.25 | 1.78 | 1.82 | 1.82 |
+| Town of Teton to Sugar City | 0.50 | 1.51 | 2.32 | 1.51 | 1.51 | 1.51 |
+| Sugar City to Rexburg | 0.67 | 0.95 | 1.12 | 0.95 | 1.03 | 1.03 |
+| Rexburg to Henrys Fork near Rexburg | 1.83 | 0.67 | 0.71 | 0.64 | 0.68 | 0.64 |
+| Henrys Fork near Rexburg to Menan Bridge | 2.50 | 0.74 | 0.78 | 0.65 | 0.79 | 0.69 |
+| Menan Bridge to Roberts | 3.00 | 1.09 | 1.12 | 0.89 | 1.19 | 0.98 |
+| Roberts to Idaho Falls | 4.00 | 1.41 | 1.42 | 1.08 | 1.43 | 0.98 |
+| Idaho Falls to near Shelley | 1.00 | 2.56 | 2.58 | 2.11 | 2.71 | 2.33 |
+| near Shelley to near Blackfoot | 8.00 | 1.31 | 1.32 | 1.23 | 1.43 | -0.08 † |
 
 ## Largest discharge, thousands of m³/s, and when
 
@@ -143,30 +146,31 @@ Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do 
 | unfilled, 120 m | over 53.17 at 1.1 h | ~49.31 at 1.6 h | ~2.84 at 18.1 h | over 2.57 at 22.2 h | ~2.45 at 35.5 h |
 | river, 120 m | 61.57 at 1.1 h | 51.50 at 1.5 h | 4.15 at 16.0 h | 3.99 at 20.1 h | 3.35 at 31.3 h |
 | middle, 60 m | ~61.17 at 1.1 h | ~50.26 at 1.6 h | ~3.49 at 17.7 h | ~3.49 at 21.8 h | ~2.65 at 34.0 h (still rising) |
+| river, 60 m | 61.35 at 1.1 h | 51.01 at 1.6 h | 3.98 at 16.6 h | 3.81 at 21.0 h | 2.38 at 28.0 h (still rising) |
 
 ## High water at the surveyed cross-sections, model less the marks, m
 
-| Section | Mile | Depth of 1976 by marks less ground | Ground today less 1976 | middle, 120 m | rough, 120 m | smooth, 120 m | record, 120 m | river, 120 m | middle, 60 m |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0.9 | 22.7 | +0.1 | +8.4 | +11.4 | +6.8 | +4.9 | +8.4 | +8.6 |
-| 2 | 2.5 | 16.8 | -0.7 | +7.0 | +8.7 | +6.1 | +5.0 | +7.0 | +6.8 |
-| 3 | 4.5 | 15.2 | +2.2 | -1.9 | -0.8 | -2.5 | -2.6 | -1.9 | -2.0 |
-| 6 | 6.5 | 2.7 | +0.7 | +0.8 | +1.6 | +0.3 | +0.4 | +0.8 | +0.7 |
-| 7 | 8.5 | 2.1 | -0.8 | +1.1 | +1.6 | +0.7 | +0.8 | +1.1 | +1.1 |
-| 8 | 9.2 | 1.8 | -2.1 | -0.5 | -0.0 | -0.8 | -0.8 | -0.5 | -0.4 |
-| 9 | 11.3 | 1.2 | -0.4 | +0.5 | +0.8 | +0.3 | +0.3 | +0.5 | +0.9 |
-| 13 | 19.6 | 2.1 | +1.2 | -0.1 | +0.0 | -0.2 | -0.1 | -0.1 | -0.1 |
-| 14 | 22.6 | 2.6 | +0.3 | +0.2 | +0.3 | +0.1 | +0.1 | +0.3 | +0.1 |
-| 15 | 23.9 | 4.0 | +0.9 | +0.2 | +0.3 | +0.1 | +0.1 | +0.3 | +0.1 |
-| 16 | 25.1 | 3.7 | +0.1 | -0.2 | -0.0 | -0.3 | -0.3 | -0.1 | -0.2 |
-| 19 | 26.9 | 3.0 | +1.3 | +0.8 | +0.9 | +0.7 | +0.7 | +0.9 | +0.7 |
-| 20 | 32.6 | 1.5 | +0.5 | +0.4 | +0.5 | +0.4 | +0.4 | +0.5 | +0.5 |
-| 21 | 38.9 | 2.1 | -0.1 | +0.1 | +0.2 | +0.1 | +0.1 | +0.3 | +0.2 |
-| 22 | 44.6 | 1.5 | +0.8 | +0.4 | +0.5 | +0.4 | +0.4 | +0.6 | +0.5 |
-| 23 | 47.2 | 3.7 | +3.9 | +2.2 | +2.2 | +2.1 | +2.1 | +2.3 | +2.1 |
-| 24 | 56.4 | 6.1 | +4.7 | +2.2 | +2.1 | +2.2 | +2.1 | +2.4 | +2.1 |
-| 25 | 60.8 | 4.0 | +6.8 | +5.5 | not taken | not taken | not taken | +5.6 | +5.6 |
-| 26 | 64.2 | 4.0 | +4.5 | +2.9 | +3.0 | +2.9 | +2.9 | +3.1 | +2.8 |
+| Section | Mile | Depth of 1976 by marks less ground | Ground today less 1976 | middle, 120 m | rough, 120 m | smooth, 120 m | record, 120 m | river, 120 m | middle, 60 m | river, 60 m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.9 | 22.7 | +0.1 | +8.4 | +11.4 | +6.8 | +4.9 | +8.4 | +8.6 | +8.6 |
+| 2 | 2.5 | 16.8 | -0.7 | +7.0 | +8.7 | +6.1 | +5.0 | +7.0 | +6.8 | +6.8 |
+| 3 | 4.5 | 15.2 | +2.2 | -1.9 | -0.8 | -2.5 | -2.6 | -1.9 | -2.0 | -2.0 |
+| 6 | 6.5 | 2.7 | +0.7 | +0.8 | +1.6 | +0.3 | +0.4 | +0.8 | +0.7 | +0.7 |
+| 7 | 8.5 | 2.1 | -0.8 | +1.1 | +1.6 | +0.7 | +0.8 | +1.1 | +1.1 | +1.1 |
+| 8 | 9.2 | 1.8 | -2.1 | -0.5 | -0.0 | -0.8 | -0.8 | -0.5 | -0.4 | -0.4 |
+| 9 | 11.3 | 1.2 | -0.4 | +0.5 | +0.8 | +0.3 | +0.3 | +0.5 | +0.9 | +0.9 |
+| 13 | 19.6 | 2.1 | +1.2 | -0.1 | +0.0 | -0.2 | -0.1 | -0.1 | -0.1 | -0.1 |
+| 14 | 22.6 | 2.6 | +0.3 | +0.2 | +0.3 | +0.1 | +0.1 | +0.3 | +0.1 | +0.2 |
+| 15 | 23.9 | 4.0 | +0.9 | +0.2 | +0.3 | +0.1 | +0.1 | +0.3 | +0.1 | +0.2 |
+| 16 | 25.1 | 3.7 | +0.1 | -0.2 | -0.0 | -0.3 | -0.3 | -0.1 | -0.2 | -0.1 |
+| 19 | 26.9 | 3.0 | +1.3 | +0.8 | +0.9 | +0.7 | +0.7 | +0.9 | +0.7 | +0.8 |
+| 20 | 32.6 | 1.5 | +0.5 | +0.4 | +0.5 | +0.4 | +0.4 | +0.5 | +0.5 | +0.5 |
+| 21 | 38.9 | 2.1 | -0.1 | +0.1 | +0.2 | +0.1 | +0.1 | +0.3 | +0.2 | +0.3 |
+| 22 | 44.6 | 1.5 | +0.8 | +0.4 | +0.5 | +0.4 | +0.4 | +0.6 | +0.5 | +0.6 |
+| 23 | 47.2 | 3.7 | +3.9 | +2.2 | +2.2 | +2.1 | +2.1 | +2.3 | +2.1 | +2.3 |
+| 24 | 56.4 | 6.1 | +4.7 | +2.2 | +2.1 | +2.2 | +2.1 | +2.4 | +2.1 | +2.4 |
+| 25 | 60.8 | 4.0 | +6.8 | +5.5 | not taken | not taken | not taken | +5.6 | +5.6 | +5.7 |
+| 26 | 64.2 | 4.0 | +4.5 | +2.9 | +3.0 | +2.9 | +2.9 | +3.1 | +2.8 | +3.1 |
 
 ## The predictions of the plan
 
@@ -176,7 +180,7 @@ Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do 
 | L2 | Rexburg: within 0.5 h | **wrong**: +0.63 h | **wrong**: +0.71 h |
 | L3 | late from Menan Bridge on, and later in hours at each place | **wrong**: -0.6, -0.3, +1.3, +2.8, +5.3 h | **wrong**: -0.4, +0.2, +1.9, +3.6, +7.0 h |
 | L4 | Shelley 20 to 60 % late, Blackfoot 30 to 80 % | **wrong**: +20 % and +24 % | right: +26 % and +32 % |
-| L5 | on a flowing river within 25 % at both | right: +2 % and +9 % | no run |
+| L5 | on a flowing river within 25 % at both | right: +2 % and +9 % | **wrong**: +3 % and -37 % † |
 | L6 | friction moves Blackfoot by 30 points or more | right: 67 points | no run |
 | L7 | inflow moves Teton by over 30 points, Shelley by under 10 | right: 65 and 8 points | no run |
 | L8 | 120 m later than 60 m at Shelley by over 10 % | **wrong**: -4 % |  |

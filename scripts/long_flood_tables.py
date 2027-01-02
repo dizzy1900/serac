@@ -111,6 +111,15 @@ def came(run: Record, place: str, depth: str = "0.1", which: str = "first_h") ->
     return value
 
 
+def dagger(run: Record, place: str, depth: str = "0.1") -> str:
+    """A mark for an arrival that comes before the one at the place upstream: not the flood."""
+    places = list(ALLOWED_H)
+    at = places.index(place)
+    now = came(run, place, depth)
+    above = came(run, places[at - 1], depth) if at else None
+    return " †" if now is not None and above is not None and now < above else ""
+
+
 def error(model: float | None, truth: float, allowed: float | None = None) -> str:
     """`+1.2 h, +34 %`, in italics when it is outside what the measurement allows."""
     if model is None:
@@ -151,7 +160,10 @@ def arrival_tables(data: Record) -> None:
                 f"{miles[place]:g}",
                 f"{when:.2f}",
                 f"{ALLOWED_H[place]:g} h",
-                *(error(came(r, place), when, ALLOWED_H[place]) for r in have.values()),
+                *(
+                    error(came(r, place), when, ALLOWED_H[place]) + dagger(r, place)
+                    for r in have.values()
+                ),
             )
         counts = []
         for r in have.values():
@@ -195,7 +207,7 @@ def clocks(data: Record) -> None:
         row(
             key,
             *(
-                error(came(r, g), truth[g] + shift, ALLOWED_H[g])
+                error(came(r, g), truth[g] + shift, ALLOWED_H[g]) + dagger(r, g)
                 for g in ("shelley", "blackfoot")
                 for shift in (0.0, 1.0)
             ),
@@ -226,20 +238,27 @@ def outflow(data: Record) -> None:
 
 
 def steady(data: Record) -> None:
-    section("steady", "The river before the flood: m³/s across each line in the first 6 hours")
+    section("steady", "The river before the flood: m³/s across each line, hours after 11:57")
     lines = ("above_idaho_falls", "shelley", "blackfoot")
-    head("Run", "Let in", *(NAMES[p] for p in lines))
+    spans = ((0.0, 1.0), (8.0, 9.0))
+    head("Run", "Let in", *(f"{NAMES[p]}, {a:g} to {b:g} h" for p in lines for a, b in spans))
     let_in = data["river_before_the_flood_ft3_s"]["shelley"] * CUBIC_FOOT
     for cell in (120, 60):
         r = runs(cell).get("river")
         if r is None or "passed_m3" not in r:
             continue
         columns, rows = r["passed_m3"]["columns"], r["passed_m3"]["rows"]
-        last = next(x for x in rows if x[0] >= 6.0)
+
+        def rate(line: str, a: float, b: float, rows: Any = rows, columns: Any = columns) -> float:
+            """Mean discharge between the first samples at or after `a` and `b` hours."""
+            first, last = (next(x for x in rows if x[0] >= t) for t in (a, b))
+            i = columns.index(line)
+            return float((last[i] - first[i]) / (3600.0 * (last[0] - first[0])))
+
         row(
             f"river, {cell} m",
             f"{let_in:.0f}",
-            *(f"{last[columns.index(p)] / (3600.0 * last[0]):.0f}" for p in lines),
+            *(f"{rate(p, a, b):.0f}" for p in lines for a, b in spans),
         )
 
 
@@ -258,7 +277,7 @@ def reaches(data: Record) -> None:
             cells.append(
                 "not reached"
                 if now is None or last is None
-                else f"{(now - last) / (when - start):.2f}"
+                else f"{(now - last) / (when - start):.2f}{dagger(r, place)}"
             )
             previous[key] = now
         row(f"{before} to {NAMES[place]}", f"{when - start:.2f}", *cells)
@@ -278,7 +297,10 @@ def gauges(data: Record) -> None:
                 NAMES[gauge],
                 f"{depth} m",
                 f"{when:.2f}",
-                *(error(came(r, gauge, depth), when, ALLOWED_H[gauge]) for r in have.values()),
+                *(
+                    error(came(r, gauge, depth), when, ALLOWED_H[gauge]) + dagger(r, gauge, depth)
+                    for r in have.values()
+                ),
             )
 
 
@@ -423,14 +445,14 @@ def predictions(data: Record) -> None:
     def l4(c: int) -> str:
         a, b = off(c, "middle", "shelley"), off(c, "middle", "blackfoot")
         good = a is not None and b is not None and 20 <= a <= 60 and 30 <= b <= 80
-        return verdict(good, f"{show(a)} and {show(b)}")
+        return verdict(good, f"{show(a)} and {show(b)}{dagger(sizes[c]['middle'], 'blackfoot')}")
 
     def l5(c: int) -> str:
         if "river" not in sizes[c]:
             return "no run"
         a, b = off(c, "river", "shelley"), off(c, "river", "blackfoot")
         good = a is not None and b is not None and abs(a) <= 25 and abs(b) <= 25
-        return verdict(good, f"{show(a)} and {show(b)}")
+        return verdict(good, f"{show(a)} and {show(b)}{dagger(sizes[c]['river'], 'blackfoot')}")
 
     def l6(c: int) -> str:
         names = ("rough", "smooth")
@@ -516,7 +538,8 @@ def whole() -> str:
         "",
         "Written by `scripts/long_flood_tables.py` from the records in `long_flood/`; do not edit it"
         " by hand. What the tables mean is in `LONG_FLOOD.md`. An arrival in italics is outside the"
-        " error that the plan allows its measurement, early or late. Written by an AI agent; no"
+        " error that the plan allows its measurement, early or late. † marks an arrival that comes before"
+        " the one at the place upstream: that is not the flood (`LONG_FLOOD.md`, section 5). Written by an AI agent; no"
         " person has reviewed it. **Nothing here shows that the solver is validated.** The solver is"
         " `serac-swe-voellmy` v0.7.0; it is **NOT r.avaflow**. The stored ensemble is from solver"
         " v0.2.0 and plays no part here.",

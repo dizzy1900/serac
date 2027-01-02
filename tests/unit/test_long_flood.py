@@ -176,6 +176,16 @@ def test_an_error_keeps_its_sign_and_an_absence_is_shown(tables: ModuleType) -> 
     assert tables.error(None, 10.0, 0.5) == "*not reached*"
 
 
+def test_an_arrival_before_the_place_upstream_is_marked(tables: ModuleType) -> None:
+    def at(**hours: float | None) -> dict[str, object]:
+        return {"places": {k: {"by_0.1m": {"first_h": v}} for k, v in hours.items()}}
+
+    assert tables.dagger(at(shelley=14.5, blackfoot=13.8), "blackfoot") == " †"
+    assert tables.dagger(at(shelley=14.5, blackfoot=24.1), "blackfoot") == ""
+    assert tables.dagger(at(shelley=None, blackfoot=24.1), "blackfoot") == ""
+    assert tables.dagger(at(canyon=0.2), "canyon") == ""
+
+
 def test_the_copy_of_the_reservoir_table_adds_up(repo_root: Path) -> None:
     path = repo_root / "data" / "fixtures" / "long_flood" / "teton_1976.json"
     data = json.loads(path.read_text(encoding="utf-8"))
