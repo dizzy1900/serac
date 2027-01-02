@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from collections.abc import Callable
@@ -228,6 +229,73 @@ def solver_job(
     }  # fmt: skip
 
 
+LONG: dict[str, tuple[float, float]] = {
+    "30 million m3, mu 0.03": (3e7, 0.03),
+    "30 million m3, mu 0.005": (3e7, 0.005),
+    "5 million m3, mu 0.005": (5e6, 0.005),
+}
+"""Releases and frictions of the run over 100 km. Only what it costs is kept, and no arrival."""
+
+
+def long_mesh_job(name: str, along: float, across: float, window: float | None) -> dict[str, Any]:
+    """Six simulated hours over a made-up valley of 100 km: cells, steps and seconds."""
+    volume, mu = LONG[name]
+    valley = cases.long_valley(volume)
+    begun = time.process_time()
+    mesh = valley.mesh(along, across)
+    built = time.process_time() - begun
+    release = mesh.mean(valley.released)
+    vm.run(mesh, release, t_end=0.5, mu=mu, xi=cases.XI)  # compiled before the clock starts
+    begun = time.process_time()
+    out = vm.run(mesh, release, t_end=valley.t_end, mu=mu, xi=cases.XI)
+    cpu = time.process_time() - begun
+    return {
+        "case": name, "along_m": along, "across_m": across, "cells": mesh.cells,
+        "steps": out.steps, "cell_steps": out.cell_steps, "cpu_s": round(cpu, 1),
+        "cpu_mesh_s": round(built, 1), "nanoseconds_a_cell_step": round(cpu / out.cell_steps * 1e9),
+        "mass_error": out.mass_error, "clipped_m3": out.volume_clipped_m3,
+        "touched_a_side": out.touched_a_side, "let_out_share": round(
+            out.volume_out_m3 / out.volume_start_m3, 3),
+        "load": [round(v, 1) for v in os.getloadavg()],
+    }  # fmt: skip
+
+
+def long_solver_job(name: str, dx: float, window: float | None) -> dict[str, Any]:
+    """The same with solver 0.7.0 as it ships."""
+    from test_runout_solver_channels import march
+
+    volume, mu = LONG[name]
+    grid = squares.Squares(cases.long_valley(volume), dx, half_m=450.0)
+    count = {"steps": 0, "cells": 0.0, "aside": 0.0}
+
+    def probe(t: float, dt: float, h: F64, u: F64, v: F64) -> None:
+        count["steps"] += 1
+        if count["steps"] % 20 == 0:
+            begun = time.process_time()
+            count["cells"] += 20.0 * np.count_nonzero(h > 0.02)
+            count["aside"] += time.process_time() - begun
+
+    def go(t_end: float) -> Any:
+        return march(
+            grid.bed.T.copy(), grid.release.T.copy(), dx=dx, mask=grid.near.T.copy(),
+            outflow=None, t_end=t_end, mu=mu, xi=cases.XI, probe=probe,
+        )[0]  # fmt: skip
+
+    go(0.5)
+    count.update(steps=0, cells=0.0, aside=0.0)
+    begun = time.process_time()
+    result = go(21_600.0)
+    cpu = time.process_time() - begun - count["aside"]
+    return {
+        "case": name, "cells_m": dx, "cells": int(grid.bed.size),
+        "cells_that_are_ground": int(grid.near.sum()), "steps": count["steps"],
+        "cell_steps": count["cells"], "cpu_s": round(cpu, 1),
+        "nanoseconds_a_cell_step": round(cpu / count["cells"] * 1e9),
+        "mass_error": float(result.flags.mass_error_relative),
+        "load": [round(v, 1) for v in os.getloadavg()],
+    }  # fmt: skip
+
+
 # -- jobs ------------------------------------------------------------------------------------------
 
 
@@ -257,6 +325,13 @@ def jobs(group: str) -> list[tuple[str, Job]]:
         if group == "extra":
             for name, more in EXTRAS.items():
                 found.append((f"{key} {name}", partial(mesh_job, key, *WORKING, **more)))
+    if group == "long":
+        first = next(iter(LONG))
+        for name in LONG:
+            for a, c in ((60.0, 20.0), (60.0, 10.0), (30.0, 10.0)):
+                found.append((f"{name}, {a:g}x{c:g}", partial(long_mesh_job, name, a, c)))
+            found.append((f"{name}, solver 60", partial(long_solver_job, name, 60.0)))
+        found.append((f"{first}, solver 30", partial(long_solver_job, first, 30.0)))
     return found
 
 
@@ -276,7 +351,7 @@ def work(scratch: Path, group: str, part: str, only: str | None) -> None:
         if n % of != mine or (group, name) in done or (only and only not in name.split()):
             continue
         window = None
-        if group != "finest":
+        if group not in ("finest", "long"):
             finest = done.get(("finest", name.split()[0]))
             if finest is None:
                 raise SystemExit("run the group `finest` first: it sets the window of the others")
@@ -286,7 +361,12 @@ def work(scratch: Path, group: str, part: str, only: str | None) -> None:
         entry = {"group": group, "name": name, "result": result}
         with (scratch / f"{group}-{mine}-{of}.jsonl").open("a") as out:
             out.write(json.dumps(entry) + "\n")
-        say(group, name, result["arrival_s"]["0.02"], f"{time.process_time() - begun:.0f} s")
+        say(
+            group,
+            name,
+            result.get("arrival_s", {}).get("0.02", result.get("cpu_s")),
+            f"{time.process_time() - begun:.0f} s",
+        )
 
 
 def main() -> None:

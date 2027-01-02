@@ -97,6 +97,10 @@ def _lowest(
         for m in range(len(ends)):
             x0, y0, x1, y1, s0, s1 = ends[m]
             dx, dy = x1 - x0, y1 - y0
+            # a piece more than 600 m off gives no height that is the lowest: its side is too high
+            fx, fy = abs(x[n] - 0.5 * (x0 + x1)), abs(y[n] - 0.5 * (y0 + y1))
+            if fx > 600.0 + abs(dx) or fy > 600.0 + abs(dy):
+                continue
             size = dx * dx + dy * dy
             f = min(1.0, max(0.0, ((x[n] - x0) * dx + (y[n] - y0) * dy) / size))
             ox, oy = x[n] - x0 - f * dx, y[n] - y0 - f * dy
@@ -612,3 +616,62 @@ def winding_mesh(across_m: float = 2.5, along_m: float = 15.0) -> dict[str, floa
         at = arrivals(valley, mesh.x, mesh.y, mesh.branch, out.arrival_s[0.02], along_m)[0]
         found[name] = math.nan if at is None else at
     return found | {"ratio": found["winding"] / found["straight"]}
+
+
+# -- a valley of 100 km, for its cost only (the plan, section 8) -----------------------------------
+
+LONG_M = 100_000.0
+
+
+def long_line() -> Line:
+    """Made up: bends of 120 to 600 m radius, straights between them, and three wide turns."""
+    parts: list[tuple[float, float]] = [(4500.0, 0.0)]
+    radii, turns, straights = (400.0, 200.0, 600.0, 120.0), (60.0, 85.0, 45.0, 100.0, 70.0), (
+        300.0, 700.0, 450.0,
+    )  # fmt: skip
+    n, done, heading = 0, 4500.0, 0.0
+    while done < LONG_M - 2500.0:
+        share = done / LONG_M
+        aim = 0.9 if share < 0.35 else -0.5 if share < 0.7 else 0.4
+        side = 1.0 if n % 2 == 0 else -1.0
+        turn = aim + 0.5 * side * math.radians(turns[n % 5]) - heading
+        if abs(turn) > 0.05:
+            arc = radii[n % 4] * abs(turn)
+            parts.append((arc, turn))
+            done, heading = done + arc, heading + turn
+        parts.append((straights[n % 3], 0.0))
+        done += straights[n % 3]
+        n += 1
+    parts.append((LONG_M - done, 0.0))
+    return Line(tuple(parts))
+
+
+def long_valley(volume_m3: float) -> Valley:
+    """4,000 m of fall, steep above and nearly level below; a floor 60 to 120 m wide, sides of 0.58.
+
+    The release stands over 3 km of the line, as deep as its volume asks for."""
+    line = long_line()
+
+    def floor(s: F64) -> F64:
+        return 4000.0 * (np.exp(-4.0 * s / LONG_M) - math.exp(-4.0)) / (1.0 - math.exp(-4.0))
+
+    section = volume_m3 / 3000.0
+    half, lean = 30.0, 0.577
+    depth = lean * (-half + math.sqrt(half * half + section / lean))
+    return Valley(
+        "LONG",
+        f"100 km, {volume_m3 / 1e6:g} million m3",
+        (
+            Reach(
+                line,
+                floor,
+                half=lambda s: 30.0 + 30.0 * step_between(s, 0.3 * LONG_M, 0.7 * LONG_M),
+                lean=lambda s: np.full_like(s, lean),
+            ),
+        ),
+        (0, 500.0, 3500.0, depth),
+        ((0, 20_000.0),),
+        left_m=400.0,
+        right_m=400.0,
+        t_end=21_600.0,
+    )
