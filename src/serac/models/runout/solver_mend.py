@@ -3,8 +3,9 @@
 **This is not a solver version and nothing here is the default.**
 `reports/runout/SOLVER_MEND_PLAN.md` asks whether four faults of v0.7.0 can be mended. To find the
 cause of each, one rule of the step is taken away or replaced at a time. `switched` does that for
-as long as its block is open, for the reference step only (`compiled=False`; there is no compiled
-form of any switch), and puts everything back when the block closes. Outside such a block the
+as long as its block is open, for the reference step only (`compiled=False`; no switch has a
+compiled form, and only `growth` and `early`, which set nothing but the length of a step, leave
+the step compiled), and puts everything back when the block closes. Outside such a block the
 solver is v0.7.0, value for value: `solver.py`, `solver_kernel.py` and `params.py` are not edited,
 and `tests/unit/models/test_runout_solver_mend.py` shows that a run before and a run after a block
 are equal.
@@ -17,6 +18,7 @@ Not safe with threads: the switches replace functions of the module `solver` whi
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
@@ -49,12 +51,21 @@ SWITCHES: dict[str, str] = {
     "surface cosine": "cos(theta) of the ground only as far as the free surface slopes with it",
     "path cosine": "cos(theta) of the ground along the velocity; built to be refuted",
     "side friction": "with one of the two above: friction by the area of ground and what it bears",
+    "exact friction": "friction exact for one column under the drive of the step",
+    "centred drive": "half of drive and friction before the fluxes and half after them",
+    "growth": "`growth <f>`: the largest wave speed grows by about `f` of itself a step",
+    "early": "`early <seconds>`: a CFL number of 0.05 at most for so long, to find a cause",
 }
 """Every switch and what it does. None is on unless `switched` names it."""
 
 COSINES = ("surface cosine", "path cosine")
 """Switches that take the factor on gravity from the flow and not from the ground alone
 (`reports/runout/SIDE_SLOPE_PLAN.md`, section 6). They hold no number."""
+
+
+ONLY_THE_STEP = ("growth", "early")
+"""Switches that set the length of a step and nothing in it, so that it may stay compiled."""
+SHORT_CFL = 0.05
 
 
 @contextmanager
@@ -348,14 +359,150 @@ def _flow_cosine(stack: ExitStack, which: str, side_friction: bool) -> None:
         stack.enter_context(_replaced(solver.VoellmySolver, name, function))
 
 
+# -- the slow start: reports/runout/FIRST_STEPS_PLAN.md, section 4 ---------------------------------
+
+
+def exact_speed(start: F64, push: F64, drag: F64, dt: float) -> F64:
+    """The speed after `dt` of `u' = push - drag u^2` from `start >= 0`, zero once it has stopped.
+
+    `u1 = (u0 + push dt r) / (1 + drag u0 dt r)` with `z = dt sqrt(|push| drag)` and `r` the ratio
+    `tanh(z) / z`, 1 or `tan(z) / z` as `push` is above, at or below zero.
+    """
+    z = dt * np.sqrt(np.abs(push) * drag)
+    safe = np.maximum(z, 1e-12)
+    within = np.minimum(safe, 1.5707)  # the tangent is asked for only where motion may go on
+    ratio = np.where(push > 0.0, np.tanh(safe) / safe, np.tan(within) / within)
+    ratio = np.where(z < 1e-9, 1.0, ratio)
+    top = start + push * dt * ratio
+    ends = (top <= 0.0) | ((push < 0.0) & (z >= 1.5707))
+    speed: F64 = np.where(ends, 0.0, top / (1.0 + drag * start * dt * ratio))
+    return speed
+
+
+def _drive_and_friction(stack: ExitStack, *, exact: bool, centred: bool) -> None:
+    """`exact friction` and `centred drive`, which share the surface gradient of the step.
+
+    The gradient is kept as the step finds it. Friction is told from it how much of the speed it is
+    handed is the drive of this step. That is not so for the share of a cell's water that has just
+    fallen in over a bare step, which the solver does not drive: there the speed after the drive is
+    right and the speed before it is taken too low. Entrained bed is left out in the same way.
+    """
+    of = solver.VoellmySolver
+    ground_of, stage_of, run_of = of._ground, of._stage, of.run
+    gradient_of, friction_of = of._surface_gradient, of._friction
+    part = 0.5 if centred else 1.0
+
+    def run(self: Any, *args: Any, **options: Any) -> Any:
+        self._mend_gradient = None
+        return run_of(self, *args, **options)
+
+    def ground(self: Any, window: tuple[slice, slice]) -> Any:
+        self._mend_window = window
+        return ground_of(self, window)
+
+    def gradient(self: Any, *args: Any) -> tuple[F64, F64]:
+        found = gradient_of(self, *args)
+        self._mend_here = found
+        return part * found[0], part * found[1]
+
+    def slowed(
+        self: Any, h: F64, u: F64, v: F64, dt: float, cos_theta: F64 | None = None
+    ) -> tuple[F64, F64]:
+        """Friction over `part` of the step, after the drive over the same part."""
+        over = part * dt
+        if not exact or over <= 0.0:
+            return friction_of(self, h, u, v, over, cos_theta)
+        weight = self.g * (self.cos_theta if cos_theta is None else cos_theta)
+        along_x, along_y = (-over * weight * each for each in self._mend_here)
+        speed = np.hypot(u, v)
+        per = 1.0 / np.maximum(speed, 1e-12)
+        start = np.maximum(((u - along_x) * u + (v - along_y) * v) * per, 0.0)
+        push = (speed - start) / over - self.p.mu * weight
+        drag = self.g / (self.p.xi_m_s2 * np.maximum(h, self.s.dry_depth_m))
+        left = exact_speed(start, push, drag, over)
+        factor = np.where((h > self.s.dry_depth_m) & (speed > 1e-12), left * per, 0.0)
+        return u * factor, v * factor
+
+    def stage(
+        self: Any, made: Any, h: F64, hu: F64, hv: F64, erodible: F64, dt: float, flags: Any
+    ) -> Any:
+        window = self._mend_window
+        if getattr(self, "_mend_gradient", None) is None:  # also where a step is taken by hand
+            # a step of no length finds the gradient of the water as it lies at the start
+            self._mend_gradient = np.zeros((2, *self.bed.shape))
+            still = h.copy(), hu.copy(), hv.copy(), erodible.copy()
+            stage_of(self, made, still[0], still[1], still[2], still[3], 0.0, solver.RunFlags())
+        else:
+            self._mend_here = tuple(each[window] for each in self._mend_gradient)
+        u, v = solver._velocity(h, hu, hv, self.s.dry_depth_m)
+        wet = (h > self.s.dry_depth_m) & made.mask
+        push = -part * dt * made.weight * wet
+        u, v = slowed(
+            self, h, u + push * self._mend_here[0], v + push * self._mend_here[1], dt,
+            made.cos_theta,
+        )  # fmt: skip
+        np.multiply(h, u, out=hu, where=wet)
+        np.multiply(h, v, out=hv, where=wet)
+        done = stage_of(self, made, h, hu, hv, erodible, dt, flags)
+        for kept, found in zip(self._mend_gradient, self._mend_here, strict=True):
+            kept[...] = 0.0
+            kept[window] = found
+        return done
+
+    replaced: list[tuple[str, Any]] = [("_surface_gradient", gradient), ("_friction", slowed)]
+    if centred:
+        replaced += [("run", run), ("_ground", ground), ("_stage", stage)]
+    for name, function in replaced:
+        stack.enter_context(_replaced(of, name, function))
+
+
+def _step_limits(stack: ExitStack, growth: float | None, early_s: float) -> None:
+    """`growth <f>`: `dt <= f S / (dS/dt)`, `S` the largest `|U| + c` and `dS/dt` its growth over
+    the step before; in the first step `g` stands for it. `early <seconds>`: short steps first."""
+    of = solver.VoellmySolver
+    limit_of, run_of = of._cfl_limit, of.run
+
+    def run(self: Any, *args: Any, **options: Any) -> Any:
+        self._mend_last = None
+        self._mend_clock = 0.0
+        return run_of(self, *args, **options)
+
+    def limit(self: Any, fastest: float) -> float:
+        dt = float(limit_of(self, fastest))
+        if fastest <= 1e-12:
+            return dt
+        last = getattr(self, "_mend_last", None)
+        clock = getattr(self, "_mend_clock", 0.0)
+        if last is None:
+            dt = min(dt, math.sqrt(self.s.cfl * self.dx / self.g))  # as `run` does
+        if growth is not None:
+            rate = self.g if last is None else (fastest - last[0]) / last[1]
+            if rate > 0.0:
+                dt = min(dt, growth * fastest / rate)
+        if clock < early_s:
+            dt = min(dt, SHORT_CFL * self.dx / fastest)
+        dt = max(dt, float(self.s.min_dt_s))
+        self._mend_last, self._mend_clock = (fastest, dt), clock + dt
+        return dt
+
+    stack.enter_context(_replaced(of, "run", run))
+    stack.enter_context(_replaced(of, "_cfl_limit", limit))
+
+
 @contextmanager
 def switched(*names: str) -> Iterator[None]:
     """While the block is open, every `VoellmySolver` takes the reference step with `names` on.
 
     `switched()` and `switched("plain")` are v0.7.0 by the reference step. A name not in
-    `SWITCHES` raises `KeyError`. `"dry 0.001"` sets the dry depth to 1 mm.
+    `SWITCHES` raises `KeyError`. `"dry 0.001"` sets the dry depth to 1 mm. With `ONLY_THE_STEP`
+    and nothing else the step stays as the solver was asked to take it.
     """
     dry_depth_m: float | None = None
+    growth: float | None = None
+    early_s = 0.0
+    own_source = {"exact friction", "centred drive"} & set(names)
+    if own_source and any(name in COSINES for name in names):
+        raise ValueError("no cosine can be switched together with drive or friction")
     plain: dict[str, tuple[str, Any]] = {
         "no cosine": ("_bed_cos_theta", _no_cosine),
         "no toll": ("_climb_toll", _no_toll),
@@ -373,6 +520,12 @@ def switched(*names: str) -> Iterator[None]:
                 continue
             if name.startswith("dry "):
                 dry_depth_m = float(name.split()[1])
+            elif name.startswith("growth "):
+                growth = float(name.split()[1])
+            elif name.startswith("early "):
+                early_s = float(name.split()[1])
+            elif name in own_source:
+                continue
             elif name in plain:
                 stack.enter_context(_replaced(solver, *plain[name]))
             elif name == "no lift":
@@ -392,5 +545,14 @@ def switched(*names: str) -> Iterator[None]:
                     raise ValueError("side friction needs 'surface cosine' or 'path cosine'")
             else:
                 raise KeyError(name)
-        stack.enter_context(_replaced(solver.VoellmySolver, "__init__", _plain_step(dry_depth_m)))
+        if own_source:
+            _drive_and_friction(
+                stack, exact="exact friction" in names, centred="centred drive" in names
+            )
+        if growth is not None or early_s > 0.0:
+            _step_limits(stack, growth, early_s)
+        if not names or any(name.split()[0] not in ONLY_THE_STEP for name in names):
+            stack.enter_context(
+                _replaced(solver.VoellmySolver, "__init__", _plain_step(dry_depth_m))
+            )
         yield

@@ -15,7 +15,14 @@ import pytest
 from tests.unit.models.test_runout_solver_channels import march
 
 from serac.models.runout import solver
-from serac.models.runout.solver_mend import SWITCHES, bed_slopes, flow_cosine, switched
+from serac.models.runout.comparison_cases import full_speed, speed_from_rest, time_scale
+from serac.models.runout.solver_mend import (
+    SWITCHES,
+    bed_slopes,
+    exact_speed,
+    flow_cosine,
+    switched,
+)
 
 PATCHED = (
     "_bed_cos_theta", "_reconstructed_depths", "_climb_toll", "_slope_part", "_pressure_left_out",
@@ -36,7 +43,8 @@ def run(dx: float = 30.0) -> np.ndarray:
 def functions() -> dict[str, object]:
     kept: dict[str, object] = {name: getattr(solver, name) for name in PATCHED}
     kept["__init__"] = solver.VoellmySolver.__init__
-    for name in ("_surface_gradient", "_ground", "_stage", "_friction", "entrainment_depth"):
+    for name in ("_surface_gradient", "_ground", "_stage", "_friction", "entrainment_depth",
+                 "run", "_cfl_limit"):  # fmt: skip
         kept[name] = getattr(solver.VoellmySolver, name)
     kept["_celerity"] = solver.VoellmySolver._celerity
     return kept
@@ -44,8 +52,8 @@ def functions() -> dict[str, object]:
 
 def asked(name: str) -> tuple[str, ...]:
     """A switch as it can be asked for by itself: two of them need a word more."""
-    if name == "dry":
-        return ("dry 0.001",)
+    if name in ("dry", "growth", "early"):
+        return (f"{name} {({'dry': 0.001, 'growth': 0.1, 'early': 10})[name]}",)
     return ("surface cosine", name) if name == "side friction" else (name,)
 
 
@@ -155,6 +163,90 @@ def test_side_friction_needs_a_cosine_and_two_cosines_are_refused() -> None:
         pass
 
 
+# --- the slow start: reports/runout/FIRST_STEPS_PLAN.md ------------------------------------------
+
+MENDED = ("exact friction", "centred drive")
+
+
+@pytest.mark.parametrize("push", [1.3, 1e-9, 0.0, -1e-9, -0.8])
+def test_the_exact_speed_is_what_ten_thousand_small_steps_give(push: float) -> None:
+    drag, start, dt = 0.02, 9.0, 2.5
+    u = start
+    for _ in range(10_000):
+        half = u + 0.5 * dt / 1e4 * (push - drag * u * u)
+        u += dt / 1e4 * (push - drag * half * half)
+    found = exact_speed(np.array(start), np.array(push), np.array(drag), dt)
+    assert float(found) == pytest.approx(u, rel=1e-7)
+
+
+def test_the_exact_speed_stops_for_good_and_keeps_the_full_speed() -> None:
+    drag = np.array(0.02)
+    stops = np.arctan(5.0 * np.sqrt(0.02 / 0.8)) / np.sqrt(0.8 * 0.02)
+    just = [float(exact_speed(np.array(5.0), np.array(-0.8), drag, stops + d)) for d in (-0.01, 0)]
+    assert 0.0 < just[0] < 0.01
+    assert just[1] == pytest.approx(0.0, abs=1e-9)
+    for dt in (stops + 1e-6, 20.0, 500.0):
+        assert float(exact_speed(np.array(5.0), np.array(-0.8), drag, dt)) == 0.0
+    full = np.sqrt(1.3 / 0.02)
+    assert float(exact_speed(full, np.array(1.3), drag, 40.0)) == pytest.approx(full, rel=1e-12)
+    assert float(exact_speed(np.array(0.0), np.array(0.0), drag, 5.0)) == 0.0
+
+
+def _sheet(names: tuple[str, ...], dx: float = 60.0) -> tuple[float, float]:
+    """Speed after 10 s over the formula, and metres behind it, on the slope of case A2."""
+    slope, depth, mu, xi, length = 0.2, 2.0, 0.1, 500.0, 6000.0
+    x = (np.arange(round(length / dx)) + 0.5) * dx
+    h = np.full((3, x.size), depth)
+    middle = x.size // 2
+    with switched(*names):
+        result, u, _, _ = march(
+            (length - x) * slope * np.ones((3, 1)), h, t_end=10.0, dx=dx, mu=mu, xi=xi
+        )
+    scale = time_scale(slope, depth, mu, xi)
+    gone = float((result.final_depth[1, middle:] - depth).sum()) * dx / depth
+    far = full_speed(slope, depth, mu, xi) * scale * np.log(np.cosh(10.0 / scale))
+    return float(u[1, middle]) / speed_from_rest(10.0, slope, depth, mu, xi) - 1.0, gone - far
+
+
+def test_the_slow_start_of_gap_218_and_what_the_switches_do_to_it() -> None:
+    speed, behind = _sheet(("plain",))
+    assert speed == pytest.approx(-0.0685, abs=5e-4)
+    assert behind < -8.0
+    speed, behind_still = _sheet(("exact friction",))
+    assert abs(speed) < 1e-9
+    assert behind_still < -5.0, "the fluxes still carry mass with the speed of the step before"
+    speed, behind = _sheet(MENDED)
+    assert abs(speed) < 1e-9
+    assert abs(behind) < 1.0
+
+
+def test_the_growth_limit_shortens_the_first_steps_and_leaves_the_step_compiled() -> None:
+    with switched("growth 0.1"):
+        built = march(np.zeros((3, 9)), np.ones((3, 9)), t_end=1.0, dx=30.0)[0]
+    assert built.steps > march(np.zeros((3, 9)), np.ones((3, 9)), t_end=1.0, dx=30.0)[0].steps
+    assert abs(_sheet(("growth 0.1",))[0]) < 0.5 * abs(_sheet(("plain",))[0])
+
+
+def test_water_and_slabs_at_rest_stay_so_with_drive_and_friction_switched() -> None:
+    x = (np.arange(60) + 0.5) * 60.0
+    rows = np.ones((3, 1))
+    bed = 8.0 * np.cos(x / 400.0)
+    lake = np.maximum(3.0 - bed, 0.0)
+    slope = (3600.0 - x) * 0.2
+    slab = np.where((x > 900.0) & (x < 2000.0), 5.0, 0.0)
+    for names in (("exact friction",), ("centred drive",), MENDED):
+        with switched(*names):
+            still = march(bed * rows, lake * rows, t_end=600.0, dx=60.0, mu=1e-9, xi=1e12)[0]
+            held = march(slope * rows, slab * rows, t_end=600.0, dx=60.0, mu=0.3)[0]
+        assert np.abs(still.final_depth[1] - lake).max() < 1e-9, names
+        assert np.array_equal(held.final_depth[1, 20:30], slab[20:30]), names
+
+
+def test_a_cosine_is_refused_beside_drive_or_friction() -> None:
+    with pytest.raises(ValueError, match="no cosine"), switched("surface cosine", *MENDED):
+        pass
+
+
 # --- the record and the page of the experiments -------------------------------------------------
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -198,3 +290,41 @@ def test_the_pages_say_what_they_are_and_never_the_forbidden_word() -> None:
         assert "No person has reviewed" in text or "no person has reviewed" in text, page.name
     assert "NOT r.avaflow" in _PAGES[0].read_text(encoding="utf-8")
     assert "Proposed" in _PAGES[2].read_text(encoding="utf-8")
+
+
+# --- the record and the pages of the slow start -------------------------------------------------
+
+_FIRST_STEPS = _REPO / "reports" / "runout" / "first_steps_v0.7.0.json"
+_FIRST_STEPS_PAGES = (
+    _REPO / "reports" / "runout" / "FIRST_STEPS.md",
+    _REPO / "reports" / "runout" / "FIRST_STEPS_PLAN.md",
+    _REPO / "docs" / "adr" / "ADR-0047-whether-to-cure-the-slow-start.md",
+)
+
+
+def test_the_record_of_the_slow_start_is_simulated_whole_and_names_no_machine() -> None:
+    text = _FIRST_STEPS.read_text(encoding="utf-8")
+    record = json.loads(text)
+    assert record["provenance"] == "simulated"
+    assert record["runs_that_failed"] == 0
+    assert record["solver"].endswith("v0.7.0")
+    assert "/Users/" not in text and "/home/" not in text and "hostname" not in text
+
+
+def test_every_mend_of_the_slow_start_that_was_tested_lost_a_test() -> None:
+    """The reason for which none is recommended. One that loses nothing would need another look."""
+    tests = json.loads(_FIRST_STEPS.read_text(encoding="utf-8"))["the solver's tests"]
+    mends = set(tests) - {"v070 compiled", "plain"}
+    assert len(mends) == 6
+    assert tests["plain"]["met_in_v0.7.0_and_missed_here"] == []
+    for name in mends:
+        assert tests[name]["met_in_v0.7.0_and_missed_here"], name
+
+
+def test_the_pages_of_the_slow_start_say_what_they_are() -> None:
+    for page in _FIRST_STEPS_PAGES:
+        text = page.read_text(encoding="utf-8")
+        assert "validated" not in text.lower(), page.name
+        assert "No person has reviewed" in text, page.name
+    assert "NOT r.avaflow" in _FIRST_STEPS_PAGES[0].read_text(encoding="utf-8")
+    assert "Proposed" in _FIRST_STEPS_PAGES[2].read_text(encoding="utf-8")
