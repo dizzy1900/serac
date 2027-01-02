@@ -42,6 +42,22 @@ RATES = {  # of each stream, samples a second and samples in a record
 }
 
 
+CAPABILITIES = (
+    b'<?xml version="1.0"?><seedlink software="made up"><capability name="multistation"/>'
+    b'<capability name="window-extraction"/></seedlink>'
+)
+
+
+def capabilities() -> bytes:
+    """ObsPy asks for them before anything else, and gets them as text in a record of its own."""
+    from obspy import Trace
+
+    out = io.BytesIO()
+    text = Trace(np.frombuffer(CAPABILITIES, dtype="S1"), {"station": "INFO", "channel": "INF"})
+    text.write(out, format="MSEED", reclen=512, encoding="ASCII")
+    return b"SLINFO  " + out.getvalue()
+
+
 @dataclass(frozen=True)
 class Made:
     """One stream. Record `n` covers the same time for whoever asks, and has the same samples."""
@@ -98,6 +114,8 @@ class Talk:
         word, *rest = line.split()
         if word == "HELLO":
             return b"SeedLink v3.1 (made up)\r\nmade up for a rehearsal\r\n"
+        if word == "INFO":
+            return capabilities() if rest == ["CAPABILITIES"] else b"ERROR\r\n"
         if word == "STATION":
             station = (rest[1], rest[0])
             self.station = station if station in self.have else None

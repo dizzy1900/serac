@@ -590,6 +590,60 @@ finally:
     assert done.stdout.split("\n")[:2] == ["swallowed", "ended in order"]
 
 
+STOPPED_WHILE = """
+import os, signal, sqlite3, sys, threading, time
+from datetime import UTC, datetime
+from pathlib import Path
+from serac import cli_stream
+from serac.adapters.seismic.feed_memory import FeedMemory
+
+def stop(): os.kill(os.getpid(), signal.SIGTERM)
+def now(): return datetime.now(tz=UTC)
+path = Path(sys.argv[1])
+cli_stream.stop_in_order(with_parent=False)
+memory = FeedMemory(path, servers=["a"], streams=["b"], now=now())
+"""
+
+
+@pytest.mark.parametrize("when", ["sqlite begins", "it ends"])
+def test_a_stop_at_a_bad_moment_is_written_down_all_the_same(tmp_path: Path, when: str) -> None:
+    """Gap 337: the feed had ended in order and read as alive, because it was told to stop while
+    SQLite began a transaction. Another program that writes makes that moment long here. And a feed
+    that ends for another reason is not disturbed by a stop."""
+    program = {
+        "sqlite begins": """
+other = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+other.execute("BEGIN IMMEDIATE")
+def meanwhile():
+    time.sleep(0.3); stop(); time.sleep(0.2); other.execute("ROLLBACK")
+threading.Thread(target=meanwhile).start()
+try:
+    memory.beat(now(), connected=True, server="a", last_error=None)
+    time.sleep(0.5)
+    print("nobody stopped it")
+finally:
+    cli_stream.ending_in_order()
+    memory.close(now())
+""",
+        "it ends": """
+cli_stream.ending_in_order()
+stop()
+memory.close(now())
+""",
+    }[when]
+    state = tmp_path / "feed"
+    done = subprocess.run(
+        [sys.executable, "-c", STOPPED_WHILE + program, str(state)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0 and not done.stdout, done.stderr
+    result = CliRunner().invoke(app, ["feed-status", str(state)])
+    assert result.exit_code == 4 and "STOPPED at" in result.output
+
+
 def test_a_second_supervisor_on_one_file_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

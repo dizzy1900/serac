@@ -239,7 +239,9 @@ def stop_in_order(*, with_parent: bool) -> None:
 
 
 def ending_in_order() -> None:
-    """The feed has begun to end, and nothing may disturb it now."""
+    """The feed has begun to end, and nothing may disturb it now: also not a stop that comes while
+    it ends for another reason. Whoever told it to stop kills it if it does not end."""
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     signal.setitimer(signal.ITIMER_REAL, 0)
 
 
