@@ -97,7 +97,7 @@ def look(out: Path, port: str, redis_dir: Path) -> dict[str, object]:
             for pid, command in running
             if "ython" in command.split()[0]
             and wanted.search(command)
-            and (name not in parents or parent[pid] == str(parents[name]))
+            and (name not in ("detector", "cap") or parent[pid] == str(parents.get(name)))
         ]
         if name.startswith("supervise_") and len(mine) == 1:
             parents[name.removeprefix("supervise_")] = mine[0]

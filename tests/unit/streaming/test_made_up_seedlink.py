@@ -110,3 +110,22 @@ def test_the_table_of_the_harms_tells_before_from_again(
     table = measure.harms(path)
     assert "| cut | 420 | 111 | 295 | 591 |" in table
     assert "| emptied | 2 | none | 35 | none |" in table
+
+
+def test_a_stage_of_another_trial_is_not_measured(
+    measure: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mine, other = tmp_path / "mine", tmp_path / "other"
+    python = "/x/bin/python3 -m serac.cli_stream"
+    processes = [
+        f"10 1 {python} supervise-stage detector --run-dir {mine} --",
+        f"11 10 {python} run detector --bus redis",
+        f"20 1 {python} supervise-stage detector --run-dir {other} --",
+        f"21 20 {python} run detector --bus redis",
+        f"31 1 {python} run cap --bus redis",
+        "40 1",
+    ]
+    monkeypatch.setattr(measure, "_said", lambda *c: "\n".join(processes) if c[0] == "ps" else "")
+    monkeypatch.setattr(measure, "_memory", lambda: {10: 1, 11: 2, 20: 3, 21: 4, 31: 5})
+    line = measure.look(mine, "1", tmp_path)
+    assert (line["supervise_detector"], line["detector"], line["cap"]) == (1, 2, "")
