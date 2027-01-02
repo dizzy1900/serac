@@ -65,10 +65,10 @@
    ["18:00", 20000], ["20:00", 0]]
  },
  "cross_sections": {
-  "note": "ofr table 9. Marks are the starred maximum water levels at the two ends, ft; n is Manning's coefficient as the survey estimated it; ground is the median surveyed height, ft. Ends are by quarter of a section of the Public Land Survey (township N, range E, section, quarter). Sections 4, 5, 10, 11 and 17 lie on other streams than the path; 18 is not in the report; 12 could not be placed: no line between the sections it names has its length. Nor could 25: the report places it by a river distance and a bridge, and the point first taken for it lay on dry land beside the river.",
+  "note": "ofr table 9. Marks are the starred maximum water levels at the two ends, ft; n is Manning's coefficient as the survey estimated it; ground is the median surveyed height, ft. Ends are by quarter of a section of the Public Land Survey (township N, range E, section, quarter). Sections 4, 5, 10, 11 and 17 lie on other streams than the path; 18 is not in the report; 12 could not be placed: no line between the sections it names has its length. 25 is where the river crosses the line between sections 3 and 10, T. 1 N., R. 37 E., as the report says; the first two runs used a wrong point for it.",
   "rows": [
    {"no": 1, "mile": 0.9, "n": 0.032, "marks": [5107, 5114], "width_ft": 1138, "ground": 5036, "at": [[7, 42, 30, "SW"]]},
-   {"no": 2, "mile": 2.5, "n": 0.035, "marks": [5061, 5063], "width_ft": 1000, "ground": 5007, "at": [[7, 41, 24, "NW"]]},
+   {"no": 2, "mile": 2.5, "n": 0.035, "marks": [5061, 5063], "width_ft": 1000, "ground": 5007, "at": [[7, 41, 24, "NW"]], "changed": "the report says R. 42 E.; section 24 on the canyon at this distance is in R. 41 E."},
    {"no": 3, "mile": 4.5, "n": 0.035, "marks": [5033, 5033], "width_ft": 1680, "ground": 4983, "at": [[7, 41, 15, "mid"]]},
    {"no": 6, "mile": 6.5, "n": 0.032, "marks": [4979, 4971], "width_ft": 16264, "ground": 4966, "at": [[7, 41, 28, "mid"], [7, 41, 8, "SW"]]},
    {"no": 7, "mile": 8.5, "n": 0.030, "marks": [4950, 4948], "width_ft": 13870, "ground": 4942, "at": [[7, 41, 31, "mid"], [7, 40, 13, "SE"]]},
@@ -85,7 +85,7 @@
    {"no": 22, "mile": 44.6, "n": 0.035, "marks": [4763, 4763], "width_ft": 4400, "ground": 4758, "at": [[4, 37, 36, "SW"]]},
    {"no": 23, "mile": 47.2, "n": 0.033, "marks": [4747, 4747], "width_ft": 3295, "ground": 4735, "at": [[3, 37, 13, "mid"]]},
    {"no": 24, "mile": 56.4, "n": 0.040, "marks": [4681, 4683], "width_ft": 432, "ground": 4662, "at": "Pancheri Street bridge"},
-   {"no": 25, "mile": 60.8, "n": 0.035, "marks": [4641, 4641], "width_ft": 650, "ground": 4628, "at": null},
+   {"no": 25, "mile": 60.8, "n": 0.035, "marks": [4641, 4641], "width_ft": 650, "ground": 4628, "at": "Highway 26 bridge"},
    {"no": 26, "mile": 64.2, "n": 0.035, "marks": [4618, 4618], "width_ft": 535, "ground": 4605, "at": "Shelley gauge"}
   ]
  },

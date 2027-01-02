@@ -56,8 +56,8 @@ CUBIC_FOOT = FOOT**3
 WATER_MU = 1.0e-6
 DRY_M = 0.02
 THRESHOLDS_M = (0.1, 0.5)
-HOURS = {120: 60.0, 60: 36.0}
-HOURS_RIVER_60M = 30.0
+HOURS = {120: 60.0, 60: 34.0}
+HOURS_RIVER_60M = 28.0
 """The plan said 40 hours for four runs at 60 m. A run cost three times what was estimated, so two
 are made, and they end when the front has passed the last gauge (`LONG_FLOOD.md`, section 8)."""
 SPIN_UP_H = 72.0
@@ -79,17 +79,20 @@ PLACES: dict[str, tuple[Any, ...]] = {
 System. Gauges: the USGS site service (13056500, 13057000 for Menan Bridge, 13060000, 13069500).
 The bridge at Idaho Falls is the Broadway crossing, 8.2 river miles above the Shelley gauge as the
 report has it. The canyon point is on the floor 2.5 miles below the dam; the strip for the town of
-Teton runs north and south through sections 24, 25 and 36, T. 7 N., R. 40 E."""
+Teton runs north and south along the eastern edge of sections 24, 25 and 36, T. 7 N., R. 40 E."""
 
 LINES: dict[str, tuple[str, float, float, float]] = {
-    "canyon": ("row", 4862950.0, 452900.0, 454600.0),
+    "canyon": ("column", 453700.0, 4800000.0, 4871880.0),
     "teton": ("column", 445900.0, 4854000.0, 4871800.0),
     "above_idaho_falls": ("row", 4826000.0, 406000.0, 422000.0),
-    "shelley": ("column", 408110.0, 4804000.0, 4812000.0),
-    "blackfoot": ("column", 376440.0, 4769000.0, 4783500.0),
+    "shelley": ("row", 4807370.0, 370320.0, 456720.0),
+    "blackfoot": ("column", 377100.0, 4769000.0, 4783500.0),
 }
-"""Lines of cells that the whole flood crosses: along a row (west to east) or a column (south to
-north). The discharge is the sum of the momentum across it, whatever the angle of the flow."""
+"""Lines of cells from edge to edge of the corridor, so that the whole flood crosses them: along a
+row (west to east) or a column (south to north). The discharge is the sum of the momentum across it,
+whatever the angle of the flow. In the first six runs the lines at the canyon and near Shelley were
+too short, and part of the flood passed beside them; those records have no entry `lines`."""
+LINES_NOTE = "every line runs from edge to edge of the corridor"
 
 DAM = (456150.0, 4861600.0)
 HENRYS_FORK, SNAKE = (431000.0, 4856000.0), (427500.0, 4843500.0)
@@ -368,6 +371,7 @@ def high_water(land: Ground, highest: F64) -> list[dict[str, Any]]:
     to_map = Transformer.from_crs(4269, 26912, always_xy=True).transform
     bridges = {
         "Pancheri Street bridge": (414990.0, 4814905.0),
+        "Highway 26 bridge": (411090.0, 4810200.0),
         "Shelley gauge": (408110.0, 4807370.0),
     }
     level = np.where(highest > THRESHOLDS_M[0], highest + land.bed, np.nan)
@@ -481,6 +485,7 @@ def run(cell: int, name: str, hours: float | None = None) -> dict[str, Any]:
                 k: {"m3_s": round(q), "h": round(t / 3600.0, 3)}
                 for k, (q, t) in gauges.peak.items()
             },
+            "lines": LINES_NOTE,
             "flooded_km2": round(float((rise > THRESHOLDS_M[0]).sum() * land.dx**2 / 1e6), 1),
             "at_the_closed_edge_km2": round(leaned_on_the_edge(land, rise), 2),
             "cross_sections": high_water(land, result.max_depth),

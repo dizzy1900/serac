@@ -16,6 +16,7 @@ from types import ModuleType
 
 import numpy as np
 import pytest
+from scipy import ndimage
 
 
 def _script(repo_root: Path, name: str) -> ModuleType:
@@ -77,6 +78,22 @@ def test_every_place_has_cells_and_they_go_downhill(run: ModuleType) -> None:
         land = run.ground(cell, False)
         lowest = [float(land.raw[land.patch(p)].min()) for p in run.PLACES.values()]
         assert lowest == sorted(lowest, reverse=True)
+
+
+def test_no_water_can_pass_beside_a_line(run: ModuleType) -> None:
+    """Without the cells of a line, the dam and the outlet are in different parts of the corridor.
+
+    The first lines at the canyon and near Shelley were too short: 202 million m3 crossed the one
+    near Shelley while 208 million left by the outlet below it. An independent check found it."""
+    for cell in (120, 60):
+        land = run.ground(cell, False)
+        for name, (kind, at, low, high) in run.Gauges(land, np.zeros_like(land.bed)).lines.items():
+            left = land.mask.copy()
+            left[(at, slice(low, high)) if kind == "row" else (slice(low, high), at)] = False
+            parts, _ = ndimage.label(left)
+            above = set(parts[land.near(*run.DAM, 100.0)]) - {0}
+            assert above, name
+            assert above.isdisjoint(set(parts[land.outflow]) - {0}), (cell, name)
 
 
 def _flat(run: ModuleType, n: int = 20) -> object:
