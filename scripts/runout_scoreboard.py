@@ -274,6 +274,67 @@ def run_noise_reference(froude: float, dx: float, seed: int) -> Result:
     return {"left": shares[-1], "greatest": max(shares)}
 
 
+LONG = 5
+"""How many lengths of the noise test the long noise case runs for."""
+LONG_WINDOW = slice(800, 880)
+
+
+def _long_field(froude: float, seed: int, rows: int) -> tuple[Any, float, float]:
+    """A field four times as long as the test's, so that neither end reaches the window in five
+    of the test's lengths. `rows` 1 is one row of noise repeated in eight rows."""
+    celerity = math.sqrt(GRAVITY * channels.DEPTH)
+    noise = np.random.default_rng(seed).uniform(-1.0, 1.0, (rows, 1600))
+    return channels.DEPTH + 0.1 * np.repeat(noise, 8 // rows, axis=0), froude * celerity, celerity
+
+
+def _at_lengths(seen: list[tuple[float, float]], length_s: float) -> list[float]:
+    return [
+        [share for t, share in seen if t <= k * length_s * (1.0 + 1e-9)][-1]
+        for k in range(1, LONG + 1)
+    ]
+
+
+def run_long_noise(
+    froude: float, dx: float, seed: int, rows: int, cfl: float, switches: list[str]
+) -> Result:
+    """The noise case over five of the test's lengths: the share of the noise in the depth that
+    is left after each length, and the greatest at any step. Found wanting by the second agent:
+    at one length a scheme can still look as if its noise dies."""
+    h0, speed, celerity = _long_field(froude, seed, rows)
+    window = (slice(None), LONG_WINDOW)
+    start, seen = float(h0[window].std()), []
+    length_s = 120 * dx / (speed + celerity)
+
+    def probe(t: float, dt: float, h: Any, u: Any, v: Any) -> None:
+        seen.append((t, float(h[window].std()) / start))
+
+    with _under(switches):
+        result, _, _, _ = channels.march(
+            np.zeros(h0.shape), h0, t_end=LONG * length_s, dx=dx, hu=h0 * speed, cfl=cfl,
+            probe=probe, **channels.FRICTIONLESS,
+        )  # fmt: skip
+    return {
+        "left": _at_lengths(seen, length_s), "greatest": max(share for _, share in seen),
+        "mass_error": float(result.flags.mass_error_relative),
+    }  # fmt: skip
+
+
+def run_long_noise_reference(froude: float, dx: float, seed: int) -> Result:
+    """One row of `run_long_noise`'s field by the independent scheme."""
+    field, speed, celerity = _long_field(froude, seed, 1)
+    h0 = field[0]
+    start, seen = float(h0[LONG_WINDOW].std()), []
+    length_s = 120 * dx / (speed + celerity)
+
+    def see(t: float, h: Any, q: Any) -> bool:
+        seen.append((t, float(h[LONG_WINDOW].std()) / start))
+        return False
+
+    core.run_reference(np.zeros_like(h0), h0, h0 * speed, dx, 1e-9, 1e12, see, cfl=0.5,
+                       t_end=LONG * length_s)  # fmt: skip
+    return {"left": _at_lengths(seen, length_s), "greatest": max(share for _, share in seen)}
+
+
 def run_deposit(dx: float, switches: list[str]) -> Result:
     """`test_the_deposit_of_a_stopped_flow_does_not_creep`: what the deposit below the break of
     slope does in the second half hour."""
@@ -287,9 +348,17 @@ def run_deposit(dx: float, switches: list[str]) -> Result:
     }
 
 
+LONG_NOISE = (
+    (0.6, 1, 0.5), (0.6, 8, 0.5), (2.0, 1, 0.5), (2.0, 8, 0.5), (4.0, 1, 0.5), (4.0, 8, 0.5),
+    (4.0, 1, 0.45), (4.0, 1, 0.25),
+)  # fmt: skip
+"""Froude number, rows of different noise and the step's CFL number of each long noise case. 0.5
+is the test's, 0.45 the solver's default."""
+
 JOBS: dict[str, Callable[..., Result]] = dict(sm.JOBS) | {
     "sides": run_sides, "canal": run_canal, "vref": run_vref, "flood": run_flood,
     "noise": run_noise, "deposit": run_deposit, "noise_reference": run_noise_reference,
+    "long_noise": run_long_noise, "long_noise_reference": run_long_noise_reference,
 }  # fmt: skip
 job, key_of = sm.job, sm.key_of
 
@@ -509,6 +578,11 @@ def jobs_of(work: Path, part: str, group: str, s: list[str]) -> Iterator[Job]:
         for froude in FROUDES:
             yield job("harm", "noise", froude=froude, dx=60.0, seed=TEST_NOISE_SEED, switches=s)
             yield job("harm", "noise_reference", froude=froude, dx=60.0, seed=TEST_NOISE_SEED)
+        for froude, rows, cfl in LONG_NOISE:
+            yield job("harm", "long_noise", froude=froude, dx=60.0, seed=TEST_NOISE_SEED,
+                      rows=rows, cfl=cfl, switches=s)  # fmt: skip
+        for froude in sorted({froude for froude, _, _ in LONG_NOISE}):
+            yield job("harm", "long_noise_reference", froude=froude, dx=60.0, seed=TEST_NOISE_SEED)
         yield from flight_jobs(s, BUILDING["flights"], sm.CELLS_M, PLACES)
         yield from trap_jobs(s, BUILDING["slabs"])
     if part == "cost":
@@ -711,6 +785,10 @@ def rows_of(work: Path, part: str, group: str, scheme: str) -> list[Row]:
             for name, key in (("A to B", "A_to_B_s"), ("A to C", "A_to_C_s")):
                 rows.append((this[0], f"{where}: {name}",
                              *_late(found[key], mf.MEASURED_INTERVAL_S[name])))  # fmt: skip
+            for name in ("A to B", "A to C"):
+                at_half = found[f"{name.replace(' ', '_')}_at_half_a_metre_s"]
+                rows.append((this[0], f"{where}: {name}, both read at 0.5 m of water",
+                             *_late(at_half, mf.MEASURED_INTERVAL_S[name])))  # fmt: skip
             errors = [abs(found["highest_m"][k] / m - 1.0) for k, m in mf.MEASURED_DEPTH_M.items()]
             value = 100.0 * float(np.mean(errors))
             rows.append((this[0], f"{where}: highest water at nine gauges, mean size of the error",
@@ -735,6 +813,17 @@ def rows_of(work: Path, part: str, group: str, scheme: str) -> list[Row]:
             text = f"{100 * found['left']:.1f} %, {100 * found['greatest']:.1f} %"
             rows.append((this[0], f"{label}: left at the end, greatest at any step",
                          100.0 * found["left"], text))  # fmt: skip
+        elif kind in ("long_noise", "long_noise_reference"):
+            label = f"noise over five lengths of the test, Froude {options['froude']:g}, {dx:g} m, "
+            if kind == "long_noise":
+                label += "one row repeated" if options["rows"] == 1 else "eight rows"
+                label += f", step at {options['cfl']:g}"
+            else:
+                label += "one row, by the independent scheme (the same for every scheme)"
+            text = ", ".join(f"{100 * share:.0f}" for share in found["left"])
+            text += f" %; {100 * found['greatest']:.0f} %"
+            rows.append((this[0], f"{label}: left after each length; greatest at any step",
+                         100.0 * found["left"][-1], text))  # fmt: skip
         elif kind == "noise_reference":
             label = f"noise, Froude {options['froude']:g}, {dx:g} m, one row, by the independent"
             text = f"{100 * found['left']:.1f} %, {100 * found['greatest']:.1f} %"
@@ -824,9 +913,9 @@ TABLES = tuple(
 )
 CLASSES: dict[str, tuple[str, str]] = {
     "test_noise_on_a_uniform_flow_decays": (
-        "b",
-        "the case has no friction and a level floor, where the equations keep noise for ever; "
-        "the test asks that nine tenths of it are gone, which only smearing does",
+        "a",
+        "first classed as a limit that only smearing meets; the second agent showed that over "
+        "five lengths of the test the noise grows at Froude numbers of 2 and 4",
     ),
     "test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0": (
         "a",
@@ -1025,11 +1114,13 @@ def judge(record: Result, group: str) -> dict[str, tuple[bool | None, str]]:
         before = float(np.mean([abs(r[1]) for r in both])) if both else 0.0
         after = float(np.mean([abs(r[3]) for r in both])) if both else 0.0
         worst = [max((r[k] for r in both), default=0.0) for k in (1, 3)]
+        anywhere = max((r[3] for r in rows if r[3] is not None), default=0.0)
         never = [sum(r[k] == "never" for r in rows) for k in (2, 4)]
         ok += [after <= before * 2.0 / 3.0, worst[1] <= worst[0], never[1] <= never[0]]
         words.append(
-            f"{cells} m: mean size {before:.1f} to {after:.1f} %, worst late {worst[0]:+.1f} to "
-            f"{worst[1]:+.1f} %, never {never[0]} to {never[1]} of {len(rows)}"
+            f"{cells} m, in the {len(both)} runs where both arrive: mean size {before:.1f} to "
+            f"{after:.1f} %, worst late {worst[0]:+.1f} to {worst[1]:+.1f} %; never {never[0]} to "
+            f"{never[1]} of {len(rows)}; the candidate's worst late in any run {anywhere:+.1f} %"
         )
     put("B1 valleys", ok, words)
 
@@ -1108,14 +1199,31 @@ def judge(record: Result, group: str) -> dict[str, tuple[bool | None, str]]:
 
     noise = [r for r in harm if r[0].startswith("noise,") and "independent" not in r[0]]
     shares = [[float(x.strip(" %")) for x in r[4].split(",")] for r in noise]
+    long = [r for r in harm if r[0].startswith("noise over") and "independent" not in r[0]]
+    series = [
+        ([float(x) for x in r[4].split(" %")[0].split(",")], float(r[4].split(";")[1].strip(" %")))
+        for r in long
+    ]
+    grows = [r[0].split(": ")[0][37:] for r, (left, most) in zip(long, series, strict=True)
+             if most > 100.0 or left[-1] > 50.0]  # fmt: skip
+    was = [[float(x) for x in r[2].split(" %")[0].split(",")] for r in long]
     put(
         "H4 noise",
-        [all(left <= 50.0 and most <= 100.0 for left, most in shares)] if noise else [],
+        [all(left <= 50.0 and most <= 100.0 for left, most in shares), not grows] if noise else [],
         [
             f"left at the end {min(s[0] for s in shares):.1f} to {max(s[0] for s in shares):.1f} % "
             f"(v0.7.0: up to {max(float(r[2].split(',')[0].strip(' %')) for r in noise):.1f} %), "
             f"greatest at any step {max(s[1] for s in shares):.1f} %"
         ]
+        + (
+            [
+                f"over five lengths {len(grows)} of {len(long)} cases grow or leave more than "
+                f"half, up to {max(max(left) for left, _ in series):.0f} % (v0.7.0: up to "
+                f"{max(max(left) for left in was):.0f} %): " + "; ".join(grows)
+            ]
+            if long
+            else []
+        )
         if noise
         else [],
     )
@@ -1177,7 +1285,11 @@ def judge(record: Result, group: str) -> dict[str, tuple[bool | None, str]]:
         [f"an arrival moves by at most {max(abs(r[3]) for r in strips):.2f} %"] if strips else [],
     )
 
-    flood = [r for r in _pairs(record, group, "flood", "Malpasset") if ": A to " in r[0]]
+    flood = [
+        r
+        for r in _pairs(record, group, "flood", "Malpasset")
+        if ": A to " in r[0] and "read at" not in r[0]
+    ]
     grows = [abs(r[3]) - abs(r[1]) for r in flood if None not in (r[1], r[3])]
     put(
         "H9 the flood",
@@ -1230,6 +1342,17 @@ def verdict(record: Result) -> Result:
         for group in ("building", "held")
         if row[group].startswith(("FAILS", "HARM")) and not row["limit"].startswith(("B3", "B4"))
     ]
+    # The plan says "B3 or B4 does not fail". Read here as: both failing stands in the way.
+    for group in ("building", "held"):
+        if all(limits[group][name][0] is False for name in ("B3 pools", "B4 passes")):
+            failed.append(f"B3 and B4 both ({group})")
+    failed += [
+        f"{row['limit']} (building: not measured)"
+        for row in rows
+        if row["building"] == "not measured"
+    ]
+    if tests is None:
+        failed.append("H1 tests (not run)")
     return {"rows": rows, "stands_in_the_way": failed, "ready": not failed}
 
 

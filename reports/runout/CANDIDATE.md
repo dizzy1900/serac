@@ -15,33 +15,46 @@ The plan is `CANDIDATE_PLAN.md`, committed and pushed before any program or run 
 
 ## 1. In short
 
-1. **The recommendation is: not ready to be put to the owner as the next version.** The candidate passes five limits of harm
-   that the plan fixed before it was built (tests, a slab, the other side, strips, the flood), and it misses the plan's mark for "better" in valleys with sides. Section 6 has
-   every limit; section 11 says what stands in the way, in order.
+1. **The recommendation is: not ready to be put to the owner as the next version.** The candidate passes six limits of
+   harm that the plan fixed before it was built (tests, noise, a slab, the other side, strips, the flood), and it misses
+   the plan's mark for "better" in valleys with sides. Section 6 has every limit; section 11 says what stands in the way.
 2. **The candidate** is `velocity slopes` with `carried momentum`: both velocities get a limited slope in each cell, and
    the momentum along a face goes with the water that crosses it instead of HLL's average. It holds no number. It was
-   frozen by commit `b101f05` after eight combinations had been tried on a screen of building beds (section 3).
-3. **What it gains is real and is on the late side.** In valleys with sides it is nearer to the second program in 87 of
+   frozen by commit `b101f05` after seven combinations had been tried on a screen of building beds (section 3).
+3. **The heaviest fault was found by the second agent, not by me: in fast flow the candidate makes noise grow.** The
+   solver's test of noise runs for one length of time, and there the candidate's noise looks as if it dies more slowly.
+   Over five such lengths, with no friction and a level floor, noise in the depth grows to 1.2 to 8 times its size at
+   Froude numbers of 2 and 4, where v0.7.0 and the independent scheme leave at most 19 %. At a Froude number of 0.6 it
+   dies. It comes with `velocity slopes`, and a shorter step in time weakens it, so the likely cause is slopes in space
+   with one stage in time; that is a reading and not shown. Whether it touches any other figure here is not known.
+4. **What it gains is real and is on the late side.** In valleys with sides it is nearer to the second program in 87 of
    the 99 runs where both arrive, on building and held-back valleys alike, but by 3 to 5 points of 20 to 34 in the mean,
    not by the third that the plan asked for. In ten of the other twelve it is up to 2 points earlier where v0.7.0 was
-   early already; in two, both in the drawn valley with bends at 30 m, it is later, by up to 6 points. At 30 m cells along the grid it gains next to nothing: there the cells cannot draw the valley.
-   At sills it brings every limit inside the plan's bound, on eight building and held-back sills and on the six of the
-   earlier study, and a sill 5 % above the limit is crossed in every run where v0.7.0 never crossed in five.
-4. **What it costs.** (a) On the one measured flood it brings the water 8 to 19 points earlier, and v0.7.0 was early
-   already: from the first to the third transformer 7 to 10 % early becomes 16 to 20 % early. (b) Passes: the limit for crossing at all
-   moves to the late side by up to 8 hundredths of the head, and on one held-back pass at 60 m the candidate never crosses where
-   the reference does. (c) One slab beside a drop sends twice as much over at one placing, as the start did. (d) Noise on a
-   fast flow is damped more weakly: up to a quarter is left where the test allows a tenth. Seven of the solver's 549
-   tests are lost and ten gained (section 7). (e) Pools are not touched at all.
-5. **The start of `SILL_MEND.md` and four other ideas were tried and left out** (section 3): the pool switches lose
+   early already; in two, both in the drawn valley with bends at 30 m, it is later, by up to 6 points. At 30 m cells
+   along the grid it gains little: there the cells cannot draw the valley. At sills it brings every limit inside the
+   plan's bound, on eight building and held-back sills and on the six of the earlier study, and a sill 5 % above the
+   limit is crossed in every run where v0.7.0 never crossed in five.
+5. **What else it costs.** (a) On the one measured flood it brings the water 8 to 19 points earlier between the
+   transformers. With the friction that other modellers use most (K 30), v0.7.0 is between 3 % late and 13 % early and
+   the candidate 14 to 23 % early; with K 40 both are earlier still. Read at half a metre of water instead of at the
+   first water, the candidate is nearer than v0.7.0 to the second transformer in three runs of four and further from
+   the third in all four (section 6). (b) Passes: the limit for crossing at all moves to the late side by up to 8
+   hundredths of the head, and on one held-back pass at 60 m the candidate never crosses where the reference does. (c) One
+   slab beside a drop sends twice as much over at one placing, as the start did. (d) Seven of the solver's 549 tests are
+   lost and ten gained (section 7). (e) Pools are not touched at all.
+6. **The start of `SILL_MEND.md` and four other ideas were tried and left out** (section 3): the pool switches lose
    tests of films and dams, a limiter over five cells does not bring the noise under the test's tenth, and a sound step of
-   second order in time does, but costs 2.5 steps and makes sills and passes later.
-6. **The scoreboard stays.** `scripts/runout_scoreboard.py` takes any scheme and gives one table; v0.7.0's row is in the
+   second order in time does at the test's one length, but costs 2.5 steps and makes sills and passes later. It was not
+   run over five lengths.
+7. **The scoreboard stays.** `scripts/runout_scoreboard.py` takes any scheme and gives one table; v0.7.0's row is in the
    record, with the measured flood, the closed answer in a V and the noise case by the independent scheme, none of which
-   had been set beside the others before.
-7. **One thing was found about v0.7.0 itself**: a part of its agreement with the measured flood is the numerical trade of
-   momentum between neighbouring columns. With that trade removed and nothing else changed, the flood is 6 points earlier
-   (section 3, column 2). So the flood does not show that v0.7.0's equations with the friction of other modellers are right.
+   had been set beside the others before. Since the review it has the noise case over five lengths.
+8. **One thing was seen about v0.7.0 itself, and its meaning is open.** With the momentum along a face carried by the
+   water that crosses it and nothing else changed, the flood at 60 m cells is 6 to 8 points earlier (section 3, column
+   2). One reading is that a part of v0.7.0's agreement with the flood is the trade of momentum between neighbouring
+   columns, which is an error of the scheme. The second agent's runs speak against the simple form of that: the
+   difference between v0.7.0 and the candidate does not shrink from 60 to 30 m cells, as an error of the scheme should.
+   So what the flood says about v0.7.0 is less sure than `MEASURED_FLOWS.md` reads, and no more than that is shown.
 
 ## 2. What was built
 
@@ -124,6 +137,8 @@ run at 15 m for v0.7.0 and column 3 while building; those runs are in the tables
 | P2: arrival at +0.05 of the head, 30 m, grid at 0 | arrives, wrongly | does not arrive, rightly | arrives, wrongly | does not arrive, rightly | does not arrive, rightly | does not arrive, rightly | does not arrive, rightly | does not arrive, rightly |
 | Malpasset, K 30, 60 m: A to B | -3.4 % | -9.4 % | -11.6 % | -14.1 % | -13.4 % | -13.5 % | -11.8 % | -14.0 % |
 | Malpasset, K 30, 60 m: A to C | -7.1 % | -12.5 % | -13.2 % | -15.8 % | -15.2 % | -15.2 % | -13.8 % | -15.9 % |
+| Malpasset, K 30, 60 m: A to B, both read at 0.5 m of water | +19.3 % | +12.5 % | +5.8 % | +4.4 % | +5.0 % | +5.0 % | +8.5 % | +4.7 % |
+| Malpasset, K 30, 60 m: A to C, both read at 0.5 m of water | -6.3 % | -12.0 % | -12.5 % | -15.2 % | -14.6 % | -14.6 % | -13.1 % | -15.3 % |
 | Malpasset, K 30, 60 m: highest water at nine gauges, mean size of the error | 26.7 % | 30.0 % | 26.6 % | 29.4 % | 29.1 % | 29.1 % | 29.1 % | 29.4 % |
 | rest, lake, 60 m: greatest speed, change of depth | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m |
 | rest, sheet at 0.5, 60 m: greatest speed, change of depth | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m | 0.0e+00 m/s, 0.0e+00 m |
@@ -148,7 +163,7 @@ What the screens said, column by column:
 - **(1), the start.** Sills and pools as in `SILL_MEND.md`. It does nothing for a valley with sides, and it brings the
   flood 5 to 6 points earlier.
 - **(2), `carried momentum` alone.** Nothing moves at a rise, in a valley at 30 m or in the noise. The flood is 6 to 8
-  points earlier. That is finding 7 of section 1.
+  points earlier. That is finding 8 of section 1.
 - **(3), both.** Sills as good as the start. Valley C at 15 m along the grid goes from 11.0 to 6.2 % late, which is what
   the second agent of `VALLEY_REFERENCE.md` found in memory (11.2 to 6.4 %). The slab of the start is here too: it comes
   with `velocity slopes`.
@@ -158,7 +173,7 @@ What the screens said, column by column:
   the two tests of a film ahead of a front and the three of corners at a dam. The switch counts a film of any depth as
   water, which is a fault of how I built it; it was not repaired. Left out, and with it every gain at pools.
 - **(7), a sound step of second order in time** (`gravity before` with `two stages`). It brings the noise at a Froude
-  number of 4 to 10.2 %. It costs 2.53 steps where the plan allows 2.2, a sill 5 % above the limit is later at 30 m (0.7
+  number of 4 to 10.2 % at the test's one length; over five lengths it was not run. It costs 2.53 steps where the plan allows 2.2, a sill 5 % above the limit is later at 30 m (0.7
   to 5.3 %), and the pass 0.05 below the limit is never crossed at 60 m. Left out.
 
 So the candidate is column (3). Nothing in it was chosen by a number, and nothing was changed after the freeze.
@@ -416,9 +431,13 @@ Sills, passes and wavy floors of `SILL_MEND.md`: the limit at two places of the 
 |---|---|---|
 | Malpasset, K 30, 60 m: A to B | -3.4 % | -14.1 % |
 | Malpasset, K 30, 60 m: A to C | -7.1 % | -15.8 % |
+| Malpasset, K 30, 60 m: A to B, both read at 0.5 m of water | +19.3 % | +4.4 % |
+| Malpasset, K 30, 60 m: A to C, both read at 0.5 m of water | -6.3 % | -15.2 % |
 | Malpasset, K 30, 60 m: highest water at nine gauges, mean size of the error | 26.7 % | 29.4 % |
 | Malpasset, K 40, 60 m: A to B | -20.1 % | -28.8 % |
 | Malpasset, K 40, 60 m: A to C | -21.9 % | -29.5 % |
+| Malpasset, K 40, 60 m: A to B, both read at 0.5 m of water | +12.3 % | -8.9 % |
+| Malpasset, K 40, 60 m: A to C, both read at 0.5 m of water | -19.8 % | -27.7 % |
 | Malpasset, K 40, 60 m: highest water at nine gauges, mean size of the error | 28.0 % | 30.0 % |
 | mass: greatest relative change over these runs | 1.5e-16 | 0.0e+00 |
 <!-- end -->
@@ -459,6 +478,17 @@ Sills, passes and wavy floors of `SILL_MEND.md`: the limit at two places of the 
 | noise, Froude 2, 60 m, one row, by the independent scheme (the same for every scheme) | 12.1 %, 79.7 % | 12.1 %, 79.7 % |
 | noise, Froude 4, 60 m: left at the end, greatest at any step | 9.4 %, 71.9 % | 25.1 %, 71.9 % |
 | noise, Froude 4, 60 m, one row, by the independent scheme (the same for every scheme) | 10.4 %, 76.8 % | 10.4 %, 76.8 % |
+| noise over five lengths of the test, Froude 0.6, 60 m, one row repeated, step at 0.5: left after each length; greatest at any step | 19, 16, 6, 3, 5 %; 83 % | 25, 30, 18, 16, 12 %; 83 % |
+| noise over five lengths of the test, Froude 0.6, 60 m, eight rows, step at 0.5: left after each length; greatest at any step | 5, 5, 3, 3, 3 %; 63 % | 9, 9, 7, 5, 6 %; 63 % |
+| noise over five lengths of the test, Froude 2, 60 m, one row repeated, step at 0.5: left after each length; greatest at any step | 15, 11, 9, 10, 5 %; 83 % | 31, 42, 60, 131, 179 %; 191 % |
+| noise over five lengths of the test, Froude 2, 60 m, eight rows, step at 0.5: left after each length; greatest at any step | 7, 5, 4, 5, 5 %; 70 % | 19, 23, 53, 73, 116 %; 116 % |
+| noise over five lengths of the test, Froude 4, 60 m, one row repeated, step at 0.5: left after each length; greatest at any step | 10, 16, 10, 15, 11 %; 82 % | 36, 74, 126, 519, 777 %; 807 % |
+| noise over five lengths of the test, Froude 4, 60 m, eight rows, step at 0.5: left after each length; greatest at any step | 7, 7, 5, 4, 3 %; 73 % | 24, 42, 94, 153, 534 %; 534 % |
+| noise over five lengths of the test, Froude 4, 60 m, one row repeated, step at 0.45: left after each length; greatest at any step | 10, 15, 9, 14, 10 %; 82 % | 27, 55, 83, 237, 247 %; 291 % |
+| noise over five lengths of the test, Froude 4, 60 m, one row repeated, step at 0.25: left after each length; greatest at any step | 8, 13, 6, 10, 8 %; 87 % | 15, 27, 41, 33, 31 %; 87 % |
+| noise over five lengths of the test, Froude 0.6, 60 m, one row, by the independent scheme (the same for every scheme): left after each length; greatest at any step | 25, 24, 12, 7, 7 %; 79 % | 25, 24, 12, 7, 7 %; 79 % |
+| noise over five lengths of the test, Froude 2, 60 m, one row, by the independent scheme (the same for every scheme): left after each length; greatest at any step | 18, 15, 10, 12, 7 %; 80 % | 18, 15, 10, 12, 7 %; 80 % |
+| noise over five lengths of the test, Froude 4, 60 m, one row, by the independent scheme (the same for every scheme): left after each length; greatest at any step | 11, 18, 13, 18, 12 %; 77 % | 11, 18, 13, 18, 12 %; 77 % |
 | drops, 12 m every 600 m, 60 m, grid at 0 | -14.1 % | -14.4 % |
 | drops, 12 m every 600 m, 60 m, grid at 0.5 | -22.1 % | -22.0 % |
 | drops, 12 m every 600 m, 30 m, grid at 0 | -7.3 % | -7.3 % |
@@ -862,9 +892,13 @@ than 1 % (0.01 of the head) apart; **NS1, NS4 and every pass are not settled**, 
 |---|---|---|
 | Malpasset, K 30, 30 m: A to B | +2.8 % | -16.2 % |
 | Malpasset, K 30, 30 m: A to C | -7.7 % | -19.8 % |
+| Malpasset, K 30, 30 m: A to B, both read at 0.5 m of water | +23.2 % | +1.3 % |
+| Malpasset, K 30, 30 m: A to C, both read at 0.5 m of water | -7.4 % | -20.8 % |
 | Malpasset, K 30, 30 m: highest water at nine gauges, mean size of the error | 28.1 % | 26.0 % |
 | Malpasset, K 30, 60 m, grid turned 30 degrees: A to B | -12.6 % | -22.7 % |
 | Malpasset, K 30, 60 m, grid turned 30 degrees: A to C | -9.6 % | -19.7 % |
+| Malpasset, K 30, 60 m, grid turned 30 degrees: A to B, both read at 0.5 m of water | -6.0 % | -19.9 % |
+| Malpasset, K 30, 60 m, grid turned 30 degrees: A to C, both read at 0.5 m of water | -8.7 % | -19.2 % |
 | Malpasset, K 30, 60 m, grid turned 30 degrees: highest water at nine gauges, mean size of the error | 28.7 % | 29.7 % |
 | mass: greatest relative change over these runs | 1.5e-16 | 1.5e-16 |
 <!-- end -->
@@ -920,27 +954,29 @@ The limits are those of the plan's section 4, as they were written before any ru
 <!-- table verdict -->
 | Limit | Building beds | Held-back beds |
 |---|---|---|
-| B1 valleys | FAILS: 30 m: mean size 34.1 to 31.1 %, worst late +91.6 to +84.5 %, never 2 to 2 of 20; 15 m: mean size 20.4 to 15.7 %, worst late +54.1 to +50.2 %, never 0 to 0 of 20 | FAILS: 30 m: mean size 31.2 to 28.3 %, worst late +128.9 to +111.2 %, never 9 to 7 of 35; 15 m: mean size 21.9 to 17.6 %, worst late +65.1 to +55.3 %, never 0 to 0 of 35 |
+| B1 valleys | FAILS: 30 m, in the 18 runs where both arrive: mean size 34.1 to 31.1 %, worst late +91.6 to +84.5 %; never 2 to 2 of 20; the candidate's worst late in any run +84.5 %; 15 m, in the 20 runs where both arrive: mean size 20.4 to 15.7 %, worst late +54.1 to +50.2 %; never 0 to 0 of 20; the candidate's worst late in any run +50.2 % | FAILS: 30 m, in the 26 runs where both arrive: mean size 31.2 to 28.3 %, worst late +128.9 to +111.2 %; never 9 to 7 of 35; the candidate's worst late in any run +140.9 %; 15 m, in the 35 runs where both arrive: mean size 21.9 to 17.6 %, worst late +65.1 to +55.3 %; never 0 to 0 of 35; the candidate's worst late in any run +55.3 % |
 | B2 sills | FAILS: limit at 60 m: worst 6.6 to 4.7 %; limit at 30 m: worst 3.7 to 0.9 %; arrival at 1.10 times: worst 83.7 to 16.8 % | holds: limit at 60 m: worst 9.4 to 3.8 %; limit at 30 m: worst 5.6 to 1.9 %; arrival at 1.10 times: worst 74.4 to 14.5 % |
 | B3 pools | FAILS: 60 m: halved on 0 of 3 beds, worst 39.9 %; 30 m: halved on 0 of 3 beds, worst 24.7 % | FAILS: 60 m: halved on 0 of 7 beds, worst 44.6 %; 30 m: halved on 0 of 7 beds, worst 21.9 % |
 | B4 passes | FAILS: the limit for arriving at all moves by +0.9 to +6.6 hundredths of the head on 12 rows | FAILS: the limit for arriving at all moves by +0.9 to +8.4 hundredths of the head on 24 rows |
 | H2 rest | none: 8 cases at rest and 3 deposits: nothing moves | not measured |
 | H3 mass | none: greatest relative change 6.7e-16 | none: greatest relative change 6.1e-16 |
-| H4 noise | none: left at the end 4.9 to 25.1 % (v0.7.0: up to 9.4 %), greatest at any step 71.9 % | none: left at the end 9.2 to 19.2 % (v0.7.0: up to 6.8 %), greatest at any step 70.4 % |
+| H4 noise | HARM: left at the end 4.9 to 25.1 % (v0.7.0: up to 9.4 %), greatest at any step 71.9 %; over five lengths 5 of 8 cases grow or leave more than half, up to 777 % (v0.7.0: up to 19 %): Froude 2, 60 m, one row repeated, step at 0.5; Froude 2, 60 m, eight rows, step at 0.5; Froude 4, 60 m, one row repeated, step at 0.5; Froude 4, 60 m, eight rows, step at 0.5; Froude 4, 60 m, one row repeated, step at 0.45 | none: left at the end 9.2 to 19.2 % (v0.7.0: up to 6.8 %), greatest at any step 70.4 % |
 | H5 drops | none: the mean error of a flight changes by -2.0 to +0.1 points (drops, 12 m every 600 m, 60 m) | none: the mean error of a flight changes by -3.0 to -0.2 points (drops, drawn: 22 m every 558 m, 30 m) |
 | H6 slabs | HARM: 2 of 20 rows send over a quarter and 10 m2 more; slab 5 m, slope 0.2, drop moved 0 m, 1 in a row, placing 1, 60 m: 123 to 244 m2; slab 5 m, slope 0.2, drop moved 0 m, 4 in a row, placing 1, 60 m: 123 to 244 m2 | none: 0 of 16 rows send over a quarter and 10 m2 more |
 | H7 the other side | none: 0 of 240 rows become more than 5 % early | HARM: 2 of 308 rows become more than 5 % early; NW3: arrival at 1.10 times, 30 m, grid at 0: -1.8 % to -5.6 %; NW3: arrival at 1.25 times, 30 m, grid at 0.5: -1.7 % to -10.8 % |
 | H8 strips without sides | HARM: an arrival moves by at most 1.06 % | not measured |
 | H9 the flood | HARM: the error of an interval grows by +7.6 to +10.8 points; K 30, 60 m: A to B: -3.4 % to -14.1 %; K 30, 60 m: A to C: -7.1 % to -15.8 %; K 40, 60 m: A to B: -20.1 % to -28.8 %; K 40, 60 m: A to C: -21.9 % to -29.5 % | HARM: the error of an interval grows by +10.1 to +13.5 points; K 30, 30 m: A to B: +2.8 % to -16.2 %; K 30, 30 m: A to C: -7.7 % to -19.8 %; K 30, 60 m, grid turned 30 degrees: A to B: -12.6 % to -22.7 %; K 30, 60 m, grid turned 30 degrees: A to C: -9.6 % to -19.7 % |
 | H10 cost | none: a step on 60 cells a side: 10.2 ms, 1.06 times the plain step; a step on 200 cells a side: 58.1 ms, 1.05 times the plain step | not measured |
-| H1 tests | HARM: 7 lost, 4 of them a fault of the scheme; 10 gained | the tests are not held back |
+| H1 tests | HARM: 7 lost, 7 of them a fault of the scheme; 10 gained | the tests are not held back |
 <!-- end -->
 
 Read with care:
 
-- **B1 fails on its first clause only.** The worst late error is smaller and no more runs never arrive (two fewer on the
-  held-back valleys). The mean size of the error falls by 9 % at 30 m and by 20 to 23 % at 15 m, where the plan asked for
-  a third. I set that third before I knew that at 30 m the lateness is the cells'.
+- **B1 is judged on the runs where both schemes arrive**, and it fails on its first clause there: the mean size of the
+  error falls by 9 % at 30 m and by 20 to 23 % at 15 m, where the plan asked for a third. I set that third before I knew
+  that at 30 m the lateness is mostly the cells'. In those runs the worst late error is smaller. Two held-back runs at
+  30 m that v0.7.0 never finishes the candidate finishes 141 and 132 % late, which is later than any run of v0.7.0
+  that arrives; the table gives that figure apart.
 - **B2 fails on the building beds by one row**: sill S1 at 60 m, 1.10 times the limit, is 16.8 % late at one place of the
   grid where 15 % is allowed (v0.7.0: 82 and 84 %). Every limit is inside its bound, on all fourteen sills.
 - **B3**: the candidate has nothing for pools. It neither helps nor harms them, but for NW3.
@@ -949,17 +985,34 @@ Read with care:
   moves to the late side on every pass, by 1 to 8 hundredths of the head, and ends 3 to 6 hundredths late at 60 m and up to 3 late at 30 m. The
   references of the drawn passes are themselves 1.4 to 2.1 hundredths apart between their two cell sizes, so the figures
   at 30 m are within what the reference knows; those at 60 m are not. At
-  0.05 below the reference's limit the candidate never crosses NP1 at 60 m. Late is the dangerous side.
-- **H4 by its letter names v0.7.0 too**: at rest (Froude number 0) v0.7.0's noise grows to 2.8 times at one step before it
-  dies; the candidate's does not grow. At the end v0.7.0 leaves 4 to 9 % and the candidate 5 to 25 %. The independent
-  scheme, which has slopes and two stages, leaves 10 to 22 % of the same noise in one row.
+  0.05 below the reference's limit the candidate never crosses NP1 at 60 m. Late is the dangerous side. And below the
+  limit, where a pass is crossed far too early by both, the candidate is earlier still in 25 of 46 arrivals, by up to 6
+  points; H7 does not count those, because v0.7.0 was more than 5 % early there already.
+- **H4 is harm, and the first table of noise does not show it.** At the test's one length the candidate leaves 5 to 25 %
+  and never more than it started with. The rows "noise over five lengths" were added after the second agent's finding:
+  at Froude numbers of 2 and 4 the candidate's noise grows in five of six cases, to between 1.2 and 8 times, with one
+  row of noise repeated and with eight different rows, at the test's step and at the solver's default step. With a step
+  half as long it stays at 15 to 41 %. v0.7.0 leaves at most 19 % in any of these and the independent scheme at most
+  25 %. By H4's letter v0.7.0 is named too in one case of the first table: at rest its noise is 2.8 times larger at one
+  step before it dies. The agent's own runs add: with Voellmy friction in balance on a slope, at Froude numbers of 1.5
+  and 1.8, the noise did not grow over four lengths; above 2 with friction nothing was tried.
 - **H8 is passed by 0.06 points on one row of ten** (1.06 % where 1 % is allowed, on the strip of 3 % at 60 m). Every
   strip arrives 0.5 to 1.1 % earlier. `FIRST_STEPS.md` found v0.7.0 up to 2.1 % late there at 60 m, so the move is likely
   towards the reference; that was not measured here.
-- **H9 is the heaviest.** It is one flood of water, with friction that other modellers use and nobody measured, and
-  v0.7.0's own figure rests in part on an error (finding 7). It is also the only thing on the scoreboard that was measured.
-- **H2, H3, H5, H10**: nothing. Nothing at rest moves, no deposit creeps, mass is kept to rounding, the drops are within
-  0.3 points of v0.7.0 or up to 3 points nearer, and a step costs 1.05 to 1.06 plain reference steps.
+- **H9 is harm by the plan's reading, and it depends on the reading.** The plan judges the seconds between the first
+  water at the transformers, as `MEASURED_FLOWS.md` does; by that the candidate is 8 to 19 points earlier everywhere.
+  Read at half a metre of water, the interval to the second transformer is nearer to the measurement with the candidate
+  in three runs of four (K 30 at 60 m: +19 to +4 %; at 30 m: +23 to +1 %; K 40: +12 to -9 %; grid turned: -6 to -20 %),
+  and the interval to the third is further in all four (-6 to -9 % becomes -15 to -21 % with K 30). It is one flood of
+  water, with friction that other modellers use and nobody measured. The agent also found that at 30 m cells the
+  candidate reaches the first transformer about 30 s later than v0.7.0 does, so a part of the shorter interval at 30 m
+  is a later start; the record does not hold that time, and the figure is the agent's.
+- **Outside the plan's limits**: the sheet that stops under Coulomb friction stops after 13.6 s with the candidate at
+  30 m cells, where v0.7.0 gives 12.7 s and the exact time is 12.3 s; at 60 m both give 12.9 s. The plan set no limit.
+- **H2, H3, H5, H10**: nothing. Nothing at rest moves, no deposit creeps, mass is kept to rounding in the runs that
+  report it (valleys, rises at fixed amounts, noise, the flood), the drops are within 0.3 points of v0.7.0 or up to 3
+  points nearer, and a step costs 1.05 to 1.06 plain reference steps. H3's "no depth repaired" is not in the table; the
+  agent looked and found no repair in any stored run.
 
 ## 7. The solver's own tests
 
@@ -968,8 +1021,9 @@ for `test_runout_solver_compiled.py` and `test_runout_solver_mend.py`, which com
 mean nothing under a switch. "Lost" is met by v0.7.0 with its compiled step and missed by the scheme. The rows "lost" ran
 only the 28 tests that the start's twelve belong to; the row "all" ran all 549. v0.7.0 misses 38 of the 549.
 
-**The candidate loses seven tests that v0.7.0 meets and gains ten.** Three of the seven are the noise, which is a limit
-that only smearing meets; four are faults of the scheme by the plan's rule, each small, and by H1 one is enough for harm.
+**The candidate loses seven tests that v0.7.0 meets and gains ten.** All seven count as faults of the scheme. I had
+first classed the three of the noise as "a limit that only smearing meets"; the second agent showed that wrong (section
+12), and the rows over five lengths bear the agent out. The other four are each small. By H1 one is enough for harm.
 The figures for v0.7.0 in the last column were measured by calling the tests' own functions and are not in the record.
 Gained: the front follows a channel carved through faces (two), climbing an even slope never adds energy (two), the
 discharge over a sill (four) and subcritical flow down a stepped bed (two).
@@ -988,9 +1042,9 @@ discharge over a sill (four) and subcritical flow down a stepped bed (two).
 |  | Test | What it said | Class | Why |
 |---|---|---|---|---|
 | lost | `test_runout_solver_acceptance::test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]` | assert 0.8952060978109566 == 1.0 ± 0.1 | a | a front that runs up a slope of 0.1 at 60 m lifts its centre of mass to 0.90 of the velocity head, where v0.7.0 gives 0.93 and the test allows 0.90 to 1.10 |
-| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[1.2]` | assert 0.00735780964548306 < (0.1 * 0.05962151635472318 | b | the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does |
-| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[2.0]` | assert 0.010358805424557811 < (0.1 * 0.05962151635472318 | b | the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does |
-| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]` | assert 0.014980949360468534 < (0.1 * 0.05962151635472318 | b | the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does |
+| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[1.2]` | assert 0.00735780964548306 < (0.1 * 0.05962151635472318 | a | first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4 |
+| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[2.0]` | assert 0.010358805424557811 < (0.1 * 0.05962151635472318 | a | first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4 |
+| lost | `test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]` | assert 0.014980949360468534 < (0.1 * 0.05962151635472318 | a | first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4 |
 | lost | `test_runout_solver_channels::test_v16_the_centre_of_mass_moves_at_momentum_over_mass[0.2]` | AssertionError: [-0.0035438127285202237, -0.0023731561366622245] | a | counted as a fault by the plan's rule, though the drift is less than half of v0.7.0's at both cell sizes (0.35 and 0.24 % against 0.83 and 0.51 %; 5 % allowed): the test also asks that it falls by 35 % from 60 to 30 m, and it falls by 33 % |
 | lost | `test_runout_solver_pools::test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0[high-3 m every 400 m]` | AssertionError: -0.3801, and v0.7.0 gave -0.3583 | a | the candidate is earlier than v0.7.0 on a bed where v0.7.0 is already early |
 | lost | `test_runout_solver_pools::test_pools_that_should_hold_water_back_do_not_let_it_through_sooner` | assert 1260.905411199206 >= (0.99 * 1303.0 | a | behind pools of 4 m every 560 m at 60 m the candidate is 3.2 % earlier than v0.7.0, whose own arrival is the test's limit |
@@ -1011,7 +1065,7 @@ The twelve tests that the start loses, one by one. No test was changed.
 | Tests | With the candidate | What it is |
 |---|---|---|
 | noise on a uniform flow decays, Froude 0.6 | met (9.5 %) | |
-| the same at 1.2, 2 and 4 | **lost** (12, 17, 25 % left; 10 % allowed) | **A limit that only smearing meets.** The case has a level floor and no friction, where the equations keep a small wave for ever. The independent scheme leaves 10 to 22 %. The noise never grows, and it still dies. A second-order step in time brings it to 10.2 % at a Froude number of 4 at 2.5 times the cost. Whether a tenth is needed for a forecast is not known; the limit would have to change, and only the owner can do that |
+| the same at 1.2, 2 and 4 | **lost** (12, 17, 25 % left; 10 % allowed) | **A fault of the scheme at 2 and 4**: over five lengths the noise grows (section 6). At 1.2 it was not run for longer. The test's tenth is stricter than what a scheme of second order leaves at one length (the independent scheme: 10 to 22 % of one row), but it is catching a real fault here and should not be raised for this candidate |
 | the deposit of a stopped flow does not creep | met | the creep came with `slopes at rest`, which the candidate does not have |
 | a film ahead does not change a front going uphill (two) | met | a fault of `slopes at rest`: it counts a film of 1e-9 m as water |
 | corners do not lower a dam (three) | met | lost with the wide limiter and the slopes at rest |
@@ -1037,16 +1091,16 @@ numerics and says nothing on either question. Two things follow for a reader:
 | | Expected in the plan | Came |
 |---|---|---|
 | 1 | v0.7.0's row gives the stored numbers | **Right**: 64 of 64 arrivals, 106 of 106 limits to six digits |
-| 2 | Ideas 1 and 2 take 40 to 60 % of the lateness along the grid at 15 m in a V, a third in the gorge; at 30 m a quarter to a half | **Right at 15 m** (A, C: 59 and 44 %; G, H and the gorge D: 34 to 35 %). **Wrong at 30 m**: 2 to 18 % |
+| 2 | Ideas 1 and 2 take 40 to 60 % of the lateness along the grid at 15 m in a V, a third in the gorge; at 30 m a quarter to a half | **Right in three V-shaped valleys of ten at 15 m** (A 59, B 54, C 44 %); the other seven take 11 to 36 %, the gorge 35 %. **Wrong at 30 m**: -1 to 18 % |
 | 3 | Across the grid the gain is smaller, and steep valleys that never arrive at 30 m still do not | **Half right**: in points the gain across the grid is as large or larger; of eleven runs that never arrive, nine still do not |
 | 4 | At 45 degrees and 30 m the candidate is earlier still; two chances in five that H7 is passed there | **Not passed there**: the early rows stay within a point |
 | 5 | Sills: B2 holds | **By the limits yes; by one arrival row on the building beds no** |
 | 6 | Pools: with idea 4 half of the start's gain is kept and no deposit creeps | **Wrong**: a quarter at best, and the switch as built loses five tests |
-| 7 | Noise: with idea 3 under 10 % up to a Froude number of 2 | **Not measured at 2 on the screen**; at 4 it leaves 19 %, and the tests at 1.2, 2 and 4 stay lost |
+| 7 | Noise: with idea 3 under 10 % up to a Froude number of 2 | **Not measured at 2 on the screen**; at 4 it leaves 19 %. I did not expect that noise could grow, and looked at one length only |
 | 8 | Passes not mended; B4 fails by one or two hundredths | **Fails, by more**: up to 6.6 and 8.4 hundredths |
 | 9 | The flood moves by less than 3 points | **Wrong**: 8 to 19 points |
 | 10 | The second-order step in time does not pay | **Right** |
-| 11 | One chance in four that the candidate is ready | **Not ready.** The obstacles I named (corners at a dam, 45 degrees) are not the ones; the flood and the passes are |
+| 11 | One chance in four that the candidate is ready | **Not ready.** The obstacles I named (corners at a dam, 45 degrees) are not the ones; the noise, the flood and the passes are |
 
 ## 10. Where this departs from the plan
 
@@ -1067,26 +1121,37 @@ numerics and says nothing on either question. Two things follow for a reader:
 9. **The ground of the flood** was fetched again for this work; its two files have the checksums of the ledger, and the
    ledger was left as it was.
 10. **The start was not run in full**, only on the screen.
+11. **Valleys A to D were not unseen.** `VALLEY_REFERENCE.md` already gives this pair of switches on A, B, C and D at 15 m
+    along the grid, from the second agent of that study, and I had read it. So the held-back A and D are held back from
+    the building here, and not from what was known. E, F and the three drawn valleys were new.
+12. **After the freeze and after the review the scoreboard was changed**: the noise case over five lengths and the flood's
+    intervals read at half a metre were added, B1 prints the candidate's worst run apart, and the verdict counts B3 with
+    B4, a limit that was not measured and missing tests as obstacles. The candidate was not changed.
 
 ## 11. What stands in the way, in order
 
-1. **The flood.** Until somebody shows with a second measured flow, or with friction that was measured, that the earlier
-   arrival is right, a version built on the candidate is 14 to 23 % early on the only measured case with its published
-   friction, and v0.7.0 is between 3 % late and 13 % early. Early is the safe side for a warning and the wrong side for trust. This is a question of evidence, not of code.
-2. **Passes move to the late side.** Nothing tried here mends a pass (gap 319 stands), and the candidate trades an early
-   first surge for a late limit.
-3. **In valleys the gain is a quarter, not a half, and none at 30 m along the grid.** The larger part of the lateness there
-   is the cells. A solver version does not cure it; finer cells or a mesh that follows the valley do (`VALLEY_REFERENCE.md`).
-4. **The slab beside a drop**, one bed at one placing at 60 m (123 to 244 m² per metre), unexplained. It comes with
+1. **Noise grows in fast flow.** A solver whose small disturbances grow at Froude numbers of 2 and above, on a level
+   floor without friction, cannot be a version as it stands. What it needs is known in outline: a second stage in time,
+   or a limiter that does not steepen a wave; the one two-stage form tried here costs 2.5 steps and makes sills and
+   passes later, and was not tried over five lengths. Whether friction as in a real flow tames it above a Froude number
+   of 2 is not known.
+2. **The flood.** Between the first water at the transformers the candidate is 14 to 23 % early on the only measured
+   case with its published friction, and v0.7.0 is between 3 % late and 13 % early. Read at half a metre the picture is
+   mixed. Until a second measured flow, or friction that was measured, says which is right, this stays open. It is a
+   question of evidence, not of code.
+3. **Passes move to the late side**, and below the limit they are crossed earlier still. Nothing tried here mends a
+   pass (gap 319 stands).
+4. **In valleys the gain is a tenth of the error at 30 m and a fifth at 15 m, not a third.** Along the grid at 30 m it is
+   between nothing and 18 % of the lateness. The larger part of the lateness there is the cells. A solver version does
+   not cure it; finer cells or a mesh that follows the valley do (`VALLEY_REFERENCE.md`).
+5. **The slab beside a drop**, one bed at one placing at 60 m (123 to 244 m² per metre), unexplained. It comes with
    `velocity slopes`. Four drawn slabs do not show it.
-5. **The noise tests.** Three limits would have to be raised by the owner, or the second-order step in time taken with its
-   cost.
 6. **Pools are untouched**, and the switches that help them lose tests.
 7. **Four small faults in the solver's tests** (section 7): two beds with pools a little earlier, a run-up 3 points lower,
    and a drift that is smaller than v0.7.0's and falls a little too slowly under refinement.
 
 **If the owner wanted it all the same, acceptance would cost**: a compiled form of the two switches in `solver_kernel.py`
-and the tests that hold it equal to the reference step; a decision on the three noise limits and on the four other lost tests;
+and the tests that hold it equal to the reference step; the growth of noise removed first; a decision on the lost tests that remain;
 every stored record of v0.7.0 made again (the tables of `SOLVER_ERRORS.md`, the verification cases of gap 84, the
 benchmark conditions and the cost per run, which took about four processor-hours when last made); the frozen design and
 the launch record named again; and the warning of ADR-0054 for places behind a rise kept, because pools and passes are
@@ -1094,7 +1159,28 @@ not mended. None of that was started.
 
 ## 12. What a second agent found
 
-<!-- second agent -->
+One fresh agent (model `opus`) was given the plan, the diff, the page and the rules, and was asked to refute the result.
+It read the page before the solver's whole test set was in. It ran cases of its own for about half a processor-hour.
+Its figures are quoted as its own where the record does not hold them. What it found, and what was done:
+
+| | What it found | What was done |
+|---|---|---|
+| 1 | **H4 said "none", but the candidate's noise grows in fast flow** when the case runs for longer than the test's one length; it comes with `velocity slopes`, and depends on the step in time | Confirmed by runs of my own, now in the record (section 4, "noise over five lengths"). H4 is harm. Findings 3 of section 1 and 1 of section 11 are new |
+| 2 | The class "a limit that only smearing meets" is wrong for the noise tests at a Froude number of 4 and doubtful at 2. The page had set eight rows of the solver beside one row of the independent scheme; on one row the candidate leaves 69 % at 4 where the independent scheme leaves 10 % at 60 m and 35 % at 7.5 m (the agent's figures) | The class is now a fault of the scheme; section 7 and the record say so. The advice to raise the tests' limit is withdrawn |
+| 3 | "A part of v0.7.0's agreement with the flood is an error" is one reading and was not shown: the difference between v0.7.0 and the candidate does not shrink from 60 to 30 m | Finding 8 of section 1, ADR-0057 and gap 331 now say what was seen and that its meaning is open |
+| 4 | The harm on the flood depends on how an arrival is read; at half a metre the candidate is nearer at the second transformer in three runs of four. "v0.7.0 was early already" is false at 30 m. K 40 was left out of a range. At 30 m the candidate starts later at the first transformer | The intervals read at half a metre are in the tables; sections 1, 6 and 11 are corrected. The later start is quoted as the agent's; the record does not hold it |
+| 5 | B1's "worst late" for the held-back valleys at 30 m left out two runs that only the candidate finishes, 141 and 132 % late | The table prints them apart and section 6 says on which runs B1 is judged |
+| 6 | The verdict's program left B3 and B4 out of "ready", took "not measured" and missing tests as no obstacle, does not check H3's repairs and drops a flight that never arrives | The first three are corrected. H3's repairs and the flight are not; section 6 says so. None changes the answer |
+| 7 | Two harms of the record were not in the prose: the sheet stops later at 30 m; below the limit 25 of 46 arrivals at passes become earlier | Both are in section 6 |
+| 8 | "Right at 15 m" in section 9 picked its valleys: three of ten are in the range I had named | Corrected |
+| 9 | "None at 30 m along the grid" and "a quarter" were too round; "eight combinations" were seven; valleys A to D were not unseen, because the earlier study gives this pair on them at 15 m | Corrected; the last is departure 11 |
+
+What it checked and found sound: the counts "87 of 99", "18 of 20" and "nine of eleven"; that `check` runs and `drawn`
+gives the page's beds; that the freeze commit is older than the long runs; from the code, that `carried momentum` has the
+right sign, also beside a dry cell, and keeps momentum; that the diff touches none of `solver.py`, `solver_kernel.py` and
+`params.py`, nor the factor on gravity or the friction on a side. What it did not check: the commands of section 14
+but for `check` and `drawn`; that v0.7.0 is the same to the last digit, by a run; the cause of the slab; the classes of
+the four other lost tests; whether the growth of noise changes any valley or flood figure here.
 
 ## 13. What is not verified
 
@@ -1103,7 +1189,10 @@ not mended. None of that was started.
 - Valleys E to H and the drawn valleys rest on the second program alone; no third program has run them.
 - Valleys were run at 30 and 15 m only, rises at 60 and 30 m only, and rises only on strips along the grid.
 - Why the slab sends more over, and why the flood is earlier by more at 30 m than at 60 m, were not looked into.
-- The class (b) of the noise tests is my judgment from the equations and one run of the independent scheme in one row.
+- **Whether the growth of noise has entered any other figure of this page** (a valley, a sill, the flood) is not known.
+  The runs with friction that the agent made did not grow, which is some comfort and no proof.
+- The figures quoted as the agent's were not repeated by me, but for the growth of noise.
+- The corrections after the review were not reviewed again.
 - No person has reviewed the plan, the programs, the record or this page.
 
 ## 14. To repeat it
@@ -1122,9 +1211,10 @@ python scripts/runout_scoreboard.py check
 <!-- table cost of the work -->
 |  |  |
 |---|---|
-| Runs in the record | 1557 |
+| Runs in the record | 1576 |
 | Runs that failed | 0 |
-| Processor time of those runs, hours | 7.9 |
+| Processor time of those runs, hours | 8.1 |
 <!-- end -->
 
-The screens' tests, the trials before the first part and the second agent's runs are not in that figure.
+The tests, the trials before the first part and the second agent's runs are not in that figure. With them the work used
+about 12 processor-hours, by my estimate.

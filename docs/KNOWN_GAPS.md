@@ -359,8 +359,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
-| 330 | One candidate for a next solver version is not ready: the measured flood comes earlier, passes move late | still true | life safety | agent, later |
-| 331 | A part of v0.7.0's agreement with the one measured flood is a numerical error | still true | result | agent, later |
+| 330 | A candidate for the next solver is not ready: noise grows in fast flow, the measured flood is earlier | still true | life safety | agent, later |
+| 331 | What the one measured flood says about v0.7.0 is less sure than it read | still true | result | agent, later |
 | 332 | At 30 m cells a better momentum scheme gains next to nothing in a valley with sides | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |

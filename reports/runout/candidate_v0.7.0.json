@@ -1217,6 +1217,52 @@
      }
     },
     {
+     "what": "Malpasset, K 30, 60 m: A to B, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": 19.271929824561408,
+      "start": 12.508771929824558,
+      "carried momentum": 5.815789473684196,
+      "velocity slopes+carried momentum": 4.438596491228064,
+      "steady slopes+carried momentum": 5.026315789473679,
+      "steady slopes+carried momentum+slopes beside rest": 5.0087719298245625,
+      "steady slopes+carried momentum+slopes beside rest+wide slopes": 8.500000000000018,
+      "velocity slopes+carried momentum+gravity before+two stages": 4.6754385964912215
+     },
+     "texts": {
+      "v0.7.0": "+19.3 %",
+      "start": "+12.5 %",
+      "carried momentum": "+5.8 %",
+      "velocity slopes+carried momentum": "+4.4 %",
+      "steady slopes+carried momentum": "+5.0 %",
+      "steady slopes+carried momentum+slopes beside rest": "+5.0 %",
+      "steady slopes+carried momentum+slopes beside rest+wide slopes": "+8.5 %",
+      "velocity slopes+carried momentum+gravity before+two stages": "+4.7 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 30, 60 m: A to C, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": -6.3106060606060606,
+      "start": -11.954545454545451,
+      "carried momentum": -12.537878787878787,
+      "velocity slopes+carried momentum": -15.227272727272723,
+      "steady slopes+carried momentum": -14.553030303030301,
+      "steady slopes+carried momentum+slopes beside rest": -14.560606060606062,
+      "steady slopes+carried momentum+slopes beside rest+wide slopes": -13.068181818181824,
+      "velocity slopes+carried momentum+gravity before+two stages": -15.272727272727272
+     },
+     "texts": {
+      "v0.7.0": "-6.3 %",
+      "start": "-12.0 %",
+      "carried momentum": "-12.5 %",
+      "velocity slopes+carried momentum": "-15.2 %",
+      "steady slopes+carried momentum": "-14.6 %",
+      "steady slopes+carried momentum+slopes beside rest": "-14.6 %",
+      "steady slopes+carried momentum+slopes beside rest+wide slopes": "-13.1 %",
+      "velocity slopes+carried momentum+gravity before+two stages": "-15.3 %"
+     }
+    },
+    {
      "what": "Malpasset, K 30, 60 m: highest water at nine gauges, mean size of the error",
      "values": {
       "v0.7.0": 26.6572242140106,
@@ -4074,6 +4120,28 @@
      }
     },
     {
+     "what": "Malpasset, K 30, 60 m: A to B, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": 19.271929824561408,
+      "candidate": 4.438596491228064
+     },
+     "texts": {
+      "v0.7.0": "+19.3 %",
+      "candidate": "+4.4 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 30, 60 m: A to C, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": -6.3106060606060606,
+      "candidate": -15.227272727272723
+     },
+     "texts": {
+      "v0.7.0": "-6.3 %",
+      "candidate": "-15.2 %"
+     }
+    },
+    {
      "what": "Malpasset, K 30, 60 m: highest water at nine gauges, mean size of the error",
      "values": {
       "v0.7.0": 26.6572242140106,
@@ -4104,6 +4172,28 @@
      "texts": {
       "v0.7.0": "-21.9 %",
       "candidate": "-29.5 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 40, 60 m: A to B, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": 12.254385964912284,
+      "candidate": -8.877192982456139
+     },
+     "texts": {
+      "v0.7.0": "+12.3 %",
+      "candidate": "-8.9 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 40, 60 m: A to C, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": -19.765151515151523,
+      "candidate": -27.71212121212121
+     },
+     "texts": {
+      "v0.7.0": "-19.8 %",
+      "candidate": "-27.7 %"
      }
     },
     {
@@ -4497,6 +4587,127 @@
      "texts": {
       "v0.7.0": "10.4 %, 76.8 %",
       "candidate": "10.4 %, 76.8 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 0.6, 60 m, one row repeated, step at 0.5: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 4.853902726094377,
+      "candidate": 12.498479831618337
+     },
+     "texts": {
+      "v0.7.0": "19, 16, 6, 3, 5 %; 83 %",
+      "candidate": "25, 30, 18, 16, 12 %; 83 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 0.6, 60 m, eight rows, step at 0.5: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 2.6712066806088184,
+      "candidate": 5.967883144708506
+     },
+     "texts": {
+      "v0.7.0": "5, 5, 3, 3, 3 %; 63 %",
+      "candidate": "9, 9, 7, 5, 6 %; 63 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 2, 60 m, one row repeated, step at 0.5: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 4.700438503031281,
+      "candidate": 178.98824416832045
+     },
+     "texts": {
+      "v0.7.0": "15, 11, 9, 10, 5 %; 83 %",
+      "candidate": "31, 42, 60, 131, 179 %; 191 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 2, 60 m, eight rows, step at 0.5: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 4.525704533174252,
+      "candidate": 115.80233541307202
+     },
+     "texts": {
+      "v0.7.0": "7, 5, 4, 5, 5 %; 70 %",
+      "candidate": "19, 23, 53, 73, 116 %; 116 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 4, 60 m, one row repeated, step at 0.5: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 11.158196951137434,
+      "candidate": 776.7833794230404
+     },
+     "texts": {
+      "v0.7.0": "10, 16, 10, 15, 11 %; 82 %",
+      "candidate": "36, 74, 126, 519, 777 %; 807 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 4, 60 m, eight rows, step at 0.5: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 2.9277364318084054,
+      "candidate": 533.986933650748
+     },
+     "texts": {
+      "v0.7.0": "7, 7, 5, 4, 3 %; 73 %",
+      "candidate": "24, 42, 94, 153, 534 %; 534 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 4, 60 m, one row repeated, step at 0.45: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 10.312421316809088,
+      "candidate": 246.8725372706315
+     },
+     "texts": {
+      "v0.7.0": "10, 15, 9, 14, 10 %; 82 %",
+      "candidate": "27, 55, 83, 237, 247 %; 291 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 4, 60 m, one row repeated, step at 0.25: left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 8.017051180282515,
+      "candidate": 31.272971588002875
+     },
+     "texts": {
+      "v0.7.0": "8, 13, 6, 10, 8 %; 87 %",
+      "candidate": "15, 27, 41, 33, 31 %; 87 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 0.6, 60 m, one row, by the independent scheme (the same for every scheme): left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 6.536830112915712,
+      "candidate": 6.536830112915712
+     },
+     "texts": {
+      "v0.7.0": "25, 24, 12, 7, 7 %; 79 %",
+      "candidate": "25, 24, 12, 7, 7 %; 79 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 2, 60 m, one row, by the independent scheme (the same for every scheme): left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 7.366399416102741,
+      "candidate": 7.366399416102741
+     },
+     "texts": {
+      "v0.7.0": "18, 15, 10, 12, 7 %; 80 %",
+      "candidate": "18, 15, 10, 12, 7 %; 80 %"
+     }
+    },
+    {
+     "what": "noise over five lengths of the test, Froude 4, 60 m, one row, by the independent scheme (the same for every scheme): left after each length; greatest at any step",
+     "values": {
+      "v0.7.0": 12.054913881602031,
+      "candidate": 12.054913881602031
+     },
+     "texts": {
+      "v0.7.0": "11, 18, 13, 18, 12 %; 77 %",
+      "candidate": "11, 18, 13, 18, 12 %; 77 %"
      }
     },
     {
@@ -8393,6 +8604,28 @@
      }
     },
     {
+     "what": "Malpasset, K 30, 30 m: A to B, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": 23.201754385964925,
+      "candidate": 1.2894736842105292
+     },
+     "texts": {
+      "v0.7.0": "+23.2 %",
+      "candidate": "+1.3 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 30, 30 m: A to C, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": -7.424242424242422,
+      "candidate": -20.7651515151515
+     },
+     "texts": {
+      "v0.7.0": "-7.4 %",
+      "candidate": "-20.8 %"
+     }
+    },
+    {
      "what": "Malpasset, K 30, 30 m: highest water at nine gauges, mean size of the error",
      "values": {
       "v0.7.0": 28.127437153879892,
@@ -8423,6 +8656,28 @@
      "texts": {
       "v0.7.0": "-9.6 %",
       "candidate": "-19.7 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 30, 60 m, grid turned 30 degrees: A to B, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": -5.991228070175437,
+      "candidate": -19.903508771929822
+     },
+     "texts": {
+      "v0.7.0": "-6.0 %",
+      "candidate": "-19.9 %"
+     }
+    },
+    {
+     "what": "Malpasset, K 30, 60 m, grid turned 30 degrees: A to C, both read at 0.5 m of water",
+     "values": {
+      "v0.7.0": -8.666666666666679,
+      "candidate": -19.151515151515152
+     },
+     "texts": {
+      "v0.7.0": "-8.7 %",
+      "candidate": "-19.2 %"
      }
     },
     {
@@ -8957,16 +9212,16 @@
  },
  "classes_of_lost_tests": {
   "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[1.2]": [
-   "b",
-   "the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does"
+   "a",
+   "first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4"
   ],
   "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[2.0]": [
-   "b",
-   "the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does"
+   "a",
+   "first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4"
   ],
   "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[4.0]": [
-   "b",
-   "the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does"
+   "a",
+   "first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4"
   ],
   "test_runout_solver_pools::test_pools_in_a_diagonal_channel_are_no_worse_than_with_v0_7_0[high-3 m every 400 m]": [
    "a",
@@ -8997,8 +9252,8 @@
    "not looked into: it counts as a fault of the scheme"
   ],
   "test_runout_solver_channels::test_noise_on_a_uniform_flow_decays[0.6]": [
-   "b",
-   "the case has no friction and a level floor, where the equations keep noise for ever; the test asks that nine tenths of it are gone, which only smearing does"
+   "a",
+   "first classed as a limit that only smearing meets; the second agent showed that over five lengths of the test the noise grows at Froude numbers of 2 and 4"
   ],
   "test_runout_solver_acceptance::test_run_up_lifts_the_centre_of_mass_by_its_velocity_head[0.1-60.0-0.1]": [
    "a",
@@ -9013,15 +9268,15 @@
    "behind pools of 4 m every 560 m at 60 m the candidate is 3.2 % earlier than v0.7.0, whose own arrival is the test's limit"
   ]
  },
- "runs": 1557,
+ "runs": 1576,
  "runs_that_failed": 0,
- "processor_hours": 7.9,
+ "processor_hours": 8.1,
  "verdict": {
   "rows": [
    {
     "limit": "B1 valleys",
-    "building": "FAILS: 30 m: mean size 34.1 to 31.1 %, worst late +91.6 to +84.5 %, never 2 to 2 of 20; 15 m: mean size 20.4 to 15.7 %, worst late +54.1 to +50.2 %, never 0 to 0 of 20",
-    "held": "FAILS: 30 m: mean size 31.2 to 28.3 %, worst late +128.9 to +111.2 %, never 9 to 7 of 35; 15 m: mean size 21.9 to 17.6 %, worst late +65.1 to +55.3 %, never 0 to 0 of 35"
+    "building": "FAILS: 30 m, in the 18 runs where both arrive: mean size 34.1 to 31.1 %, worst late +91.6 to +84.5 %; never 2 to 2 of 20; the candidate's worst late in any run +84.5 %; 15 m, in the 20 runs where both arrive: mean size 20.4 to 15.7 %, worst late +54.1 to +50.2 %; never 0 to 0 of 20; the candidate's worst late in any run +50.2 %",
+    "held": "FAILS: 30 m, in the 26 runs where both arrive: mean size 31.2 to 28.3 %, worst late +128.9 to +111.2 %; never 9 to 7 of 35; the candidate's worst late in any run +140.9 %; 15 m, in the 35 runs where both arrive: mean size 21.9 to 17.6 %, worst late +65.1 to +55.3 %; never 0 to 0 of 35; the candidate's worst late in any run +55.3 %"
    },
    {
     "limit": "B2 sills",
@@ -9050,7 +9305,7 @@
    },
    {
     "limit": "H4 noise",
-    "building": "none: left at the end 4.9 to 25.1 % (v0.7.0: up to 9.4 %), greatest at any step 71.9 %",
+    "building": "HARM: left at the end 4.9 to 25.1 % (v0.7.0: up to 9.4 %), greatest at any step 71.9 %; over five lengths 5 of 8 cases grow or leave more than half, up to 777 % (v0.7.0: up to 19 %): Froude 2, 60 m, one row repeated, step at 0.5; Froude 2, 60 m, eight rows, step at 0.5; Froude 4, 60 m, one row repeated, step at 0.5; Froude 4, 60 m, eight rows, step at 0.5; Froude 4, 60 m, one row repeated, step at 0.45",
     "held": "none: left at the end 9.2 to 19.2 % (v0.7.0: up to 6.8 %), greatest at any step 70.4 %"
    },
    {
@@ -9086,19 +9341,22 @@
    {
     "limit": "H1 tests",
     "held": "the tests are not held back",
-    "building": "HARM: 7 lost, 4 of them a fault of the scheme; 10 gained"
+    "building": "HARM: 7 lost, 7 of them a fault of the scheme; 10 gained"
    }
   ],
   "stands_in_the_way": [
    "B1 valleys (building)",
    "B1 valleys (held)",
    "B2 sills (building)",
+   "H4 noise (building)",
    "H6 slabs (building)",
    "H7 the other side (held)",
    "H8 strips without sides (building)",
    "H9 the flood (building)",
    "H9 the flood (held)",
-   "H1 tests (building)"
+   "H1 tests (building)",
+   "B3 and B4 both (building)",
+   "B3 and B4 both (held)"
   ],
   "ready": false
  },
@@ -9175,6 +9433,7 @@
   {"key": "0b35634c2ddb80be62bb", "part": "harm", "kind": "valley", "options": {"dx": 60.0, "name": "3 %", "switches": ["velocity slopes", "carried momentum"]}, "result": {"arrival_s": [162.48621356983583, 482.3961695489471, 1143.9771127044464], "steps": 2867}, "processor_s": 43.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "0b7dc3a99c78028289a7", "part": "rises", "kind": "at", "options": {"amount": 1.1336, "bed": "P2", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["carried momentum"]}, "result": {"t_s": 78.03639222514894, "steps": 243, "mass_error": 0.0, "arrival_s": [77.95816337607724], "peak_m": [0.5109], "beyond_m2": 862.5386812049702, "first_surge_s": 89.53600598063558, "decides": 0}, "processor_s": 1.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "0c148d9be6a623cfc602", "part": "valleys", "kind": "sides", "options": {"angle": 45.0, "dx": 30.0, "key": "HV2", "moved": 0.0, "switches": ["velocity slopes", "carried momentum"], "t_end": 519.2}, "result": {"arrival_s": [48.83, 147.725, 298.657, 482.099], "steps": 812, "mass_error": -1.978946166904025e-16, "repaired_m3": 0.0}, "processor_s": 14.6, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "0c6ba9de1bf38bb42fe1", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 2.0, "rows": 8, "seed": 1, "switches": []}, "result": {"left": [0.07019668532881795, 0.04821678813384099, 0.03659716164250439, 0.05121883253812438, 0.04525704533174252], "greatest": 0.6975279364023401, "mass_error": 0.0}, "processor_s": 8.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "0c8d902586553b49f369", "part": "harm", "kind": "rest", "options": {"dx": 30.0, "switches": [], "what": "sheet at 0.99"}, "result": {"fastest_m_s": 0.0, "largest_change_m": 0.0}, "processor_s": 0.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "0c9d99c4c26b7daa9595", "part": "harm", "kind": "valley", "options": {"dx": 30.0, "name": "5 %", "switches": ["velocity slopes", "carried momentum"]}, "result": {"arrival_s": [139.31286917016777, 390.33210440131165, 913.0660448160081], "steps": 5253}, "processor_s": 142.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "0ca1cbd0a9990011d766", "part": "rises", "kind": "at", "options": {"amount": 11.8912, "bed": "NW3", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": []}, "result": {"t_s": 906.7026403421569, "steps": 351, "mass_error": 4.440892098500626e-16, "arrival_s": [906.7026403421569], "peak_m": [0.3137], "marks_s": [1.6592871285707023, 38.83149037949063, 79.66245847469702, 229.40950670558215, 389.9684282650821, 575.6962954912257, 737.2289221856049], "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9218,6 +9477,7 @@
   {"key": "11df7eb92ad6f3442619", "part": "rises", "kind": "limit", "options": {"bed": "NS1", "between": [74.9062, 101.3437], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[74.9062, false, null], [101.3437, true, 73.85749097632954], [88.12495, false, null], [94.73432, true, 84.71097198078002], [91.42964, true, 94.77549424636099], [89.77729, true, 105.03081921624776], [88.95112, false, null]], "limit": 89.77729375, "does_not_arrive_at": 88.951121875}, "processor_s": 155.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "120592e3a22d78fb2b60", "part": "ref", "kind": "limit", "options": {"bed": "NS1", "dx": 3.75, "scheme": "reference", "surge": "any"}, "result": {"tried": [[10.0, false, null], [90.0, true, 94.81017801166517], [50.0, false, null], [70.0, false, null], [80.0, false, null], [85.0, false, null], [87.5, false, null], [88.75, true, 102.3091793184581], [88.125, true, 110.4907457470356], [87.8125, false, null]], "limit": 88.125, "does_not_arrive_at": 87.8125}, "processor_s": 265.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "12199005d7ce4a448094", "part": "ref", "kind": "limit", "options": {"bed": "NW3", "dx": 3.75, "scheme": "reference", "surge": "any"}, "result": {"tried": [[4.8, false, null], [12.0, true, 1773.8813863729622], [8.4, false, null], [10.2, false, null], [11.1, false, null], [11.55, true, 2933.1806624189], [11.325, true, 5414.835083780849], [11.2125, false, null]], "limit": 11.325, "does_not_arrive_at": 11.212499999999999}, "processor_s": 105.8, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "1226c401f5dd788621a4", "part": "harm", "kind": "long_noise_reference", "options": {"dx": 60.0, "froude": 2.0, "seed": 1}, "result": {"left": [0.18174294352049047, 0.14791119261332616, 0.09907232463112463, 0.11691021689823129, 0.07366399416102741], "greatest": 0.7993462444929066}, "processor_s": 0.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "122c329d3c77681284af", "part": "rises", "kind": "at", "options": {"amount": 40.5813, "bed": "S1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["carried momentum"]}, "result": {"t_s": 177.2440180500891, "steps": 133, "mass_error": -2.220446049250313e-16, "arrival_s": [136.13104588730863, 176.95014925740315], "peak_m": [1.7545, 0.5158], "beyond_m2": 517.1072368698999, "decides": 1}, "processor_s": 0.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "124010cef66d8fb19dcc", "part": "harm", "kind": "noise", "options": {"dx": 60.0, "froude": 3.0, "seed": 3477, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": 0.19152638759448562, "greatest": 0.7043475439268047, "u_std": 0.010875052480484917, "v_std": 0.004774040764686017, "mass_error": 0.0}, "processor_s": 4.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "1269d0de940e53e8f6c3", "part": "rises", "kind": "limit", "options": {"bed": "NS3", "between": [49.0078, 66.3047], "dx": 60.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[49.0078, false, null], [66.3047, true, 111.11935627437235], [57.65625, false, null], [61.98047, true, 130.99427895944078], [59.81836, true, 157.71258198897675], [58.73731, true, 187.2263528916061], [58.19678, false, null]], "limit": 58.73730625, "does_not_arrive_at": 58.196778125}, "processor_s": 40.8, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9260,6 +9520,7 @@
   {"key": "19b81e24d1c5997dab20", "part": "valleys", "kind": "sides", "options": {"angle": 45.0, "dx": 15.0, "key": "A", "moved": 0.0, "switches": [], "t_end": 542.9}, "result": {"arrival_s": [39.78, 110.674, 182.816, 258.157], "steps": 1857, "mass_error": -2.422000132560588e-16, "repaired_m3": 0.0}, "processor_s": 6.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "1a053e4cd7753674c068", "part": "rises", "kind": "at", "options": {"amount": 10.6406, "bed": "NW1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 686.7554815717995, "steps": 262, "mass_error": -1.1102230246251565e-16, "arrival_s": [686.7554815717995], "peak_m": [0.3248], "marks_s": [3.9792313664558305, 41.09281737543742, 74.21834840670118, 131.1214849695402, 276.81069252492273, 385.87122002592525, 602.0682375277834], "decides": 0}, "processor_s": 0.8, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "1a1668f709f775872299", "part": "rises", "kind": "limit", "options": {"bed": "P2", "between": [0.9586, 1.2586], "dx": 60.0, "place": 0.0, "scheme": "solver", "surge": "first", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[1.2586, false, null], [0.9586, true, 67.01733606402668], [1.1086, false, null], [1.0336, true, 77.90643862750343], [1.0711, true, 83.78769380802979], [1.08985, true, 88.31780502117269], [1.09923, false, null]], "limit": 1.08985, "does_not_arrive_at": 1.0992250000000001}, "processor_s": 3.2, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "1a50392026e8d190af92", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 0.6, "rows": 8, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.0941544663476732, 0.08764549576726868, 0.06735584848537633, 0.054857284074284494, 0.059678831447085065], "greatest": 0.6313214952789052, "mass_error": 0.0}, "processor_s": 75.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "1a9e7c666cab29063d14", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 30.0, "key": "B", "moved": 0.0, "switches": [], "t_end": 508.1}, "result": {"arrival_s": [38.422, 100.608, 163.324, 233.856], "steps": 766, "mass_error": -1.866527526486048e-16, "repaired_m3": 0.0}, "processor_s": 0.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "1ab2aa0aefbab952263e", "part": "rises", "kind": "limit", "options": {"bed": "NS4", "between": [54.9844, 74.3906], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[54.9844, false, null], [74.3906, true, 115.9764364228175], [64.6875, true, 216.2101687266894], [59.83595, false, null], [62.26172, false, null], [63.47461, false, null], [64.08106, false, null]], "limit": 64.6875, "does_not_arrive_at": 64.08105625}, "processor_s": 227.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "1b1e32de1ba86cb868fd", "part": "rises", "kind": "at", "options": {"amount": 81.2769, "bed": "S3", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "slopes at rest", "wide slopes"]}, "result": {"t_s": 6000.0, "steps": 8911, "mass_error": -2.220446049250313e-16, "repairs": 0, "arrival_s": [51.99010470379512, 117.95935342627953, null, null], "peak_m": [17.7315, 3.0148, 0.0, 0.0], "decides": 1}, "processor_s": 58.9, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9374,6 +9635,7 @@
   {"key": "2a9696d073b557342128", "part": "rises", "kind": "at", "options": {"amount": 73.2257, "bed": "S4", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 6000.0, "steps": 3566, "mass_error": 2.220446049250313e-16, "repairs": 0, "arrival_s": [66.99135735615522, 125.86637973454724, null, null], "peak_m": [17.6872, 4.4318, 0.0, 0.0], "decides": 1}, "processor_s": 0.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "2aee5fb6624e33b459e6", "part": "harm", "kind": "valley", "options": {"dx": 60.0, "name": "10 %", "switches": ["velocity slopes", "carried momentum"]}, "result": {"arrival_s": [112.39116323044394, 297.3130674360812, 690.848129561407], "steps": 2374}, "processor_s": 35.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "2b054901549635f34820", "part": "at", "kind": "at", "options": {"amount": 92.3601, "bed": "S3", "dx": 3.75, "scheme": "reference"}, "result": {"t_s": 6000.0, "steps": 163841, "mass_error": -2.3869795029440866e-14, "on_the_walls_m": 0.0, "arrival_s": [45.254014053886024, 97.15538839829208, null, null], "peak_m": [22.417, 6.1466, 0.0, 0.0], "decides": 1}, "processor_s": 47.1, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "2b41e8804cd96531d9f6", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 2.0, "rows": 8, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.18867564765612221, 0.23381435425342065, 0.525883813245694, 0.7301610152790742, 1.15802335413072], "greatest": 1.1607103031550206, "mass_error": 0.0}, "processor_s": 73.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "2bbcd6bfbb7bb0f85211", "part": "harm", "kind": "trap", "options": {"height": 5.0, "mu": 0.3, "offset": 0.0, "slabs": 4, "slope": 0.2, "switches": ["velocity slopes", "carried momentum"]}, "result": {"7.5 m": {"7.5": 0.82, "60": 123.47, "30": 64.56, "drop_at_m": 1545.0}, "3.75 m": {"7.5": 0.82, "60": 243.69, "30": 65.85, "drop_at_m": 1548.75}}, "processor_s": 345.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "2bbe628d550979407761", "part": "rises", "kind": "at", "options": {"amount": 1.318, "bed": "NP1", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 400.0, "steps": 696, "mass_error": 0.0, "repairs": 0, "arrival_s": [null], "peak_m": [0.4647], "beyond_m2": 364.1224990428102, "first_surge_s": 117.48738977915384, "decides": 0}, "processor_s": 0.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "2bea2fc00140f3f1a878", "part": "rises", "kind": "at", "options": {"amount": 47.3498, "bed": "S2", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 215.24285026500473, "steps": 161, "mass_error": -2.220446049250313e-16, "arrival_s": [135.63765491523185, 213.9649553279608], "peak_m": [1.106, 0.5168], "beyond_m2": 357.03079643177665, "decides": 1}, "processor_s": 0.6, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9411,6 +9673,7 @@
   {"key": "3023b0fe551b5e928c00", "part": "rises", "kind": "at", "options": {"amount": 10.7109, "bed": "W1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["steady slopes", "carried momentum", "slopes beside rest", "wide slopes"]}, "result": {"t_s": 887.600926134139, "steps": 326, "mass_error": 0.0, "arrival_s": [887.600926134139], "peak_m": [0.3249], "marks_s": [3.955773342664129, 41.57968991530847, 69.55751370269601, 123.07077916422438, 192.7182166877208, 438.6537931525475, 699.1862009033521], "decides": 0}, "processor_s": 1.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "30283cb4e2aec7b78ef8", "part": "rises", "kind": "at", "options": {"amount": 6.93, "bed": "W2", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 1255.957314642108, "steps": 777, "mass_error": -2.220446049250313e-16, "arrival_s": [1255.957314642108], "peak_m": [0.3091], "marks_s": [2.5294571459277018, 43.774742996305925, 106.62309349658672, 228.41040228506708, 427.8876888862588, 722.930814289466, 976.6251987623307], "decides": 0}, "processor_s": 3.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3028d7f7f9b550d4a7b2", "part": "rises", "kind": "limit", "options": {"bed": "NW2", "between": [4.1756, 5.6494], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[4.1756, true, 1935.0622256441377], [3.63096, false, null], [3.90328, true, 2335.429364019642], [3.76712, false, null], [3.8352, false, null], [3.86924, false, null]], "limit": 3.9032782608695653, "does_not_arrive_at": 3.869238043478261}, "processor_s": 1.5, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "302bff4b00a2641a2aaa", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 4.0, "rows": 1, "seed": 1, "switches": []}, "result": {"left": [0.1038664819175404, 0.15792485462962227, 0.10095760697370203, 0.15225034820016245, 0.11158196951137433], "greatest": 0.8176516206221756, "mass_error": 0.0}, "processor_s": 7.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "30792118b8e472810d79", "part": "rises", "kind": "limit", "options": {"bed": "P3", "between": [1.1461, 1.4461], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[1.4461, false, null], [1.1461, true, 89.55345174429542], [1.2961, false, null], [1.2211, true, 98.31205940827527], [1.2586, true, 105.04255226979477], [1.27735, true, 389.29051292866285], [1.28673, true, 398.2939416169558]], "limit": 1.2867250000000001, "does_not_arrive_at": 1.2961}, "processor_s": 23.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "30a4ab02d8a16d5dbaaf", "part": "rises", "kind": "limit", "options": {"bed": "HS3", "between": [81.5203, 110.2921], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[81.5203, false, null], [110.2921, true, 88.30300319903857], [95.9062, false, null], [103.09915, true, 104.69285748137986], [99.50268, false, null], [101.30091, true, 113.0848419654743], [100.40179, true, 120.11703095611806]], "limit": 100.40179375000001, "does_not_arrive_at": 99.50267500000001}, "processor_s": 4.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "30dbff9b966c0f56a988", "part": "harm", "kind": "trap", "options": {"height": 10.0, "mu": 0.3, "offset": 10.0, "slabs": 1, "slope": 0.25, "switches": ["velocity slopes", "carried momentum"]}, "result": {"7.5 m": {"7.5": 0.1, "60": 45.99, "30": 2.76, "drop_at_m": 1690.0}, "3.75 m": {"7.5": 0.1, "60": 42.54, "30": 2.76, "drop_at_m": 1693.75}}, "processor_s": 214.7, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9498,7 +9761,10 @@
   {"key": "3da07f6aba6db7433608", "part": "flood", "kind": "flood", "options": {"degrees": 0.0, "dx": 60.0, "strickler": 30.0, "switches": []}, "result": {"A_to_B_s": 1101.8, "A_to_C_s": 1226.2, "A_to_B_at_half_a_metre_s": 1359.7, "A_to_C_at_half_a_metre_s": 1236.7, "highest_m": {"S6": 30.48, "S7": 22.24, "S8": 18.9, "S9": 14.85, "S10": 13.85, "S11": 6.62, "S12": 5.94, "S13": 8.81, "S14": 4.45}, "mass_error": 0.0, "steps": 2175}, "processor_s": 17.7, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3dda6fc6e064c46191c5", "part": "harm", "kind": "flight", "options": {"dx": 30.0, "name": "drawn: 70 m every 610 m", "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"arrival_s": 433.0189627063926}, "processor_s": 2.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3e4ff0bb6d24a28eeb57", "part": "rises", "kind": "limit", "options": {"bed": "NP3", "between": [1.2328, 1.5328], "dx": 60.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[1.5328, false, null], [1.2328, true, 88.20146048131502], [1.3828, true, 124.88866371607715], [1.4578, false, null], [1.4203, false, null], [1.40155, false, null], [1.39217, false, null]], "limit": 1.3828, "does_not_arrive_at": 1.392175}, "processor_s": 0.2, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "3e8063c28e28a86fe713", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 0.6, "rows": 1, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.2548922238194008, 0.30172611347256434, 0.17610742113203554, 0.15741964217897822, 0.12498479831618337], "greatest": 0.8285658816263998, "mass_error": 0.0}, "processor_s": 74.8, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "3e82d9940b902bc95a8f", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 4.0, "rows": 8, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.24174401774729157, 0.4241226975309507, 0.93810808647835, 1.5266403022851176, 5.339869336507481], "greatest": 5.339869336507481, "mass_error": 0.0}, "processor_s": 68.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3e8ae7e7101e81a61a37", "part": "harm", "kind": "noise", "options": {"dx": 60.0, "froude": 0.6, "seed": 1, "switches": ["velocity slopes", "carried momentum", "gravity before", "two stages"]}, "result": {"left": 0.08982578069412266, "greatest": 0.6836245573783706, "u_std": 0.004690521832381184, "v_std": 0.0011792857143518715, "mass_error": 0.0}, "processor_s": 9.0, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "3e98f1ce0f6440d72e4b", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 4.0, "rows": 1, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.3624732260368519, 0.7399682865345447, 1.257868403932516, 5.191594480948047, 7.767833794230404], "greatest": 8.069496207037062, "mass_error": 0.0}, "processor_s": 68.9, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3f07936c81c0a38e5350", "part": "rises", "kind": "at", "options": {"amount": 1.2063, "bed": "P1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 113.37007773487741, "steps": 150, "mass_error": 0.0, "arrival_s": [113.28963820105756], "peak_m": [0.5036], "beyond_m2": 638.0344184013591, "first_surge_s": 117.21909670861098, "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3f2213c52af5cb844e81", "part": "rises", "kind": "at", "options": {"amount": 5.9511, "bed": "W3", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": []}, "result": {"t_s": 725.5834099216429, "steps": 239, "mass_error": -2.220446049250313e-16, "arrival_s": [725.5834099216429], "peak_m": [0.3463], "marks_s": [4.926449121212994, 53.67007223343008, 104.92076132913697, 175.05861718286855, 298.01557608670294, 449.6973878154298, 595.7602191058772], "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "3f24a7071d28b01e4fcb", "part": "rises", "kind": "limit", "options": {"bed": "NW1", "between": [7.2356, 9.7894], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[7.2356, true, 2014.90805343246], [6.29183, false, null], [6.76371, false, null], [6.99966, false, null], [7.11763, true, 2215.4667319465893], [7.05864, true, 3401.122210682538]], "limit": 7.058642391304348, "does_not_arrive_at": 6.99965652173913}, "processor_s": 75.5, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9536,6 +9802,7 @@
   {"key": "44abaa7a593e089bfffe", "part": "harm", "kind": "noise_reference", "options": {"dx": 60.0, "froude": 0.0, "seed": 1}, "result": {"left": 0.1763002064986514, "greatest": 0.7104327666228835}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4579c2283edf7af12593", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 30.0, "key": "HV2", "moved": 0.5, "switches": ["velocity slopes", "carried momentum"], "t_end": 519.2}, "result": {"arrival_s": [45.59, 123.054, 207.242, 334.438], "steps": 829, "mass_error": -1.932290766903114e-16, "repaired_m3": 0.0}, "processor_s": 8.6, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "45890094e8c2d66fbb6c", "part": "at", "kind": "at", "options": {"amount": 1.318, "bed": "NP1", "dx": 3.75, "scheme": "reference"}, "result": {"t_s": 400.0, "steps": 12678, "mass_error": -2.220446049250313e-16, "on_the_walls_m": 0.0, "arrival_s": [null], "peak_m": [0.2025], "beyond_m2": 282.8356380380515, "first_surge_s": 117.48738977915384, "decides": 0}, "processor_s": 2.9, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "45e8b73370ebc1edaab6", "part": "harm", "kind": "long_noise_reference", "options": {"dx": 60.0, "froude": 4.0, "seed": 1}, "result": {"left": [0.11313094204118683, 0.18293071465259134, 0.13120463246370595, 0.1815780647263631, 0.12054913881602031], "greatest": 0.7713731083777823}, "processor_s": 0.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4615823ac2eb7b972139", "part": "rises", "kind": "at", "options": {"amount": 71.1562, "bed": "NS4", "dx": 30.0, "place": 0.5, "scheme": "solver", "switches": []}, "result": {"t_s": 138.9291623480739, "steps": 275, "mass_error": -1.1102230246251565e-16, "arrival_s": [101.19269391350393, 138.50873957053878], "peak_m": [2.2052, 0.5309], "beyond_m2": 691.7818097080743, "decides": 1}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4644481fc648ee4287b5", "part": "rises", "kind": "limit", "options": {"bed": "NW3", "between": [9.6262, 13.0237], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[9.6262, false, null], [13.0237, true, 966.0615558729397], [11.32495, true, 1295.5240381991987], [10.47558, true, 1490.9316368577659], [10.05089, true, 1671.9468968622368], [9.83854, true, 1832.4087254881686], [9.73237, true, 1952.4611498454326], [9.67929, true, 2149.1439687866814]], "limit": 9.679285937500001, "does_not_arrive_at": 9.6262}, "processor_s": 1.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4665aac63cfc9873a9e6", "part": "rises", "kind": "at", "options": {"amount": 28.3008, "bed": "NS2", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 6000.0, "steps": 5344, "mass_error": 2.220446049250313e-16, "repairs": 0, "arrival_s": [null, 336.9517185566849], "peak_m": [0.3945, 0.7067], "beyond_m2": 151.06500532538436, "decides": 1}, "processor_s": 0.6, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9577,6 +9844,7 @@
   {"key": "4be2175df936e0b4968a", "part": "valleys", "kind": "sides", "options": {"angle": 14.0, "dx": 30.0, "key": "F", "moved": 0.0, "switches": ["velocity slopes", "carried momentum"], "t_end": 523.4}, "result": {"arrival_s": [62.76, 135.502, 292.304, 504.449], "steps": 938, "mass_error": -1.8020275724090445e-16, "repaired_m3": 0.0}, "processor_s": 13.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4bfc202b069829e78b1e", "part": "valleys", "kind": "sides", "options": {"angle": 31.0, "dx": 30.0, "key": "C", "moved": 0.0, "switches": ["velocity slopes", "carried momentum", "gravity before", "two stages"], "t_end": 509.6}, "result": {"arrival_s": [42.318, 120.374, 231.822, 362.725], "steps": 761, "mass_error": 0.0, "repaired_m3": 0.0}, "processor_s": 33.7, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4c1c93df13d599f1c12f", "part": "rises", "kind": "limit", "options": {"bed": "HP2", "between": [1.0781, 1.3781], "dx": 60.0, "place": 0.5, "scheme": "solver", "surge": "first", "switches": [], "to": 0.01}, "result": {"tried": [[1.3781, false, null], [1.0781, true, 79.52622066157565], [1.2281, true, 97.83967145517197], [1.3031, true, 116.69094067255696], [1.3406, false, null], [1.32185, false, null], [1.31248, false, null]], "limit": 1.3031000000000001, "does_not_arrive_at": 1.312475}, "processor_s": 0.1, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "4c1d5f6d6da1e9e58f6f", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 0.6, "rows": 8, "seed": 1, "switches": []}, "result": {"left": [0.050883079627452366, 0.04723096211448868, 0.030398999894067757, 0.02888596642580418, 0.026712066806088182], "greatest": 0.6313214952789052, "mass_error": 0.0}, "processor_s": 10.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4c1f438ac5703242d653", "part": "rises", "kind": "at", "options": {"amount": 28.3008, "bed": "NS2", "dx": 30.0, "place": 0.5, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 237.70488757930138, "steps": 279, "mass_error": 2.220446049250313e-16, "arrival_s": [159.70431184892726, 236.78140887687172], "peak_m": [0.6908, 0.5037], "beyond_m2": 225.38206088129405, "decides": 1}, "processor_s": 1.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4c7683b85203324cbf29", "part": "rises", "kind": "limit", "options": {"bed": "P2", "between": [1.0336, 1.3336], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[1.3336, false, null], [1.0336, true, 65.17268380115384], [1.1836, true, 87.24171451704991], [1.2586, false, null], [1.2211, false, null], [1.20235, false, null], [1.19298, true, 90.04672851799369]], "limit": 1.1929750000000001, "does_not_arrive_at": 1.20235}, "processor_s": 22.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "4cdb843a91f599f847be", "part": "rises", "kind": "at", "options": {"amount": 77.5825, "bed": "S3", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["steady slopes", "carried momentum", "slopes beside rest", "wide slopes"]}, "result": {"t_s": 6000.0, "steps": 8822, "mass_error": 2.220446049250313e-16, "repairs": 0, "arrival_s": [54.2851050128742, 128.41039315387354, null, null], "peak_m": [16.4189, 2.1035, 0.0, 0.0], "decides": 1}, "processor_s": 61.1, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9808,6 +10076,7 @@
   {"key": "6d12454ff8a9e84ae445", "part": "rises", "kind": "at", "options": {"amount": 1.218, "bed": "NP1", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 400.0, "steps": 350, "mass_error": -3.3306690738754696e-16, "repairs": 0, "arrival_s": [null], "peak_m": [0.4846], "beyond_m2": 379.5934636491119, "first_surge_s": 115.37568891683513, "decides": 0}, "processor_s": 1.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "6d4c8c631dbb429a3d63", "part": "flood", "kind": "flood", "options": {"degrees": 0.0, "dx": 60.0, "strickler": 40.0, "switches": ["velocity slopes", "carried momentum"]}, "result": {"A_to_B_s": 811.4, "A_to_C_s": 931.2, "A_to_B_at_half_a_metre_s": 1038.8, "A_to_C_at_half_a_metre_s": 954.2, "highest_m": {"S6": 32.2, "S7": 21.52, "S8": 19.92, "S9": 18.41, "S10": 14.85, "S11": 6.25, "S12": 5.78, "S13": 9.37, "S14": 4.83}, "mass_error": 0.0, "steps": 2247}, "processor_s": 101.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "6d8055bd0a1f2b823a53", "part": "rises", "kind": "limit", "options": {"bed": "S1", "between": [27.5953, 37.3347], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[27.5953, false, null], [37.3347, true, 192.61308987845314], [32.465, false, null], [34.89985, true, 263.40934362354244], [33.68243, true, 484.6707107615778], [33.07371, false, null], [33.37807, false, null]], "limit": 33.682425, "does_not_arrive_at": 33.37806875}, "processor_s": 3.7, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "6d9911115ddbe5091bb1", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.25, "dx": 60.0, "froude": 4.0, "rows": 1, "seed": 1, "switches": []}, "result": {"left": [0.08261607660073197, 0.12958357522483813, 0.06287352220870775, 0.10128777669672431, 0.08017051180282515], "greatest": 0.8725453136393894, "mass_error": 0.0}, "processor_s": 10.7, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "6de60c1c5d9be5b63f75", "part": "rises", "kind": "limit", "options": {"bed": "P3", "between": [1.0594, 1.3594], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "first", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[1.3594, false, null], [1.0594, true, 82.05974171782243], [1.2094, true, 96.83527259692367], [1.2844, false, null], [1.2469, true, 102.34542779867898], [1.26565, false, null], [1.25628, false, null]], "limit": 1.2469000000000001, "does_not_arrive_at": 1.256275}, "processor_s": 11.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "6dece256599b2f3d2c78", "part": "harm", "kind": "deposit", "options": {"dx": 60.0, "switches": ["velocity slopes", "slopes at rest", "wide slopes"]}, "result": {"speed_m_s": 0.0, "change_m": 0.0, "reach_m": 4170.0}, "processor_s": 9.7, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "6e79371309a24da39060", "part": "rises", "kind": "limit", "options": {"bed": "P3", "between": [1.1461, 1.4461], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[1.4461, false, null], [1.1461, true, 95.63286770845531], [1.2961, true, 120.52001049227795], [1.3711, false, null], [1.3336, false, null], [1.31485, false, null], [1.30547, false, null]], "limit": 1.2961, "does_not_arrive_at": 1.305475}, "processor_s": 0.6, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9834,6 +10103,7 @@
   {"key": "7407b91c20c898507141", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 15.0, "key": "D", "moved": 0.0, "switches": ["velocity slopes", "carried momentum"], "t_end": 508.6}, "result": {"arrival_s": [36.379, 96.022, 153.655, 212.555], "steps": 1783, "mass_error": 0.0, "repaired_m3": 0.0}, "processor_s": 44.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "740c8442309686b6748b", "part": "valleys", "kind": "sides", "options": {"angle": 45.0, "dx": 30.0, "key": "C", "moved": 0.0, "switches": ["steady slopes", "carried momentum"], "t_end": 509.6}, "result": {"arrival_s": [27.486, 88.089, 151.191, 214.817], "steps": 862, "mass_error": 0.0, "repaired_m3": 0.0}, "processor_s": 25.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "7420da2dda211e6dc076", "part": "harm", "kind": "flight", "options": {"dx": 60.0, "name": "40 m every 300 m", "place": 0.0, "scheme": "solver", "switches": []}, "result": {"arrival_s": 116.78530188171068}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "745d62cfc69ba622ba95", "part": "harm", "kind": "long_noise_reference", "options": {"dx": 60.0, "froude": 0.6, "seed": 1}, "result": {"left": [0.2539575980087598, 0.24237270549870274, 0.12037096015892039, 0.0714697574261115, 0.06536830112915712], "greatest": 0.7927923704731821}, "processor_s": 0.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "7472e9b1606a884c2364", "part": "valleys", "kind": "sides", "options": {"angle": 31.0, "dx": 15.0, "key": "HV2", "moved": 0.0, "switches": [], "t_end": 519.2}, "result": {"arrival_s": [35.279, 110.632, 185.79, 266.635], "steps": 1685, "mass_error": 0.0, "repaired_m3": 0.0}, "processor_s": 2.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "74827019b693bfa6681e", "part": "rises", "kind": "at", "options": {"amount": 1.3328, "bed": "NP3", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 86.95005589333505, "steps": 235, "mass_error": -4.440892098500626e-16, "arrival_s": [86.87494734552895], "peak_m": [0.5038], "beyond_m2": 514.913958508242, "first_surge_s": 117.43349532629449, "decides": 0}, "processor_s": 0.9, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "74a687c0a9c51235b55e", "part": "valleys", "kind": "sides", "options": {"angle": 14.0, "dx": 30.0, "key": "HV1", "moved": 0.0, "switches": [], "t_end": 505.0}, "result": {"arrival_s": [65.731, 398.335, null, null], "steps": 553, "mass_error": 0.0, "repaired_m3": 0.0}, "processor_s": 0.2, "solver": "serac-swe-voellmy v0.7.0"},
@@ -9944,6 +10214,7 @@
   {"key": "89a017769a0497fb900d", "part": "rises", "kind": "at", "options": {"amount": 110.1562, "bed": "NS1", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 65.14484871536804, "steps": 189, "mass_error": 0.0, "arrival_s": [50.15439199525456, 64.80539580427127], "peak_m": [10.7986, 0.6612], "beyond_m2": 2952.7659257094497, "decides": 1}, "processor_s": 0.9, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "89bf42aef3fef9136b8d", "part": "rises", "kind": "at", "options": {"amount": 9.3637, "bed": "NW1", "dx": 30.0, "place": 0.5, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 1149.7169284629608, "steps": 786, "mass_error": 2.220446049250313e-16, "arrival_s": [1149.7169284629608], "peak_m": [0.3051], "marks_s": [4.950803438840474, 43.480812111332824, 77.08567750065633, 146.082985390587, 397.9132275463059, 547.7841884213905, 1031.6870943075244], "decides": 0}, "processor_s": 4.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "89d201daf9912d36ecca", "part": "rises", "kind": "limit", "options": {"bed": "NP1", "between": [1.0195, 1.3195], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "first", "switches": [], "to": 0.01}, "result": {"tried": [[1.3195, false, null], [1.0195, true, 72.10020383549032], [1.1695, true, 84.74277933890254], [1.2445, true, 94.34378503170184], [1.282, true, 101.48053634998897], [1.30075, false, null], [1.29137, true, 103.39450535049785]], "limit": 1.291375, "does_not_arrive_at": 1.3007499999999999}, "processor_s": 0.1, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "89d5fdd88f3d7fa5eee2", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 0.6, "rows": 1, "seed": 1, "switches": []}, "result": {"left": [0.18734665709326406, 0.16051007622605065, 0.06326431287092926, 0.03137655944452755, 0.04853902726094377], "greatest": 0.8285658816263998, "mass_error": 0.0}, "processor_s": 9.6, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "89ee0c07ac86bb550f6e", "part": "rises", "kind": "at", "options": {"amount": 47.3498, "bed": "S2", "dx": 30.0, "place": 0.5, "scheme": "solver", "switches": []}, "result": {"t_s": 232.84506290574097, "steps": 342, "mass_error": 2.220446049250313e-16, "arrival_s": [132.5716725934273, 232.67471302557016], "peak_m": [0.8656, 0.501], "beyond_m2": 280.16991119734814, "decides": 1}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "8a0dafd371497fd9275a", "part": "rises", "kind": "limit", "options": {"bed": "NP3", "between": [1.125, 1.425], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "first", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[1.425, false, null], [1.125, true, 67.6663225767465], [1.275, true, 79.81605149765065], [1.35, true, 89.93281487395303], [1.3875, false, null], [1.36875, false, null], [1.35938, false, null]], "limit": 1.35, "does_not_arrive_at": 1.359375}, "processor_s": 8.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "8a10293ebd81e2b538b5", "part": "rises", "kind": "limit", "options": {"bed": "HW1", "between": [6.5184, 8.8191], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[6.5184, false, null], [8.8191, true, 1055.6584403802804], [7.66875, true, 1414.8711430802164], [7.09357, true, 1746.9368147039713], [6.80599, true, 2603.6405861848116], [6.66219, false, null], [6.73409, false, null], [6.77004, false, null]], "limit": 6.8059875, "does_not_arrive_at": 6.7700390625}, "processor_s": 85.7, "solver": "serac-swe-voellmy v0.7.0"},
@@ -10027,6 +10298,7 @@
   {"key": "96dba405aa383cb71fd3", "part": "rises", "kind": "at", "options": {"amount": 1.2664, "bed": "NP2", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 400.0, "steps": 375, "mass_error": 2.220446049250313e-16, "repairs": 0, "arrival_s": [null], "peak_m": [0.3844], "beyond_m2": 270.3453441355645, "first_surge_s": 90.12772626292922, "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "9751dcef4b20ac82e66a", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 15.0, "key": "H", "moved": 0.0, "switches": ["velocity slopes", "carried momentum"], "t_end": 514.7}, "result": {"arrival_s": [34.137, 95.631, 156.789, 223.176], "steps": 1845, "mass_error": 3.120165417409513e-16, "repaired_m3": 0.0}, "processor_s": 53.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "978385e34a783f055670", "part": "rises", "kind": "at", "options": {"amount": 1.1961, "bed": "P3", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 110.034485350171, "steps": 132, "mass_error": 0.0, "arrival_s": [109.41888066411111], "peak_m": [0.5416], "beyond_m2": 860.8899234680493, "first_surge_s": 140.57747687028703, "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "979d9e6d4d0f84e32d33", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 4.0, "rows": 8, "seed": 1, "switches": []}, "result": {"left": [0.07126468567171793, 0.06737077716506903, 0.052162076143303295, 0.03869126408659614, 0.029277364318084052], "greatest": 0.7342793989813241, "mass_error": 0.0}, "processor_s": 7.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "97a7d80b1a4d51e01854", "part": "rises", "kind": "limit", "options": {"bed": "S2", "between": [38.3307, 51.8592], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[38.3307, false, null], [51.8592, true, 149.2372341265796], [45.09495, false, null], [48.47707, true, 187.4521603901724], [46.78601, true, 247.20361954302484], [45.94048, false, null], [46.36325, true, 279.1844201929591]], "limit": 46.363246875, "does_not_arrive_at": 45.94048125}, "processor_s": 2.6, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "97bd059a7a57a3082e4c", "part": "harm", "kind": "valley", "options": {"dx": 60.0, "name": "20 % flattening to 2.5 %", "switches": ["velocity slopes", "carried momentum"]}, "result": {"arrival_s": [67.12582828230084, 178.569695677106, 633.5107361399023], "steps": 3710}, "processor_s": 50.1, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "97be00a7f1c1cb399b77", "part": "rises", "kind": "limit", "options": {"bed": "W1", "between": [7.2834, 9.8541], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[7.2834, true, 2233.216451925524], [6.33339, false, null], [6.8084, false, null], [7.0459, false, null], [7.16465, true, 2555.9355669998795], [7.10527, true, 2667.2978579878377]], "limit": 7.105273369565218, "does_not_arrive_at": 7.045897826086957}, "processor_s": 1.8, "solver": "serac-swe-voellmy v0.7.0"},
@@ -10286,6 +10558,7 @@
   {"key": "c2d3ccfad2a6ad4d406d", "part": "rises", "kind": "limit", "options": {"bed": "P1", "between": [1.1063, 1.4062], "dx": 60.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[1.4062, false, null], [1.1063, true, 91.16355215908392], [1.25625, false, null], [1.18128, true, 106.77301392575518], [1.21876, true, 121.41968003817598], [1.23751, false, null], [1.22813, true, 127.93871063529025]], "limit": 1.228134375, "does_not_arrive_at": 1.23750625}, "processor_s": 7.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c30221d534631b899bb8", "part": "rises", "kind": "at", "options": {"amount": 40.5813, "bed": "S1", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "slopes at rest", "wide slopes"]}, "result": {"t_s": 154.77813732803781, "steps": 257, "mass_error": -2.220446049250313e-16, "arrival_s": [128.8554355833396, 154.56380464970988], "peak_m": [2.3043, 0.5414], "beyond_m2": 767.306418669855, "decides": 1}, "processor_s": 1.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c36d86ae91336760d508", "part": "rises", "kind": "at", "options": {"amount": 8.9972, "bed": "W1", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": []}, "result": {"t_s": 830.5756857262371, "steps": 291, "mass_error": 0.0, "arrival_s": [830.5756857262371], "peak_m": [0.3072], "marks_s": [1.6592871285707023, 38.03594008849596, 71.30675884445557, 137.24666297759677, 208.53850145790315, 465.12106120871925, 637.2305803090295], "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "c370868c01d810a30dec", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.45, "dx": 60.0, "froude": 4.0, "rows": 1, "seed": 1, "switches": []}, "result": {"left": [0.09875907104702161, 0.1513992315460427, 0.08837310503629144, 0.1400277820763745, 0.10312421316809088], "greatest": 0.8218513984388124, "mass_error": 0.0}, "processor_s": 6.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c3763ef5a7cec0cc124c", "part": "rises", "kind": "at", "options": {"amount": 35.7115, "bed": "S1", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 189.72991688166678, "steps": 272, "mass_error": -1.1102230246251565e-16, "arrival_s": [148.37318100871425, 189.6377748794006], "peak_m": [1.0975, 0.5057], "beyond_m2": 333.8188617095598, "decides": 1}, "processor_s": 1.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c3bce919de8ed8c3e1d4", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 15.0, "key": "G", "moved": 0.0, "switches": [], "t_end": 481.1}, "result": {"arrival_s": [35.138, 95.484, 156.141, 220.46], "steps": 1747, "mass_error": -1.5600827087047565e-16, "repaired_m3": 0.0}, "processor_s": 2.6, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c3dc62f34e430c9fc49f", "part": "rises", "kind": "at", "options": {"amount": 1.3461, "bed": "P3", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 400.0, "steps": 389, "mass_error": 2.220446049250313e-16, "repairs": 0, "arrival_s": [null], "peak_m": [0.3898], "beyond_m2": 318.1167279445373, "first_surge_s": 145.66619982868767, "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
@@ -10311,6 +10584,7 @@
   {"key": "c70f2f814ffba01fce3c", "part": "rises", "kind": "limit", "options": {"bed": "HW3", "between": [4.0135, 5.43], "dx": 60.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[4.0135, true, 893.4396835970272], [3.49, true, 1175.950376154904], [3.03478, true, 1723.6824234176215], [2.63894, false, null], [2.83686, true, 2332.1228778782347], [2.7379, true, 3235.7128166892558], [2.68842, true, 4095.546747284835], [2.66368, true, 5145.589172443312]], "limit": 2.6636814744801516, "does_not_arrive_at": 2.638941398865785}, "processor_s": 0.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c7ab48c00a5ce4c88ad0", "part": "rises", "kind": "at", "options": {"amount": 10.6406, "bed": "NW1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 680.8373394344375, "steps": 258, "mass_error": 2.220446049250313e-16, "arrival_s": [680.8373394344375], "peak_m": [0.3125], "marks_s": [3.9792313664558305, 41.28233958807365, 74.76785601442029, 130.83851966995516, 266.7195305702544, 386.58795866177456, 591.5413520999615], "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c81828c1a165679f4712", "part": "rises", "kind": "at", "options": {"amount": 5.9511, "bed": "W3", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "slopes at rest", "wide slopes"]}, "result": {"t_s": 1243.550603886845, "steps": 349, "mass_error": 0.0, "arrival_s": [1243.550603886845], "peak_m": [0.333], "marks_s": [10.343474590650167, 61.49348248679842, 128.41581052559465, 261.59245419288544, 407.97323965741094, 647.5228337272636, 991.7206207199938], "decides": 0}, "processor_s": 1.2, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "c82fd46c533889b561be", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.45, "dx": 60.0, "froude": 4.0, "rows": 1, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.27182631012898484, 0.5526738276268317, 0.8317167724900852, 2.3669856388657258, 2.468725372706315], "greatest": 2.913495506878529, "mass_error": 0.0}, "processor_s": 69.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c86aa81a9279e1e5e485", "part": "rises", "kind": "at", "options": {"amount": 1.2461, "bed": "P3", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 121.17867407448205, "steps": 151, "mass_error": 4.440892098500626e-16, "arrival_s": [120.95607197561054], "peak_m": [0.5062], "beyond_m2": 501.64864494985346, "first_surge_s": 142.27371785642057, "decides": 0}, "processor_s": 0.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c8a149e4dd91bb59d0be", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 15.0, "key": "H", "moved": 0.5, "switches": [], "t_end": 514.7}, "result": {"arrival_s": [32.032, 95.879, 158.487, 226.155], "steps": 1909, "mass_error": -1.5141979231546166e-16, "repaired_m3": 0.0}, "processor_s": 3.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "c90f29e14c987c3a7920", "part": "valleys", "kind": "sides", "options": {"angle": 0.0, "dx": 30.0, "key": "C", "moved": 0.0, "switches": ["velocity slopes", "carried momentum"], "t_end": 509.6}, "result": {"arrival_s": [37.32, 98.482, 158.147, 224.017], "steps": 794, "mass_error": 1.633211585675292e-16, "repaired_m3": 0.0}, "processor_s": 9.5, "solver": "serac-swe-voellmy v0.7.0"},
@@ -10349,6 +10623,7 @@
   {"key": "cf40fe827f0dd5868131", "part": "ref", "kind": "limit", "options": {"bed": "NS3", "dx": 7.5, "scheme": "reference", "surge": "any"}, "result": {"tried": [[10.0, false, null], [90.0, true, 72.75497453737002], [50.0, false, null], [70.0, true, 98.71767771531094], [60.0, true, 136.30547190537516], [55.0, false, null], [57.5, true, 2701.3102554678426], [56.25, false, null], [56.875, false, null], [57.1875, true, 5146.089192016239], [57.03125, false, null]], "limit": 57.1875, "does_not_arrive_at": 57.03125}, "processor_s": 97.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "cf4db64c8f697dd678f6", "part": "rises", "kind": "at", "options": {"amount": 4.9989, "bed": "W3", "dx": 60.0, "place": 0.5, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"t_s": 847.4369913815456, "steps": 251, "mass_error": -1.1102230246251565e-16, "arrival_s": [847.4369913815456], "peak_m": [0.3527], "marks_s": [5.194338659026584, 59.47998344991495, 126.77946698345004, 244.09371669627436, 389.74553324448453, 535.8629125929081, 705.497026656799], "decides": 0}, "processor_s": 0.9, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "cf5833755708d09b0bf9", "part": "rises", "kind": "at", "options": {"amount": 1.1336, "bed": "P2", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": []}, "result": {"t_s": 78.03639222514894, "steps": 243, "mass_error": 0.0, "arrival_s": [77.95816337607724], "peak_m": [0.5109], "beyond_m2": 862.5386812049702, "first_surge_s": 89.53600598063558, "decides": 0}, "processor_s": 0.0, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "cf6f32af4381a1ca5bf2", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 2.0, "rows": 1, "seed": 1, "switches": []}, "result": {"left": [0.15382694971418792, 0.10565816859892321, 0.09106402013025579, 0.09754431103343401, 0.04700438503031281], "greatest": 0.8266599326294631, "mass_error": 0.0}, "processor_s": 9.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "cf8c1114f308945b020c", "part": "rises", "kind": "at", "options": {"amount": 35.7115, "bed": "S1", "dx": 30.0, "place": 0.0, "scheme": "solver", "switches": ["steady slopes", "carried momentum", "slopes beside rest", "wide slopes"]}, "result": {"t_s": 190.70496399786953, "steps": 276, "mass_error": 0.0, "arrival_s": [150.5913858676387, 190.2546247826266], "peak_m": [1.304, 0.5324], "beyond_m2": 330.3569206123962, "decides": 1}, "processor_s": 1.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "cf9141094064ed557bb0", "part": "rises", "kind": "at", "options": {"amount": 34.0883, "bed": "S1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["steady slopes", "carried momentum", "slopes beside rest"]}, "result": {"t_s": 6000.0, "steps": 2792, "mass_error": 0.0, "repairs": 0, "arrival_s": [null, 408.25599059570766], "peak_m": [0.4611, 0.8355], "beyond_m2": 146.32163620405024, "decides": 1}, "processor_s": 11.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "cf97a3703722aefee17a", "part": "valleys", "kind": "sides", "options": {"angle": 14.0, "dx": 15.0, "key": "HV3", "moved": 0.0, "switches": ["velocity slopes", "carried momentum"], "t_end": 626.4}, "result": {"arrival_s": [48.567, 139.644, 241.217, 358.121], "steps": 1775, "mass_error": 1.266771681788053e-16, "repaired_m3": 0.0}, "processor_s": 78.4, "solver": "serac-swe-voellmy v0.7.0"},
@@ -10578,6 +10853,7 @@
   {"key": "f1dedca54c5ee7e5496f", "part": "harm", "kind": "flight", "options": {"dx": 30.0, "name": "6 m every 600 m", "place": 0.0, "scheme": "solver", "switches": []}, "result": {"arrival_s": 972.9075634335195}, "processor_s": 0.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f237fb9653438f5f08ee", "part": "rises", "kind": "limit", "options": {"bed": "NS2", "between": [22.9102, 30.9961], "dx": 60.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[22.9102, false, null], [30.9961, true, 218.5248110954672], [26.95315, false, null], [28.97462, true, 416.1904099727108], [27.96389, false, null], [28.46926, false, null], [28.72194, true, 506.44594174508956]], "limit": 28.721940625000002, "does_not_arrive_at": 28.46925625}, "processor_s": 1.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f26d21fd2e4df1570520", "part": "harm", "kind": "noise", "options": {"dx": 60.0, "froude": 0.0, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": 0.048528397103388306, "greatest": 0.5950073219017938, "u_std": 0.0013924135607412719, "v_std": 0.0006785468406045635, "mass_error": 0.0}, "processor_s": 4.6, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "f2751939bdf497e4723f", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.5, "dx": 60.0, "froude": 2.0, "rows": 1, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.309064663525437, 0.4192571252988997, 0.604729203727348, 1.3052810749138541, 1.7898824416832044], "greatest": 1.9094659973374173, "mass_error": 0.0}, "processor_s": 75.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f2e2d7bd53223eec51d6", "part": "rises", "kind": "at", "options": {"amount": 1.0836, "bed": "P2", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["steady slopes", "carried momentum", "slopes beside rest", "wide slopes"]}, "result": {"t_s": 85.87317331973041, "steps": 136, "mass_error": 0.0, "arrival_s": [85.36364052942812], "peak_m": [0.5813], "beyond_m2": 869.4437166143617, "first_surge_s": 88.45378976765767, "decides": 0}, "processor_s": 0.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f332049af27fd1f0802d", "part": "harm", "kind": "flight", "options": {"dx": 30.0, "name": "drawn: 63 m every 649 m", "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum"]}, "result": {"arrival_s": 449.83058461996103}, "processor_s": 2.5, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f3ab2f0487b89b21604e", "part": "harm", "kind": "rest", "options": {"dx": 60.0, "switches": ["steady slopes", "carried momentum", "slopes beside rest"], "what": "sheet at 0.5"}, "result": {"fastest_m_s": 0.0, "largest_change_m": 0.0}, "processor_s": 5.1, "solver": "serac-swe-voellmy v0.7.0"},
@@ -10591,6 +10867,7 @@
   {"key": "f4899202f495ba8452be", "part": "harm", "kind": "flight", "options": {"dx": 60.0, "name": "12 m every 600 m", "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "carried momentum", "gravity before", "two stages"]}, "result": {"arrival_s": 973.7655462049044}, "processor_s": 4.0, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f48fafcba3cb27dbcac7", "part": "rises", "kind": "limit", "options": {"bed": "NW3", "between": [9.6262, 13.0237], "dx": 30.0, "place": 0.0, "scheme": "solver", "surge": "any", "switches": ["velocity slopes", "carried momentum"], "to": 0.01}, "result": {"tried": [[9.6262, false, null], [13.0237, true, 1132.0636483906978], [11.32495, true, 1570.3384991224198], [10.47558, true, 1994.1629809503747], [10.05089, false, null], [10.26323, true, 2269.025633672708], [10.15706, true, 2466.614986050072], [10.10397, true, 2643.6331542167904]], "limit": 10.103973437500002, "does_not_arrive_at": 10.050887500000002}, "processor_s": 71.4, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f4c2996a8a01eea2ff96", "part": "flood", "kind": "flood", "options": {"degrees": 0.0, "dx": 60.0, "strickler": 30.0, "switches": ["velocity slopes", "carried momentum"]}, "result": {"A_to_B_s": 978.9, "A_to_C_s": 1110.8, "A_to_B_at_half_a_metre_s": 1190.6, "A_to_C_at_half_a_metre_s": 1119.0, "highest_m": {"S6": 32.04, "S7": 22.47, "S8": 19.82, "S9": 17.82, "S10": 15.16, "S11": 7.06, "S12": 6.06, "S13": 9.52, "S14": 4.86}, "mass_error": 0.0, "steps": 2217}, "processor_s": 98.2, "solver": "serac-swe-voellmy v0.7.0"},
+  {"key": "f4c4903f1ff9e390b327", "part": "harm", "kind": "long_noise", "options": {"cfl": 0.25, "dx": 60.0, "froude": 4.0, "rows": 1, "seed": 1, "switches": ["velocity slopes", "carried momentum"]}, "result": {"left": [0.15420866724785054, 0.2704388395086251, 0.4122572365172278, 0.3327081750305054, 0.31272971588002874], "greatest": 0.8725453136393894, "mass_error": 0.0}, "processor_s": 118.2, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f4d1456bc2b16376d32f", "part": "rises", "kind": "limit", "options": {"bed": "P1", "between": [1.1063, 1.4062], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[1.4062, false, null], [1.1063, true, 88.02787324975003], [1.25625, false, null], [1.18128, true, 99.98763442152469], [1.21876, true, 108.50702101007], [1.23751, true, 114.5488453713847], [1.24688, true, 119.15752937267399]], "limit": 1.246878125, "does_not_arrive_at": 1.25625}, "processor_s": 0.3, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f4d4942b8f96539bf0b4", "part": "rises", "kind": "limit", "options": {"bed": "W2", "between": [5.61, 7.59], "dx": 30.0, "place": 0.5, "scheme": "solver", "surge": "any", "switches": [], "to": 0.01}, "result": {"tried": [[5.61, true, 1828.0614668442024], [4.87826, false, null], [5.24413, false, null], [5.42707, true, 2231.813886515167], [5.3356, false, null], [5.38133, false, null]], "limit": 5.427065217391305, "does_not_arrive_at": 5.381331521739131}, "processor_s": 1.9, "solver": "serac-swe-voellmy v0.7.0"},
   {"key": "f4d55440300041e6c376", "part": "rises", "kind": "at", "options": {"amount": 40.5813, "bed": "S1", "dx": 60.0, "place": 0.0, "scheme": "solver", "switches": ["velocity slopes", "slopes at rest", "wide slopes"]}, "result": {"t_s": 159.9167676073585, "steps": 130, "mass_error": 0.0, "arrival_s": [129.05449031217714, 158.39976280184356], "peak_m": [2.6064, 0.6941], "beyond_m2": 705.1639958719574, "decides": 1}, "processor_s": 0.4, "solver": "serac-swe-voellmy v0.7.0"},
