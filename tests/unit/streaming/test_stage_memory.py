@@ -12,7 +12,7 @@ from typing import Any
 
 import fakeredis
 import pytest
-from made_up_signal import KEYS, envelopes
+from made_up_signal import KEYS, RATE_HZ, envelopes
 from test_stage_restart import T0, Died, kill_at, on, run, stages, told
 
 from serac.adapters.bus.in_memory import InMemoryBus
@@ -120,7 +120,7 @@ def test_a_new_run_knows_that_a_copy_fired_although_nothing_was_sent(bus: Messag
 def test_a_copy_that_only_touches_the_buffer_is_taken_alike_by_an_old_and_a_new_run(
     bus: MessageBus, restarted: bool
 ) -> None:
-    """The buffer begins where the record of the copy ends, so it does not hold that record."""
+    """The old record is still held, beside the window: a copy of it is known by both runs."""
     older, newer = envelopes(T0, 2, record_s=90.0, keys=(A,), first=10)
     (late,) = envelopes(T0, 1, record_s=90.0, keys=(A,))
     detector = DetectorStub()
@@ -128,8 +128,9 @@ def test_a_copy_that_only_touches_the_buffer_is_taken_alike_by_an_old_and_a_new_
     run(bus, detector)
     publish(bus, [copy(older, 2)])
     last = DetectorStub() if restarted else detector
+    before = last.repeated
     run(bus, last)
-    assert last.repeated == 0
+    assert last.repeated == before + 1
 
 
 def test_the_same_message_handled_again_says_the_same(bus: MessageBus) -> None:
@@ -227,8 +228,9 @@ def test_an_alert_that_the_bus_has_lost_is_sent_again(repo_root: Path) -> None:
 
 
 def held_s(detector: DetectorStub, key: str) -> float:
-    state = detector._channels[key]
-    return float(state.samples.size) / state.sampling_rate_hz
+    """Of the window that ends with the newest piece."""
+    channel = detector._channels[(None, key, RATE_HZ)]
+    return channel.pieces[-1].held / RATE_HZ
 
 
 @pytest.mark.parametrize("restarted", [False, True])
@@ -254,9 +256,9 @@ def test_a_replay_does_not_make_the_same_record_unheard_later(bus: MessageBus) -
 
 
 def test_the_sign_claims_no_more_than_the_detector_holds() -> None:
-    """A clock that drifts: each record fits on the one before it, and not on the buffer."""
+    """A clock that runs fast by two samples a record: none fits on the one before it."""
     bus = InMemoryBus()
-    late = timedelta(milliseconds=2)
+    late = timedelta(milliseconds=100)
     for number, envelope in enumerate(envelopes(T0, 100, keys=(A,))):
         chunk = envelope.payload
         moved = chunk.model_copy(
@@ -275,4 +277,5 @@ def test_the_sign_claims_no_more_than_the_detector_holds() -> None:
     teller.tell()
     sign = bus.log(topics.LIFE)[-1].payload
     assert isinstance(sign, SignOfLife)
-    assert sign.streams[0].unbroken_since_utc == detector._channels[A].since_utc
+    channel = detector._channels[(None, A, RATE_HZ)]
+    assert sign.streams[0].unbroken_since_utc == channel.pieces[-1].since_utc

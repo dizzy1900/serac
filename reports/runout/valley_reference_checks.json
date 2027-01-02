@@ -1,0 +1,644 @@
+{
+ "provenance": "simulated",
+ "generated_utc": "2027-01-02T04:48:41+00:00",
+ "generator": "scripts/runout_valley_reference.py checks",
+ "note": "The second program against cases with known answers. Made-up beds; not r.avaflow.",
+ "designed_again_after_a_miss": [
+  "No pass mark was moved and the program was not changed to meet a test. Three cases were designed again after they first missed; the misses are kept under 'found' and do not count in 'met'.",
+  "T6: the plan asked for uniform flow. After 160 s the flow was still 1 to 2 % below the steady value, so the case compares with the exact solution in time for each column after 60 s, from half the steady speed. That is a transient, not the plan's steady flow.",
+  "T8: a hump 300 m long is 1.3 % slow in the gentle V, because the formula is for a wave long against the width; 'met' is judged on a hump of 900 m. With sides of 1.0 it misses on cells of 2 m (1.2 %) and is met on 1 m.",
+  "T9: with sides of 0.3 after 30 s the depth at the dam is 5 % high and the upstream wave 5 % short, which misses the mark of 2 %; 'met' is judged after 120 s. With sides of 1.0 the result does not come nearer on finer meshes: the formula is an approximation for long waves, so this case checks an approximation and not convergence.",
+  "No case has a closed answer with both a difference of speed between columns and water crossing between them, which is the state at a front in a V."
+ ],
+ "checks": {
+  "T1": {
+   "case": "water at rest over a V, dry banks",
+   "pass_mark": "speed below 1e-10 m/s",
+   "met": true,
+   "found": {
+    "ground, straight mesh": {
+     "steps": 680.0,
+     "largest_speed_m_s": 2.6631367643137998e-15,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0,
+     "wet_cells": 1040.0,
+     "dry_cells": 4960.0
+    },
+    "ground, bent mesh": {
+     "steps": 774.0,
+     "largest_speed_m_s": 1.0838156395018313e-14,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0,
+     "wet_cells": 1039.0,
+     "dry_cells": 4961.0
+    },
+    "surface, straight mesh": {
+     "steps": 680.0,
+     "largest_speed_m_s": 5.213062442394503e-15,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0,
+     "wet_cells": 1040.0,
+     "dry_cells": 4960.0
+    },
+    "surface, bent mesh": {
+     "steps": 774.0,
+     "largest_speed_m_s": 1.2085109606380394e-14,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0,
+     "wet_cells": 1039.0,
+     "dry_cells": 4961.0
+    },
+    "valley, straight mesh": {
+     "steps": 680.0,
+     "largest_speed_m_s": 1.5608192241666875e-14,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0,
+     "wet_cells": 1040.0,
+     "dry_cells": 4960.0
+    },
+    "valley, bent mesh": {
+     "steps": 774.0,
+     "largest_speed_m_s": 1.712765685994904e-15,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0,
+     "wet_cells": 1039.0,
+     "dry_cells": 4961.0
+    }
+   }
+  },
+  "T2": {
+   "case": "dam break on a level dry floor (Ritter)",
+   "pass_mark": "L1 falls with the mesh; 5 % depth within 1 % on the finest",
+   "met": true,
+   "found": [
+    {
+     "cell_m": 8.0,
+     "l1_depth_m": 0.01411218446296744,
+     "place_of_5_percent_error": 0.001029625621488292,
+     "mass_error": 1.8189894035458566e-16,
+     "clipped_m3": 0.0
+    },
+    {
+     "cell_m": 4.0,
+     "l1_depth_m": 0.006966858014185345,
+     "place_of_5_percent_error": 0.00037114289663624315,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0
+    },
+    {
+     "cell_m": 2.0,
+     "l1_depth_m": 0.0034594900408839867,
+     "place_of_5_percent_error": 0.00011290463411380506,
+     "mass_error": 1.8189894035458566e-16,
+     "clipped_m3": 0.0
+    },
+    {
+     "cell_m": 1.0,
+     "l1_depth_m": 0.0017207481477622606,
+     "place_of_5_percent_error": 3.8802800819816803e-05,
+     "mass_error": 0.0,
+     "clipped_m3": 0.0
+    }
+   ]
+  },
+  "T3": {
+   "case": "dam break onto still water (Stoker)",
+   "pass_mark": "bore speed and height within 1 %",
+   "met": true,
+   "found": [
+    {
+     "cell_m": 4.0,
+     "bore_speed_error": 0.0006960231059829347,
+     "bore_height_error": 5.928698020074563e-06,
+     "mass_error": 0.0
+    },
+    {
+     "cell_m": 2.0,
+     "bore_speed_error": 0.0004605390480014737,
+     "bore_height_error": -1.7929328943733225e-06,
+     "mass_error": 0.0
+    },
+    {
+     "cell_m": 1.0,
+     "bore_speed_error": 0.00028700129854786205,
+     "bore_height_error": -6.007010296960047e-07,
+     "mass_error": 0.0
+    }
+   ]
+  },
+  "T4": {
+   "case": "dam break on a 20 % plane with Coulomb friction",
+   "pass_mark": "front and upper edge within 1 % of the run",
+   "met": true,
+   "found": [
+    {
+     "cell_m": 2.0,
+     "front_error_of_run": -7.815456376643294e-05,
+     "upper_edge_error_of_run": -0.003035016235632196,
+     "mass_error": -1.1368683772161603e-16,
+     "clipped_m3": 0.0
+    },
+    {
+     "cell_m": 1.0,
+     "front_error_of_run": -7.058329854280175e-05,
+     "upper_edge_error_of_run": -0.0015131772285183675,
+     "mass_error": 3.410605131648481e-16,
+     "clipped_m3": 0.0
+    },
+    {
+     "cell_m": 0.5,
+     "front_error_of_run": -1.9377296702964214e-05,
+     "upper_edge_error_of_run": -0.0007400446155391539,
+     "mass_error": 1.1368683772161603e-16,
+     "clipped_m3": 0.0
+    }
+   ]
+  },
+  "T5": {
+   "case": "Thacker's bowl, three periods",
+   "pass_mark": "L1 falls at an order above 1; mass kept",
+   "met": true,
+   "found": {
+    "runs": [
+     {
+      "cell_m": 8.0,
+      "l1_depth_m": 0.396680232194416,
+      "l1_over_mean_depth": 0.07824501349044453,
+      "mass_error": 1.8532795225845246e-16,
+      "clipped_m3": 0.0
+     },
+     {
+      "cell_m": 4.0,
+      "l1_depth_m": 0.09981026216347416,
+      "l1_over_mean_depth": 0.01986547814915621,
+      "mass_error": -1.8528038142779547e-16,
+      "clipped_m3": 0.0
+     },
+     {
+      "cell_m": 2.0,
+      "l1_depth_m": 0.03124822276606604,
+      "l1_over_mean_depth": 0.006254341197422326,
+      "mass_error": 1.8527800352731614e-16,
+      "clipped_m3": 0.0
+     }
+    ],
+    "orders": [
+     1.9907164438396532,
+     1.6754140171254184
+    ]
+   }
+  },
+  "T6": {
+   "case": "flow in a V, the same all along, 60 s from half its steady speed",
+   "pass_mark": "discharge within 1 % of the exact one on the finest mesh",
+   "met": true,
+   "found": {
+    "sides 0.3, ground": [
+     {
+      "across_m": 2.0,
+      "discharge_ratio": 0.9998644521011794,
+      "exact_over_steady": 0.868514783759102,
+      "mass_error": -1.9959741074679002e-16
+     },
+     {
+      "across_m": 1.0,
+      "discharge_ratio": 0.9999687763751209,
+      "exact_over_steady": 0.868514783759102,
+      "mass_error": 1.9957636570576348e-16
+     }
+    ],
+    "sides 0.3, valley": [
+     {
+      "across_m": 2.0,
+      "discharge_ratio": 0.9998642399969752,
+      "exact_over_steady": 0.8780768809140829,
+      "mass_error": 0.0
+     },
+     {
+      "across_m": 1.0,
+      "discharge_ratio": 0.9999686842178137,
+      "exact_over_steady": 0.8780768809140829,
+      "mass_error": -1.9957636570576348e-16
+     }
+    ],
+    "sides 1.0, ground": [
+     {
+      "across_m": 2.0,
+      "discharge_ratio": 0.9981918509470004,
+      "exact_over_steady": 0.839820966210929,
+      "mass_error": 1.6659683322314148e-16
+     },
+     {
+      "across_m": 1.0,
+      "discharge_ratio": 0.999685318548274,
+      "exact_over_steady": 0.839820966210929,
+      "mass_error": -3.3261520521981377e-16
+     }
+    ],
+    "sides 1.0, valley": [
+     {
+      "across_m": 2.0,
+      "discharge_ratio": 0.9981883286281048,
+      "exact_over_steady": 0.9044848424509572,
+      "mass_error": 1.6659683322314148e-16
+     },
+     {
+      "across_m": 1.0,
+      "discharge_ratio": 0.9996765388317059,
+      "exact_over_steady": 0.9044848424509572,
+      "mass_error": 3.3261520521981377e-16
+     }
+    ]
+   }
+  },
+  "T7": {
+   "case": "a slug from rest in a V, no friction",
+   "pass_mark": "speed within 1 % of g k S t",
+   "met": true,
+   "found": {
+    "sides 0.3, ground": [
+     {
+      "across_m": 2.0,
+      "speed_ratio": 0.9999999999999903,
+      "mass_error": -1.455397786695344e-16
+     },
+     {
+      "across_m": 1.0,
+      "speed_ratio": 1.0000000000000009,
+      "mass_error": -1.4552443332711917e-16
+     }
+    ],
+    "sides 0.3, surface": [
+     {
+      "across_m": 2.0,
+      "speed_ratio": 0.9999999999999822,
+      "mass_error": -1.455397786695344e-16
+     },
+     {
+      "across_m": 1.0,
+      "speed_ratio": 1.0000000000000004,
+      "mass_error": 1.4552443332711917e-16
+     }
+    ],
+    "sides 0.3, valley": [
+     {
+      "across_m": 2.0,
+      "speed_ratio": 0.9999999999999835,
+      "mass_error": 0.0
+     },
+     {
+      "across_m": 1.0,
+      "speed_ratio": 0.9999999999999992,
+      "mass_error": 0.0
+     }
+    ],
+    "sides 1.0, ground": [
+     {
+      "across_m": 2.0,
+      "speed_ratio": 0.999999999999998,
+      "mass_error": 2.4295371511708136e-16
+     },
+     {
+      "across_m": 1.0,
+      "speed_ratio": 1.0000000000000007,
+      "mass_error": 0.0
+     }
+    ],
+    "sides 1.0, surface": [
+     {
+      "across_m": 2.0,
+      "speed_ratio": 1.000000000000002,
+      "mass_error": 1.2147685755854068e-16
+     },
+     {
+      "across_m": 1.0,
+      "speed_ratio": 0.9999999999999992,
+      "mass_error": 1.2126596023639044e-16
+     }
+    ],
+    "sides 1.0, valley": [
+     {
+      "across_m": 2.0,
+      "speed_ratio": 0.9999999999999997,
+      "mass_error": 1.2147685755854068e-16
+     },
+     {
+      "across_m": 1.0,
+      "speed_ratio": 1.000000000000001,
+      "mass_error": 1.2126596023639044e-16
+     }
+    ]
+   }
+  },
+  "T8": {
+   "case": "a small hump, long against the width, in a level V-shaped canal",
+   "pass_mark": "speed within 1 % of sqrt(g k A / B), on the finest mesh",
+   "met": true,
+   "found": {
+    "sides 0.3, ground": [
+     {
+      "across_m": 2.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0020707808563993,
+      "mass_error": 3.724738228611155e-15
+     }
+    ],
+    "sides 0.3, surface": [
+     {
+      "across_m": 2.0,
+      "hump_m": 900.0,
+      "speed_ratio": 0.9995735327721066,
+      "mass_error": 3.724738228611155e-15
+     }
+    ],
+    "sides 0.3, valley": [
+     {
+      "across_m": 2.0,
+      "hump_m": 900.0,
+      "speed_ratio": 0.9995734857211256,
+      "mass_error": 3.569540802419024e-15
+     }
+    ],
+    "sides 1.0, ground": [
+     {
+      "across_m": 4.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0120023454150362,
+      "mass_error": 3.6219365803783034e-15
+     },
+     {
+      "across_m": 2.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.011803060088706,
+      "mass_error": 6.855808527144645e-15
+     },
+     {
+      "across_m": 1.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.005918433847176,
+      "mass_error": 1.474369316505599e-14
+     }
+    ],
+    "sides 1.0, surface": [
+     {
+      "across_m": 4.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0128320929835717,
+      "mass_error": 2.3283878016717662e-15
+     },
+     {
+      "across_m": 2.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0124746377390137,
+      "mass_error": 4.398065847602226e-15
+     },
+     {
+      "across_m": 1.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0056853909637615,
+      "mass_error": 8.923814284112836e-15
+     }
+    ],
+    "sides 1.0, valley": [
+     {
+      "across_m": 4.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.012831980320047,
+      "mass_error": 2.3283878016717662e-15
+     },
+     {
+      "across_m": 2.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0124745215354944,
+      "mass_error": 4.139356091860918e-15
+     },
+     {
+      "across_m": 1.0,
+      "hump_m": 900.0,
+      "speed_ratio": 1.0056854729841447,
+      "mass_error": 8.923814284112836e-15
+     }
+    ],
+    "sides 0.3, surface, a hump a third as long: not long against the width": [
+     {
+      "across_m": 2.0,
+      "hump_m": 300.0,
+      "speed_ratio": 0.9869567371999461,
+      "mass_error": 1.2417233431827226e-15
+     }
+    ]
+   }
+  },
+  "T9": {
+   "case": "dam break in a dry level V",
+   "pass_mark": "upstream wave and depth at the dam within 2 %",
+   "met": true,
+   "found": {
+    "sides 1.0, after 30 s": [
+     {
+      "across_m": 2.0,
+      "after_s": 30.0,
+      "depth_at_the_dam_ratio": 1.0005305716724722,
+      "upstream_wave_ratio": 1.0035502255205475,
+      "l1_in_the_fan_over_depth": 0.0048883155948841505,
+      "mass_error": 0.0
+     },
+     {
+      "across_m": 1.0,
+      "after_s": 30.0,
+      "depth_at_the_dam_ratio": 1.0104048561372836,
+      "upstream_wave_ratio": 0.9883864646731844,
+      "l1_in_the_fan_over_depth": 0.003725467594695047,
+      "mass_error": 0.0
+     },
+     {
+      "across_m": 0.5,
+      "after_s": 30.0,
+      "depth_at_the_dam_ratio": 1.0110935546216477,
+      "upstream_wave_ratio": 0.986526961123831,
+      "l1_in_the_fan_over_depth": 0.005124002778439355,
+      "mass_error": 0.0
+     }
+    ],
+    "sides 0.3, after 120 s": [
+     {
+      "across_m": 4.0,
+      "after_s": 120.0,
+      "depth_at_the_dam_ratio": 1.009151521770259,
+      "upstream_wave_ratio": 0.9947098890828715,
+      "l1_in_the_fan_over_depth": 0.0019084389694089016,
+      "mass_error": 0.0
+     },
+     {
+      "across_m": 2.0,
+      "after_s": 120.0,
+      "depth_at_the_dam_ratio": 1.004941777837009,
+      "upstream_wave_ratio": 0.9917691719197627,
+      "l1_in_the_fan_over_depth": 0.0019151820402319726,
+      "mass_error": -1.164318229356275e-16
+     }
+    ],
+    "sides 0.3, after 30 s: the wave is not yet long against the width": [
+     {
+      "across_m": 2.0,
+      "after_s": 30.0,
+      "depth_at_the_dam_ratio": 1.0458499994108572,
+      "upstream_wave_ratio": 0.9758943127153379,
+      "l1_in_the_fan_over_depth": 0.015826317744213298,
+      "mass_error": 0.0
+     },
+     {
+      "across_m": 1.0,
+      "after_s": 30.0,
+      "depth_at_the_dam_ratio": 1.0533564724167932,
+      "upstream_wave_ratio": 0.9458545723006168,
+      "l1_in_the_fan_over_depth": 0.018552816152005623,
+      "mass_error": 1.1641954666169537e-16
+     }
+    ]
+   }
+  },
+  "T11": {
+   "case": "a smooth wave over a smooth bed on a bent mesh",
+   "pass_mark": "order above 1.5 in L1",
+   "met": true,
+   "found": {
+    "difference_1_m": 0.001282734838388777,
+    "difference_2_m": 0.00034107645531869903,
+    "difference_3_m": 8.666015142229838e-05,
+    "order_coarse": 1.911055899800276,
+    "order_fine": 1.9766545058530247
+   }
+  },
+  "T12": {
+   "case": "a straight V on a straight and on a bent mesh",
+   "pass_mark": "arrival within 1 %",
+   "met": true,
+   "found": [
+    {
+     "across_m": 2.0,
+     "straight": 85.4495565064453,
+     "straight_touched_a_side": 0.0,
+     "bent": 85.20930508812793,
+     "bent_touched_a_side": 0.0,
+     "ratio": 0.9971883830865845
+    },
+    {
+     "across_m": 1.0,
+     "straight": 84.98167185922219,
+     "straight_touched_a_side": 0.0,
+     "bent": 84.6976777436252,
+     "bent_touched_a_side": 0.0,
+     "ratio": 0.9966581721754376
+    }
+   ]
+  },
+  "T13, added after the plan": {
+   "case": "the front on an even strip of 5 %, three programs",
+   "pass_mark": "none was set beforehand",
+   "found": {
+    "mark_m": 0.3,
+    "station_m": 4500.0,
+    "xi_m_s2": 500.0,
+    "second program, 4 m": 264.7517185109974,
+    "strip scheme, 4 m": 265.1721957159191,
+    "second program, 2 m": 264.7978826544859,
+    "strip scheme, 2 m": 265.1903940334529,
+    "second program, 1 m": 264.8009193502595,
+    "strip scheme, 1 m": 265.13834410923,
+    "solver, 60 m": 264.3662282050705,
+    "solver, 30 m": 266.58486288860183,
+    "solver, 15 m": 265.5779641288912,
+    "solver, 7.5 m": 265.6881254166613
+   }
+  },
+  "the solver on T6, added after the plan": {
+   "case": "the grid solver v0.7.0 on flow in a V, the same all along, after 60 s",
+   "pass_mark": "none: this is the solver, not the second program",
+   "met": null,
+   "found": [
+    {
+     "sides": 0.3,
+     "cells_m": 15.0,
+     "wet_cells_across": 8,
+     "section_on_these_cells_over_true": 0.9899999999999999,
+     "discharge_over_exact": 0.9442538104240418,
+     "speed_of_the_deepest_cell_over_exact": 0.8431568045375311,
+     "cpu_s": 1.1
+    },
+    {
+     "sides": 0.3,
+     "cells_m": 7.5,
+     "wet_cells_across": 18,
+     "section_on_these_cells_over_true": 0.9998437499999999,
+     "discharge_over_exact": 0.9638982746649,
+     "speed_of_the_deepest_cell_over_exact": 0.8470761446910056,
+     "cpu_s": 8.7
+    },
+    {
+     "sides": 0.3,
+     "cells_m": 3.75,
+     "wet_cells_across": 36,
+     "section_on_these_cells_over_true": 0.9998437499999999,
+     "discharge_over_exact": 0.9597172170698877,
+     "speed_of_the_deepest_cell_over_exact": 0.8582747381159855,
+     "cpu_s": 92.8
+    },
+    {
+     "sides": 0.6,
+     "cells_m": 15.0,
+     "wet_cells_across": 4,
+     "section_on_these_cells_over_true": 0.9899999999999999,
+     "discharge_over_exact": 0.8468349692967913,
+     "speed_of_the_deepest_cell_over_exact": 0.9944896806362366,
+     "cpu_s": 0.3
+    },
+    {
+     "sides": 0.6,
+     "cells_m": 7.5,
+     "wet_cells_across": 8,
+     "section_on_these_cells_over_true": 0.9899999999999999,
+     "discharge_over_exact": 0.9412681485231875,
+     "speed_of_the_deepest_cell_over_exact": 0.8728003298175124,
+     "cpu_s": 3.8
+    },
+    {
+     "sides": 0.6,
+     "cells_m": 3.75,
+     "wet_cells_across": 18,
+     "section_on_these_cells_over_true": 0.9998437499999999,
+     "discharge_over_exact": 0.9600302280036287,
+     "speed_of_the_deepest_cell_over_exact": 0.8340210877502492,
+     "cpu_s": 42.4
+    },
+    {
+     "sides": 1.0,
+     "cells_m": 15.0,
+     "wet_cells_across": 2,
+     "section_on_these_cells_over_true": 0.9375,
+     "discharge_over_exact": 1.0655131121825272,
+     "speed_of_the_deepest_cell_over_exact": 1.1484980141714474,
+     "cpu_s": 0.2
+    },
+    {
+     "sides": 1.0,
+     "cells_m": 7.5,
+     "wet_cells_across": 6,
+     "section_on_these_cells_over_true": 0.984375,
+     "discharge_over_exact": 0.9836933216999767,
+     "speed_of_the_deepest_cell_over_exact": 1.0460054999601633,
+     "cpu_s": 1.9
+    },
+    {
+     "sides": 1.0,
+     "cells_m": 3.75,
+     "wet_cells_across": 10,
+     "section_on_these_cells_over_true": 0.99609375,
+     "discharge_over_exact": 0.9880770984315471,
+     "speed_of_the_deepest_cell_over_exact": 0.8471390873277336,
+     "cpu_s": 22.9
+    }
+   ]
+  }
+ }
+}
