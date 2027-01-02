@@ -4,7 +4,7 @@ The reference knows which samples were sent, puts them in order and applies the 
 end of every record. For each feed:
 
 1. no two detections of one stream lie within the cooldown of each other;
-2. where the samples are the same however often they were sent, every detection of the reference
+2. where the samples are the same however often they were sent, and their stamps agree, every detection of the reference
    has one of the stage within the cooldown of it;
 3. a stage that is started again at random points, also with a record in hand, publishes what
    one that never stopped does;
@@ -28,7 +28,7 @@ from typing import Any
 import numpy as np
 import pytest
 from made_up_signal import KEYS, RATE_HZ, envelopes
-from test_stage_restart import T0, Died, kill_at, on, run
+from test_stage_restart import T0, Died, kill_at, run
 
 from serac.adapters.bus.in_memory import InMemoryBus
 from serac.domain import topics
@@ -64,6 +64,7 @@ class Record:
     gain: float = 1.0
     shift: float = 0.0
     """By so many samples the station's clock is off."""
+    replayed: bool = False
 
 
 @dataclass
@@ -72,6 +73,8 @@ class Feed:
     """In the order of arrival."""
     swings: dict[str, list[tuple[int, int]]]
     same_samples: bool = True
+    """False where a reference that reads in order cannot be had: other samples for the same
+    time, or stamps that disagree by more than the tolerance."""
     kinds: list[str] = field(default_factory=list)
 
 
@@ -80,7 +83,20 @@ def make_feed(rng: random.Random) -> Feed:
     feed = Feed([], {})
     queues: list[list[Record]] = []
     kinds = rng.sample(
-        ["copies", "late", "overlap", "jitter", "drift", "other", "lost"], rng.randint(1, 4)
+        [
+            "copies",
+            "late",
+            "overlap",
+            "jitter",
+            "drift",
+            "other",
+            "lost",
+            "resent",
+            "ones",
+            "backfill",
+            "replay",
+        ],
+        rng.randint(1, 4),
     )
     feed.kinds = kinds
     for stream in streams:
@@ -125,6 +141,23 @@ def make_feed(rng: random.Random) -> Feed:
                     extra.gain = 0.5
                     feed.same_samples = False
                 queue.insert(min(len(queue), place + rng.choice([0, 1, 2, 8])), extra)
+        if "resent" in kinds:  # the same record again, its time corrected
+            for _ in range(rng.randint(1, 12)):
+                place = rng.randrange(len(queue))
+                here = queue[place]
+                by = rng.choice([-1.4, -1.0, -0.51, 0.51, 1.0, 1.4, 2.0])
+                if abs(by) > 0.7 or "drift" in kinds or "jitter" in kinds:
+                    feed.same_samples = False  # stamps then disagree by more than the tolerance
+                moved = Record(stream, here.first, here.n, here.gain, here.shift + by)
+                queue.insert(min(len(queue), place + rng.choice([1, 2, 5])), moved)
+                if rng.random() < 0.5:
+                    queue.insert(min(len(queue), place + rng.choice([2, 6])), here)
+        if "ones" in kinds:  # records of one sample, often ahead of the record that holds them
+            for _ in range(rng.randint(1, 8)):
+                place = rng.randrange(len(queue))
+                here = queue[place]
+                one = Record(stream, here.first + rng.randrange(here.n), 1, shift=here.shift)
+                queue.insert(max(0, place - rng.choice([0, 1, 3])), one)
         if "copies" in kinds:
             for _ in range(rng.randint(1, 8)):
                 place = rng.randrange(len(queue))
@@ -145,6 +178,24 @@ def make_feed(rng: random.Random) -> Feed:
         queues.append(queue)
     while any(queues):
         feed.records.append(rng.choice([q for q in queues if q]).pop(0))
+    extra_kind = [k for k in ("backfill", "replay") if k in kinds]
+    for kind in extra_kind:  # a long burst of one other, quiet stretch, somewhere in the feed
+        stream = rng.choice(streams)
+        begins = 400_000 if kind == "backfill" else 0
+        if kind == "backfill":  # older than all: the live feed is moved up to make room
+            for record in feed.records:
+                if not record.replayed:
+                    record.first += 100_000
+            feed.swings = {
+                k: [(a + 100_000, b + 100_000) for a, b in v] for k, v in feed.swings.items()
+            }
+            begins = 0
+        burst = [
+            Record(stream, begins + i * 1000, 1000, replayed=kind == "replay")
+            for i in range(rng.choice([10, 45, 60]))
+        ]
+        at = rng.randrange(len(feed.records) + 1)
+        feed.records[at:at] = burst
     return feed
 
 
@@ -162,7 +213,13 @@ def published(feed: Feed, record: Record, number: int) -> Any:
             "data_sha256": sha256_of_bytes(data),
         }
     )
-    return envelope.model_copy(update={"payload": chunk, "message_id": f"m{number}"})
+    return envelope.model_copy(
+        update={
+            "payload": chunk,
+            "message_id": f"m{number}",
+            "replay_run_id": "made-up" if record.replayed else None,
+        }
+    )
 
 
 def bridged(sent: np.ndarray) -> np.ndarray:
@@ -174,7 +231,7 @@ def bridged(sent: np.ndarray) -> np.ndarray:
 
 def reference(feed: Feed, stream: str) -> list[float]:
     """The stub's rule for one who has all the records and reads them in order."""
-    records = [r for r in feed.records if r.stream == stream and r.gain == 1.0]
+    records = [r for r in feed.records if r.stream == stream and r.gain == 1.0 and not r.replayed]
     size = max(r.first + r.n for r in records)
     sent = np.zeros(size, dtype=bool)
     for record in records:
@@ -199,18 +256,24 @@ def reference(feed: Feed, stream: str) -> list[float]:
 
 
 def detections(bus: InMemoryBus) -> dict[str, list[float]]:
+    """Of what came live."""
     found: dict[str, list[float]] = {}
-    for d in on(bus, topics.DETECTIONS):
+    for stored in bus.read_after(topics.DETECTIONS, None, count=10_000):
+        assert stored.envelope is not None
+        if stored.envelope.replay_run_id is not None:
+            continue
+        d = stored.envelope.payload
         assert isinstance(d, DetectionCandidate)
         found.setdefault(d.sncl.key, []).append((d.detected_at_stream_utc - T0).total_seconds())
     return found
 
 
 def sent_seconds(feed: Feed, upto: int, stream: str) -> np.ndarray:
-    records = [r for r in feed.records[:upto] if r.stream == stream]
+    """By the times that the station gave, which need not be where the samples were measured."""
+    records = [r for r in feed.records[:upto] if r.stream == stream and not r.replayed]
     sent = np.zeros(max(r.first + r.n for r in records) + 1000, dtype=bool)
-    for record in records:
-        sent[record.first : record.first + record.n] = True
+    for r in records:
+        sent[max(0, int(r.first + r.shift)) : int(r.first + r.n + r.shift) + 1] = True
     return sent
 
 
@@ -282,7 +345,7 @@ def check(seed: int) -> tuple[int, int]:
     two_copies(rng, sent, say)
 
     counts = [0, 0]
-    for stream in {r.stream for r in feed.records}:
+    for stream in {r.stream for r in feed.records if not r.replayed}:
         mine = sorted(told.get(stream, []))
         counts[1] += len(mine)
         assert all(b - a >= COOLDOWN_S - 0.1 for a, b in pairwise(mine)), (

@@ -356,11 +356,33 @@ class _Channel:
             touched.append(piece)
         if covered[-1] and (ends_here := self._cut_at(new.end_utc)) is not None:
             touched.append(ends_here)
+        touched = self._unnest(touched)
         if touched:
             self.touched = number
             for piece in touched:
                 piece.arrived = number
         return touched, replaced
+
+    def _unnest(self, touched: list[_Piece]) -> list[_Piece]:
+        """No piece is left lying wholly inside another. Rounding can put a short one there, and
+        a piece inside another cuts its run. What it covered is covered still."""
+        half = self.seconds(0.5)
+        gone: set[int] = set()
+        index = 1
+        while index < len(self.pieces):
+            before, after = self.pieces[index - 1], self.pieces[index]
+            if after.end_utc <= before.end_utc + half:
+                inner = index
+            elif after.start_utc <= before.start_utc + half:
+                inner = index - 1
+            else:
+                index += 1
+                continue
+            gone.add(id(self.pieces.pop(inner)))
+            if inner < len(self.pieces):
+                self.pieces[inner].held = 0  # what follows it is worked out anew
+            index = max(1, index - 1)
+        return [p for p in touched if id(p) not in gone]
 
     def _within(self, when: datetime) -> bool:
         """Whether something held covers this time, to half a sample."""
