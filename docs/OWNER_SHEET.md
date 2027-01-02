@@ -48,7 +48,7 @@ The model needs the ground under the river. Two repaired versions of that ground
 ## Nothing to answer today
 
 - **Q3** (blind). Which river bed may carry the runs. You said: wait for more evidence. It holds up the first forecast. Three smaller choices come with it (more sources of ground heights); the long page lists them under Q3. Waiting: 19.
-- **Q4** (blind, after Q3). Squares of 30 or 60 m in the model, and how much computing. A timing test comes first. Waiting: 10.
+- **Q4** (blind, after Q3). Squares of 30 or 60 m in the model, and how much computing. A timing test comes first. Waiting: 11.
 - **Q5** (blind, after Q4). What proof is enough for faults of the model whose effect cannot be measured. A specialist should sign the answer, and there is none: you said to go on without one, and can change that any day. Waiting: 3.
 - **Q10** (blind). What counts as the model passing each condition of the test. It waits for a specialist, too. Waiting: 1.
 - Also yours, with no hurry: free accounts for weather and satellite data, described in `docs/CREDENTIALS.md`.

@@ -59,6 +59,8 @@ from serac.models.runout.bed_choice import BED_SHA256, NAMED_BEDS
 from serac.models.runout.cascade import MIN_CHANNEL_DEPTH_M
 from serac.models.runout.design_v2 import (
     BLOCKS,
+    EXTENSION_MAX,
+    EXTENSION_STEP,
     PRIORS,
     REGIME_SPLIT_MU,
     REGIMES,
@@ -405,11 +407,19 @@ class EnsembleForecaster:
         self.superseded = notice
         self.unchecked = verification_shortfalls(report)
         """What the comparison with fresh members leaves to be said."""
-        planned = next(b.size for b in BLOCKS if b.name == MAIN_BLOCK)
+        design = next(b for b in BLOCKS if b.name == MAIN_BLOCK)
+        planned = design.size
         if len(library.members) < planned:
             self.unchecked.append(
                 f"the ensemble holds {len(library.members)} of the {planned} members of its design"
             )
+        beyond = len(library.members) - planned
+        if (
+            not np.array_equal(library.members.index, np.arange(len(library.members)))
+            or (library.members.seed != design.seed).any()
+            or (beyond > 0 and (beyond % EXTENSION_STEP or beyond > EXTENSION_MAX))
+        ):
+            self.unchecked.append("the ensemble is not the first members of its design, in steps")
         self._mu = library.members.parameters["mu"]
         self._volume = library.members.parameters["release_volume_m3"]
         self._class_of_member = 1 + np.searchsorted(
