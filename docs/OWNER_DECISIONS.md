@@ -5,7 +5,7 @@
 
 Most of what is left waits for you and not for code. This page has every open question, in the order that leads to a first
 usable runout forecast. AI agents wrote and checked it. No person has reviewed it, and nothing in it is decided.
-**In a hurry? Read the questions marked "now" and fill in [the form at the end](#form-to-copy).**
+**In a hurry? Read [the short sheet](OWNER_SHEET.md): every open question on one page, in the order that helps most. The [form](#form-to-copy) is at the end.**
 
 **Even if you answer everything, the first forecast will be labelled `unqualified`.** It will show the spread of the
 model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/ADR-0019-runout-forecast-from-ensemble-order-statistics.md)).
@@ -30,6 +30,11 @@ model's own runs, with no allowance for the model being wrong ([ADR-0019](adr/AD
 | **Q12b** | How large may that budget be? | Set it to cover the line of the table that you want | **now**, after Q12a | yes |
 | **Q13** | Get the source that settles Chamoli's arrival time? | Yes, if it is cheap | **now** | |
 | **Q14 to Q19, Q21, Q23, Q24** | Other parts of serac | in the last table | any time: **they block no runout forecast** | |
+| **Q26** | Is serac, for now, research that nobody relies on for a warning? | Yes | before the trial of the chain, **7 January 2027** at the earliest | |
+| **Q27** | Where the valley floor rises, shall the output warn? | Yes | before Q4's timing test | yes |
+| **Q28** | May ground heights be judged beside an underground tunnel? | Yes. Works on the surface still count | **before NASA's heights are fetched** | yes |
+| **Q29** | May the comparison with Langtang move off the front page? | Yes | any time | |
+| **Q30** | May agents bring serac's own rules up to date, for you to merge? | Yes | any time | |
 
 **Words used.** *Ensemble*: 884 registered simulations of the Langtang corridor. A forecast is read from the 640 main ones, and the rest check them. None has been run.
 *Launch condition* (L1 to L11): a rule that must hold before the first one runs. There is no override. *Benchmark*: a test on six past
@@ -43,7 +48,7 @@ model cuts the ground into squares, here 30 or 60 m wide. *Amendment*: a dated a
 *Blind* means: answer without looking at how far or how fast the model's flow went at Langtang, or when the real flow arrived. This page repeats none of it.
 Until you have answered the blind questions, **do not open**:
 
-- the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md` and `data/events/langtang-lhende-2026.json`;
+- the front page `README.md`, `RELEASE_STATUS.md`, `docs/HANDOVER.md`, `data/events/langtang-lhende-2026.json` and the map files in `data/fixtures/osm/` (added on 2 January 2027);
 - anything in `reports/` that is not linked here, above all `reports/runout_benchmark/AMENDMENTS.md`, `reports/MODEL_CARD_runout.md`, `reports/runout_range/`, `reports/runout_v2/` and `reports/e2e/`;
 - the "Files changed" and "Commits" tabs of a pull request, which show parts of those files or speak of them. The descriptions of 40, 42 and 45 are safe;
 - the description of pull request 43 and its ADR-0032, until you have answered Q11. They say which way an answer moves the check against Langtang;
@@ -118,6 +123,8 @@ Evidence: pull request [40](https://github.com/dizzy1900/serac/pull/40) and [ADR
 **Unknown:** the cost on real ground, and which way the solver's errors add up on a real valley.
 
 ### Q3. Which river bed may carry the ensemble? (waits for more evidence)
+
+**Added on 2 January 2027:** answer Q28 before NASA's heights are fetched, since it decides which stretches of river they may be used on. The next evidence still needs the free NASA account.
 
 **The owner's second answer, 1 January 2027: wait for more evidence. No bed is accepted, and no run at Langtang is allowed.** An AI agent had recommended `lower-of-two` together with 30 m cells, and had named its weaknesses: it passes the rule for river levels on one grid only, fails nine of its own rules at 60 m, and the levels hardly test whether it was cut too deep.
 An agent now looks for finer elevation data that need no account, and prepares the rest. **What only the owner can add:** a free NASA Earthdata account, for about 360 more laser crossings and a second laser. The question comes back when there is something new.
@@ -225,6 +232,8 @@ A later estimate is in [`FROM_ANSWER_TO_RUN.md`, "Time and disk"](FROM_ANSWER_TO
 errors stated in every forecast. Avoid the mix, and approve no paid computing before that. **Unknown:** the real cost across the friction range.
 
 ### Q5. What evidence is enough for solver faults without a measured effect?
+
+**Added on 2 January 2027:** later work found more faults of the solver than are listed here, among them where the valley floor rises. Q27 asks whether the output should warn about those; a new solver version would change this question's list.
 
 Launch condition L2 wants the effect on arrival time of every test case that the solver misses. For v0.7.0, 24 of 38 have a number at 60 m cells and 22 at 30 m (v0.6.0: 28 and 27 of 41).
 Of the 14 without one at 60 m, ten have an arrival error of 6 to 18 % that cannot be pinned on the fault. In three the fault does not touch an arrival, so no number can exist. In the last, a pool in a diagonal channel, the flow of the reference stays too thin to count as arrived. More runs will not help.
@@ -416,6 +425,8 @@ Two sources for one place differ by about five minutes. While they do, no model 
 
 ## Blocks no runout forecast
 
+**Added on 2 January 2027:** later work has overtaken part (a) of Q14 in the table below. A plan for the mass now exists and advises against running it (the addition of 31 December in the same row), so stopping M2 is an answer too.
+
 | | Question | Options, with cost and risk | Recommendation | Unknown |
 |---|---|---|---|---|
 | **Q14** | Run the new plan for M2, which infers force and mass from seismic records? Pull request [42](https://github.com/dizzy1900/serac/pull/42), [plan](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/reports/m2/PREREGISTRATION_v06.md), [ADR-0033](https://github.com/dizzy1900/serac/blob/c6ba57ea69782ee0c32783ef7ad0b7b75b542a5c/docs/adr/ADR-0033-force-and-mass-without-a-direction.md) (proposed). **Added on 31 December:** A new plan for a mass (config 0.7.0, [`reports/m2/PREREGISTRATION_v07.md`](../reports/m2/PREREGISTRATION_v07.md)) is written and not registered, and it advises not to run it: the mass needs a height fallen that nobody has in the first days, it feeds nothing in serac, and it would very probably fail its own test; so the question is now whether M2 may rest without a mass, and whether you have a use for a force alone, which only the 0.6.0 plan would test. | The 0.6.0 plan gives no direction, and **is expected to fail its own mass rule**, which leaves a force alone. (a) Is a force alone worth having? Run it: about 280 MB, at most 10 core-hours, and held-out records are used up. Or mend the mass first. If you want it run, ask for the mass rule to be tried first on the three known slides: once the code exists that takes under one core-hour and uses up nothing. (b) Give a direction when an older slope test passes, and none otherwise? On made-up slides it let no reversed case through, but stayed silent on 38 % of the right ones that drop first. With older settings it missed 9 of 55 reversals. (c) The Mount Steele event was in noise data used earlier: still blind, or not? | (a) Mend the mass first, unless you have a use for a force alone: nothing in serac uses one, and publishing it needs a contract change. (b) No. The plan measures it on new records first. (c) Not blind. **A seismologist should check all three** | whether a proposed way to mend the mass holds. The study in [47](https://github.com/dizzy1900/serac/pull/47) says it does on made-up slides if somebody can say how far the slide fell, and advises a new plan instead of this one. A review by another AI agent agrees with that advice, but expects the mass to read low and asks for ten changes first (ADR-0034). A second review, by an AI agent, found no bound of the new plan looser than before and agrees with (a) |
@@ -428,6 +439,78 @@ Two sources for one place differ by about five minutes. While they do, no model 
 | **Q23** | May the comparison with r.avaflow be given a wider rim and run again? serac's runout solver has never been checked against another program. The comparison was registered and run, and ended as "not done", because 80 of 86 runs of r.avaflow broke its limit on volume. [The cause](../reports/ravaflow_comparison/VOLUME_RESULT.md) is the rim of serac's own grids: it lies where r.avaflow computes nothing | (a) Yes: make the drafted amendment (section 7 there) and run r.avaflow again. No money. The first round took about 20 hours on the Mac mini, and this one would take longer, since its grids are three to ten times as large. (b) No: it stays "not done". (c) Write a new plan with another program, Kestrel first. Against (a): it is a change made after failures were seen, which the plan forbids for settings, and serac's own speeds in every case and r.avaflow's in one have been seen since | (a), after one case of the plan at full size, outside the record, has shown that the volume holds | how wide a rim is enough at full size. Some cases may fail all the same, since water also creeps up walls in r.avaflow |
 | **Q24** | What should a forecast say about the error of its own model? An agent tried to give an honest "not before" time and could not: on made-up valleys the earliest time of a run was usually later than that of the same equations on finer cells, and where a flow only just crosses a rise it can be later without any measured limit ([result](../reports/runout/NOT_BEFORE.md), [ADR-0048](adr/ADR-0048-what-a-forecast-says-about-its-solvers-error.md), proposed) | (a) Add one plain sentence to every forecast: the earliest time shown is not an earliest time for a real flow, which may come sooner and may reach a place that is not shown. (b) The same, and a field that names for each place why no limits can be given, such as "the path crosses a rise". That changes a published contract. (c) Change nothing: every forecast is labelled `unqualified` already | (a) now, and (b) when the contract changes next anyway. Whoever reads the time should not have to know what `unqualified` means | how often a real flow is near such a limit |
 
+## Added on 2 January 2027
+
+An agent read the gaps that waited for you without a question and wrote these five. AI agents wrote them; no person has reviewed them. None is answered.
+
+### Q26. Is serac, for now, research that nobody relies on for a warning?
+
+*Blind:* no need. **Before the four-day trial of the whole chain**, which starts on 7 January 2027 at 19:12 UTC at the earliest.
+
+serac can now tell whoever runs it that it is not listening. It tells nobody else, and nothing decides whether it should ([ADR-0044](adr/ADR-0044-who-is-told-that-the-system-is-blind.md), proposed; [how it works](SILENCE.md)). The trial can also pass although serac was "partly blind" most of the time (gap 315).
+
+| Answer | What follows | Cost | Risk |
+|---|---|---|---|
+| **Yes** | The signs for the operator stay as built. serac tells the public nothing. The trial asks for no minimum share of time listening; its report gives the longest time without it. Gaps 286 and 315 stop waiting. This accepts no other part of ADR-0044 | none | somebody uses the public code as a warning although the pages say not to |
+| **No, I want somebody to rely on it** | Say what kind of body, and no person's name: the repository is public. The authority that may warn there decides what people are told. A minimum share of listening time must be set before a trial, and a way to people designed | not known | a promise that today's detector cannot keep |
+
+**Recommendation:** yes. The detector is a placeholder that cannot recognise a landslide reliably, and no way to people is built. **Unknown:** whether people act better when told that an alarm is out of order; no study was found.
+
+### Q27. Where the valley floor rises, shall the output warn that an arrival may be wrong?
+
+*Blind:* yes. An agent is trying for a better version of the program on the branch `claude/solver-candidate` since 2 January 2027. Whether you accept one is a question of its own, as Q2 was, and is asked only if there is something to accept. It is better settled before the timing test of Q4, which a new version would make start again.
+
+On made-up valleys the program can show the flow late, or not at all, where it only just gets over a low step in the floor, and too early behind pools and over a ridge across the valley (gaps 298, 252, 318). The cause of the first two is partly known ([ADR-0054](adr/ADR-0054-what-to-do-about-a-rise-in-the-valley-floor.md), proposed). The mend found for them makes twelve of the program's own tests fail, and none is known for the third.
+
+| Answer | What follows | Cost | Risk |
+|---|---|---|---|
+| **No** | The faults stay written down, and nothing beside an arrival says so | none | somebody reads an arrival time, or none, as safe |
+| **Yes: warn** | An agent writes and tests a rule that finds places behind a rise, and the output says that an arrival there may be late or missing, or early. Nothing stored changes. Putting it into the published forecast format changes that format, which you would be asked about. Gaps 318, 262, 272 and 295 stay as known faults; a better version may take them up | agents' work | the rule has never been written and may miss places. Every river bed has rises, so the warning may stand almost everywhere and be ignored |
+
+**Recommendation:** yes. The mend found so far loses twelve tests and was tried on made-up strips only, so it is not ready to be asked for, and a warning is needed until something is. **Unknown:** how often a real flow meets such a case, and whether a rule for "behind a rise" works on real ground. An earlier rule that read such places from the model's own squares did not work (gap 299). What a forecast says about itself is Q24.
+
+### Q28. May ground heights be judged beside an underground hydropower tunnel, which now counts as waterworks?
+
+*Blind:* yes. **Before NASA's heights are fetched** (the account of Q3).
+
+When the two river beds are compared with finer heights, river near a dam or other hydropower work is skipped, because a structure looks like ground. The rule was written before any height was read; the code that applies it counts a tunnel too ([plain account](BED_EVIDENCE.md), gap 321). Here the tunnel runs in the rock beside the river, 275 and 456 m away at its two stretches near km 48, and is the only mapped work named for 14 of the 115 places that are judged.
+
+| Answer | What follows | Cost | Risk |
+|---|---|---|---|
+| **Yes: a tunnel does not count;** what stands on the surface still does | A dated change of the rule, before any NASA height. Two mapped things on the river that the code does not count today must then be counted: the weir of the same project, which only the tunnel covers now, and the site of another project (gap 336). Stretches open up, one of them at a suspected false wall | a small change of code | a structure that is on no map is read as ground. And it loosens a rule after it was seen what the rule closes |
+| **No: it counts** | Nothing changes. Those stretches say "cannot tell" from finer heights for good | none | the evidence you are waiting for says nothing there |
+
+**Recommendation:** yes. A tunnel in the rock changes no height on the surface. **Unknown:** how many of the 14 places then get a finding; the finer data may see nothing in the gorge. With both things of gap 336 counted, 4 of the 14 stay wholly closed and 10 open at least in part (the code's own flagging was run on the map). **It does not open everything:** where the two beds differ near km 48, the site of the other project still closes the river if it is counted. The place near km 17 that decides most between the beds lies beside a real dam, so neither answer opens it. A laser scan from the ground has been read on another stretch of this tunnel, not at that place.
+
+### Q29. May an agent move the comparison with what happened at Langtang off the front page?
+
+*Blind:* you need not look, and should not open the front page until your blind questions are answered.
+
+The front page of the repository sets the model beside the real event, so the first page a visitor sees is one you may not (gap 278).
+
+| Answer | What follows | Cost | Risk |
+|---|---|---|---|
+| **Yes** | An agent moves it to a page of its own. The front page keeps a sentence that no event has validated the model, and a link. You still do not open the front page until an agent has done it and a second one has checked it | a small change of documents | a visitor misses the comparison |
+| **No** | It stays, with the warning that is on top today | none | you, or the person who draws outlines, read it by accident |
+
+**Recommendation:** yes. Nothing is hidden: the comparison stays public, one click away.
+
+### Q30. May agents bring serac's own rules up to date, each as a change that only you merge?
+
+*Blind:* no need.
+
+Two things are known to be wrong or missing and are yours, because they are your rules:
+
+- `CLAUDE.md`, the file every agent obeys, is out of date: one sentence about the placeholder detector (Q21), the roles of helpers it lists (gap 148), and a few counts and lists.
+- The check of the landslide detector never asks whether its larger model does better than the simple one, which the brief asks for. It does not (gap 145). Adding the question adds one failed check, and the tests on GitHub stay red until you accept it by name.
+
+| Answer | What follows | Cost | Risk |
+|---|---|---|---|
+| **Yes** | An agent opens one pull request for each. Nothing takes effect until you merge it. A yes also answers Q21 | your reading of two short changes | one more listed failure |
+| **No** | Both stay as they are | none | agents keep obeying a wrong sentence, and a miss that is known is not shown by any check |
+
+**Recommendation:** yes. A check that fails honestly is better than none.
+
 ## Left out because they are settled
 
 - **Q25, three pages on measured flows may say "fitted".** You answered on 1 January 2027: allow it, and merge pull request [104](https://github.com/dizzy1900/serac/pull/104). A check stops every page on the runout model that says "fitted", "tuned" or "calibration", so that nobody fits the model to Langtang unseen. These pages need the words: nobody had measured the friction of the debris flows in a test channel, so it was fitted to one flow and tried on five others. Nothing was fitted to Langtang. The check lets these words through in these three pages and nowhere else. Only you may add a page or a word.
@@ -437,6 +520,8 @@ Two sources for one place differ by about five minutes. While they do, no model 
 - An agent's work, not yours: reading swisstopo's terms before the freeze, and saying whether one extra satellite pair is ordered (if Q17 is yes).
 
 ## Form to copy
+
+**A "yes" given from the [short sheet](OWNER_SHEET.md) means the sheet's recommendation.** An agent records it in the words of this form: Q11a state the limit; Q11b yes, with a note; Q14a mend the mass first; Q14b no; Q14c not blind; Q16c drop; Q17 not yet; Q18 only if it decides within 180 s, after asking for live data.
 
 One line for each question that can be answered now. Leave out what you do not want to decide.
 **This form is an answer in words. It is not `owner_decisions.json`, starts nothing, and does not replace that file. Only you may write the file, and not yet.**
@@ -464,6 +549,11 @@ Q19  Slope inventory:                  accept, build later / build now / no
 Q21  Correct CLAUDE.md, item 2:        yes / no
 Q23  Wider rim for r.avaflow:          yes, after one full-size trial / no / another program
 Q24  A forecast about its own error:   one sentence / sentence and a field / nothing
+Q26  Research that nobody relies on:   yes / no, for this kind of body:
+Q27  Warn where the floor rises:       yes / no
+Q28  Judge heights beside the tunnel:  yes / no
+Q29  Comparison off the front page:    yes / no
+Q30  Agents bring the rules up to date: yes / no
 ```
 
 **Not in the form, because they wait:** Q3 (waits for more evidence; the owner can take it up at any time, in words), Q10 (a specialist), Q4 (Q3, and its own timing test), Q5 (Q4).

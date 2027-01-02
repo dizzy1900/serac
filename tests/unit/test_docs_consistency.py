@@ -67,6 +67,7 @@ LIVING_DOCS = (
     "docs/HANDOVER.md",
     "docs/NEXT_WORKFLOWS.md",
     "docs/OWNER_DECISIONS.md",
+    "docs/OWNER_SHEET.md",
     "docs/RIVER_LEVELS.md",
     "docs/BED_EVIDENCE.md",
     "docs/SOURCE_OUTLINES.md",
