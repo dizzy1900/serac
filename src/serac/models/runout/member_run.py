@@ -78,7 +78,13 @@ from serac.models.runout.terrain import CorridorTerrain
 OUTCOME_FILENAME = "outcome.parquet"
 RUN_FILENAME = "run.json"
 UNFINISHED = ".unfinished"
+DIGEST = "digest"
 """Added to the name of `run.json` until everything else about the member is on disk."""
+
+
+def record_digest(document: dict[str, Any]) -> str:
+    """Of everything else in `run.json`, so that a changed cost or hash in it is noticed."""
+    return stable_hash({k: v for k, v in document.items() if k != DIGEST})
 
 
 class ChangedMemberError(RuntimeError):
@@ -245,6 +251,8 @@ class MemberStore:
         document = json.loads(path.read_text(encoding="utf-8"))
         if document["input_hash"] != input_hash:
             return None
+        if document.get(DIGEST) != record_digest(document):
+            raise ChangedMemberError(f"{path} is not as it was stored. Nothing is deleted")
         for name, stored in document["files"].items():
             file = directory / name
             if not file.exists() or sha256_of_file(file) != stored:
@@ -348,6 +356,8 @@ class MemberStore:
         document["core_s"] = time.process_time() - clock
         pq.write_table(row.to_arrow(self.ids), directory / OUTCOME_FILENAME, compression="zstd")
         document["files"] = {p.name: sha256_of_file(p) for p in sorted(directory.iterdir())}
+        document = json.loads(json.dumps(document))
+        document[DIGEST] = record_digest(document)
         unfinished = directory / (RUN_FILENAME + UNFINISHED)
         unfinished.write_text(
             json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"

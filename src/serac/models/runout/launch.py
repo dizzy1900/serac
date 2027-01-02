@@ -26,6 +26,7 @@ import hashlib
 import importlib.machinery
 import json
 import math
+import os
 import re
 import shutil
 import tempfile
@@ -86,6 +87,7 @@ from serac.models.runout.library import (
     solver_source_sha256,
     thin_transects,
 )
+from serac.models.runout.member_run import DIGEST, record_digest
 from serac.models.runout.params import SOLVER_VERSION, SUPERSEDED_SOLVER_VERSIONS
 from serac.models.runout.preregistration import (
     PREREGISTRATION_FILENAME,
@@ -112,7 +114,6 @@ MIN_FREE_BYTES = 2 * 1024**3
 GRID30_COST = 10.0
 """The upper end of the planned cost of a 30 m member, in 60 m members (section 5.5)."""
 GRID30_BYTES = 4.0
-LOCK_FILENAME = "launcher.lock"
 
 STATISTICS_FILES = (
     "models/runout/bed_check.py",
@@ -910,22 +911,36 @@ def _core_s(path: Path) -> float:
     """The core seconds a finished member took. The budget cannot be kept without them."""
     file = _json(path)
     spent = _number(file.content.get("core_s"))
-    if not math.isfinite(spent):
+    if DIGEST in file.content and file.content[DIGEST] != record_digest(file.content):
+        raise LaunchRefusedError(f"{path} was changed since it was stored")
+    if not (math.isfinite(spent) and spent > 0.0):
         raise LaunchRefusedError(f"{path} does not say how long its member took: {file.fault}")
     return spent
 
 
 def _refuse_members_of_another_bed(store: Any, which: Block) -> None:
-    """Raise if members of this block were run on other ground than the store has.
+    """Raise if members of this block were run on another ground or by other code.
 
     `MemberStore` would delete them one by one and run them again. Members of another bed mean that
     outcomes existed before the plan named this one, and that is for a person to look at.
     """
-    strange = [
-        path.parent.name
-        for path in sorted((store.root / which.name).glob("*/run.json"))
-        if _json(path).content.get("terrain_hash") != store.terrain_hash
-    ]
+    strange, other_code = list[str](), list[str]()
+    for path in sorted((store.root / which.name).glob("*/run.json")):
+        file = _json(path)
+        if file.fault:
+            raise LaunchRefusedError(f"{path} cannot be read, so nothing is run: {file.fault}")
+        if file.content.get("terrain_hash") != store.terrain_hash:
+            strange.append(path.parent.name)
+        elif (
+            file.content.get("recording") != store.recording
+            or _mapping(file.content.get("solver")).get("source") != store.source
+        ):
+            other_code.append(path.parent.name)
+    if other_code:
+        raise LaunchRefusedError(
+            f"{len(other_code)} stored members of {which.name!r} were run by other code than the "
+            f"tree holds (first {other_code[0]}). They are not deleted and not mixed in"
+        )
     if strange:
         raise LaunchRefusedError(
             f"{len(strange)} stored members of {which.name!r} were run on another bed than "
@@ -942,10 +957,10 @@ def _only_launcher(root: Path) -> Iterator[None]:
     """
     try:
         root.mkdir(parents=True, exist_ok=True)
-        lock = (root / LOCK_FILENAME).open("a")
+        lock = os.open(root, os.O_RDONLY)  # the folder itself: there is no lock file to delete
     except OSError as exc:
         raise LaunchRefusedError(f"{root} may not be written to: {exc}") from exc
-    with lock:
+    try:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
@@ -953,6 +968,8 @@ def _only_launcher(root: Path) -> Iterator[None]:
                 f"another launcher is at work in {root}. Members run one after another"
             ) from exc
         yield
+    finally:
+        os.close(lock)
 
 
 def _refuse_what_cannot_be_kept(store: Any, which: Block) -> None:
@@ -1031,7 +1048,9 @@ def record_pilot(repo: Path) -> tuple[float, float]:
     if file.fault:
         raise LaunchRefusedError(file.fault)
     evidence = (file.content or launch_evidence_template()) | {"pilot": rows}
-    path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    unfinished = path.with_name(path.name + ".unfinished")
+    unfinished.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    os.replace(unfinished, path)
     return projection(rows)
 
 
@@ -1053,12 +1072,26 @@ def assemble(repo: Path, directory: Path | None = None) -> Path:
             f"the library block of {size} members is not complete, so there is no library"
         )
     tables = {MAIN_BLOCK: members}
+    before = _mapping(_json(directory / LIBRARY_MANIFEST).content.get("blocks"))
     for which in BLOCKS:
         if which.name == MAIN_BLOCK:
             continue
-        table = _finished(_store(repo, which), which, block_indices(which))
-        if table is not None:
+        store, wanted = _store(repo, which), block_indices(which)
+        held = sum(store.load(which, index) is not None for index in wanted)
+        if 0 < held < len(wanted):
+            raise LaunchRefusedError(
+                f"the block {which.name!r} lacks {len(wanted) - held} of {len(wanted)} "
+                "members. Finish it first: without it the library would say nothing of it"
+            )
+        if held:
+            table = _finished(store, which, wanted)
+            assert table is not None
             tables[which.name] = table
+        elif which.name in before:
+            raise LaunchRefusedError(
+                f"the block {which.name!r} is in the library in {directory}, and its members are "
+                "gone. It is not taken out of the library"
+            )
     chainage = np.asarray(main_store.terrain.chainage_m)[main_store.terrain.river_mask]
     length = float(chainage.max())
     n_bins = tables[MAIN_BLOCK].max_depth_bins_m.shape[1]

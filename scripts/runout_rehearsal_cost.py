@@ -28,6 +28,17 @@ STOP_CORE_HOURS, STOP_BYTES = 40.0, 512 * 1024**2
 USD_PER_CORE_HOUR = 0.3264 / 8
 """m7g.2xlarge, as `infra/jobs/runout-ensemble-v2.yaml` has it. One rented core is taken to be as
 fast as one of this laptop, which was not measured."""
+QUIET = 1.5
+"""How much faster a quiet machine may be. From `reports/runout/CELL_SIZE.md`; the minutes of the
+rehearsal itself differ by 1.13 (median), against a least busy minute that may have been busy."""
+ANOTHER_VALLEY = 1.25
+"""Added to the high end, for another valley and machine. A judgement: nothing here measures it."""
+AT_15_M_HOURS = (32 * 6.0, 32 * 6.3, 32 * 9.0)
+"""The paired block of 32 at 15 m, which a main grid of 30 m needs. From `CELL_SIZE.md`."""
+ONE_PROCESS = 0.74
+"""Share of a processor that one member had, cost over wall time of all members together."""
+WAITING, SLOWER = 1.44, 3.0
+"""Assumed in `infra/jobs/runout-ensemble-v2.yaml` for the dear end of a rented machine."""
 DRAWS = 4000
 CFL = 0.45
 
@@ -130,7 +141,20 @@ def report(measured: dict[str, Any]) -> dict[str, Any]:
             if np.linalg.matrix_rank(x[pick]) < 3:
                 continue
             drawn.append(
-                total(y, pick, float(np.exp(np.log(rng.choice(ratio, len(ratio))).mean())), weight)
+                # four pairs do not show their own spread, so the ratio is drawn from Student's t
+                total(
+                    y,
+                    pick,
+                    float(
+                        np.exp(
+                            np.log(ratio).mean()
+                            + rng.standard_t(len(ratio) - 1)
+                            * np.log(ratio).std(ddof=1)
+                            / np.sqrt(len(ratio))
+                        )
+                    ),
+                    weight,
+                )
             )
         out[what] = {
             k: [round(float(v), 1) for v in
@@ -140,6 +164,17 @@ def report(measured: dict[str, Any]) -> dict[str, Any]:
         }  # fmt: skip
     line, *_ = np.linalg.lstsq(x, cost, rcond=None)
     slow = [r["yardstick_s"] / measured["yardstick_least_s"] for r in plain if r["yardstick_s"]]
+    plan = {
+        k: [low / QUIET, mid, high * ANOTHER_VALLEY]
+        for k, (low, mid, high) in out["core_hours"].items()
+    }
+    plan["all_30_and_15_m_pairs"] = [
+        a + b for a, b in zip(
+            plan["all_30_same_size"],
+            (AT_15_M_HOURS[0] / QUIET, AT_15_M_HOURS[1], AT_15_M_HOURS[2]),
+            strict=True,
+        )
+    ]  # fmt: skip
     return {
         "members_measured": {"60": len(coarse), "30": len(fine)},
         "runs_added_up": len(wanted),
@@ -154,8 +189,17 @@ def report(measured: dict[str, Any]) -> dict[str, Any]:
             round(min(slow), 2), round(statistics.median(slow), 2),
                                               round(max(slow), 2)],
         "low_central_high": out,
-        "usd_if_every_processor_is_busy": {
-            k: [round(h * USD_PER_CORE_HOUR, 2) for h in v] for k, v in out["core_hours"].items()
+        "to_plan_with": {
+            k: {
+                "core_hours": [round(v) for v in h],
+                "days_of_one_process": [round(v / ONE_PROCESS / 24.0, 1) for v in h],
+                "usd": [
+                    round(h[0] * USD_PER_CORE_HOUR, 1),
+                    round(h[1] * USD_PER_CORE_HOUR, 1),
+                    round(h[2] * USD_PER_CORE_HOUR * WAITING * SLOWER, 1),
+                ],
+            }
+            for k, h in plan.items()
         },
         "stops": {"core_hours": STOP_CORE_HOURS, "megabytes": STOP_BYTES / 1024**2},
     }  # fmt: skip

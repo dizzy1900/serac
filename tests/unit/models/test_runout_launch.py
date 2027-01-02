@@ -1495,3 +1495,129 @@ def test_the_finished_pilot_becomes_the_evidence(
     entries = table(LIBRARY_SEED, list(range(8))).release_entry_m
     assert [r["release_entry_m"] for r in written["pilot"]] == pytest.approx(entries.tolist())
     assert (hours, size) == projection(written["pilot"])
+
+
+# -- what a second agent got past ----------------------------------------------------------------
+
+
+def _edit_run(store: MemberStore, **changes: Any) -> Path:
+    path = store.root / "library" / "library-0000" / "run.json"
+    path.write_text(json.dumps(_run_json(store) | changes), encoding="utf-8")
+    return path
+
+
+def test_a_changed_cost_of_a_stored_member_is_refused(slope_store: MemberStore) -> None:
+    """The budget is counted from it."""
+    _slope_member(slope_store)
+    path = _edit_run(slope_store, core_s=0.001)
+    with pytest.raises(ChangedMemberError, match=r"run\.json"):
+        _slope_member(slope_store)
+    with pytest.raises(LaunchRefusedError, match="changed since it was stored"):
+        launcher._core_s(path)
+
+
+@pytest.mark.parametrize("spent", [-1.0e12, 0.0])
+def test_a_member_that_cost_nothing_stops_the_ensemble(tmp_path: Path, spent: float) -> None:
+    path = tmp_path / "library" / "library-0000" / "run.json"
+    _write(path, {"core_s": spent})
+    with pytest.raises(LaunchRefusedError, match="does not say how long"):
+        launcher._core_s(path)
+
+
+def test_finished_members_of_other_code_are_refused_and_kept(slope_store: MemberStore) -> None:
+    """They were deleted without a word, and run again."""
+    _slope_member(slope_store)
+    path = _edit_run(slope_store, recording={"source": "0" * 64})
+    with pytest.raises(LaunchRefusedError, match="by other code"):
+        launcher._refuse_members_of_another_bed(slope_store, block("library"))
+    path.write_text("{", encoding="utf-8")
+    with pytest.raises(LaunchRefusedError, match="cannot be read"):
+        launcher._refuse_members_of_another_bed(slope_store, block("library"))
+    assert path.exists() and (path.parent / "outcome.parquet").exists()
+
+
+def test_the_lock_holds_although_somebody_empties_the_folder(tmp_path: Path) -> None:
+    with launcher._only_launcher(tmp_path):
+        for path in tmp_path.iterdir():
+            path.unlink()
+        with (
+            pytest.raises(LaunchRefusedError, match="another launcher"),
+            launcher._only_launcher(tmp_path),
+        ):
+            pass
+
+
+@pytest.fixture
+def finished(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, Callable[[str, int], None]]:
+    """A folder with an assembled library, and a way to take stored members away."""
+    from tests.unit.models.runout_synthetic import library, paired_blocks
+
+    from serac.domain.manifest import Provenance
+
+    made_up = library(640)
+    tables = {"library": made_up.members, **paired_blocks()}
+    gone = set[tuple[str, int]]()
+
+    class Finished:
+        """SYNTHETIC members in place of finished solver runs."""
+
+        provenance = Provenance.synthetic
+        aoi_id = made_up.manifest.aoi_id
+        ids = made_up.manifest.transect_ids
+        transects = made_up.manifest.transects
+        terrain_hash = made_up.manifest.bed_sha256
+        openings = {"side_outlet_cells": 0, "added_cells": 0}
+
+        class terrain:  # noqa: N801
+            chainage_m = np.array([[0.0, 100_000.0, 170_000.0]])
+            river_mask = np.array([[True, True, False]])
+
+        def load(self, which: Any, index: int) -> StoredMember | None:
+            if which.name not in tables or (which.name, index) in gone:
+                return None
+            rows = np.flatnonzero(tables[which.name].index == index)
+            return StoredMember(tables[which.name].take(rows), 1.0, 1, cached=True)
+
+    def away(name: str, count: int) -> None:
+        gone.update((name, int(i)) for i in tables[name].index[:count])
+
+    monkeypatch.setattr(launcher, "_store", lambda repo, which: Finished())
+    monkeypatch.setattr(launcher, "require_launch", lambda repo, block_name: None)
+    monkeypatch.setattr(launcher, "_recorded_library", lambda repo: None)
+    launcher.assemble(tmp_path, tmp_path)
+    return tmp_path, away
+
+
+@pytest.mark.parametrize("name", ["half_cfl", "verification"])
+def test_a_block_that_is_half_there_is_not_left_out_in_silence(
+    finished: tuple[Path, Callable[[str, int], None]], name: str
+) -> None:
+    """A second verification block that failed went away like this, and its verdict with it."""
+    directory, away = finished
+    before = (directory / "library.json").read_bytes()
+    away(name, 1)
+    with pytest.raises(LaunchRefusedError, match=f"{name!r} .* 1 of "):
+        launcher.assemble(directory, directory)
+    away(name, 1000)
+    with pytest.raises(LaunchRefusedError, match=f"{name!r} is in the library"):
+        launcher.assemble(directory, directory)
+    assert (directory / "library.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("how", ["hole", "other seed", "half an extension"])
+def test_a_forecast_says_that_its_members_are_not_those_of_the_design(how: str) -> None:
+    from tests.unit.models.runout_synthetic import library
+
+    from serac.models.runout.ensemble_forecast import EnsembleForecaster
+
+    good = library(640)
+    assert not any("first members" in s for s in EnsembleForecaster(good).unchecked)
+    members = library(700).members.take(np.arange(700 if how == "half an extension" else 640))
+    if how == "hole":
+        members.index[5] = 9000
+    elif how == "other seed":
+        members.seed[5] += 1
+    bad = EnsembleForecaster(dataclasses.replace(good, members=members))
+    assert any("first members" in s for s in bad.unchecked)
