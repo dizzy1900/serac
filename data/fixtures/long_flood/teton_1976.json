@@ -1,0 +1,94 @@
+{
+ "what": "The flood from the failure of Teton Dam, Idaho, 5 June 1976, as the agencies that surveyed it reported it. Copied out by hand from page images of the reports; units as printed.",
+ "provenance": "real",
+ "licence": "Public domain (works of the U.S. Government)",
+ "clock": "Local time as printed. The reports name no time zone. Idaho kept daylight time in June 1976; whether the two gauge recorders did is not said.",
+ "vertical_datum": "Mean sea level datum of 1929 (report, page 1)",
+ "sources": {
+  "ofr": "Ray and Kjelstrom (1978), USGS Open-File Report 77-765, https://pubs.usgs.gov/of/1977/0765/report.pdf",
+  "hec": "Gundlach and Thomas (1977), HEC Research Document 5, https://www.hec.usace.army.mil/publications/ResearchDocuments/RD-5.pdf",
+  "usbr": "U.S. Bureau of Reclamation, panel 'Flood travel time', https://www.usbr.gov/pn/snakeriver/dams/uppersnake/teton/4_Flood%20Travel%20Time_508.pdf"
+ },
+ "breach": "1976-06-05T11:57",
+ "arrivals": [
+  {"id": "canyon", "place": "In Teton Canyon", "mile": 2.5, "time": "1976-06-05T12:05", "estimated": true, "page": "ofr table 1"},
+  {"id": "teton", "place": "At town of Teton (secs. 24, 25, 36, T. 7 N., R. 40 E.)", "mile": 8.8, "time": "1976-06-05T12:30", "estimated": true, "page": "ofr table 1"},
+  {"id": "sugar_city", "place": "Sugar City", "mile": 12.3, "time": "1976-06-05T13:00", "estimated": true, "page": "ofr table 1", "other": "1:00 p.m. (usbr)"},
+  {"id": "rexburg", "place": "Rexburg", "mile": 15.3, "time": "1976-06-05T13:40", "estimated": true, "page": "ofr table 1", "other": "2:30 p.m. (usbr)"},
+  {"id": "henrys_fork", "place": "Henrys Fork near Rexburg gaging station", "mile": 22.6, "time": "1976-06-05T15:30", "estimated": false, "page": "ofr table 1"},
+  {"id": "menan", "place": "Menan Bridge on Snake River", "mile": 30.6, "time": "1976-06-05T18:00", "estimated": false, "page": "ofr table 1"},
+  {"id": "roberts", "place": "Roberts", "mile": 43.1, "time": "1976-06-05T21:00", "estimated": false, "page": "ofr table 1", "other": "early morning hours of June 6: Roberts is flooded (usbr)"},
+  {"id": "idaho_falls", "place": "At U.S. Highway 91 bridge at Idaho Falls", "mile": 63.0, "time": "1976-06-06T01:00", "estimated": false, "page": "ofr table 1"},
+  {"id": "shelley", "place": "Snake River near Shelley gaging station", "mile": 71.2, "time": "1976-06-06T02:00", "estimated": false, "page": "ofr table 1"},
+  {"id": "blackfoot", "place": "Snake River near Blackfoot gaging station", "mile": 112.1, "time": "1976-06-06T10:00", "estimated": false, "page": "ofr table 1"},
+  {"id": "american_falls", "place": "American Falls Reservoir gaging station", "mile": 155.9, "time": "1976-06-07T00:30", "estimated": false, "page": "ofr table 1"}
+ ],
+ "peaks": [
+  {"id": "canyon", "mile": 2.5, "ft3_s": 2300000, "from": "1976-06-05T12:30", "to": "1976-06-05T13:30", "how": "indirect measurement; 'peak probably occurred between'"},
+  {"id": "teton", "mile": 8.8, "ft3_s": 1060000, "from": "1976-06-05T13:00", "to": "1976-06-05T14:00", "how": "indirect measurement; 'peak probably occurred between'"},
+  {"id": "above_idaho_falls", "mile": 55.7, "ft3_s": 90500, "from": "1976-06-06T18:00", "to": "1976-06-06T18:00", "how": "indirect measurement, sec. 13, T. 3 N., R. 37 E."},
+  {"id": "shelley", "mile": 71.2, "ft3_s": 67300, "from": "1976-06-06T23:00", "to": "1976-06-06T23:00", "how": "gaging station"},
+  {"id": "blackfoot", "mile": 112.1, "ft3_s": 53500, "from": "1976-06-07T21:00", "to": "1976-06-07T21:00", "how": "gaging station"}
+ ],
+ "gauge_note": "ofr table 3: time, gage height in ft, discharge in ft3/s. The table prints midnight as '12:00 p.m.' and, for Blackfoot on June 7, noon as '12:00 a.m.'; the order of the rows shows which is which.",
+ "gauges": {
+  "shelley": [
+   ["1976-06-05T12:15", 8.58, 11700], ["1976-06-05T16:00", 8.79, 12500], ["1976-06-06T00:00", 8.62, 11900],
+   ["1976-06-06T01:30", 8.84, 12700], ["1976-06-06T02:15", 9.10, 13600], ["1976-06-06T03:15", 9.78, 16400],
+   ["1976-06-06T05:30", 11.68, 24700], ["1976-06-06T06:30", 12.82, 30300], ["1976-06-06T08:00", 13.77, 35300],
+   ["1976-06-06T10:30", 15.09, 42600], ["1976-06-06T12:15", 16.29, 49600], ["1976-06-06T14:30", 17.38, 56400],
+   ["1976-06-06T16:00", 17.90, 59600], ["1976-06-06T16:30", 18.64, 64200], ["1976-06-06T17:30", 18.29, 62000],
+   ["1976-06-06T19:45", 18.67, 64400], ["1976-06-06T23:00", 19.12, 67300], ["1976-06-07T00:00", 19.03, 66700],
+   ["1976-06-07T06:45", 17.98, 60100], ["1976-06-07T10:30", 17.08, 54500], ["1976-06-07T15:30", 15.56, 45300],
+   ["1976-06-07T20:00", 14.21, 37700], ["1976-06-08T00:00", 13.23, 32400]
+  ],
+  "blackfoot": [
+   ["1976-06-05T15:00", 6.37, 8030], ["1976-06-06T00:00", 6.41, 8140], ["1976-06-06T07:30", 6.39, 8080],
+   ["1976-06-06T09:30", 6.51, 8400], ["1976-06-06T10:30", 6.73, 8970], ["1976-06-06T11:30", 7.15, 10100],
+   ["1976-06-06T14:30", 8.77, 15100], ["1976-06-06T17:30", 9.79, 18800], ["1976-06-06T23:00", 11.36, 25300],
+   ["1976-06-07T00:00", 11.62, 26600], ["1976-06-07T04:00", 12.38, 30800], ["1976-06-07T08:00", 13.47, 37800],
+   ["1976-06-07T12:00", 14.51, 45600], ["1976-06-07T16:05", 15.18, 51200], ["1976-06-07T19:45", 15.32, 52400],
+   ["1976-06-07T21:00", 15.44, 53500], ["1976-06-08T00:00", 15.34, 52600]
+  ]
+ },
+ "reservoir": {
+  "note": "ofr table 7: stage in ft; acre-ft through the breach since the row before. ofr page 1: 251,700 acre-ft held, about 240,000 drained in 8 hours.",
+  "stages": [["1976-06-05T11:57", 5301.7, 0], ["1976-06-05T14:00", 5217.0, 131000], ["1976-06-05T14:20", 5179.0, 42300],
+   ["1976-06-05T15:55", 5110.0, 53700], ["1976-06-05T17:00", 5085.0, 12100], ["1976-06-05T20:00", 5080.0, 2000]],
+  "drained_acre_ft": 240000
+ },
+ "hec_hydrograph": {
+  "note": "hec plate 6, the dashed curve: outflow at the dam that HEC computed from the observed reservoir stages. Read from the plate by eye to about 30,000 ft3/s and 3 minutes.",
+  "points": [["11:57", 0], ["12:05", 150000], ["12:15", 310000], ["12:35", 230000], ["13:00", 400000], ["13:10", 700000],
+   ["13:20", 900000], ["13:38", 1390000], ["13:55", 1810000], ["14:10", 1630000], ["14:20", 1400000], ["14:30", 800000],
+   ["14:45", 520000], ["15:00", 420000], ["15:30", 310000], ["15:55", 210000], ["16:20", 140000], ["17:00", 90000],
+   ["18:00", 20000], ["20:00", 0]]
+ },
+ "cross_sections": {
+  "note": "ofr table 9. Marks are the starred maximum water levels at the two ends, ft; n is Manning's coefficient as the survey estimated it; ground is the median surveyed height, ft. Ends are by quarter of a section of the Public Land Survey (township N, range E, section, quarter). Sections 4, 5, 10, 11 and 17 lie on other streams than the path; 18 is not in the report; 12 could not be placed: no line between the sections it names has its length.",
+  "rows": [
+   {"no": 1, "mile": 0.9, "n": 0.032, "marks": [5107, 5114], "width_ft": 1138, "ground": 5036, "at": [[7, 42, 30, "SW"]]},
+   {"no": 2, "mile": 2.5, "n": 0.035, "marks": [5061, 5063], "width_ft": 1000, "ground": 5007, "at": [[7, 41, 24, "NW"]]},
+   {"no": 3, "mile": 4.5, "n": 0.035, "marks": [5033, 5033], "width_ft": 1680, "ground": 4983, "at": [[7, 41, 15, "mid"]]},
+   {"no": 6, "mile": 6.5, "n": 0.032, "marks": [4979, 4971], "width_ft": 16264, "ground": 4966, "at": [[7, 41, 28, "mid"], [7, 41, 8, "SW"]]},
+   {"no": 7, "mile": 8.5, "n": 0.030, "marks": [4950, 4948], "width_ft": 13870, "ground": 4942, "at": [[7, 41, 31, "mid"], [7, 40, 13, "SE"]]},
+   {"no": 8, "mile": 9.2, "n": 0.030, "marks": [4941, 4933], "width_ft": 15365, "ground": 4931, "at": [[7, 40, 36, "SW"], [7, 40, 23, "NW"]]},
+   {"no": 9, "mile": 11.3, "n": 0.035, "marks": [4907, 4903], "width_ft": 23304, "ground": 4901, "at": [[6, 40, 11, "mid"], [7, 40, 29, "NW"]]},
+   {"no": 12, "mile": 16.4, "n": 0.037, "marks": [4875, 4839], "width_ft": 33687, "ground": 4854, "at": null},
+   {"no": 13, "mile": 19.6, "n": 0.040, "marks": [4852, 4830], "width_ft": 26963, "ground": 4834, "at": [[6, 39, 36, "SW"], [6, 39, 20, "NE"]]},
+   {"no": 14, "mile": 22.6, "n": 0.042, "marks": [4826, 4825], "width_ft": 19710, "ground": 4817, "at": [[5, 39, 8, "SE"], [6, 38, 25, "NW"]], "changed": "the report says R. 39 E. for both ends; with R. 38 E. for the second the length and the ground agree"},
+   {"no": 15, "mile": 23.9, "n": 0.045, "marks": [4824, 4826], "width_ft": 18874, "ground": 4812, "at": [[5, 39, 8, "SE"], [5, 38, 2, "mid"]], "changed": "as for 14"},
+   {"no": 16, "mile": 25.1, "n": 0.045, "marks": [4825, 4825], "width_ft": 12408, "ground": 4813, "at": [[5, 39, 18, "mid"], [5, 38, 14, "NE"]]},
+   {"no": 19, "mile": 26.9, "n": 0.047, "marks": [4816, 4816], "width_ft": 5328, "ground": 4806, "at": [[5, 38, 26, "NE"], [5, 38, 23, "NW"]]},
+   {"no": 20, "mile": 32.6, "n": 0.040, "marks": [4780, 4780], "width_ft": 17301, "ground": 4775, "at": [[5, 37, 36, "NE"], [5, 37, 14, "mid"]]},
+   {"no": 21, "mile": 38.9, "n": 0.037, "marks": [4774, 4774], "width_ft": 15052, "ground": 4767, "at": [[4, 37, 14, "NE"], [4, 37, 16, "mid"]]},
+   {"no": 22, "mile": 44.6, "n": 0.035, "marks": [4763, 4763], "width_ft": 4400, "ground": 4758, "at": [[4, 37, 36, "SW"]]},
+   {"no": 23, "mile": 47.2, "n": 0.033, "marks": [4747, 4747], "width_ft": 3295, "ground": 4735, "at": [[3, 37, 13, "mid"]]},
+   {"no": 24, "mile": 56.4, "n": 0.040, "marks": [4681, 4683], "width_ft": 432, "ground": 4662, "at": "Pancheri Street bridge"},
+   {"no": 25, "mile": 60.8, "n": 0.035, "marks": [4641, 4641], "width_ft": 650, "ground": 4628, "at": "Highway 26 bridge"},
+   {"no": 26, "mile": 64.2, "n": 0.035, "marks": [4618, 4618], "width_ft": 535, "ground": 4605, "at": "Shelley gauge"}
+  ]
+ },
+ "river_before_the_flood_ft3_s": {"shelley": 11700, "blackfoot": 8100, "henrys_fork_near_rexburg": 3460, "snake_above_henrys_fork": 5600,
+  "note": "ofr table 2 and page 11; the Snake above the confluence from hec page A-2"}
+}
