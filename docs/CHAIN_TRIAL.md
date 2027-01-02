@@ -50,6 +50,8 @@ Its supervisors end with it, so nothing listens from then on, and `feed.log`, `d
 .venv/bin/serac stream trial --out OUT_DIR --resume
 ```
 
+`SERAC_REDIS_URL` has to name the Redis of the trial, as at the start; on another one it is refused.
+
 Everything the judgement needs was added to files of the folder as it was read, each line with its number on the bus, so the new run reads on from there and neither loses nor doubles a record. A kill whose time passed meanwhile is not made up for. **Such a trial is not passed** (rule 10); the report says for how long nobody watched, and judges the rest as far as it was seen. A trial whose end has passed can be gone on with, too: then nothing is started, and only the report is written. A step of the program that took more than a minute is listed as unwatched, as well.
 
 ## What is measured and not judged
@@ -65,9 +67,9 @@ The [feed's trial](UNATTENDED_FEED.md) has seven. What this program can do with 
 | 1 | everything dies at once | not made. The death of the trial's program comes nearest: all of its programs end |
 | 2 | the feed alone is killed | judged: it is one of the four kills, at real servers too |
 | 3 | the feed hangs | with made-up servers: `feed-hangs` |
-| 4 | the bus is gone for a while | with made-up servers: `bus-gone`, a bus that does not answer. One that has lost its data was not tried |
+| 4 | the bus is gone for a while | with made-up servers: `bus-gone`, a bus that does not answer. One that has lost its data was tried by hand in the [rehearsal](CHAIN_REHEARSAL.md) |
 | 5 | a full disk | not made |
-| 6 | the line is lost | with made-up servers: `line-lost`, a server that sends nothing. A connection that breaks was not tried |
+| 6 | the line is lost | with made-up servers: `line-lost`, a server that sends nothing. A connection that breaks was tried by hand in the rehearsal |
 | 7 | the clock jumps | not made |
 
 Made-up disturbances are asked for in `tests/unit/streaming/trial_program.py` (`MADE_UP_DISTURB`).

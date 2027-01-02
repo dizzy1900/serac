@@ -19,6 +19,7 @@ import bisect
 import contextlib
 import csv
 import fcntl
+import hashlib
 import json
 import math
 import os
@@ -44,6 +45,8 @@ from serac.streaming.supervisor import read_note
 KILLS = ("feed", "detector", "cap", "question")
 MEASUREMENT_ENDS = datetime(2027, 1, 7, 19, 12, tzinfo=UTC)
 """Until then the week's measurement holds the one connection for each server."""
+LOCKS = Path("/tmp")
+"""Not the folder for temporary files: that one depends on how a shell was started."""
 LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
 
 # The rules of docs/CHAIN_TRIAL.md, in seconds.
@@ -969,6 +972,26 @@ def _hold(out: Path, wait_s: float) -> IO[Any]:
     return mine
 
 
+def _hold_bus(bus_name: str) -> IO[Any]:
+    """The lock of the bus on this computer. Two trials that start within some seconds both find
+    the bus empty. Then two detectors share the signal, and neither trial is worth anything."""
+    host, colon, rest = bus_name.rpartition(":")
+    if colon and (host.strip("[]") in LOOPBACK or host.startswith("127.")):
+        host = "127.0.0.1"
+    name = hashlib.blake2b(f"{host}{colon}{rest}".encode(), digest_size=8).hexdigest()
+    path = LOCKS / f"serac-trial-{os.getuid()}-{name}.lock"
+    try:
+        mine = path.open("a")
+    except OSError as exc:
+        raise RefusedError(f"cannot tell whether another trial runs on {bus_name}: {exc}") from exc
+    try:
+        fcntl.flock(mine, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        mine.close()
+        raise RefusedError(f"another trial runs on the bus {bus_name}") from exc
+    return mine
+
+
 def _write_now(path: Path) -> None:
     """When this program last looked, for the run that may have to go on after it."""
     new = path.with_name(path.name + ".new")
@@ -984,18 +1007,53 @@ def run(
     say: Callable[[str], None],
     *,
     servers: str = "",
+    bus_name: str = "",
     resume: bool = False,
     disturbances: Sequence[Disturbance] = (),
 ) -> Report:
+    """`_run`, as the only trial on this bus of this computer."""
+    with _hold_bus(bus_name) if bus_name else contextlib.nullcontext():
+        return _run(
+            plan,
+            out,
+            commands,
+            bus,
+            say,
+            servers=servers,
+            bus_name=bus_name,
+            resume=resume,
+            disturbances=disturbances,
+        )
+
+
+def _run(
+    plan: TrialPlan,
+    out: Path,
+    commands: Commands,
+    bus: MessageBus,
+    say: Callable[[str], None],
+    *,
+    servers: str,
+    bus_name: str,
+    resume: bool,
+    disturbances: Sequence[Disturbance],
+) -> Report:
     """Run the whole trial and write `report.md` into `out`. Every program it started is ended,
     also if it fails itself. `out` has to be a new or empty folder, or with `resume` the folder of
-    a trial whose program died: then `plan` is the one of `plan.json`."""
+    a trial whose program died: then `plan` is the one of `plan.json`. `bus_name` is written down,
+    and a trial is not gone on with on another bus, which may be somebody else's."""
     used = (topics.LIFE, topics.WAVEFORMS, topics.DETECTIONS, topics.ALERTS)
     if resume:
         if not (out / "plan.json").exists():
             raise RefusedError(f"there is no trial in {out}")
         if (out / "report.md").exists():
             raise RefusedError(f"the trial in {out} has ended; its report is there")
+        begun_on = json.loads((out / "plan.json").read_text(encoding="utf-8")).get("bus", "")
+        if begun_on != bus_name:
+            raise RefusedError(
+                f"the trial in {out} was begun on the bus {begun_on or '(not written down)'}, and "
+                f"this is {bus_name or '(without a name)'}: set SERAC_REDIS_URL as it was"
+            )
     else:
         out.mkdir(parents=True, exist_ok=True)
         if any(out.iterdir()):
@@ -1033,7 +1091,12 @@ def run(
         (out / "plan.json").write_text(
             json.dumps(
                 asdict(plan)
-                | {"servers": servers, "started": started.isoformat(), "kills": plan.kills()},
+                | {
+                    "servers": servers,
+                    "bus": bus_name,
+                    "started": started.isoformat(),
+                    "kills": plan.kills(),
+                },
                 indent=2,
             ),
             encoding="utf-8",

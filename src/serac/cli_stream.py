@@ -21,10 +21,10 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 import typer
 
@@ -239,7 +239,9 @@ def stop_in_order(*, with_parent: bool) -> None:
 
 
 def ending_in_order() -> None:
-    """The feed has begun to end, and nothing may disturb it now."""
+    """The feed has begun to end, and nothing may disturb it now: also not a stop that comes while
+    it ends for another reason. Whoever told it to stop kills it if it does not end."""
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     signal.setitimer(signal.ITIMER_REAL, 0)
 
 
@@ -427,6 +429,19 @@ def _obstacle(state: Path, bus: str) -> str | None:
     return _bus_obstacle(bus)
 
 
+def _bus_name() -> str:
+    """Host, port and number of the Redis, or its socket: without a user or a password."""
+    import redis
+
+    try:  # this connects to nothing
+        client = redis.Redis.from_url(get_settings().serac_redis_url)
+    except ValueError as exc:
+        raise typer.BadParameter(f"SERAC_REDIS_URL: {exc}") from exc
+    found = client.connection_pool.connection_kwargs
+    where = found.get("path") or f"{found.get('host', 'localhost')}:{found.get('port', 6379)}"
+    return f"{where}/{found.get('db', 0)}"
+
+
 def _bus_obstacle(bus: str) -> str | None:
     if bus == "redis":
         import redis
@@ -436,9 +451,27 @@ def _bus_obstacle(bus: str) -> str | None:
                 get_settings().serac_redis_url, socket_timeout=5, socket_connect_timeout=5
             )
             with contextlib.closing(client):
-                client.ping()
+                try:
+                    client.ping()
+                except redis.ResponseError as exc:  # as when it cannot write on its disk
+                    return f"the bus answers with an error: {exc}"
+                try:
+                    return _refuses(client.info("memory"))
+                except redis.ResponseError:
+                    return None  # it answers and may not be asked this: the stage will find out
         except redis.RedisError as exc:
             return f"the bus does not answer: {type(exc).__name__}"
+    return None
+
+
+def _refuses(memory: Mapping[str, Any]) -> str | None:
+    """Why a Redis that answers would take no message, by what it says of itself, or None. A
+    program that is started on one ends at once, and each time the next start waits longer."""
+    limit = int(memory.get("maxmemory", 0))
+    counted = int(memory.get("used_memory", 0)) - int(memory.get("mem_not_counted_for_evict", 0))
+    policy = str(memory.get("maxmemory_policy"))  # volatile: serac's messages never expire
+    if limit and counted > limit and policy.startswith(("noeviction", "volatile-")):
+        return f"the bus is full: its limit is {limit / 1e6:.0f} MB"
     return None
 
 
@@ -1135,6 +1168,7 @@ def _run_trial(
             bus,
             say,
             servers=servers,
+            bus_name=_bus_name(),
             resume=resume,
             disturbances=disturbances,
         )

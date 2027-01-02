@@ -20,6 +20,7 @@ from serac.streaming.detector_stub import (
     DETECTOR_VERSION,
     DetectorStub,
     DetectorStubConfig,
+    DetectorStubError,
 )
 from serac.streaming.replay_source import FixtureReplaySource, fixture_dir_for
 
@@ -52,6 +53,8 @@ def compute_golden(
     detector = DetectorStub(config or DetectorStubConfig())
     for chunk in source.chunks(chunk_seconds=chunk_seconds):
         detector.evaluate(chunk)
+    if len(detector.history) == detector.history.maxlen:
+        raise DetectorStubError(f"{event_id}: more ratios than the stub keeps; the first are gone")
     samples = [
         {
             "sncl": h.sncl,

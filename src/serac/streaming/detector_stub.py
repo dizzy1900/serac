@@ -31,6 +31,7 @@ from __future__ import annotations
 import logging
 import math
 from bisect import bisect_left
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -65,6 +66,8 @@ FIRED_KEPT = 1000
 """Of each stream, so many times of detections are kept."""
 ANSWERS_KEPT = 1000
 """Messages on which the stub fired, whose answer it gives again if they are handled again."""
+HISTORY_KEPT = 10_000
+"""Of all streams together. Each takes some 400 bytes, and twelve streams make 180,000 a day."""
 GIVEN_UP_LOOK = 10_000
 PENDING_AT_MOST = 1000
 LOG_EVERY = 100
@@ -541,7 +544,8 @@ class DetectorStub(Stage):
         """By replay run, stream and sampling rate."""
         self._fired: dict[tuple[str | None, str], list[datetime]] = {}
         """By replay run and stream, the ends of the windows that fired, in order of time."""
-        self.history: list[RatioSample] = []
+        self.history: deque[RatioSample] = deque(maxlen=HISTORY_KEPT)
+        """The last ratios, oldest first. Only the golden test and a person who looks use them."""
         self.detections = 0
         self.chunks_seen = 0
         self.gap_resets = 0
