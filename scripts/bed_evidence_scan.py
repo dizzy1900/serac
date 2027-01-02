@@ -136,6 +136,32 @@ def river_line(repo: Path) -> tuple[Any, F64]:
     return frame, np.column_stack([np.interp(at, along, p[:, 0]), np.interp(at, along, p[:, 1])])
 
 
+def record(repo: Path, file: Path, made_from: str) -> None:
+    """A ledger row for a file that this script made out of a scan: nothing lies there without."""
+    from serac.adapters.storage.manifest_ledger import JsonlManifestLedger, sha256_of_file
+    from serac.domain.manifest import DataSource, ManifestEntry, ManifestStatus, Provenance
+
+    JsonlManifestLedger(repo / "data/manifest.jsonl").append(
+        ManifestEntry(
+            source=DataSource.serac_artefact,
+            product_id=f"bed_evidence/scan/{file.name.removesuffix('.npz')}",
+            product_level="8 m cells or points near the river, made from a ground scan",
+            aoi_id=rules.AOI,
+            path=file.relative_to(repo).as_posix(),
+            params={"made_from_sha256": made_from},
+            sha256=sha256_of_file(file),
+            size_bytes=file.stat().st_size,
+            retrieved_at=datetime.now(tz=UTC),
+            licence=LICENCE,
+            licence_source_url=PAGE,
+            provenance=Provenance.derived,
+            status=ManifestStatus.fetched,
+            adapter=ADAPTER,
+            adapter_version=ADAPTER_VERSION,
+        )
+    )
+
+
 def stage_fetch(args: argparse.Namespace) -> None:
     from serac.adapters.storage.manifest_ledger import JsonlManifestLedger
     from serac.domain.manifest import (
@@ -161,6 +187,7 @@ def stage_fetch(args: argparse.Namespace) -> None:
             raise SystemExit("stopped: less than 7 GB free on this disk")
         url = f"{BASE}/{name}.laz"
         body = download(url, FILES[name])
+        digest = hashlib.sha256(body).hexdigest()
         ledger.append(
             ManifestEntry(
                 source=DataSource.source_document,
@@ -169,7 +196,7 @@ def stage_fetch(args: argparse.Namespace) -> None:
                 aoi_id=rules.AOI,
                 path=f"{rules.RAW}/scan/{name}.laz",
                 url=url,
-                sha256=hashlib.sha256(body).hexdigest(),
+                sha256=digest,
                 size_bytes=len(body),
                 retrieved_at=datetime.now(tz=UTC),
                 licence=LICENCE,
@@ -190,9 +217,11 @@ def stage_fetch(args: argparse.Namespace) -> None:
         del body
         near = np.concatenate(kept)
         np.savez_compressed(folder / f"{name}.cells.npz", **cells)
+        record(repo, folder / f"{name}.cells.npz", digest)
         if len(near) <= NEAR_MOST:
             whole = np.round(near * 4000.0).astype(np.int64)
             np.savez_compressed(folder / f"{name}.near.npz", xyz_quarter_mm=whole)
+            record(repo, folder / f"{name}.near.npz", digest)
         print(name, cells["points"], "points;", int(np.isfinite(cells["z"]).sum()), "cells;",
               len(near), "points within 150 m of the line", flush=True)  # fmt: skip
 

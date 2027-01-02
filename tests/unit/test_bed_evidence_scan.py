@@ -93,7 +93,9 @@ def test_fetch_keeps_cells_and_a_row_but_not_the_file(
     monkeypatch.setattr(scan.shutil, "disk_usage", lambda p: argparse.Namespace(free=8_000_000_000))
     scan.stage_fetch(args)
     rows = [json.loads(v) for v in (tmp_path / "data/manifest.jsonl").read_text().splitlines()]
-    assert len(rows) == 1 and rows[0]["retention"] == "transient" and rows[0]["size_bytes"] == 9
+    assert [r["provenance"] for r in rows] == ["real", "derived", "derived"]
+    assert all(r["params"]["made_from_sha256"] == rows[0]["sha256"] for r in rows[1:])
+    assert rows[0]["retention"] == "transient" and rows[0]["size_bytes"] == 9
     assert "Not Provided" in rows[0]["licence"]
     folder = tmp_path / "data/raw/bed_evidence/scan"
     assert sorted(p.name for p in folder.iterdir()) == ["made_up.cells.npz", "made_up.near.npz"]
@@ -107,7 +109,7 @@ def test_fetch_keeps_cells_and_a_row_but_not_the_file(
     assert held.unit == "made_up" and held.day is None
     assert np.array_equal(held.z, straight.z, equal_nan=True)
     scan.stage_fetch(args)  # held already: nothing is asked for again
-    assert len((tmp_path / "data/manifest.jsonl").read_text().splitlines()) == 1
+    assert len((tmp_path / "data/manifest.jsonl").read_text().splitlines()) == 3
 
 
 @pytest.mark.parametrize(
