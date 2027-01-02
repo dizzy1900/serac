@@ -94,3 +94,19 @@ def test_the_estimate_multiplies_the_growth_after_the_first_half_hour(
     assert f"| 100 | {100 * four_days / 1e6:.0f} |" in table.split("`records.csv`")[1]
     with pytest.raises(SystemExit, match="not enough"):
         measure.table(path, 179)
+
+
+def test_the_table_of_the_harms_tells_before_from_again(
+    measure: ModuleType, tmp_path: Path
+) -> None:
+    path = tmp_path / "harms.csv"
+    said = [(51, "listening"), (111, "listening"), (295, "nobody_is_listening"), (591, "listening")]
+    path.write_text(
+        "harm,ended_s,answer_s,condition\n"
+        + "".join(f"cut,420,{at},{condition}\n" for at, condition in said)
+        + "emptied,2,35,partly_blind\n",
+        encoding="utf-8",
+    )
+    table = measure.harms(path)
+    assert "| cut | 420 | 111 | 295 | 591 |" in table
+    assert "| emptied | 2 | none | 35 | none |" in table
