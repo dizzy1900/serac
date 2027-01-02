@@ -122,13 +122,14 @@ def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
         'stations. "Order" is what the three meshes give at the last station; "left" is how '
         "far the arrival on an endless mesh would then be from the fine one. A dash for the order "
         'means that the change was below 0.05 % (then "left" is that change) or that the three '
-        'did not close in on a value (then "left" is "no order"). The last column is '
-        "condition 2 of the plan's section 5 by its letter: moves below 1 %, and an order that "
-        "leaves less than 2 %, at every station.",
+        'did not close in on a value (then "left" is "no order"). "All three within" is the '
+        "largest distance between any two of the three meshes at the three stations from 2,700 m "
+        "on. The last column is condition 2 of the plan's section 5 by its letter: moves below "
+        "1 %, and an order that leaves less than 2 %, at every station.",
         "",
         "| Valley | Form | Cells across, m | Coarse | Middle | Fine | Moves, % | Order | Left, % "
-        "| Mass error | Clipped, m3 | Touched a side | Condition 2 |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| All three within, % | Mass error | Clipped, m3 | Touched a side | Condition 2 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     verdicts: dict[tuple[str, str], bool] = {}
     for (valley, form), runs in sorted(r.reference.items()):
@@ -145,12 +146,17 @@ def own_meshes(r: Record) -> tuple[list[str], dict[tuple[str, str], bool]]:
         met = max(moves) < 0.01 and all(not math.isnan(v) and abs(v) < 0.02 for v in lefts)
         verdicts[valley, form] = met
         left_text = "no order" if math.isnan(lefts[LAST]) else f"{100.0 * lefts[LAST]:+.2f}"
+        within = max(
+            (max(row[n] for row in rows) - min(row[n] for row in rows)) / rows[-1][n]
+            for n in range(1, len(r.stations))
+        )
         lines.append(
             f"| {valley} | {form} | {', '.join(f'{run["across_m"]:g}' for run in runs)} | "
             + " | ".join(", ".join(f"{v:.1f}" for v in row) for row in rows)
             + f" | {100.0 * max(moves):.2f} | "
             + ("-" if orders[LAST] is None else f"{orders[LAST]:.1f}")
-            + f" | {left_text} | {max(abs(run['mass_error']) for run in runs):.0e} | "
+            + f" | {left_text} | {100.0 * within:.2f} | "
+            f"{max(abs(run['mass_error']) for run in runs):.0e} | "
             f"{max(run['clipped_m3'] for run in runs):g} | "
             f"{'yes' if any(run['touched_a_side'] for run in runs) else 'no'} | "
             f"{'met' if met else '**not met**'} |"
@@ -262,13 +268,43 @@ def cells(r: Record) -> list[str]:
             + " | ".join(row)
             + " |"
         )
+    finest_cells = r.cells[-3:]
+    lines += [
+        "",
+        "**Where the solver's own three finest runs along the grid point.** Arrival at the last "
+        f"station at {', '.join(f'{dx:g}' for dx in finest_cells)} m, the order that the three "
+        "give, and the arrival on endlessly fine cells that this order points to, against the "
+        "reference (`ground`, fine mesh). If the solver and the second program solve the same "
+        "equations, the last column is near zero.",
+        "",
+        "| Valley | " + " | ".join(f"{dx:g} m, s" for dx in finest_cells) + " | Order "
+        "| Endless cells, s | Reference, s | Endless cells against the reference, % |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for valley in r.valleys:
+        runs = [r.solver.get((valley, 0.0, dx)) for dx in finest_cells]
+        if (valley, "ground") not in r.reference or any(run is None for run in runs):
+            continue
+        ref = r.finest(valley, "ground")[LAST]
+        times = [run["arrival_s"][MARK][LAST] for run in runs if run is not None]
+        if ref is None or any(t is None for t in times):
+            continue
+        p, left = order_of(times[0], times[1], times[2])
+        if p is None or math.isnan(left):
+            end = "| no order | | " + f"{ref:.1f} | |"
+        else:
+            limit = times[2] * (1.0 + left)
+            end = f"| {p:.1f} | {limit:.1f} | {ref:.1f} | {pct(limit, ref)} |"
+        lines.append(f"| {valley} | " + " | ".join(f"{t:.1f}" for t in times) + " " + end)
     lines += [
         "",
         "**The second program on its own meshes, with the momentum treated as the solver treats "
         "it.** Arrival at the last station against the reference (`ground`, fine mesh), per cent: "
         "as it is; with plain HLL, which lets columns drag each other where no water crosses; "
-        "and with the velocities constant in a cell as well. A diagnostic, added after the first "
-        "runs; none of these runs is called a reference.",
+        "and with the velocities constant in a cell as well, which is how `solver.py` takes "
+        "them. A diagnostic, added after the first runs; none of these runs is called a "
+        "reference. If the last column closes in on zero as the cells shrink, a scheme of the "
+        "solver's kind reaches the reference's answer from the late side.",
         "",
         "| Valley | Cells across, m | As it is | Plain HLL | Plain HLL, velocities constant |",
         "|---|---|---|---|---|",
@@ -277,7 +313,7 @@ def cells(r: Record) -> list[str]:
         if (valley, "ground") not in r.reference:
             continue
         ref = r.finest(valley, "ground")[LAST]
-        for run in r.reference[valley, "ground"][:2]:
+        for run in r.reference[valley, "ground"]:
             across = run["across_m"]
             plain = r.mixing.get((valley, across, False, False))
             flat = r.mixing.get((valley, across, False, True))

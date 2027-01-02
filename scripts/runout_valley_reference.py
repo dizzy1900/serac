@@ -566,9 +566,10 @@ def _reference_jobs() -> list[tuple[str, tuple[Any, ...]]]:
                 for cell in SQUARE_M
             ] + [
                 (
-                    f"mixing {key} ground {coarse} flat speeds",
-                    (key, "ground", coarse, 1.0, False, False, False),
+                    f"mixing {key} ground {across} flat speeds",
+                    (key, "ground", across, 1.0, False, False, False),
                 )
+                for across in ACROSS_M[key]
             ]
     cost = {name: cases.VALLEYS[args[0]].reach_m / args[2] ** 3 for name, args in jobs}
     return sorted(jobs, key=lambda job: cost[job[0]])
