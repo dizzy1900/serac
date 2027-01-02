@@ -1,6 +1,6 @@
 # The rehearsal of the trial of the chain
 
-**@@FIRST@@**
+**The chain is ready for 7 January, as far as made-up servers can show. A computer with less than 10 GB of free disk is not, and the one of this rehearsal had 4.6 to 10.**
 
 Written on 2 January 2027 by an AI agent (Claude), by the [plan](CHAIN_REHEARSAL_PLAN.md) that was committed before the first run. No person has reviewed it. No real seismic server was asked, the signal is synthetic, the detector is a stub and every message is `status: Test`. **Nothing here is a detection or a latency, and nothing says anything about 180 s.**
 
@@ -10,7 +10,7 @@ Redis 8.10.3 on one busy Mac, started for this only, with a limit of 200 MB; two
 
 | | Run | What came of it |
 |---|---|---|
-| A | The page, word for word | the faults are listed below and mended; the new page was @@A2@@ |
+| A | The page, word for word | the faults are listed below and mended; the new page was then followed again, block by block in the shell of a Mac, with made-up servers in place of the real two: its rehearsal of twenty minutes passed, and the start, the daily look, a dead program with `--resume`, a second start by mistake and the stop did what the page says |
 | B | All twelve streams at half the rate, 3 h 10 min, four kills in the last hour | **passed** by all rules of the trial ([its own report](../reports/chain_rehearsal/half_rate_3_hours_report.md)). 189 answers, 186 of them `listening`, none of them false. 12,323 records, none lost or doubled; 113 detections and 113 alerts. After each kill it was listening again within 86 s. Each of the three killed links was back after 13 to 14 s, before any question could see it dead. No program was left running |
 | C | The full rate, 21 min | no record lost or doubled, 12 detections and 12 alerts; not judged, because it was stopped by hand |
 | D | Seven harms, in trials of their own, and one of them again after a mend | below |
@@ -120,6 +120,7 @@ A fresh agent (Claude Opus) was given the plan, the changes and the rules, and t
 
 ## What is left
 
+- **Free disk.** On this computer it fell below 5 GB several times on 2 January, mostly through other projects. The week's measurement of live reception, which runs here too, stopped itself for that reason at 14:42 UTC that day, and this rehearsal, which took up to some 60 MB itself, left it as it was. The trial's feed stops only below 200 MB, but a trial of four days on a disk that full is a risk nobody should take.
 - Gap 341: a second alert after Redis lost its data. What an alert stage should remember outside Redis is a decision, and was left.
 - Gap 342: nothing checks the settings of Redis. The page asks a person to look.
 - Gap 343: what no rehearsal on this computer could show.
