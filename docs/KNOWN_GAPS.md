@@ -35,10 +35,11 @@ Then the known faults of the listening chain were mended before its first trial:
 Then it was tried to cure the slow start of 218, and measured what it does to an arrival: 294 to 296 are new, and none is closed.
 Then the solver was compared with three measured flows for the first time (`reports/runout/MEASURED_FLOWS.md`): 312 to 314 are new, and none is closed.
 Then the open laser scan of the gorge was fetched and refused by its rule: 292 is partly closed, 321 to 323 are new.
+Then the treatment of late and overlapping records was mended: 316 is partly closed, 327 and 328 are new.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 271 gaps, 38 are closed, 37 partly closed, 186 still true, and 10 cannot be checked from the repository.** Of the 233 not closed, 103 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-32 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 69 later, and 25 by nobody.
+**Of 273 gaps, 38 are closed, 38 partly closed, 187 still true, and 10 cannot be checked from the repository.** Of the 235 not closed, 103 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+32 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 71 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -335,8 +336,10 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 313 | On flattening ground a debris flow comes too early and runs too far; arrivals barely fix friction | still true | life safety | outside person |
 | 314 | The speed of a front on a dry bed with little friction is set by `dry_depth_m` | still true | result | agent, later |
 | 315 | A chain trial can pass while mostly partly blind | still true | life safety | owner, no question yet |
-| 316 | The stub empties its buffer on a late record, forgets it fired | still true | life safety | agent, later |
+| 316 | A fast clock still leaves holes; the late-record mend is tried on made-up feeds only | partly closed | life safety | agent, later |
 | 317 | Chain mends tried on made-up parts only | still true | running it | agent, later |
 | 321 | Beside mapped works no finer data can get a finding: 18 of 115 places | still true | result | owner, no question yet |
 | 322 | The copy test takes real flat ground for a copy of a 30 m model | still true | result | agent, later |
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
+| 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
+| 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |

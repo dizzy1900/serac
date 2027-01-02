@@ -94,18 +94,18 @@ As of 1 January 2027. `gh pr list` has the current state.
 
 If `main` moves on, expect small conflicts in `docs/HANDOVER.md` and `RELEASE_STATUS.md`: keep the gaps of both sides, in order of number.
 
-**At work on 1 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started at 13:51 PST and the other three at 17:17.
+**At work on 1 January 2027**, each with an AI agent on the owner's Mac mini. Go on from them and do not start a second one. The first two started at 13:51 PST and the other two at 17:17.
 
 - `claude/valley-reference`: an independent reference for flow in valleys with sides, where the solver was only ever compared with itself (gaps 306 to 308, ADR-0050; gap 208);
 - `claude/dress-rehearsal`: the whole chain from the launcher to avoided loss on a made-up valley of the corridor's size, with real members (gaps 309 to 311, ADR-0051; gap 258).
 - `claude/sill-mend`: the cause of the worst known fault of the solver, flow over passes, sills and pools, and whether an opt-in switch can mend it (gaps 318 to 320, ADR-0054; gaps 252, 294 and 298);
 - `claude/long-flood`: the solver against a measured flood of about 100 km, the dam failure at Teton in 1976 or a better one (gaps 324 to 326, ADR-0055; gap 312);
-- `claude/late-records`: late, repeated and overlapping records in the detector stub, before the trial at real servers (gaps 327 to 329, ADR-0056; gap 316).
 
 Nobody may run the solver on the Langtang corridor, accept a bed, move a limit or answer a question for the owner.
 
 **Landed on 1 January 2027:**
 
+- **late, repeated and overlapping records in the detector stub** ([106](https://github.com/dizzy1900/serac/pull/106), ADR-0056, proposed; gap 316 partly closed, 327 and 328). No record makes a stream forget that it fired, and a late record is put where its time says. The reviewing agent ran 3,376 made-up feeds of its own, shuffled, with copies and with restarts: no detection came twice and none was lost. It is still a stub, no real station took part, and several of its numbers are guesses (328). The chain trial can start from it;
 - **the open laser scans of the corridor, as evidence for the river bed** ([107](https://github.com/dizzy1900/serac/pull/107), section 14 of `reports/bed_evidence/RESULTS.md`; gap 292 partly closed, 321 to 323). **They say nothing about the bed.** All four are refused by the rule that was written before a height was seen: the gorge scan lies about 4 m lower than the radar's ground, and the others have too little ground to check. A separate calculation by the reviewing agent, with other code, refuses the gorge scan too (6 to 8 m low, 16 to 19 m sideways). All 115 places stay without a finding, and Q3 is unchanged. **Before NASA's heights are fetched the owner should settle gap 321:** the plan judges nothing near mapped waterworks, and counts an underground tunnel as one, which closes places that matter to any finer data;
 - **the first comparison of the runout solver with flows that somebody measured** ([104](https://github.com/dizzy1900/serac/pull/104), `reports/runout/MEASURED_FLOWS.md`, ADR-0052, proposed; gaps 312 to 314). **It does not validate the solver.** A dam-break flood of 1959 in a real valley came 8 to 22 % early at a point in the flood plain with the friction that others use, at 60, 30 and 20 m cells alike; at the edge of the flood the depth that counts as arrival decides. Small debris flows in a test channel came too early where the ground flattens, and mostly ran too far. The pages say "fitted", which a check bars elsewhere: the owner allowed it in these three (Q25);
 - **known faults of the listening and alert chain, before its first real trial** ([102](https://github.com/dizzy1900/serac/pull/102), ADR-0053, proposed; gaps 288, 301 and 302 partly closed, 315 to 317). A detector that is started again now decides as one that never stopped: 3,600 made-up sequences with late, repeated and missing records gave the same detections. The trial of four days can be gone on with after its own program died, and is then not passed. **`docs/CHAIN_TRIAL_START.md` is the one page for whoever starts it.** Tried with made-up servers only;
@@ -224,7 +224,7 @@ gh pr list                          # the open work
 
 ## Notes for the next agent
 
-**Free numbers.** The next free ones are gap 330, ADR-0057 and Q26. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 306 to 311, 318 to 320 and 324 to 329 with ADR-0050, 0051 and 0054 to 0056 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242 and 243 were never used.
+**Free numbers.** The next free ones are gap 330, ADR-0057 and Q26. Held by open work: 43 has gaps 125 to 127 and ADR-0032; 306 to 311, 318 to 320 and 324 to 326 with ADR-0050, 0051, 0054 and 0055 are held by the branches under "At work". ADR-0039 and ADR-0046 were never used. Gaps 89, 105, 106, 110 to 114, 119, 124, 153 to 159, 170, 176, 198, 201 to 203, 209, 210, 213 to 215, 219, 220, 222 to 228, 238, 242, 243 and 329 were never used.
 
 **What has to be measured again after a change.** Each of these records names the code it was measured with, and is refused after a change:
 
