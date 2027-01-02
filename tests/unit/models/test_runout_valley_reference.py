@@ -9,9 +9,12 @@ no Langtang arrival or reach is read.
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import math
+import sys
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -205,6 +208,18 @@ def test_a_cell_reached_late_does_not_hide_the_front() -> None:
 # -- the valleys ---------------------------------------------------------------------------------
 
 
+def test_a_column_counts_as_reached_when_its_first_cell_is() -> None:
+    """The fault that a second agent found: bank cells of the column before hid the front."""
+    along = np.repeat(np.array([10.0, 30.0, 50.0]), 5)
+    middle = np.repeat(np.array([1.0, 3.0, 5.0]), 5)
+    times = middle + np.tile(np.array([9.0, 2.0, 0.0, 2.0, np.nan]), 3)
+    assert cases.arrival_at(along, times, [20.0, 40.0]) == pytest.approx([2.0, 4.0])
+    shuffled = np.random.default_rng(3).permutation(15)
+    assert cases.arrival_at(along[shuffled], times[shuffled], [20.0, 40.0]) == pytest.approx(
+        [2.0, 4.0]
+    )
+
+
 def test_the_valleys_are_those_of_the_plan() -> None:
     assert list(cases.VALLEYS) == list("ABCDEFGH")
     x = np.array([2300.0, 2400.0, 2500.0])
@@ -227,3 +242,77 @@ def test_the_record_of_the_checks_says_what_was_met() -> None:
     ]  # fmt: skip
     missed = [name for name, check in checks.items() if check.get("met") is False]
     assert missed == [], "a missed check must be said on the page, and listed here"
+
+
+# -- the record of the comparison ----------------------------------------------------------------
+
+
+def _comparison() -> dict[str, Any]:
+    path = REPORTS / "valley_reference_v0.7.0.json"
+    return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_every_run_of_the_second_program_kept_its_mass_and_stayed_in_its_mesh() -> None:
+    record = _comparison()
+    kinds = ("reference_runs", "reference_on_square_cells", "second_program_with_switches")
+    runs = [run for kind in kinds for run in record[kind]]
+    assert len(record["reference_runs"]) >= 8 * (3 + 3 + 1)
+    for run in runs:
+        assert abs(run["mass_error"]) < 1e-12, run["valley"]
+        assert run["clipped_m3"] == 0.0
+        assert not run["touched_a_side"]
+
+
+def test_no_diagnostic_run_is_filed_as_a_reference() -> None:
+    record = _comparison()
+    for run in record["reference_runs"] + record["reference_on_square_cells"]:
+        assert not run["plain_hll"]
+        assert not run["velocities_constant_in_a_cell"]
+    assert all(
+        run["plain_hll"] or run["velocities_constant_in_a_cell"]
+        for run in record["second_program_with_switches"]
+    )
+
+
+def test_the_record_holds_the_planned_solver_runs() -> None:
+    record = _comparison()
+    planned = {
+        (valley, angle, cells)
+        for valley in cases.VALLEYS
+        for angle in (0.0, 14.0, 31.0, 45.0)
+        for cells in (60.0, 30.0, 15.0, 7.5)
+    }
+    found = {(run["valley"], run["angle_deg"], run["cells_m"]) for run in record["solver_runs"]}
+    assert planned <= found
+    assert record["solver_version"] == "0.7.0"
+
+
+def test_the_solver_along_the_grid_is_late_against_its_own_equations_in_the_record() -> None:
+    """What the page says in its first lines, read from the record and not from the page."""
+    record = _comparison()
+    finest: dict[str, dict[str, Any]] = {}
+    for run in record["reference_runs"]:
+        held = finest.get(run["valley"])
+        if run["form"] == "ground" and (held is None or run["across_m"] < held["across_m"]):
+            finest[run["valley"]] = run
+    late = []
+    for run in record["solver_runs"]:
+        if run["angle_deg"] == 0.0 and run["cells_m"] <= 7.5:
+            reference = finest[run["valley"]]["arrival_s"]["0.02"][-1]
+            late.append(run["arrival_s"]["0.02"][-1] / reference - 1.0)
+    assert len(late) == 16
+    assert 0.03 < min(late) < max(late) < 0.25
+
+
+def test_the_tables_are_what_the_script_writes_from_the_record() -> None:
+    name = "runout_valley_reference_report"
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    report = importlib.util.module_from_spec(spec)
+    sys.modules[name] = report
+    try:
+        spec.loader.exec_module(report)
+        written = report.render()
+    finally:
+        del sys.modules[name]
+    assert (REPORTS / "VALLEY_REFERENCE_TABLES.md").read_text(encoding="utf-8") == written

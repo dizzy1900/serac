@@ -31,10 +31,11 @@ Then elevation data finer than 30 m were looked for, to test the river beds: non
 Later the stages got a supervisor and the chain a trial: 285 is closed, 300 to 302 are new.
 Then it was asked whether a forecast can carry the error of its own solver: 297 to 299 are new, and none is closed. A second agent overturned the first result.
 Then the part that reads finer elevation data was written before any are held: 303 to 305 are new, and none is closed.
+Then a second program was written for valleys with sides and the solver set against it: 306 to 308 are new, and none is closed.
 This page prints no arrival time and no reach at Langtang. `RELEASE_STATUS.md` does, so do not open that one before you have answered the blind questions of `docs/OWNER_DECISIONS.md`.
 
-**Of 259 gaps, 38 are closed, 33 partly closed, 178 still true, and 10 cannot be checked from the repository.** Of the 221 not closed, 100 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
-30 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 62 later, and 25 by nobody.
+**Of 262 gaps, 38 are closed, 33 partly closed, 181 still true, and 10 cannot be checked from the repository.** Of the 224 not closed, 101 wait for the owner, 30 of them for Q14 (whether M2 goes on) and 13 for Q18 (whether to plan another detector).
+31 wait for somebody outside, 1 could be taken by an agent now, 3 after the timing run, which ended on 31 December 2026, 63 later, and 25 by nobody.
 
 ## The ten that matter most
 
@@ -324,3 +325,6 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 303 | The reading of finer elevation data is proven on invented valleys only; it will often say nothing | still true | result | agent, later |
 | 304 | A gap filled from a model serac does not hold, or smoothed again, could pass as measured ground | still true | result | agent, later |
 | 305 | Works are flagged from OpenStreetMap only; the laser point rules were tried on invented files | still true | result | agent, later |
+| 306 | In valleys with sides the solver is late against its equations: 4 to 32 % at 7.5 m | still true | life safety | agent, later |
+| 307 | In a steep valley the right arrival is not known within a quarter, nor which way | still true | life safety | outside person |
+| 308 | The second program for valleys is no reference by its plan's rule; no person checked it | still true | result | owner, no question yet |
