@@ -183,7 +183,8 @@ Over all beds. Errors are the log of the ratio times 100, close to per cent. Cos
 - **v0.7.0 does not become right with finer cells.** At 31 degrees its median error is 12 at 30 m, 9 at 15 m and 8 at 7.5 m, for 60 times the work. That
   is gap 306 again, now also in bends and with a second judge that is no mesh along the valley.
 - v0.7.0's error depends on the angle of the map (table below): at 30 m the median is 5 at 45 degrees, with four beds early, and 17 at 14 degrees, with none early.
-  The mesh has no such angle.
+  The mesh has next to none. An angle does remain, which the reviewing agent found (section 10b): the scheme limits the slopes of the speed
+  in the directions of the map and not of the valley, so turning the map moves an arrival by up to 0.3 points on 30 x 10 m cells and 0.9 on 60 x 20 m.
 - A flow of v0.7.0 that had not come by twice the reference time was followed to eight times it. At 30 m all came, the latest at more than four times the right time. At 60 m
   eight of 52 runs still had none; the tables say "none" for these.
 - One step of the mesh is two sweeps over its cells and one of v0.7.0 is one, so wet cells times steps are not quite the same unit. Seconds are beside them: processor time to the end of the window, best of
@@ -393,6 +394,18 @@ found, all put right or said here:**
 9. Runs that touched a side were not named. Listed in section 7.
 
 It did not check the corrections, the runs over 100 km, or the counts of random trials in section 2.
+
+## 10b. What the reviewing agent found
+
+The agent that reviewed the pull request tried the prototype against laws that hold on any mesh, on a winding valley of its own with an uneven floor.
+None of its runs is in the record. Water at rest, mass, moving the map by 3,000 km and making everything larger or smaller (with the time by the
+root of it) all held, the last but for the two thin-film depths that the program fixes in metres. **Turning the map did not:** the meshes were the same to 1e-8 m, and the flows were not after three steps.
+
+The cause is in `_rates`: the slopes of the speed are limited for its two parts in the directions of the map. With the two parts taken along and across
+the valley, nothing depends on the angle any more. On the 13 valleys here, each mesh turned as a whole by 14, 31, 45 and 120 degrees, the arrival at the last
+station moved by at most 0.3 points on 30 x 10 m cells and 0.9 on 60 x 20 m (the sharp bends and the side valley), and by nothing or under 0.3 on the rest. **No limit
+and no conclusion changes.** The scheme was left as it is, since a change would mean making every record again; whoever goes on with the prototype should
+make this change first. A test holds the size of the effect. The runs that were not turned gave the record's errors on all 13 valleys at both sizes.
 
 ## 11. Predictions, and what departs from the plan
 

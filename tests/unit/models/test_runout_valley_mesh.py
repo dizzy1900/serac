@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import math
 import re
@@ -153,6 +154,32 @@ def test_a_valley_that_comes_back_on_itself_is_refused() -> None:
     wide = [20.0, 40.0, 400.0]
     with pytest.raises(ValueError, match="comes back on itself"):
         vm.strips(points, wide, wide)
+
+
+def test_turning_the_map_hardly_moves_an_arrival() -> None:
+    """It should move none. The scheme limits the slopes of the speed in the map's directions, so a
+    little is left (`VALLEY_MESH.md`, section 10b); this holds how little."""
+    valley = cases.VALLEYS["R50"]
+    mesh = valley.mesh(60.0, 20.0)
+    place, away, which = valley.look(mesh.x, mesh.y)[1:]
+
+    def arrival(degrees: float) -> float:
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        turn = np.array([[c, s], [-s, c]])
+        normal = mesh.normal.copy()
+        normal[:, :2] = normal[:, :2] @ turn
+        out = vm.run(
+            dataclasses.replace(mesh, normal=normal, spin=mesh.spin @ turn),
+            mesh.mean(valley.released),
+            t_end=200.0,
+            mu=cases.MU,
+            xi=cases.XI,
+        )
+        found = cases.arrivals(valley, place, away, which, out.arrival_s[0.02], 60.0)[-1]
+        assert found is not None
+        return found
+
+    assert arrival(31.0) == pytest.approx(arrival(0.0), rel=0.01)
 
 
 def test_every_table_of_the_page_is_the_record(monkeypatch: pytest.MonkeyPatch) -> None:

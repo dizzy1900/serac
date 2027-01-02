@@ -359,8 +359,8 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 323 | Why the gorge scan does not fit the radar is unknown; its surveyors were not asked | still true | result | outside person |
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
-| 333 | A mesh along the valley is right where the grid is late, if its line is drawn within metres | still true | life safety | agent, later |
-| 334 | The mesh prototype misses its plan's cost and a check; it lacks much that a solver needs | still true | result | agent, later |
+| 333 | A mesh along the valley is right where the grid is late, if its line is drawn well | still true | life safety | agent, later |
+| 334 | The mesh prototype misses two limits of its plan and lacks much that a solver needs | still true | result | agent, later |
 | 335 | Bends are judged by programs of one author on smooth made-up ground only | still true | result | outside person |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
 | 337 | Once, a feed that was stopped read as alive afterwards; not seen again in 380 tries | still true | running it | agent, later |

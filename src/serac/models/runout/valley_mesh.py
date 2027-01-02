@@ -29,7 +29,8 @@ again for a list of edges, so that a cell may have any number of neighbours:
 
 Known limits: one step for all cells, set by the quickest and smallest; a halving line exists
 only between pieces that turn by less than a half turn; and where the ground is steep across long
-cells, the cell holds one level only.
+cells, the cell holds one level only. The slopes of the speed are limited in the directions of the
+map, so turning the map moves an arrival a little (under 1 %; `VALLEY_MESH.md`, section 10b).
 """
 
 from __future__ import annotations
