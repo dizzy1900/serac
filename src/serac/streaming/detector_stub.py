@@ -230,8 +230,9 @@ def _what_is_held(
     slack = (1 + tolerance) * sample
     near = [x for x in stretches if x.start_utc - slack <= end and start <= x.end_utc + slack]
     key = (start, chunk.npts)
-    if any(x.seen.get(key) == chunk.data_sha256 for x in near):
-        return  # a copy changes nothing
+    # A repeat is read again, because it may put back what another record replaced in between.
+    # Only for which run was used longest ago it does not count.
+    repeat = any(x.seen.get(key) == chunk.data_sha256 for x in near)
     into = near[0] if near else _Stretch(start, end, order)
     if not near:
         stretches.append(into)
@@ -242,7 +243,8 @@ def _what_is_held(
         into.seen |= other.seen
         stretches.remove(other)
     into.start_utc, into.end_utc = min(into.start_utc, start), max(into.end_utc, end)
-    into.touched = order
+    if not repeat:
+        into.touched = order
     into.records.append((order, chunk, run))
     into.seen[key] = chunk.data_sha256
     oldest = into.end_utc - timedelta(seconds=HOLD_S)

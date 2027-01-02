@@ -257,6 +257,23 @@ def test_a_new_run_keeps_the_live_stretch_through_a_long_backfill(replayed: bool
     assert channel.held_since(live[-1].payload.end_time_utc) == live[0].payload.start_time_utc
 
 
+def test_a_new_run_reads_a_repeat_again_that_put_back_what_was_replaced() -> None:
+    """Found by the random test, seed 2675: a record, one that differs, and the first again."""
+    sent = records(20)
+    bus = InMemoryBus()
+    for envelope in [*sent, cut(1900, 100, gain=0.5), copy(sent[19])]:
+        bus.publish(envelope)
+    steady = DetectorStub()
+    run(bus, steady)
+    again = DetectorStub()
+    again.recall(bus, lambda: None)
+    windows = [
+        d._channels[(None, A, RATE_HZ)].window(len(d._channels[(None, A, RATE_HZ)].pieces) - 1)
+        for d in (steady, again)
+    ]
+    assert np.array_equal(windows[0][1], windows[1][1])
+
+
 def test_the_sign_claims_nothing_over_a_flat_stretch_that_was_dated_ahead() -> None:
     sent = records(56)
     flat = cut(4000, 1000, name="flat", gain=0.0)
