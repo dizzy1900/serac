@@ -35,7 +35,6 @@ import json
 import sys
 import warnings
 from collections import defaultdict
-from itertools import pairwise
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -65,14 +64,24 @@ INNER_SHARE = 0.8
 BELT_SHARE = 0.9
 """PLAN.md Amendment 2: a gap anywhere in the belt may hide the channel."""
 RUN_BINS = 5
-FLAT_M = 0.5
+HOLE_BINS = 3
+ABOVE_BINS = 10
+"""600 m: how far up the river of a place or a rise the floor is looked at (Amendment 3)."""
+WIDTH_SLICE_M = 20.0
+WIDTH_UP_M = 10.0
+NARROWER = 0.8
+LEVEL_SHARE = 0.25
+FLAT_BINS = 4
+FLAT_M = 2.5
+"""PLAN.md Amendment 3: level water is four pieces in a row within 2.5 m, not two within 0.5 m."""
 SIDE_RISE_M = 3.0
 COARSE_M = 30.0
 COARSE_SHARE = 0.75
 COPY_SPREAD_M = 0.5
 COPY_CELLS = 100
 TIE_A_MIN = 30
-TIE_B_MIN = 200
+TIE_B_MIN = 60
+"""PLAN.md Amendment 3: 60 cells, not 200, spread over at least 3 km of river."""
 SHIFT_MAX_M = 30.0
 SPREAD_MAX_M = 5.0
 SIDEWAYS_MAX_M = 16.0
@@ -149,6 +158,16 @@ def coarse_floor(
     return {key: float(np.mean(v)) for key, v in total.items() if len(v) >= need}
 
 
+def floor_width(z: np.ndarray, s: np.ndarray, cell_m: float) -> float:
+    """How wide the valley is 10 m above its floor: the middle of slices of 20 m of river."""
+    wide = []
+    for k in np.unique(s // WIDTH_SLICE_M):
+        here = z[s // WIDTH_SLICE_M == k]
+        if here.size:
+            wide.append(float((here <= here.min() + WIDTH_UP_M).sum()) * cell_m**2 / WIDTH_SLICE_M)
+    return float(np.median(wide))
+
+
 def read_bins(
     z: np.ndarray,
     s: np.ndarray,
@@ -194,6 +213,7 @@ def read_bins(
                 "fine": round(fine, 2),
                 "coarse": round(coarse_low[int(b)], 2) if int(b) in coarse_low else None,
                 "offset_m": round(float(n[r, c]), 1),
+                "width_m": round(floor_width(z[pick], s[pick], cell_m), 1),
                 "inner_share": round(inner_share, 2),
                 "belt_share": round(belt_share, 2),
                 "seen": bool(
@@ -286,6 +306,12 @@ def one_per_day(found: dict[str, dict[str, Any]], days: dict[str, str | None]) -
     return merged
 
 
+def snow_free(day: str) -> bool:
+    """June to November. Amendment 3: avalanche snow, and the slides of spring 2015, can lie
+    across a stream from December to May."""
+    return str(day)[5:7] in ("06", "07", "08", "09", "10", "11")
+
+
 def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     """The finding for a bed at a place, and the reason where there is none (PLAN section 8)."""
     if not by_day:
@@ -300,6 +326,8 @@ def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     if len(high) >= 2 and not seen_within:
         return "against: too high", ""
     if len(deep) >= 2 and not seen_within:
+        if not any(snow_free(d) for d in deep):
+            return None, "too deep on days from December to May only: it may be snow or debris"
         return "against: too deep", ""
     if len(seen_within) >= 2 and not high and not deep:
         return "agrees", ""
@@ -308,6 +336,66 @@ def verdict_bed(by_day: dict[str, Any]) -> tuple[str | None, str]:
     if (high or deep) and seen_within:
         return None, "the witnesses disagree"
     return None, "too few witnesses saw the floor"
+
+
+def climbs_out_of_a_hole(
+    readings: list[dict[str, Any]], foot: dict[str, Any], climb: float
+) -> bool:
+    """Whether a rise starts from a hole and not from ordinary river floor (Amendment 3).
+
+    Up the river of a wall the floor comes down gently. A wrong match has an edge: somewhere in
+    the 600 m above the foot the floor drops by half the rise or more within 180 m. With nothing
+    seen just above the foot nobody knows, and the rise is not believed either.
+    """
+    seen = {r["bin"]: r["fine"] for r in readings if r["seen"]}
+    foot_bin = foot["bin"]
+    if not any(foot_bin - k in seen for k in range(1, HOLE_BINS + 1)):
+        return True
+    return any(
+        seen[b - k] - seen[b] >= 0.5 * climb
+        for b in range(foot_bin - ABOVE_BINS, foot_bin + 1)
+        for k in range(1, HOLE_BINS + 1)
+        if b in seen and b - k in seen
+    )
+
+
+def in_holes(readings: list[dict[str, Any]]) -> set[int]:
+    """Pieces that lie in a hole of the model: 15 m or more below the floor further down the
+    river, within 600 m, and entered over an edge. They say nothing about a bed."""
+
+    def trapped(rows: list[dict[str, Any]]) -> set[int]:
+        out = set()
+        for r in rows:
+            later = [q["fine"] for q in rows if 0 < q["bin"] - r["bin"] <= ABOVE_BINS]
+            climb = max(later, default=-np.inf) - r["fine"]
+            if climb >= LIMIT_M and climbs_out_of_a_hole(rows, r, climb):
+                out.add(int(r["bin"]))
+        return out
+
+    seen = {r["bin"] for r in readings if r["seen"]}
+    every = trapped([{**r, "seen": True} for r in readings])
+    return trapped([r for r in readings if r["seen"]]) | (every - seen)
+
+
+def level_water(rows: list[dict[str, Any]]) -> bool:
+    """Whether the floor lies level somewhere, as a lake behind a dam does (Amendment 3).
+
+    Either 240 m within 2.5 m, or any stretch that falls by less than a quarter of what the
+    river falls there on the whole, where that is 5 m short or more.
+    """
+    if len(rows) < 2 or rows[-1]["bin"] == rows[0]["bin"]:
+        return False
+    fall = (rows[0]["fine"] - rows[-1]["fine"]) / (rows[-1]["bin"] - rows[0]["bin"])
+    for i, a in enumerate(rows):
+        for b in rows[i + 1 :]:
+            steps = b["bin"] - a["bin"]
+            part = [r["fine"] for r in rows if a["bin"] <= r["bin"] <= b["bin"]]
+            if steps >= FLAT_BINS - 1 and max(part) - min(part) < FLAT_M:
+                return True
+            usual, found = fall * steps, a["fine"] - b["fine"]
+            if found <= LEVEL_SHARE * usual and usual - found >= AGREE_M:
+                return True
+    return False
 
 
 def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any]:
@@ -319,17 +407,31 @@ def rise(readings: list[dict[str, Any]], first: int, last: int) -> dict[str, Any
     total = last - first + 1
     missing = [b for b in range(first, last + 1) if b not in have]
     pair = any(b + 1 in missing for b in missing)
-    climb, lowest = 0.0, np.inf
+    upstream = sorted(
+        (r for r in readings if first - ABOVE_BINS <= r["bin"] < first and r["seen"]),
+        key=lambda r: r["bin"],
+    )
+    climb, low = 0.0, None
+    foot = top = None
     for r in rows:
-        lowest = min(lowest, r["fine"])
-        climb = max(climb, r["fine"] - lowest)
-    level = any(
-        b["bin"] - a["bin"] == 1 and abs(b["fine"] - a["fine"]) < FLAT_M for a, b in pairwise(rows)
+        if low is None or r["fine"] < low["fine"]:
+            low = r
+        if r["fine"] - low["fine"] > climb:
+            climb, foot, top = r["fine"] - low["fine"], low, r
+    narrower = (
+        foot is not None
+        and top is not None
+        and top.get("width_m") is not None
+        and foot.get("width_m") is not None
+        and top["width_m"] < NARROWER * foot["width_m"]
     )
     return {
         "seen_bins": len(rows),
         "enough": len(rows) >= needed_bins(total),
-        "level_water": level,
+        "level_water": level_water([*upstream, *rows]),
+        "above_seen": len(upstream) >= 0.5 * min(ABOVE_BINS, first),
+        "valley_narrows": narrower,
+        "from_a_hole": foot is not None and climbs_out_of_a_hole(readings, foot, climb),
         "bins": total,
         "right_through": len(rows) >= 0.8 * total and not pair,
         "rise_m": round(float(climb), 1) if rows else None,
@@ -347,20 +449,32 @@ def verdict_barrier(
     }
     if not dated:
         return "unknown", "no strip saw the floor here"
-    if any(v["level_water"] for v in dated.values()):
-        return "unknown", "level water: it may be a lake behind a real dam, which shows no rise"
     flat = {days[u] for u, v in dated.items() if v["right_through"] and v["rise_m"] <= AGREE_M}
     steep = {days[u] for u, v in dated.items() if v["rise_m"] >= LIMIT_M}
+    if flat and any(v["level_water"] for v in dated.values()):
+        return "unknown", "level water: it may be a lake behind a real dam, which shows no rise"
     if len(flat) >= 2 and not steep:
+        clear = {days[u] for u, v in dated.items() if days[u] in flat and v["above_seen"]}
+        if len(clear) < 2:
+            return "unknown", "the river above was not seen: a lake behind a real dam may lie there"
         return "false", ""
-    years = {str(d)[:4] for d in steep}
-    winter_only = bool(steep) and all(str(d)[5:7] in ("12", "01", "02", "03") for d in steep)
+    believed = {
+        days[u]
+        for u, v in dated.items()
+        if v["rise_m"] >= LIMIT_M and not v["from_a_hole"] and not v["valley_narrows"]
+    }
+    if steep and not flat and not believed and any(v["valley_narrows"] for v in dated.values()):
+        return "unknown", "the floor rises where the valley narrows: smoothing may have raised it"
+    if steep and not flat and not believed:
+        return "unknown", "the rise starts from a hole in the model, not from the river's floor"
+    years = {str(d)[:4] for d in believed}
+    winter_only = bool(believed) and not any(snow_free(str(d)) for d in believed)
     if len(years) >= 2 and not flat and not winter_only:
         return "real", ""
     if steep and flat:
         return "unknown", "the witnesses disagree: the valley may have changed between them"
     if winter_only:
-        return "unknown", "a rise on winter days only: it may be snow"
+        return "unknown", "a rise on days from December to May only: it may be snow or debris"
     if steep:
         return "unknown", "a rise in one year only"
     if flat:
@@ -416,18 +530,6 @@ def tie(a: np.ndarray, b: np.ndarray) -> dict[str, Any]:
         "radar_minus_laser_m": cross,
         "marked": cross is not None and abs(cross) > CROSS_CHECK_M,
     }
-
-
-def sideways(dh: np.ndarray, slope_deg: np.ndarray, aspect_deg: np.ndarray) -> float | None:
-    """The sideways shift in metres that the dependence of `dh` on aspect implies (Nuth, Kaab)."""
-    ok = (slope_deg >= 10.0) & (slope_deg <= 40.0) & np.isfinite(dh)
-    if ok.sum() < TIE_B_MIN:
-        return None
-    y = dh[ok] / np.tan(np.radians(slope_deg[ok]))
-    asp = np.radians(aspect_deg[ok])
-    design = np.column_stack([np.cos(asp), np.sin(asp), np.ones(asp.size)])
-    coef, *_ = np.linalg.lstsq(design, y, rcond=None)
-    return float(np.hypot(coef[0], coef[1]))
 
 
 # --- previews -------------------------------------------------------------------------------------
@@ -739,7 +841,8 @@ def stage_heights(args: argparse.Namespace) -> None:
     repo: Path = args.repo
     windows = sorted((repo / RAW / "hma8m").glob("*.tif"))
     places = json.loads((repo / OUT / "places.json").read_text())["places"]
-    if not windows:
+    scans = sorted((repo / RAW / "scan").glob("*.xyz"))
+    if not windows and not scans:
         reason = (
             "no height of a finer model is held: the 8 m models need an Earthdata login; the one "
             "open product made from them fails the plan's date rule; the open lidar scans are "
@@ -771,11 +874,19 @@ def stage_heights(args: argparse.Namespace) -> None:
         (repo / OUT / "heights.json").write_text(json.dumps(out, indent=1) + "\n")
         say("no 8 m window is held:", len(places), "places are null")
         return
-    raise SystemExit(
-        "8 m windows are held, and the part that lays them on the river (geoid, tie on open "
-        "ground, copy test) is not written yet: it could not be tried without real windows. "
-        "The rules it must call are the functions above. See reports/bed_evidence/RESULTS.md."
+    out = script(repo, "bed_evidence_windows").run(args, windows, scans, places)
+    out["why_no_bed_is_recommended"] = (
+        "PLAN.md section 9: R3a, as evaluated on 1 January 2027, passes for no bed at both grids "
+        "in all three variants, so no finer model can lead to a recommendation."
     )
+    out["before_this_file_is_committed"] = (
+        "The record of the 8 m models points to the NextView licence guidance. Whether figures "
+        "derived from them may be published is for the owner to settle first (BED_EVIDENCE.md)."
+    )
+    (repo / OUT / "heights.json").write_text(json.dumps(out, indent=1) + "\n")
+    for p in out["places"]:
+        said = [p[bed]["verdict"] for bed in BEDS]
+        say(p["id"], *said, p.get("barrier", {}).get("verdict", ""))
 
 
 def stage_results(args: argparse.Namespace) -> None:

@@ -23,6 +23,8 @@ Licence `null` means the data-centre page linked in the ledger's `licence_source
 | `data/fixtures/osm/blatten-lotschental_overpass_2026-09-03.json` | https://overpass-api.de/api/interpreter (POST, query in ledger params) | 2026-09-03T10:08:48+00:00 | `572463e35ee4029410b4d7fdd5bddfa90503fb3608a271520b05fa44ea8ab798` | 85044 | ODbL-1.0 (© OpenStreetMap contributors) |
 | `data/fixtures/osm/chamoli-rishiganga_overpass_2026-09-03.json` | https://overpass-api.de/api/interpreter (POST, query in ledger params) | 2026-09-03T10:22:41+00:00 | `cbbd382ca9bdd5b6f8aaf0135270ccca918dcf43f26eac71729ff79128bf2e25` | 138783 | ODbL-1.0 (© OpenStreetMap contributors) |
 | `data/fixtures/osm/lhende-khola-trishuli_overpass_2026-09-03.json` | https://overpass-api.de/api/interpreter (POST, query in ledger params) | 2026-09-03T10:17:27+00:00 | `10962690511b1706db79bc9a9243b4216ff4d7066b14672204e254093c718c96` | 846118 | ODbL-1.0 (© OpenStreetMap contributors) |
+| `data/fixtures/osm/lhende-khola-trishuli_works_as_of_2026-08-25.json` | https://overpass-api.de/api/interpreter (GET, query in ledger params; reduced) | 2027-01-01T21:59:57.310586Z | `1aaf032a93a814b5d445caf3f7237f02a6cc963290fd5cf503d23061b9f8b141` | 18348 | ODbL-1.0 |
+| `data/fixtures/geoid/us_nga_egm08_25_window.tif` | https://cdn.proj.org/us_nga_egm08_25.tif (a window of it) | 2027-01-01T07:16:57.768669Z | `1541fdfb50b1cf3c38a2db2d41e89ec93f082a54905510e9c60543eeac751691` | 2894 | Public Domain, as us_nga_README.txt on cdn.proj.org states (read 2026-12-31) |
 ## ESEC (Exotic Seismic Events Catalog)
 
 | path | source URL | retrieved_at | sha256 | size | licence |
