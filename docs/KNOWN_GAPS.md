@@ -354,7 +354,7 @@ What they have in common: eight of the ten need a decision of the owner or peopl
 | 327 | The sign of life does not count repeated, late or replaced records: no contract field | still true | running it | agent, later |
 | 328 | Late-record rules tried on made-up feeds only, and their numbers are guesses | still true | life safety | agent, later |
 | 336 | A mapped weir and a hydropower site on the river are not counted | still true | result | owner Q28 |
-| 337 | A feed stopped in its first moment can still read as alive for three beats; the main cause is mended | partly closed | running it | agent, later |
+| 337 | A feed stopped in its first moment can still read as alive; the main cause is mended | partly closed | running it | agent, later |
 | 341 | After Redis lost its data, a detection can get a second alert | still true | life safety | agent, later |
 | 342 | No program checks the settings of Redis | still true | running it | agent, later |
 | 343 | The rehearsal could not show four days, real servers or Linux | still true | running it | agent, later |

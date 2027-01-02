@@ -53,7 +53,7 @@ The last column multiplies the growth with each record by the 734,450 records th
 | The files of the trial | @@FILES@@ | `records.csv`, `feed.sqlite`, alerts and logs |
 | **In all** | **memory @@SUMM@@, disk @@SUMD@@** | |
 
-What this assumes: twelve streams, records of the same size as the made-up ones, the rate of the four hours that were measured, a line that is straight, and few detections. The stub fired every five minutes here on purpose; on real noise it fires about 116 times a day.
+What this assumes: twelve streams, records of the same size as the made-up ones, the rate of the four hours that were measured, a line that is straight, and few detections. How often the stub fires on real noise over days is not known. An alert takes some 7.5 kB in the trial's file, so a thousand of them take 8 MB.
 
 **A detector that is started again with a full topic** reads it back in 27 s on this busy computer (16 s of processor time), and gives signs of life meanwhile. The trial's first kill, after 72 hours, meets a full topic; the kills of run B did not.
 
