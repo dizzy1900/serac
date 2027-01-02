@@ -540,6 +540,22 @@ def test_a_trial_is_not_gone_on_with_on_another_bus(tmp_path: Path) -> None:
     assert [p.name for p in tmp_path.iterdir()] == ["plan.json"]
 
 
+def test_two_trials_on_one_bus_are_refused_though_it_is_still_empty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Started twice within a second. Both found the bus empty, and both went on."""
+    monkeypatch.setattr(trials.tempfile, "gettempdir", lambda: str(tmp_path))
+    nothing = Commands({}, [], [])
+    with (
+        trials._hold_bus("127.0.0.1:6399/0"),
+        pytest.raises(trials.RefusedError, match="another trial runs"),
+    ):
+        trials.run(PLAN, tmp_path / "t", nothing, InMemoryBus(), print, bus_name="localhost:6399/0")
+    assert not (tmp_path / "t").exists()
+    trials._hold_bus("127.0.0.1:6399/0").close()  # it is free again
+    trials._hold_bus("127.0.0.1:6399/1").close()
+
+
 @pytest.mark.parametrize(
     ("url", "name"),
     [

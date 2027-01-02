@@ -19,11 +19,13 @@ import bisect
 import contextlib
 import csv
 import fcntl
+import hashlib
 import json
 import math
 import os
 import signal
 import subprocess
+import tempfile
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -969,6 +971,20 @@ def _hold(out: Path, wait_s: float) -> IO[Any]:
     return mine
 
 
+def _hold_bus(bus_name: str) -> IO[Any]:
+    """The lock of the bus on this computer. Two trials that start within some seconds both find
+    the bus empty. Then two detectors share the signal, and neither trial is worth anything."""
+    same = bus_name.replace("localhost:", "127.0.0.1:")
+    name = hashlib.blake2b(same.encode(), digest_size=8).hexdigest()
+    mine = (Path(tempfile.gettempdir()) / f"serac-trial-{name}.lock").open("a")
+    try:
+        fcntl.flock(mine, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        mine.close()
+        raise RefusedError(f"another trial runs on the bus {bus_name}") from exc
+    return mine
+
+
 def _write_now(path: Path) -> None:
     """When this program last looked, for the run that may have to go on after it."""
     new = path.with_name(path.name + ".new")
@@ -987,6 +1003,33 @@ def run(
     bus_name: str = "",
     resume: bool = False,
     disturbances: Sequence[Disturbance] = (),
+) -> Report:
+    """`_run`, as the only trial on this bus of this computer."""
+    with _hold_bus(bus_name) if bus_name else contextlib.nullcontext():
+        return _run(
+            plan,
+            out,
+            commands,
+            bus,
+            say,
+            servers=servers,
+            bus_name=bus_name,
+            resume=resume,
+            disturbances=disturbances,
+        )
+
+
+def _run(
+    plan: TrialPlan,
+    out: Path,
+    commands: Commands,
+    bus: MessageBus,
+    say: Callable[[str], None],
+    *,
+    servers: str,
+    bus_name: str,
+    resume: bool,
+    disturbances: Sequence[Disturbance],
 ) -> Report:
     """Run the whole trial and write `report.md` into `out`. Every program it started is ended,
     also if it fails itself. `out` has to be a new or empty folder, or with `resume` the folder of
