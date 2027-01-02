@@ -373,10 +373,13 @@ def verdict(r: Record) -> dict[str, tuple[bool, str]]:
         nearer += mine < theirs
     cells = cost(r, f"mesh {WORKING}")[0]
     long = r.runs["long"]
-    first = next(v["case"] for v in long.values() if v.get("cells_m") == 30)
-    seconds = {("v" if "cells_m" in v else "m", v.get("cells_m", v.get("across_m")),
-                v.get("along_m")): v["cpu_s"] for v in long.values() if v["case"] == first}  # fmt: skip
-    mine_s, theirs_s = seconds["m", 10.0, 30.0], seconds["v", 30.0, None]
+    theirs_run = next(v for v in long.values() if v.get("cells_m") == 30)
+    mine_run = next(
+        v
+        for v in long.values()
+        if v["case"] == theirs_run["case"] and (v.get("along_m"), v.get("across_m")) == (30, 10)
+    )
+    mine_s, theirs_s = mine_run["cpu_s"], theirs_run["cpu_s"]
     checks = r.all["checks"]
     alive = all(checks[c]["met"] for c in ("C1", "C2", "C3", "C4"))
     decided = sum(r.decided(b) for b in NEW)
@@ -407,10 +410,95 @@ def t_verdict(r: Record) -> str:
     )
 
 
+HELD = ("H1", "H2", "H3", "H4")
+COARSE = ("60x20", "30x20", "40x15")
+
+
+def held(r: Record) -> dict[str, dict[str, Any]]:
+    """Errors on the held-back valleys against the finest mesh, and the cost against v0.7.0."""
+    found = {}
+    runs = r.runs["held back"]
+
+    def last(name: str) -> float | None:
+        value: float | None = runs[name]["arrival_s"]["0.02"][-1]
+        return value
+
+    for b in HELD:
+        truth = float(last(f"{b} finest") or math.nan)
+        solver = [runs[f"{b} solver 30 at {a}"] for a in ANGLES]
+        base = statistics.mean(v["cell_steps"] for v in solver)
+        found[b] = {
+            "truth": truth,
+            "squares": [off(last(f"{b} squares {d}"), truth) for d in ("2.5", "1.25")],
+            "solver": [off(last(f"{b} solver 30 at {a}"), truth) for a in ANGLES],
+            "mesh": {z: off(last(f"{b} {z}"), truth) for z in COARSE},
+            "cost": {z: runs[f"{b} {z}"]["cell_steps"] / base for z in COARSE},
+        }
+    return found
+
+
+def t_held(r: Record) -> str:
+    return table(
+        ["Bed", "Finest mesh, s", "Square cells, 2.5 and 1.25 m, %",
+         *(f"Mesh {z}, %" for z in COARSE),
+         "v0.7.0, 30 m, four angles, %", "Wet cells times steps of the three meshes, v0.7.0 = 1"],
+        [
+            [b, f"{v['truth']:.1f}", ", ".join(signed(x) for x in v["squares"]),
+             *(signed(v["mesh"][z]) for z in COARSE), spread(v["solver"]),
+             ", ".join(f"{v['cost'][z]:.1f}" for z in COARSE)]
+            for b, v in held(r).items()
+        ],
+    )  # fmt: skip
+
+
+def held_verdict(r: Record) -> dict[str, tuple[bool, str]]:
+    """The limits of the addendum for cells of 60 x 20 m, on the held-back valleys."""
+    found = held(r)
+    mine = [v["mesh"]["60x20"] for v in found.values()]
+    mid, most = size_of(mine)
+    mid0, _ = size_of([x for v in found.values() for x in v["solver"]])
+    nearer = sum(size_of([v["mesh"]["60x20"]])[0] < size_of(v["solver"])[0] for v in found.values())
+    cells = statistics.geometric_mean(v["cost"]["60x20"] for v in found.values())
+    within = max(math.inf if v is None else abs(v) for v in mine) <= 10.0
+    return {
+        "L2 it is right": (mid <= 5.0 and within, f"median {plain(mid)}, largest {plain(most)}"),
+        "L3 it is nearer": (
+            mid <= 0.5 * mid0 and nearer >= 3,
+            f"median {plain(mid)} against {plain(mid0)}; nearer on {nearer} of 4 beds",
+        ),
+        "L4 it is cheaper": (cells <= 1.0, f"{cells:.2f} times the wet cells times steps"),
+    }
+
+
+def t_held_verdict(r: Record) -> str:
+    return table(
+        ["Limit", "Found", "Result"],
+        [[k, text, "met" if met else "**missed**"] for k, (met, text) in held_verdict(r).items()],
+    )
+
+
+def t_wander(r: Record) -> str:
+    rows = []
+    for b in (*STRAIGHT, *NEW):
+        row = [b]
+        for z in ("60x20", WORKING):
+            row.append(signed(off(r.mesh(b, z), r.truth(b))))
+            for name in (f"{b} {z}, 5 m", f"{b} {z}"):
+                value = r.runs["wander"][name]["arrival_s"]["0.02"][-1]
+                row.append(signed(off(value, r.truth(b))))
+        rows.append(row)
+    return table(
+        ["Bed", "Mesh 60x20, true line, %", "wanders by 5 m", "by 10 m", "Mesh 30x10, true line, %",
+         "wanders by 5 m", "by 10 m"],
+        rows,
+    )  # fmt: skip
+
+
 TABLES: dict[str, Callable[[Record], str]] = {
     "verdict": t_verdict, "checks": t_checks, "v": t_v, "trust": t_trust, "decided": t_decided,
     "errors": t_errors, "summary": t_summary, "equal error": t_equal_error, "extra": t_extra,
-    "shapes": t_shapes, "long": t_long,
+    "shapes": t_shapes, "long": t_long, "held": t_held, "held verdict": t_held_verdict,
+    "wander": t_wander,
 }  # fmt: skip
 
 

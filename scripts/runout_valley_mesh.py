@@ -324,6 +324,9 @@ def jobs(group: str) -> list[tuple[str, Job]]:
             for along, across in ((60.0, 20.0), WORKING):
                 job = partial(mesh_job, key, along, across, wander=10.0)
                 found.append((f"{key} {along:g}x{across:g}", job))
+                # added after the 10 m were seen: how good would the line have to be?
+                job = partial(mesh_job, key, along, across, wander=5.0)
+                found.append((f"{key} {along:g}x{across:g}, 5 m", job))
         if group == "finest":
             found.append((key, partial(mesh_job, key, *FINEST)))
         if group == "mesh":
